@@ -68,6 +68,7 @@
       m[k] = Object.assign({}, m[k], { task: ETC, taskTitle: ETC_TITLE, at: at, hist: moved(m[k].hist, ETC, at, 'task-deleted') }); n++;
     });
     if (n) write(KEY, m);
+    if (root.TaskEvents) root.TaskEvents.dropTask(task);
     return n;
   }
   /** 보낸 직후에는 메일 번호를 모를 수 있다: 제목과 보낸 시각을 적어 두었다가 보낸메일함을 불러올 때 맞춘다. */
@@ -83,13 +84,13 @@
     if (!list.length) return 0;
     list.forEach(function (p) {
       var hits = (items || []).filter(function (m) { var c = Date.parse(String(m.created || '').replace(' ', 'T')); return String(m.subject || '') === p.subject && !isNaN(c) && Math.abs(c - p.at) <= 2 * 60000 && !get('mail:' + m.id); });
-      if (hits.length === 1) { set('mail:' + hits[0].id, p.task, { kind: 'mail', label: p.subject, box: 'sent' }, t); done++; }
+      if (hits.length === 1) { set('mail:' + hits[0].id, p.task, { kind: 'mail', label: p.subject, box: 'sent' }, t); if (root.TaskEvents) root.TaskEvents.bindItem(p.subject, p.at, 'mail:' + hits[0].id); done++; }
       else if (t - p.at < PEND_TTL) rest.push(p);
     });
     write(PKEY, rest);
     return done;
   }
-  var api = { ETC: ETC, ETC_TITLE: ETC_TITLE, get: get, set: set, inherit: inherit, taskOf: taskOf, setResolver: setResolver, remove: remove, forTask: forTask, counts: counts, dropTask: dropTask, pend: pend, matchPending: matchPending, all: all, _KEY: KEY };
+  var api = { ETC: ETC, ETC_TITLE: ETC_TITLE, get: get, set: set, inherit: inherit, taskOf: taskOf, setResolver: setResolver, valid: valid, remove: remove, forTask: forTask, counts: counts, dropTask: dropTask, pend: pend, matchPending: matchPending, all: all, _KEY: KEY };
   root.TaskLinks = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

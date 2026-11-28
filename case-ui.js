@@ -263,7 +263,7 @@
     var stage = { proposed: '개시 전', agreed: '개시 전', active: '진행 중', closing: '진행 중', on_hold: '보류', closed: '완료', archived: '완료', declined: '성립 안 됨', expired: '성립 안 됨' }[c.state] || '진행 중';
     var cls = { '진행 중': 'run', '개시 전': 'pre', '완료': 'done', '보류': 'hold' }[stage] || 'off';
     var no = P.taskNo(c.case_id, Date.parse(c.created_at) || 0), body = '';
-    if (dtab === 'log') body = parts.logTabs + parts.forms + parts.timeline;
+    if (dtab === 'log') body = (T.eventsHtml && root.TaskEvents && root.TaskEvents.forTask(key).length ? T.eventsHtml(key, []) + '<h4>업무의 진행 기록</h4>' : '') + parts.logTabs + parts.forms + parts.timeline;
     else if (dtab === 'files') body = T.filesHtml(key);
     else if (dtab === 'card') body = T.cardHtml(key);
     else if (dtab === 'plan') {
@@ -281,7 +281,7 @@
       '<section class="tk-card2"><h4>과제 정보</h4><dl><dt>식별 코드</dt><dd>' + esc(no) + '</dd><dt>종류</dt><dd>' + esc(KIND[c.kind] || c.kind) + '</dd><dt>무결성</dt><dd>' + parts.integrity + '</dd><dt>저장 위치</dt><dd>이 기기(해시 전송 대기 ' + pending + '건)</dd></dl><div class="tk-sub">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div></section>';
     return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
       '<div class="tk-dhead"><div class="tk-chips"><span class="tk-tag ' + cls + '">' + stage + '</span><span class="tk-tag off">' + esc(m.solo ? '자체 진행' : m.label) + '</span><span class="tk-tag off">' + esc(STATE[c.state] || c.state) + '</span></div><h2>' + esc(c.title) + '</h2><div class="tk-sub">식별 코드 ' + esc(no) + '</div><div class="cs-actions tk-actions">' + acts + '</div></div>' +
-      '<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', '기록'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="tk-body">' + body + '</div></div><aside class="tk-side">' + side + '</aside></div>';
+      '<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="tk-body">' + body + '</div></div><aside class="tk-side">' + side + '</aside></div>';
   }
 
   async function onClick(name, ev) {

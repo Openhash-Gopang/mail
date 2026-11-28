@@ -113,11 +113,12 @@ window.addEventListener('load', () => {
 <script src="assistant-runtime.js?v=20261101e"></script>
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
-<script src="task-links.js?v=20261129a"></script>
+<script src="task-links.js?v=20261129c"></script>
+<script src="task-events.js?v=20261129c"></script>
 <script src="task-card.js?v=20261129a"></script>
 <script src="mail-campaigns.js?v=20261128a"></script>
-<script src="case-ui.js?v=20261129a"></script>
-<script src="task-home.js?v=20261129b"></script>
+<script src="case-ui.js?v=20261129c"></script>
+<script src="task-home.js?v=20261129c"></script>
 <script src="hub.js?v=20261129a"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
@@ -1243,6 +1244,8 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tk-actions{margin-top:12px}.tk-actions .tk-more{margin-left:auto}
 .tk-detail{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.tk-def{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:9px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.65;color:var(--sub)}.tk-def p{margin:0}.tk-def b{display:inline-block;min-width:44px;color:var(--txt)}
+.tk-ev dl{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 8px;margin:4px 0 0;font-size:13.5px}.tk-ev dt{color:var(--hint)}.tk-ev dd{margin:0;overflow-wrap:anywhere}
 .tk-dtabs{margin:0 0 12px;overflow-x:auto}.tk-dtabs .cs-mode{white-space:nowrap;flex-shrink:0}
 .tk-side{display:flex;flex-direction:column;gap:10px}
 .tk-side .cs-card{margin:0}
@@ -2075,7 +2078,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           </div>
           <div id="mail-attach-list" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
         </div>
-        <div class="field"><label for="mail-task">소속 과제 <span style="color:var(--hint);font-weight:400">(정하지 않으면 기타 — 기록은 이 기기에만 남습니다)</span></label><select id="mail-task"><option value="etc">기타</option></select></div>
+        <div class="field"><label for="mail-task">소속 과제 <span style="color:var(--hint);font-weight:400">(정하지 않으면 기타. 보내면 이 과제에 ‘메일 보내기’ Event를 남깁니다. 기록은 이 기기에만 남습니다)</span></label><select id="mail-task"><option value="etc">기타</option></select></div>
         <div id="mail-compose-err" class="errbox" style="display:none"></div>
         <div id="mail-compose-ok" style="display:none;color:var(--grn);font-size:14px;margin-top:8px"></div>
         <div style="margin-top:10px;display:flex;gap:8px">
@@ -5560,6 +5563,15 @@ function _mailLinkDraft(draftId, subject) {
   if (rec && rec.by === 'inherit' && TaskLinks.taskOf(item) === _mailTaskWant) Object.assign(info, { by: 'inherit', src: rec.src });
   TaskLinks.set(item, _mailTaskWant, info);
 }
+/** 보내기에 성공하면 '메일 보내기' Event 를 소속 과제에 남긴다. '왜'는 계획서의 목적만 옮긴다(지어내지 않는다). */
+function _mailEventSent(data, subject, rc) {
+  if (!window.TaskEvents) return;
+  const id = data && (data.message_id || data.id);
+  const plan = _mailTaskWant.indexOf('guide:') === 0 && window.TaskHomeHost ? TaskHomeHost.plans()[_mailTaskWant.slice(6)] : null;
+  const goal = plan ? (/^\s*(?:[-*]\s*)?목적\s*[:：]\s*(.+)$/m.exec(plan.text || '') || [])[1] : '';
+  const r = TaskEvents.mailSent({ task: _mailTaskWant, item: id ? 'mail:' + id : '', subject, to: rc.to, cc: rc.cc, bcc: rc.bcc, attachments: _mailPendingAttachments.length, who: _senderAddress().indexOf('(') === 0 ? '' : _senderAddress(), why: goal || '' });
+  if (!r.saved) _drToast('메일은 보냈지만 Event를 이 브라우저에 저장하지 못했습니다.');
+}
 function _mailLinkSent(data, subject) {
   if (!window.TaskLinks) return;
   const id = data && (data.message_id || data.id);
@@ -8753,6 +8765,7 @@ async function _mailSend() {
     // 발송에 성공했으면 이어 쓰던 초안은 임시보관함에서 지운다 — 이미
     // 보낸 편지가 "임시보관함"에 남아있으면 혼란스럽다.
     _mailLinkSent(data, subject);
+    try { _mailEventSent(data, subject, rc); } catch (e) { console.warn('Event 기록 실패', e); }
     if (_mailEditingDraftId) {
       if (window.TaskLinks) TaskLinks.remove('sdraft:' + _mailEditingDraftId);
       try { await kmailApi('/kmail/drafts/delete', { method: 'POST', body: { draft_id: _mailEditingDraftId } }); } catch (e) { /* 발송은 이미 성공했으니 삭제 실패는 조용히 무시 */ }

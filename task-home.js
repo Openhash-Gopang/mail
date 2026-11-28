@@ -184,6 +184,7 @@
     var c = L.counts(key), a = [];
     if (c.mail) a.push('메일 ' + c.mail);
     if (c.doc) a.push('서류 ' + c.doc);
+    var ne = eventCount(key); if (ne) a.push('Event ' + ne);
     return a.join(' · ') || '—';
   }
   function needHtml(items) {
@@ -199,10 +200,10 @@
   function listHtml() {
     var today = host().today(), rows = rowsNow(), items = itemsNow(rows), need = items.length ? needHtml(items) : '';
     // 과제가 하나도 없으면 비워 둔다(거르기·표·확인 필요를 그리지 않는다)
-    if (!rows.length) return '<div class="tk-none">진행 중인 과제가 없습니다.</div>' + ETC_CARD;
+    if (!rows.length) return defHtml() + '<div class="tk-none">진행 중인 과제가 없습니다.</div>' + ETC_CARD;
     var base = filterRows(rows, view.role, 'all'), shown = filterRows(rows, view.role, view.stage, view.q);
     var n = function (st) { return filterRows(base, 'all', st).length; };
-    var table = shown.length ? '<div class="tk-table' + (view.select ? ' selecting' : '') + '" role="table"><div class="tk-tr tk-th" role="row">' + (view.select ? '<span></span>' : '') + '<span>과제</span><span>상태</span><span>다음 할 일</span><span>기한</span><span>메일·서류</span></div>' +
+    var table = shown.length ? '<div class="tk-table' + (view.select ? ' selecting' : '') + '" role="table"><div class="tk-tr tk-th" role="row">' + (view.select ? '<span></span>' : '') + '<span>과제</span><span>상태</span><span>다음 할 일</span><span>기한</span><span>메일·서류·Event</span></div>' +
       shown.map(function (r) {
         var d = dday(r.due, today), sub = r.no + ' · ' + ROLE[r.role];
         var cells = '<span class="tk-name"><b>' + esc(r.title) + '</b><small>' + esc(sub) + '</small></span><span>' + tag(r.stage) + (r.stageNote ? '<small>' + esc(r.stageNote) + '</small>' : '') + '</span><span' + (r.need ? ' class="tk-need"' : '') + '>' + esc(r.next || r.need || '—') + '</span><span class="tk-due ' + d.cls + '">' + (r.due ? esc(r.due.slice(5)) + '<small>' + esc(d.text) + '</small>' : '—') + '</span><span class="tk-links">' + esc(linkText(r.key)) + '</span>';
@@ -212,7 +213,7 @@
       }).join('') + '</div>'
       : '<div class="tk-none">' + (view.stage === 'open' && !view.q && view.role === 'all' ? '진행 중인 과제가 없습니다.' : '이 조건에 맞는 과제가 없습니다.') + '</div>';
     var nsel = selectedKeys().length;
-    return need +
+    return defHtml() + need +
       '<section class="tk-sec"><div class="tk-filters"><div role="group" aria-label="상태">' + chips('stage', [['open', '미완료 ' + n('open')]].concat(STAGES.map(function (s) { return [s, s + ' ' + n(s)]; })), view.stage) + '</div>' +
         '<div class="tk-fsel">' + select('role', '역할', [['all', '전체'], ['solo', '자체 진행'], ['provider', '맡은 일'], ['consumer', '맡긴 일']], view.role) +
         '<button type="button" class="tk-chip' + (view.select ? ' on' : '') + '" aria-pressed="' + view.select + '" data-act="select">선택</button></div></div>' +
@@ -223,7 +224,10 @@
   function tabsHtml(list) {
     return '<div class="cs-modes tk-dtabs" role="tablist">' + list.map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === view.tab ? ' on' : '') + '" aria-selected="' + (x[0] === view.tab) + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
-  var DTABS = [['todo', '할 일'], ['log', '기록'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
+  var DTABS = [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
+  function eventsHtml(key, written) { return root.TaskEvents ? root.TaskEvents.listHtml(key, written) : '<div class="tk-source bad">Event를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
+  function eventCount(key) { return root.TaskEvents ? root.TaskEvents.forTask(key).length : 0; }
+  function defHtml() { return root.TaskEvents ? root.TaskEvents.DEF : ''; }
   function cardHtml(key) { return root.TaskCard ? root.TaskCard.html(key) : '<div class="tk-source bad">식별 카드를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
   function typeOf(key) { return root.TaskCard ? root.TaskCard.get(key).type : '일반'; }
   /** 과제에 속한 메일·서류 — 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
@@ -246,9 +250,8 @@
   function detailHtml(p) {
     var r = rowsNow().filter(function (x) { return x.key === 'guide:' + p.id; })[0] || guideRow(p), today = host().today(), body = '';
     if (view.tab === 'log') {
-      var logs = logsOf(p.text);
-      body = '<div class="tk-add"><input id="tk-log" maxlength="300" aria-label="기록 내용" placeholder="예: 보정서 초안을 작성함"><button type="button" class="btn btn-sm btn-primary" data-act="add-log">＋ 오늘 날짜로 기록</button></div>' +
-        (logs.length ? '<ol class="tk-tl">' + logs.map(function (e) { return '<li><time>' + esc(e.date || '날짜 없음') + '</time><div>' + esc(e.text) + '</div></li>'; }).join('') + '</ol>' : '<div class="tk-empty">아직 기록이 없습니다.</div>');
+      body = eventsHtml(r.key, logsOf(p.text)) +
+        '<h4>직접 한 일 적기</h4>' +'<div class="tk-add"><input id="tk-log" maxlength="300" aria-label="기록 내용" placeholder="예: 보정서 초안을 작성함"><button type="button" class="btn btn-sm btn-primary" data-act="add-log">＋ 오늘 날짜로 기록</button></div>';
     } else if (view.tab === 'files') body = filesHtml(r.key);
     else if (view.tab === 'card') body = cardHtml(r.key);
     else if (view.tab === 'plan') body = (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + '<h4>계획서 원문</h4><pre class="tk-plan">' + esc(p.text) + '</pre>';
@@ -260,7 +263,7 @@
     return frame(r, '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
       '<button type="button" class="btn btn-sm btn-primary" data-act="talk">일머리 SP와 이어 하기</button>' + hold,
       '<button type="button" data-act="del">과제 삭제</button>', DTABS, body,
-      dueCard(r, today) + sideCard('과제 정보', '<dl><dt>식별 코드</dt><dd>' + esc(r.no) + '</dd><dt>유형</dt><dd>' + esc(typeOf(r.key)) + '</dd><dt>저장 위치</dt><dd>이 기기(브라우저·PDV)</dd></dl>'));
+      dueCard(r, today) + sideCard('과제(Task) 정보', '<dl><dt>식별 코드</dt><dd>' + esc(r.no) + '</dd><dt>Event</dt><dd>' + eventCount(r.key) + '건</dd><dt>유형</dt><dd>' + esc(typeOf(r.key)) + '</dd><dt>저장 위치</dt><dd>이 기기(브라우저·PDV)</dd></dl>'));
   }
   /** 기본 과제 '기타': 계획서·기한·성패 판정이 없고 지우거나 끝낼 수 없다. */
   function etcHtml() {
@@ -268,7 +271,7 @@
     return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
       '<div class="tk-dhead"><h2>기타</h2><div class="tk-sub">어느 과제인지 정하지 않은 메일·서류가 속하는 기본 과제입니다. 지우거나 끝낼 수 없습니다.</div>' +
       '<div class="tk-btns tk-actions"><button type="button" class="btn btn-sm btn-primary" data-act="etc-mail">메일 탭에서 보기</button><button type="button" class="btn btn-sm btn-outline" data-act="etc-docs">서류 탭에서 보기</button></div></div>' +
-      '<div class="tk-body"><h4>기타로 지정했거나 옮긴 자료</h4>' + (list.length ? '<ul class="tk-files">' + list.map(function (x) {
+      '<div class="tk-body"><h4>Event</h4>' + eventsHtml('etc', []) + '<h4>기타로 지정했거나 옮긴 자료</h4>' + (list.length ? '<ul class="tk-files">' + list.map(function (x) {
         var isDoc = x.item.indexOf('doc:') === 0;
         return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('mail:') === 0 ? '메일' : '임시 메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button>' + (root.Hub ? root.Hub.linkButton(x.item, x.kind, x.label, x.box) : '') + '</li>';
       }).join('') + '</ul>' : '<div class="tk-empty">따로 옮긴 자료가 없습니다.</div>') +
@@ -386,7 +389,7 @@
 
   if (root.setTimeout && root.document) root.setTimeout(hist, 0);
 
-  var api = { render: render, refresh: refresh, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, onFileAct: onFileAct,
+  var api = { render: render, refresh: refresh, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, eventsHtml: eventsHtml, onFileAct: onFileAct,
     _pure: { taskNo: taskNo, todosOf: todosOf, logsOf: logsOf, addLog: addLog, toggleTodo: toggleTodo, buildRows: buildRows, todayItems: todayItems, filterRows: filterRows, setStatus: setStatus, dday: dday },
     _reset: function () { view = freshView(); cases = []; findings = []; bound = false; histOn = null; } };
   root.TaskHome = api;
