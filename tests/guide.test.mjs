@@ -280,16 +280,14 @@ test('정보 공개 청구: 예시 줄(정부 AI 오른쪽) 버튼 → 입력창
 test('상단 바 "나만의 AI 비서, 나비": 글자 간격, 클릭하면 소개 페이지가 상단 바 밑으로 미끄러져 내려온다(▼ 표시)', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.match(h, /\.topbar-page\{letter-spacing:\.06em/);
-  assert.ok(h.includes('id="topbar-page" role="button"') && h.includes('class="tp-chev"') && h.includes("onclick=\"_panelToggle('intro')\""));
-  assert.ok(h.includes('id="tab-intro" class="tab-panel"') && h.includes('onclick="_introClose()"') && h.includes('id="intro-tab-manual"') && h.includes('id="intro-tab-intro"'), '소개는 본문 페이지이고 위쪽에 두 탭과 닫기 단추가 있다');
-  assert.ok(h.includes("intro: 'navi-intro.html") && !/\}\.topbar-page\{font-weight:500\}/.test(h));
-  const i = readFileSync(new URL('../navi-intro.html', import.meta.url), 'utf8');
-  assert.ok(i.includes('나만의 AI 비서') && !i.includes('K-Mail') && !i.includes('<header') && !i.includes('<nav'));
+  assert.ok(h.includes('id="topbar-page" role="button"') && h.includes('class="tp-chev"') && h.includes("onclick=\"_panelToggle('manual')\""));
+  assert.ok(h.includes('id="tab-intro" class="tab-panel"') && h.includes('onclick="_introClose()"') && h.includes('id="intro-tab-manual"') && !h.includes('id="intro-tab-intro"') && h.includes('id="intro-tab-core"'), '소개는 본문 페이지이고 위쪽에 개요·핵심 사상 탭과 닫기 단추가 있다');
+  assert.ok(!h.includes("intro: 'navi-intro.html") && !/\}\.topbar-page\{font-weight:500\}/.test(h));
 });
 
 test('좌측 상단 나비웹(글자) ▾: 누르면 사용 설명서가 상단 바 밑으로 슬라이드(▼ 표시), 설명서는 embed 모드로 심플하게', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.ok(h.includes('id="logo-help"') && h.includes("onclick=\"_panelToggle('manual'); return false;\"") && h.includes("manual: 'whitepaper.html?embed=mail'"));
+  assert.ok(h.includes('id="logo-help"') && h.includes("onclick=\"_panelToggle('manual'); return false;\"") && h.includes("manual: 'whitepaper.html?embed=mail"));
   assert.match(h, /function _panelToggle\(/);
   const m = readFileSync(new URL('../manual.html', import.meta.url), 'utf8');
   assert.match(m, /body\.embed \.topnav,body\.embed \.hero/);
@@ -300,7 +298,7 @@ test('Whitepaper: 왼쪽 메뉴 하단 항목 + 탭 iframe, 설명서 1장은 �
   assert.ok(h.includes('id="tab-btn-whitepaper"') && h.includes("_switchTab('whitepaper')") && h.includes('id="whitepaper-frame"'));
   assert.ok(h.includes("navi: 'manual.html?embed=mail'") && h.includes("'navi-open-whitepaper'") && h.includes("'navi-open-manual'"));
   const w = readFileSync(new URL('../whitepaper.html', import.meta.url), 'utf8');
-  assert.ok(w.includes('Whitepaper') && w.includes('<b>수많은 나비가 모이는 메신저</b>') && w.includes('내 정보는 어디에 저장되나요?'));
+  assert.ok(w.includes('<h2>개요 ') && w.includes('<b>수많은 나비가 모이는 메신저</b>') && w.includes('내 정보는 어디에 저장되나요?'));
   const m = readFileSync(new URL('../manual.html', import.meta.url), 'utf8');
   assert.ok(m.includes('navi-open-whitepaper') && !m.includes('<h3>내 정보는 어디에 저장되나요?</h3>'));
 });
@@ -534,6 +532,8 @@ test('나비웹 안내 페이지는 나비웹 소개(navi-intro.html)로 합쳐�
   const d = fs.readFileSync('desktop.html', 'utf8');
   assert.ok(!d.includes('xk-tab-wp') && !d.includes('xk-tab-gd'));
   assert.ok(d.includes('id="intro-tab-wp"') && d.includes("wp: 'manual.html?embed=mail'"));
-  const n = fs.readFileSync('navi-intro.html', 'utf8');
-  for (const k of ['두 단계로 만나 보세요', '나비웹이 지키는 원칙', '자주 묻는 질문', '기준일']) assert.ok(n.includes(k), k);
+  const n = fs.readFileSync('whitepaper.html', 'utf8');
+  for (const k of ['두 단계로 만나 보세요', '나비웹이 지키는 원칙', '자주 묻는 질문', '아직 모두 구현된 것은 아닙니다']) assert.ok(n.includes(k), k);
+  assert.ok(!n.includes('쌓아 두지 않습니다') && !n.includes('원격 브라우저'), '구현 현황과 어긋나는 문장은 싣지 않는다');
+  assert.ok(fs.readFileSync('navi-intro.html', 'utf8').includes('url=whitepaper.html'));
 });
