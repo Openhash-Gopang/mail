@@ -114,10 +114,9 @@ window.addEventListener('load', () => {
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
 <script src="task-links.js?v=20261129a"></script>
-<script src="task-card.js?v=20261129a"></script>
 <script src="mail-campaigns.js?v=20261128a"></script>
-<script src="case-ui.js?v=20261129a"></script>
-<script src="task-home.js?v=20261129b"></script>
+<script src="case-ui.js?v=20261128a"></script>
+<script src="task-home.js?v=20261129a"></script>
 <script src="hub.js?v=20261129a"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
@@ -1215,9 +1214,6 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .tk-sel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
 .tk-sel select{border:1px solid var(--bdr);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;background:var(--sur);color:var(--txt);max-width:200px}
-.tk-card-edit .tk-files{margin:12px 0}.tk-card-edit .tk-fname{flex:1;min-width:0;overflow-wrap:anywhere}.tk-card-edit .tk-fname small{display:block;font-size:12.5px;color:var(--hint)}.tk-card-edit .tk-fname small.tk-cardwarn{color:#9a5b00}
-.tk-cardadd{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.tk-cardadd input,.tk-cardadd select{border:1px solid var(--bdr);border-radius:var(--r);padding:8px 10px;font:inherit;font-size:14px;background:var(--sur);color:var(--txt)}.tk-cardadd input{flex:1;min-width:180px}
-.tk-cardmsg{min-height:1.4em;font-size:13px;color:#b3261e;margin-bottom:6px}
 .tk-bulk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13.5px}
 .tk-table,.hub-table{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r)}
 .tk-tr{display:grid;grid-template-columns:minmax(0,2.3fr) .8fr minmax(0,2fr) .8fr 1.1fr;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:11px 14px;font:inherit;font-size:13.5px;color:var(--txt);cursor:pointer}
@@ -1243,7 +1239,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tk-actions{margin-top:12px}.tk-actions .tk-more{margin-left:auto}
 .tk-detail{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
-.tk-dtabs{margin:0 0 12px;overflow-x:auto}.tk-dtabs .cs-mode{white-space:nowrap;flex-shrink:0}
+.tk-dtabs{margin:0 0 12px;overflow-x:auto}
 .tk-side{display:flex;flex-direction:column;gap:10px}
 .tk-side .cs-card{margin:0}
 .tk-card2{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;font-size:13.5px;line-height:1.6}
@@ -1774,7 +1770,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 </style>
 <header class="topbar">
   <a class="logo logo-help" id="logo-help" href="manual.html" role="button" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나비와 나비웹 백서" onclick="_panelToggle('manual'); return false;"><span class="logo-txt">Navi Web</span><svg class="tp-chev" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
-  <div class="topbar-page can-intro" id="topbar-page" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나만의 AI 비서 소개" onclick="_panelToggle('intro')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();_panelToggle('intro');}"><span class="tp-txt">나만의 AI 비서, <b>나비</b></span><svg class="tp-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
+  <div class="topbar-page can-intro" id="topbar-page" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나만의 AI 비서 소개" onclick="_panelToggle('manual')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();_panelToggle('manual');}"><span class="tp-txt">나만의 AI 비서, <b>나비</b></span><svg class="tp-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
   <!-- 상단 제목 막대는 쓰지 않는다(2026-11-07). 로고·소개·언어·사용자·도우미 상태는 왼쪽 메뉴 아래로 옮겼다. -->
 </header>
 
@@ -2610,7 +2606,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <div id="expert100k-doc" role="tabpanel" aria-live="polite"></div>
   </div>
   <div id="tab-learn" class="tab-panel"><div id="learn-root"></div></div> <div id="tab-bank" class="tab-panel"><div id="bank-root"></div></div> <div id="tab-stock" class="tab-panel"><div id="stock-root"></div></div> <div id="tab-insure" class="tab-panel"><div id="insure-root"></div></div> <div id="tab-emg" class="tab-panel"><div id="emg-root"></div></div> <div id="tab-pol" class="tab-panel"><div id="pol-root"></div></div> <div id="tab-med" class="tab-panel"><div id="med-root"></div></div> <div id="tab-tax" class="tab-panel"><div id="tx-root-host"></div></div> <div id="tab-mkt" class="tab-panel"><div id="mk-root-host"></div></div> <div id="tab-trf" class="tab-panel"><div id="tf-root-host"></div></div> <div id="tab-lgs" class="tab-panel"><div id="lg-root-host"></div></div> <div id="tab-pub" class="tab-panel"><div id="pub-root-host"></div></div> <div id="tab-dem" class="tab-panel"><div id="dem-root-host"></div></div> <div id="tab-sch" class="tab-panel"><div id="sch-root-host"></div></div> <div id="tab-biz" class="tab-panel"><div id="biz-root-host"></div></div> <div id="tab-plan" class="tab-panel"><div id="plan-root-host"></div></div> <div id="tab-wch" class="tab-panel"><div id="wch-root-host"></div></div> <div id="tab-job" class="tab-panel"><div id="job-root-host"></div></div> <div id="tab-jit" class="tab-panel"><div id="jit-root-host"></div></div> <div id="tab-cty" class="tab-panel"><div id="cty-root-host"></div></div> <div id="tab-mtg" class="tab-panel"><div id="mtg-root-host"></div></div> <div id="tab-infra" class="tab-panel"><div id="infra-root"></div></div> <div id="tab-pricing" class="tab-panel"><iframe id="pricing-frame" title="나비웹 요금제"></iframe></div>
-  <div id="tab-intro" class="tab-panel"><div class="intro-bar"><div class="wp-tabs intro-tabs" role="tablist" aria-label="소개"><button type="button" role="tab" class="wp-tab active" id="intro-tab-manual" aria-selected="true" onclick="_panelOpen('manual')">나비와 나비웹 백서</button><button type="button" role="tab" class="wp-tab" id="intro-tab-core" aria-selected="false" onclick="_panelOpen('core')">나비웹의 핵심</button><button type="button" role="tab" class="wp-tab" id="intro-tab-intro" aria-selected="false" onclick="_panelOpen('intro')">나만의 AI 비서, 나비</button><button type="button" role="tab" class="wp-tab" id="intro-tab-wp" aria-selected="false" onclick="_panelOpen('wp')">Whitepaper</button></div><button type="button" class="intro-close" id="intro-close" onclick="_introClose()" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>닫기</span></button></div><iframe id="intro-frame" title="나비와 나비웹 백서"></iframe></div>
+  <div id="tab-intro" class="tab-panel"><div class="intro-bar"><div class="wp-tabs intro-tabs" role="tablist" aria-label="소개"><button type="button" role="tab" class="wp-tab active" id="intro-tab-manual" aria-selected="true" onclick="_panelOpen('manual')">개요</button><button type="button" role="tab" class="wp-tab" id="intro-tab-core" aria-selected="false" onclick="_panelOpen('core')">핵심 사상</button><button type="button" role="tab" class="wp-tab" id="intro-tab-wp" aria-selected="false" onclick="_panelOpen('wp')">Whitepaper</button><button type="button" role="tab" class="wp-tab" id="intro-tab-llm" aria-selected="false" onclick="_panelOpen('llm')">공용 LLM</button></div><button type="button" class="intro-close" id="intro-close" onclick="_introClose()" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>닫기</span></button></div><iframe id="intro-frame" title="나비와 나비웹 백서"></iframe></div>
   <div id="tab-youtube" class="tab-panel">
     <section class="yt-sec" aria-labelledby="yt-intro-h">
       <div class="yt-head"><h2 id="yt-intro-h">안내 영상</h2><a class="yt-all" href="https://www.youtube.com/playlist?list=PLExMxaYxMDPE" target="_blank" rel="noopener">YouTube에서 전체 보기</a></div>
@@ -5183,11 +5179,11 @@ async function _guidePdvPush() {
     for (const id of Object.keys(_guide.plans)) {
       const p = _guide.plans[id]; if (!p || !p.text) continue;
       const sg = _gpSigOf(p); if (_gp.sig[id] === sg) continue;
-      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: p.title || _guideTitleOf(p.text), body: p.text, subject: String(p.updated || Date.now()), site: '', ...(p.card ? { text: JSON.stringify(p.card) } : {}) } }, 10000);
+      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: p.title || _guideTitleOf(p.text), body: p.text, subject: String(p.updated || Date.now()), site: '' } }, 10000);
       _gp.sig[id] = sg;
     }
     for (const id of Object.keys(_gp.sig)) if (!_guide.plans[id]) {   // 지운 과제 → 묘비
-      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: '(삭제됨)', body: '', text: '', subject: String(Date.now()), site: 'deleted' } }, 10000);
+      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: '(삭제됨)', body: '', subject: String(Date.now()), site: 'deleted' } }, 10000);
       delete _gp.sig[id];
     }
   } catch (e) { /* 다음 저장·동기화 때 다시 시도한다. 본문은 이 브라우저에 이미 있다 */ }
@@ -5217,8 +5213,7 @@ async function _guidePdvSync(force) {
       }
       if (loc && loc.text && (loc.updated || 0) >= ru) { if ((loc.updated || 0) === ru) _gp.sig[id] = _gpSigOf(loc); else delete _gp.sig[id]; continue; }
       const g = await _drCall('get', { id: it.id }, 10000), t = g.item && g.item.body; if (!t) continue;
-      const card = g.item.text && window.TaskCard ? TaskCard.clean(g.item.text) : loc && loc.card;   // PDV 에 카드가 없으면(카드를 모르는 옛 화면이 보관) 이 브라우저의 카드를 지킨다
-      _guide.plans[id] = { id, title: g.item.title || _guideTitleOf(t), text: t, updated: ru, ...(card ? { card } : {}) };
+      _guide.plans[id] = { id, title: g.item.title || _guideTitleOf(t), text: t, updated: ru };
       _gp.sig[id] = _gpSigOf(_guide.plans[id]); changed = true;
     }
     Object.keys(_guide.plans).forEach(id => { if (!remote[id]) delete _gp.sig[id]; });   // PDV 에 없으면(처음이거나 PDV 를 비웠다) 올린다
@@ -5459,7 +5454,6 @@ window.TaskHomeHost = {
   save: (id, text) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return; p.text = text; p.title = _guideTitleOf(text); p.updated = Date.now(); _guideStore(); _guideNotifyCheck(); },
   remove: (id) => { _guideLoad(); delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; _guideStore(); _guideNotifyCheck(); },
   openGuide: (id) => _guideOpen(id),
-  saveCard: (id, card) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return false; p.card = card; p.updated = Date.now(); _guideStore(); try { return !!(JSON.parse(localStorage.getItem(_GUIDE_KEY)).plans[id] || {}).card; } catch (e) { return false; } },
   confirm: (msg) => (window.mpConfirm || confirm)(msg),
   notify: (msg) => _drToast(msg),
   badge: (n) => document.querySelectorAll('.unread-badge[data-for="guide"]').forEach(el => { el.textContent = n > 99 ? '99+' : String(n); el.hidden = !n; if (n) el.setAttribute('aria-label', '확인이 필요한 일 ' + n + '건'); else el.removeAttribute('aria-label'); }),
@@ -9446,12 +9440,12 @@ function _cmpSyncModeUi() {
 }
 // 상단 바 가운데에 지금 페이지를 보여 준다. 작성 화면(홈)은 모드별 이름, 그 밖의 화면은 왼쪽 메뉴에서 켜진 항목의 이름(하위 메뉴면 "메일 · 받은메일함"처럼 묶음 이름과 함께).
 // ── '나만의 AI 비서, 나비' 문구 → 소개 페이지가 상단 바 밑으로 미끄러져 내려온다(2026-11-03) ──
-const _PANEL_URL = { core: 'navi-core.html?v=20261128c', intro: 'navi-intro.html?v=20261127a', manual: 'whitepaper.html?embed=mail', wp: 'manual.html?embed=mail' };
+const _PANEL_URL = { core: 'navi-core.html?v=20261129b', manual: 'whitepaper.html?embed=mail&v=20261129b', wp: 'manual.html?embed=mail', llm: 'navi-llm.html?v=20261129a' };
 let _panelKind = '';
 function _introIsOpen() { const p = document.getElementById('tab-intro'); return !!(p && p.classList.contains('active')); }
 function _panelSync() {
   const t = document.getElementById('topbar-page'), l = document.getElementById('logo-help'), o = _introIsOpen();
-  if (t) t.setAttribute('aria-expanded', o && _panelKind === 'intro' ? 'true' : 'false');
+  if (t) t.setAttribute('aria-expanded', o && _panelKind === 'manual' ? 'true' : 'false');
   if (l) l.setAttribute('aria-expanded', o && _panelKind === 'manual' ? 'true' : 'false');
   const si = document.getElementById('side-intro'); if (si) si.setAttribute('aria-expanded', o && _panelKind === 'manual' ? 'true' : 'false');
 }
@@ -9502,7 +9496,7 @@ let _introPrev = null;   // 소개를 열기 전에 보던 화면(패널 id, 왼
 function _panelOpen(kind) {
   const p = document.getElementById('tab-intro'), f = document.getElementById('intro-frame');
   if (!p || !_PANEL_URL[kind]) return;
-   const title = kind === 'core' ? '나비웹의 핵심 — PDV와 OpenHash' : kind === 'manual' ? '나비와 나비웹 백서' : kind === 'wp' ? 'Whitepaper — 나비웹 사용 설명서' : '나만의 AI 비서 소개';
+   const title = kind === 'core' ? '핵심 사상 — PDV와 OpenHash' : kind === 'manual' ? '개요' : kind === 'wp' ? 'Whitepaper — 나비웹 사용 설명서' : kind === 'llm' ? '공용 LLM — 공동 AI 클라우드 구상' : '소개';
   if (!_introIsOpen()) {
     const on = document.querySelector('.tab-panel.active');
     _introPrev = { panel: on ? on.id : 'tab-compose', nav: [].map.call(document.querySelectorAll('.side-nav .nav-btn.active'), el => el.id).filter(Boolean) };
@@ -9514,10 +9508,10 @@ function _panelOpen(kind) {
   _panelKind = kind;
   if (f && f.getAttribute('data-kind') !== kind) { f.setAttribute('data-kind', kind); f.style.height = ''; f.setAttribute('src', _PANEL_URL[kind]); }   // 문서가 높이를 알려 주는 탭(Whitepaper)의 높이는 다른 탭으로 가면 되돌린다
   if (f) f.title = title;
-  ['manual', 'core', 'intro', 'wp'].forEach(k => { const b = document.getElementById('intro-tab-' + k); if (b) { b.classList.toggle('active', k === kind); b.setAttribute('aria-selected', k === kind ? 'true' : 'false'); } });
+  ['manual', 'core', 'wp', 'llm'].forEach(k => { const b = document.getElementById('intro-tab-' + k); if (b) { b.classList.toggle('active', k === kind); b.setAttribute('aria-selected', k === kind ? 'true' : 'false'); } });
   window.scrollTo(0, 0); _panelSync();
 }
-window.addEventListener('message', e => { if (!e.data || e.origin !== location.origin) return; if (e.data.type === 'navi-open-whitepaper') { _panelOpen('manual'); } else if (e.data.type === 'navi-open-manual') { _panelOpen('wp'); } });
+window.addEventListener('message', e => { if (!e.data || e.origin !== location.origin) return; if (e.data.type === 'navi-open-whitepaper') { _panelOpen('manual'); } else if (e.data.type === 'navi-open-manual') { _panelOpen('wp'); } else if (e.data.type === 'navi-open-core') { _panelOpen('core'); } });
 const _WP_URL = { navi: 'manual.html?embed=mail', openhash: 'openhash.html?embed=mail' };
 // 위쪽 탭(Whitepaper·XO+/History)과 XO+ 문서의 스크롤 위치는 새로고침해도 이어서 본다 — sessionStorage(이 탭에서만, 쓸 수 없으면 건너뜀)
 function _subGet(k) { try { return sessionStorage.getItem('kmail_sub_' + k) || ''; } catch (e) { return ''; } }
