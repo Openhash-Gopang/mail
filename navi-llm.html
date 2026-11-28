@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공용 LLM — 100만 명이 함께 만드는 AI 클라우드 (구상)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Material Design: 표면(surface) 카드 · 그림자(elevation) · 8px 간격 */
+:root{--bg:#fff;--txt:#14213D;--sub:#4B5675;--hint:#68738F;--bd:#E3E7F2;--card:#F5F7FC;--pri:#2F6FCB;--pri-bg:#E3ECF9;--warn:#8A5300;--warn-bg:#FFF3D6;--e1:0 1px 2px rgba(20,33,61,.12),0 1px 3px 1px rgba(20,33,61,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0F172A;--txt:#EEF1FA;--sub:#C3CAE0;--hint:#9AA4C4;--bd:#2B3555;--card:#18223D;--pri:#5FD0B2;--pri-bg:#12332C;--warn:#FFD58A;--warn-bg:#3A2E12;--e1:0 1px 3px rgba(0,0,0,.5)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',-apple-system,'Noto Sans KR',sans-serif;background:var(--bg);color:var(--txt);line-height:1.75;font-size:16px;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:32px 24px 48px}
+h1{font-size:26px;line-height:1.45;font-weight:800}
+.lead{margin-top:8px;color:var(--sub);font-size:17px}
+.banner{margin-top:16px;padding:16px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:15px;box-shadow:var(--e1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.stat{background:var(--card);border-radius:12px;box-shadow:var(--e1);padding:16px}
+.stat small{display:block;color:var(--hint);font-size:13px;font-weight:700}
+.stat b{display:block;font-size:26px;line-height:1.5;color:var(--pri)}
+.stat span{font-size:14px;color:var(--sub)}
+section{margin-top:40px}
+h2{font-size:20px;font-weight:800;margin-bottom:12px}
+p,li{color:var(--sub)}p+p{margin-top:8px}
+ul,ol{padding-left:22px}li{margin:4px 0}
+b{color:var(--txt)}
+.tbl{overflow-x:auto;border-radius:12px;box-shadow:var(--e1);margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--bd);color:var(--sub)}
+thead th{background:var(--card);color:var(--txt);border-top:0}
+tbody th{color:var(--txt);font-weight:600}
+tr.on th,tr.on td{background:var(--pri-bg);color:var(--txt);font-weight:700}
+.n{text-align:right;white-space:nowrap}
+.note{font-size:14px;color:var(--hint)}
+a{color:var(--pri)}
+.src{font-size:14px;overflow-wrap:anywhere}
+@media (max-width:700px){.wrap{padding:24px 16px 40px}h1{font-size:22px}.stats{grid-template-columns:1fr}table{font-size:14px}th,td{padding:10px}.n{white-space:normal}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>공용 LLM: 100만 명이 함께 만드는 AI 클라우드</h1>
+  <p class="lead">100만 명이 출자하고, 출자자가 선출한 이사진이 투명하게 운영하는 구상입니다. <b>GPU·저장장치·LLM(Gemma 4 31B)은 함께 쓰고, 각자의 데이터 공간만 사적(private)</b>으로 둡니다.</p>
+  <div class="banner" role="note"><b style="color:inherit">구상 단계의 추정입니다.</b> 서비스를 제공 중이거나 출자자를 모집하는 안내가 아닙니다. 견적이 아닌 설계 초안이며, 특히 GPU 처리량은 실측이 필요합니다. 기준일: 2026년 11월 29일.</div>
+
+  <div class="stats">
+    <div class="stat"><small>초기 구축비 (기본안)</small><b>약 540억 원</b><span>B200 GPU 368장</span></div>
+    <div class="stat"><small>1인당 초기 출자</small><b>약 5만 4천 원</b><span>100만 명 기준</span></div>
+    <div class="stat"><small>1인당 월 부담</small><b>약 1,900원</b><span>운영 1,000원 + 장비 교체 적립 900원</span></div>
+  </div>
+
+  <section>
+    <h2>1. 수요 가정</h2>
+    <p>하루 평균 이용 1시간, 중간 업무 강도를 아래처럼 정했습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>가정</th></tr></thead>
+      <tbody>
+        <tr><th>1인당 하루(1시간)</th><td>요청 20회, 회당 입력 4천 / 출력 600토큰</td></tr>
+        <tr><th>최대 부하</th><td>평균의 3배</td></tr>
+        <tr><th>최대 시간대 이용자</th><td>약 12만 5천 명</td></tr>
+        <tr><th>동시에 답변을 생성하는 요청</th><td>약 1만 4천 건 (답변당 20초)</td></tr>
+        <tr><th>최대 처리량</th><td>초당 입력 278만, 출력 42만 토큰</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>2. GPU 규모</h2>
+    <p>NVIDIA B200 8장짜리 서버를 기준으로 했습니다. Gemma 4 31B를 H100 1장에서 돌린 자료에는 동시 32건일 때 초당 1,042토큰이라는 실측치가 있습니다. <b>B200의 같은 모델 실측치는 찾지 못해</b>, 아래 처리량은 8비트 구동을 전제로 한 가정입니다. 목표 가동률은 70%, 예비 장비는 10%입니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>시나리오</th><th>GPU 1장의 초당 출력 / 입력 (각각 전담할 때)</th><th class="n">GPU 수</th></tr></thead>
+      <tbody>
+        <tr><th>낙관</th><td>5,000 / 60,000</td><td class="n">208장 (26대)</td></tr>
+        <tr class="on"><th>기본</th><td>3,000 / 30,000</td><td class="n">368장 (46대)</td></tr>
+        <tr><th>보수</th><td>1,500 / 15,000</td><td class="n">728장 (91대)</td></tr>
+      </tbody>
+    </table></div>
+    <p>100만 명인데 GPU가 수백 장이면 되는 것은 동시에 답변을 생성하는 요청이 적고, 여러 요청을 묶어 처리하기 때문입니다. 다만 대화 중간값을 담는 GPU 메모리(KV 캐시)는 기본안에서도 빠듯합니다. 낙관안은 이를 압축하지 않으면 성립하기 어렵습니다.</p>
+  </section>
+
+  <section>
+    <h2>3. 초기 구축비 (기본안)</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th class="n">금액</th></tr></thead>
+      <tbody>
+        <tr><th>GPU 서버 46대 (대당 50만 달러)</th><td class="n">309억 원</td></tr>
+        <tr><th>네트워크·부하분산 (서버값의 15%)</th><td class="n">46억 원</td></tr>
+        <tr><th>저장장치: 1인당 5GB, 총 5PB (복제·백업 포함)</th><td class="n">27억 원</td></tr>
+        <tr><th>데이터센터 입주 초기 공사</th><td class="n">20억 원</td></tr>
+        <tr><th>소프트웨어·보안 개발, 외부 감사</th><td class="n">67억 원</td></tr>
+        <tr><th>예비비 15%</th><td class="n">70억 원</td></tr>
+        <tr class="on"><th>합계 (반올림)</th><td class="n">약 540억 원</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>서버 가격:</b> 8장짜리 B200 서버는 40만~50만 달러라는 자료가 있고, 2026년 11월 12일 최저 등록가는 447,238달러였습니다. 예비 부품 등을 고려해 50만 달러를 적용했습니다.</li>
+      <li><b>가정값:</b> 서버 가격 외의 항목은 모두 가정입니다.</li>
+      <li><b>환율·세금:</b> 1달러 = 1,344원, 부가세·관세 제외.</li>
+      <li><b>시설:</b> 데이터센터를 새로 짓지 않고 빌립니다. 전력은 약 0.9MW가 필요합니다(B200 서버 한 대가 약 14.3kW).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. 연간 운영비 (기본안, 모두 가정)</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th class="n">연간</th></tr></thead>
+      <tbody>
+        <tr><th>인건비 (40명 × 1.2억 원)</th><td class="n">48억 원</td></tr>
+        <tr><th>입주 공간료 (900kW, kW당 월 25만 원)</th><td class="n">27억 원</td></tr>
+        <tr><th>유지보수 (장비값의 약 5%)</th><td class="n">19억 원</td></tr>
+        <tr><th>전기료 (평균 532kW, 냉각 계수 1.35, kWh당 180원)</th><td class="n">11억 원</td></tr>
+        <tr><th>감사·법무·보험·선거 등</th><td class="n">10억 원</td></tr>
+        <tr><th>통신비</th><td class="n">5억 원</td></tr>
+        <tr class="on"><th>운영비 합계</th><td class="n">120억 원</td></tr>
+        <tr><th>장비 교체 적립 (4년 주기, 별도)</th><td class="n">110억 원</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>5. 시나리오별 1인당 부담액</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>시나리오</th><th class="n">총 구축비</th><th class="n">1인당 초기 출자</th><th class="n">1인당 월 부담</th></tr></thead>
+      <tbody>
+        <tr><th>낙관</th><td class="n">332억 원</td><td class="n">약 3.3만 원</td><td class="n">약 1,200원</td></tr>
+        <tr class="on"><th>기본</th><td class="n">540억 원</td><td class="n">약 5.4만 원</td><td class="n">약 1,900원</td></tr>
+        <tr><th>보수</th><td class="n">1,041억 원</td><td class="n">약 10.4만 원</td><td class="n">약 3,400원</td></tr>
+      </tbody>
+    </table></div>
+    <p>보수안은 처리량을 낮추고 저장공간(1인당 10GB), 개발비, 운영비를 높여 잡았습니다. 설계상 모금 목표는 <b>1인당 10만 원(총 1,000억 원)</b>으로 두고, 실측 후 남는 돈은 돌려주거나 적립하는 방식을 권장안으로 합니다. 보수안(1,041억 원)에는 조금 못 미칩니다. 출자자가 100만 명보다 적으면 고정비 때문에 1인당 부담이 늘어납니다.</p>
+  </section>
+
+  <section>
+    <h2>6. 다른 방식과 비교</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>방식</th><th class="n">1인당 월 비용</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr class="on"><th>공용 클라우드 (기본안)</th><td class="n">약 1,900원 + 초기 출자</td><td>데이터 통제권과 공동 소유</td></tr>
+        <tr><th>개인 자가 서버 (중고 RTX 3090, 24시간)</th><td class="n">약 10만~15만 원</td><td>3년 사용 가정, 장비값 포함. 장비를 혼자 씁니다</td></tr>
+        <tr><th>외부 API (같은 사용량)</th><td class="n">약 450~650원</td><td>캐시 할인 전. 입력이 API 업체 서버에서 처리됩니다</td></tr>
+      </tbody>
+    </table></div>
+    <p>공용 클라우드는 개인 자가 서버보다 훨씬 싸지만 <b>외부 API보다는 비쌉니다.</b> 장점은 최저가가 아니라 <b>데이터 통제권과 공동 소유</b>입니다.</p>
+  </section>
+
+  <section>
+    <h2>7. 비공개를 지키는 조건</h2>
+    <p>투명한 이사회 운영은 중요하지만, 그것만으로 <b>관리자나 해커가 데이터를 볼 수 없게 되지는 않습니다.</b> 공유 GPU에는 처리 중인 데이터가 함께 올라가므로 아래 장치가 필요합니다.</p>
+    <ol>
+      <li><b>기밀 컴퓨팅:</b> CPU와 GPU를 모두 격리하고, 실행 중인 코드가 공개된 버전과 같은지 이용자 앱이 원격으로 검증합니다. 성능 저하는 실측해야 합니다.</li>
+      <li><b>개인별 암호화 키:</b> 저장 데이터는 본인 키로 암호화합니다. 운영자만으로는 복구할 수 없게 하면, 키를 잃었을 때의 복구 방법을 따로 설계해야 합니다.</li>
+      <li><b>대화 기록 차단:</b> 서버 로그·오류 보고·백업에 질문과 답변이 평문으로 남지 않게 합니다.</li>
+      <li><b>캐시 격리:</b> 앞부분이 같은 입력의 캐시(prefix cache)는 이용자끼리 공유하지 않습니다. 응답 시간 차이로 남의 입력을 추측할 수 있습니다.</li>
+      <li><b>외부 검증:</b> 소스 코드를 공개하고, 독립 감사와 침투 테스트를 정기적으로 받습니다.</li>
+    </ol>
+    <p>암호화해도 모델이 처리하는 순간에는 격리 구역 안에서 평문이 됩니다. 따라서 목표는 “누출 가능성 0”이 아니라 <b>운영자도 접근하기 어렵고 검증할 수 있는 구조</b>입니다. 수사기관의 법적 요청에 대한 처리 원칙도 미리 공개해야 합니다.</p>
+  </section>
+
+  <section>
+    <h2>8. 추진 순서</h2>
+    <ol>
+      <li><b>법률 검토:</b> 100만 명에게서 돈을 모으기 전에 조직 형태(협동조합 등), 자본시장법상 증권 해당 여부, 개인정보보호법을 확인해야 합니다. 이 추정에서는 조사하지 않았습니다.</li>
+      <li><b>소규모 실측:</b> 서버 1대를 빌려 가짜 데이터로 동시 접속, 기밀 모드의 성능, 메모리 사용량을 잽니다.</li>
+      <li><b>단계 확대:</b> 1천 명, 1만 명, 10만 명 순으로 늘리며 장비를 나눠 삽니다. 한 번에 사는 위험이 줄고 실제 사용량에 맞출 수 있습니다.</li>
+      <li><b>재해 대비:</b> 이 예산에는 제2 데이터센터의 GPU가 없어, 센터 전체가 멈추면 서비스도 중단됩니다. 24시간 가용성이 꼭 필요하면 이원화 비용을 따로 잡아야 합니다.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>참고 자료</h2>
+    <ul class="src">
+      <li><a href="https://github.com/serbulent-av/agentic-coding/blob/main/benchmarks/local-llm-coding-benchmark.md" target="_blank" rel="noopener">H100의 Gemma 4 31B 처리량</a></li>
+      <li><a href="https://www.mercatus-ai.com/blog/b200-server-price" target="_blank" rel="noopener">B200 8장 서버 가격대</a></li>
+      <li><a href="https://tech-insider.org/nvidia-blackwell-gpu-pricing/" target="_blank" rel="noopener">2026년 11월 12일 B200 서버 최저 등록가</a></li>
+      <li><a href="https://haink.org/knowledge/technology/ai-infrastructure-cost-guide" target="_blank" rel="noopener">B200 서버 소비 전력</a></li>
+      <li><a href="https://www.job-post.co.kr/news/articleView.html?idxno=241057" target="_blank" rel="noopener">2026년 11월 26일 원·달러 환율</a></li>
+      <li><a href="https://computeprices.com/models/gemma-4-31b-it" target="_blank" rel="noopener">API 요금 (DeepInfra 등)</a></li>
+      <li><a href="https://models.litellm.ai/models/gemma-4-31b" target="_blank" rel="noopener">API 요금 (Amazon Bedrock 등)</a></li>
+    </ul>
+    <p class="note">자가 서버 비용은 중고 부품 가격과 전기료 가정에 따른 추정이며, 국내 중고 GPU 시세는 확인하지 않았습니다. 가격·환율은 수시로 바뀝니다. 법률·투자 자문이 아닙니다.</p>
+  </section>
+</main>
+</body>
+</html>
