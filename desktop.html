@@ -114,9 +114,10 @@ window.addEventListener('load', () => {
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
 <script src="task-links.js?v=20261129a"></script>
+<script src="task-card.js?v=20261129a"></script>
 <script src="mail-campaigns.js?v=20261128a"></script>
-<script src="case-ui.js?v=20261128a"></script>
-<script src="task-home.js?v=20261129a"></script>
+<script src="case-ui.js?v=20261129a"></script>
+<script src="task-home.js?v=20261129b"></script>
 <script src="hub.js?v=20261129a"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
@@ -1214,6 +1215,9 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .tk-sel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
 .tk-sel select{border:1px solid var(--bdr);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;background:var(--sur);color:var(--txt);max-width:200px}
+.tk-card-edit .tk-files{margin:12px 0}.tk-card-edit .tk-fname{flex:1;min-width:0;overflow-wrap:anywhere}.tk-card-edit .tk-fname small{display:block;font-size:12.5px;color:var(--hint)}.tk-card-edit .tk-fname small.tk-cardwarn{color:#9a5b00}
+.tk-cardadd{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.tk-cardadd input,.tk-cardadd select{border:1px solid var(--bdr);border-radius:var(--r);padding:8px 10px;font:inherit;font-size:14px;background:var(--sur);color:var(--txt)}.tk-cardadd input{flex:1;min-width:180px}
+.tk-cardmsg{min-height:1.4em;font-size:13px;color:#b3261e;margin-bottom:6px}
 .tk-bulk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13.5px}
 .tk-table,.hub-table{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r)}
 .tk-tr{display:grid;grid-template-columns:minmax(0,2.3fr) .8fr minmax(0,2fr) .8fr 1.1fr;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:11px 14px;font:inherit;font-size:13.5px;color:var(--txt);cursor:pointer}
@@ -1239,7 +1243,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tk-actions{margin-top:12px}.tk-actions .tk-more{margin-left:auto}
 .tk-detail{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
-.tk-dtabs{margin:0 0 12px;overflow-x:auto}
+.tk-dtabs{margin:0 0 12px;overflow-x:auto}.tk-dtabs .cs-mode{white-space:nowrap;flex-shrink:0}
 .tk-side{display:flex;flex-direction:column;gap:10px}
 .tk-side .cs-card{margin:0}
 .tk-card2{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;font-size:13.5px;line-height:1.6}
@@ -5179,11 +5183,11 @@ async function _guidePdvPush() {
     for (const id of Object.keys(_guide.plans)) {
       const p = _guide.plans[id]; if (!p || !p.text) continue;
       const sg = _gpSigOf(p); if (_gp.sig[id] === sg) continue;
-      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: p.title || _guideTitleOf(p.text), body: p.text, subject: String(p.updated || Date.now()), site: '' } }, 10000);
+      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: p.title || _guideTitleOf(p.text), body: p.text, subject: String(p.updated || Date.now()), site: '', ...(p.card ? { text: JSON.stringify(p.card) } : {}) } }, 10000);
       _gp.sig[id] = sg;
     }
     for (const id of Object.keys(_gp.sig)) if (!_guide.plans[id]) {   // 지운 과제 → 묘비
-      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: '(삭제됨)', body: '', subject: String(Date.now()), site: 'deleted' } }, 10000);
+      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: '(삭제됨)', body: '', text: '', subject: String(Date.now()), site: 'deleted' } }, 10000);
       delete _gp.sig[id];
     }
   } catch (e) { /* 다음 저장·동기화 때 다시 시도한다. 본문은 이 브라우저에 이미 있다 */ }
@@ -5213,7 +5217,8 @@ async function _guidePdvSync(force) {
       }
       if (loc && loc.text && (loc.updated || 0) >= ru) { if ((loc.updated || 0) === ru) _gp.sig[id] = _gpSigOf(loc); else delete _gp.sig[id]; continue; }
       const g = await _drCall('get', { id: it.id }, 10000), t = g.item && g.item.body; if (!t) continue;
-      _guide.plans[id] = { id, title: g.item.title || _guideTitleOf(t), text: t, updated: ru };
+      const card = g.item.text && window.TaskCard ? TaskCard.clean(g.item.text) : loc && loc.card;   // PDV 에 카드가 없으면(카드를 모르는 옛 화면이 보관) 이 브라우저의 카드를 지킨다
+      _guide.plans[id] = { id, title: g.item.title || _guideTitleOf(t), text: t, updated: ru, ...(card ? { card } : {}) };
       _gp.sig[id] = _gpSigOf(_guide.plans[id]); changed = true;
     }
     Object.keys(_guide.plans).forEach(id => { if (!remote[id]) delete _gp.sig[id]; });   // PDV 에 없으면(처음이거나 PDV 를 비웠다) 올린다
@@ -5454,6 +5459,7 @@ window.TaskHomeHost = {
   save: (id, text) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return; p.text = text; p.title = _guideTitleOf(text); p.updated = Date.now(); _guideStore(); _guideNotifyCheck(); },
   remove: (id) => { _guideLoad(); delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; _guideStore(); _guideNotifyCheck(); },
   openGuide: (id) => _guideOpen(id),
+  saveCard: (id, card) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return false; p.card = card; p.updated = Date.now(); _guideStore(); try { return !!(JSON.parse(localStorage.getItem(_GUIDE_KEY)).plans[id] || {}).card; } catch (e) { return false; } },
   confirm: (msg) => (window.mpConfirm || confirm)(msg),
   notify: (msg) => _drToast(msg),
   badge: (n) => document.querySelectorAll('.unread-badge[data-for="guide"]').forEach(el => { el.textContent = n > 99 ? '99+' : String(n); el.hidden = !n; if (n) el.setAttribute('aria-label', '확인이 필요한 일 ' + n + '건'); else el.removeAttribute('aria-label'); }),

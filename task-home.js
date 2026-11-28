@@ -7,6 +7,7 @@
    - "확인 필요"의 건수와 왼쪽 메뉴 "일머리"의 숫자는 같은 계산(todayItems)을 쓴다.
    - 모든 메일·서류는 과제 하나에 속한다(task-links.js, 이 기기에만 저장). 정하지 않은 것은 기본 과제 '기타'다.
      기타는 목록에 넣지 않고 목록 아래에 따로 둔다. 아직 없는 것: 받은 메일의 자동 판정, AI 비서의 제출 대행 기록.
+   - 과제 식별 카드(번호·상대·확인한 주소)는 task-card.js.
    - 의존(desktop.html 의 TaskHomeHost 로 주입): 계획서 읽기·저장·열기, 알림 계산, 확인창.
    ═════════════════════════════════════════════════ */
 (function (root) {
@@ -222,7 +223,9 @@
   function tabsHtml(list) {
     return '<div class="cs-modes tk-dtabs" role="tablist">' + list.map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === view.tab ? ' on' : '') + '" aria-selected="' + (x[0] === view.tab) + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
-  var DTABS = [['todo', '할 일'], ['log', '기록'], ['files', '메일·서류'], ['plan', '계획·결과']];
+  var DTABS = [['todo', '할 일'], ['log', '기록'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
+  function cardHtml(key) { return root.TaskCard ? root.TaskCard.html(key) : '<div class="tk-source bad">식별 카드를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
+  function typeOf(key) { return root.TaskCard ? root.TaskCard.get(key).type : '일반'; }
   /** 과제에 속한 메일·서류 — 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
   function filesHtml(key) {
     var L = links(), list = L ? L.forTask(key) : [];
@@ -247,6 +250,7 @@
       body = '<div class="tk-add"><input id="tk-log" maxlength="300" aria-label="기록 내용" placeholder="예: 보정서 초안을 작성함"><button type="button" class="btn btn-sm btn-primary" data-act="add-log">＋ 오늘 날짜로 기록</button></div>' +
         (logs.length ? '<ol class="tk-tl">' + logs.map(function (e) { return '<li><time>' + esc(e.date || '날짜 없음') + '</time><div>' + esc(e.text) + '</div></li>'; }).join('') + '</ol>' : '<div class="tk-empty">아직 기록이 없습니다.</div>');
     } else if (view.tab === 'files') body = filesHtml(r.key);
+    else if (view.tab === 'card') body = cardHtml(r.key);
     else if (view.tab === 'plan') body = (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + '<h4>계획서 원문</h4><pre class="tk-plan">' + esc(p.text) + '</pre>';
     else {
       var td = todosOf(p.text);
@@ -256,7 +260,7 @@
     return frame(r, '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
       '<button type="button" class="btn btn-sm btn-primary" data-act="talk">일머리 SP와 이어 하기</button>' + hold,
       '<button type="button" data-act="del">과제 삭제</button>', DTABS, body,
-      dueCard(r, today) + sideCard('과제 정보', '<dl><dt>식별 코드</dt><dd>' + esc(r.no) + '</dd><dt>유형</dt><dd>일반</dd><dt>저장 위치</dt><dd>이 기기(브라우저·PDV)</dd></dl>'));
+      dueCard(r, today) + sideCard('과제 정보', '<dl><dt>식별 코드</dt><dd>' + esc(r.no) + '</dd><dt>유형</dt><dd>' + esc(typeOf(r.key)) + '</dd><dt>저장 위치</dt><dd>이 기기(브라우저·PDV)</dd></dl>'));
   }
   /** 기본 과제 '기타': 계획서·기한·성패 판정이 없고 지우거나 끝낼 수 없다. */
   function etcHtml() {
@@ -301,7 +305,7 @@
     bind(el); paint();
     return sync(false);
   }
-  function typing() { var a = root.document && root.document.activeElement; return !!(a && a.id === 'tk-log' && a.value); }
+  function typing() { var a = root.document && root.document.activeElement; return !!(a && a.id === 'tk-log' && a.value) || !!(root.TaskCard && root.TaskCard.typing()); }
   /** 다른 곳(동기화 등)에서 기록이 바뀌었을 때: 이 화면이 열려 있고 입력 중이 아니면 다시 그린다. */
   function refresh() { var el = box(); badge(); if (el && el.closest('.tab-panel.active') && !typing()) paint(); }
   /** 왼쪽 메뉴 "일머리"를 누르면 항상 목록부터 */
@@ -353,7 +357,7 @@
     else if (act === 'del' && p) {
       Promise.resolve(H.confirm('「' + p.title + '」 과제의 계획서와 기록을 지울까요? 되돌릴 수 없습니다. 이 과제의 메일·서류는 지우지 않고 기타로 옮깁니다.')).then(function (ok) { if (!ok) return; view.open = null; return removeKeys(['guide:' + p.id]).then(paint); });
     }
-    else onFileAct(t, paint);
+    else if (!(root.TaskCard && root.TaskCard.onAct(t, paint))) onFileAct(t, paint);
   }
   /** "메일·서류" 탭의 단추 — 업무(Case) 상세도 함께 쓴다. 처리했으면 true */
   function onFileAct(t, repaint) {
@@ -368,6 +372,7 @@
     return true;
   }
   function onChange(ev) {
+    if (root.TaskCard && root.TaskCard.onType(ev.target)) { paint(); return; }
     var s = ev.target.closest && ev.target.closest('select[data-sel]'); if (!s) return;
     view[s.getAttribute('data-sel')] = s.value; view.sel = {}; paint();
   }
@@ -375,12 +380,13 @@
     if (bound === el) return; bound = el;
     el.addEventListener('click', onClick);
     el.addEventListener('change', onChange);
-    el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.target.id === 'tk-log') { var b = el.querySelector('[data-act="add-log"]'); if (b) b.click(); } });
+    el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.target.id === 'tk-log') { var b = el.querySelector('[data-act="add-log"]'); if (b) b.click(); }
+      else if (ev.key === 'Enter' && !ev.isComposing && ev.target.getAttribute && ev.target.getAttribute('data-cardf') === 'value') { var c = el.querySelector('[data-act="card-add"]'); if (c) c.click(); } });
   }
 
   if (root.setTimeout && root.document) root.setTimeout(hist, 0);
 
-  var api = { render: render, refresh: refresh, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, onFileAct: onFileAct,
+  var api = { render: render, refresh: refresh, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, onFileAct: onFileAct,
     _pure: { taskNo: taskNo, todosOf: todosOf, logsOf: logsOf, addLog: addLog, toggleTodo: toggleTodo, buildRows: buildRows, todayItems: todayItems, filterRows: filterRows, setStatus: setStatus, dday: dday },
     _reset: function () { view = freshView(); cases = []; findings = []; bound = false; histOn = null; } };
   root.TaskHome = api;
