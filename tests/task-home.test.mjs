@@ -57,12 +57,12 @@ test('기록: 최근 것이 먼저, 새 줄은 "## 기록" 절 끝에만 더해�
   assert.equal(T.toggleTodo(u, line), t);
 });
 
-test('왼쪽 메뉴: "과제" 단일 항목 — 하위 메뉴와 옛 서류·메일 메뉴는 없다', () => {
+test('왼쪽 메뉴: "일머리" 단일 항목 — 하위 메뉴와 옛 서류·메일 메뉴는 없다', () => {
   const h = R('desktop.html'), nav = h.slice(h.indexOf('<nav class="side-nav"'), h.indexOf('</nav>'));
-  assert.ok(nav.includes('id="tab-btn-guidenav"') && nav.includes('data-label="과제"'));
+  assert.ok(nav.includes('id="tab-btn-guidenav"') && nav.includes('data-label="일머리"'));
   for (const id of ['nav-legacy', 'task-sub-mail', 'task-sub-docs', 'task-sub-quick', 'task-sub-contacts', 'tab-btn-docs', 'tab-btn-mail', 'tab-btn-quicksend', 'tab-btn-contacts']) assert.ok(!h.includes('id="' + id + '"'), id);
   const en = JSON.parse(R('i18n/en.js').match(/\["en"\] = (\{[\s\S]*\});/)[1]);
-  for (const k of ['과제', '메일', '서류', '새로 만들기', '새 과제', '메일 쓰기', '주소록', '양식함', '과제 검색', '메일 검색', '서류 검색']) assert.ok(en[k], k);
+  for (const k of ['일머리', '과제', '메일', '서류', '새로 만들기', '새 과제', '메일 쓰기', '주소록', '양식함', '과제 검색', '메일 검색', '서류 검색']) assert.ok(en[k], k);
 });
 
 test('과제 화면 연결: 탭·주소·옛 주소 전환, 예시 데이터는 싣지 않는다', () => {
@@ -107,4 +107,20 @@ test('메일함은 위쪽 가로 탭이다 — 왼쪽 칸을 만들지 않는다
   const h = R('desktop.html');
   assert.ok(h.includes('.mail-wrap{display:block}') && h.includes('<div class="mail-bar">'));
   assert.ok(!h.includes('grid-template-columns:150px minmax(0,1fr)') && !h.includes('.mail-wrap .mail-subnav{flex-direction:column'));
+});
+
+test('일머리: 화면 머리글과 돌아가기 줄은 일머리이고, 담당은 일머리 SP다(저장 키와 PDV 종류는 길잡이 때 그대로)', () => {
+  const h = R('desktop.html'), hub = R('hub.js'), home = R('task-home.js');
+  assert.ok(hub.includes("<h1>' + esc(T('일머리'))") && hub.includes("← ' + esc(T('일머리'))"));
+  assert.ok(h.includes('당신은 "일머리 SP"다') && h.includes("label: '일머리 SP'") && home.includes('일머리 SP와 이어 하기'));
+  assert.ok(!/나비 길잡이입니다|label: '나비 길잡이'|과제 SP/.test(h + home + hub));
+  assert.ok(h.includes('navi_guide_plans_v1') && h.includes("sp: 'inline:guide:v1'"));
+});
+
+test('소속 규칙 화면: 작성 칸·받은편지함·과제 삭제가 모두 기타를 쓴다', () => {
+  const h = R('desktop.html');
+  assert.ok(h.includes('<select id="mail-task"><option value="etc">기타</option></select>'));
+  assert.ok(h.includes("['etc', '기타']]") && !h.includes('과제 미지정') && !h.includes('<option value="">연결 안 함</option>'));
+  assert.equal((h.match(/TaskLinks\.dropTask\('guide:' \+/g) || []).length, 2);
+  assert.ok(h.includes('items.forEach(_mailInheritDraft);') && h.includes('source_mail_id'));
 });

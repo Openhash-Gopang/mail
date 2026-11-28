@@ -113,11 +113,11 @@ window.addEventListener('load', () => {
 <script src="assistant-runtime.js?v=20261101e"></script>
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
-<script src="task-links.js?v=20261128a"></script>
+<script src="task-links.js?v=20261129a"></script>
 <script src="mail-campaigns.js?v=20261128a"></script>
 <script src="case-ui.js?v=20261128a"></script>
-<script src="task-home.js?v=20261128c"></script>
-<script src="hub.js?v=20261128c"></script>
+<script src="task-home.js?v=20261129a"></script>
+<script src="hub.js?v=20261129a"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
 <script src="verdict-host.js?v=20261102"></script>
@@ -1271,6 +1271,8 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .hub-link{background:none;border:1px dashed var(--bdr);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--sub);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 .hub-link.on{border-style:solid;border-color:var(--pri-bd);background:var(--pri-bg);color:var(--pri);font-weight:700}
 .hub-link:hover{border-color:var(--pri)}
+.tk-etc{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;width:100%;text-align:left;background:none;border:1px dashed var(--bdr);border-radius:var(--r);padding:12px 14px;margin:14px 0 0;font:inherit;cursor:pointer;color:var(--text)}
+.tk-etc span{font-size:13px;color:var(--sub)}.tk-etc:hover{border-color:var(--pri)}
 /* 대화창(새 과제·과제 지정·알림 설정) */
 .hub-ov{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.4);display:flex;align-items:center;justify-content:center;padding:16px}
 .hub-dlg{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--sur);border-radius:12px;box-shadow:0 20px 50px rgba(15,23,42,.3);padding:18px 20px}
@@ -1781,7 +1783,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <div class="side-group">
       <button id="tab-btn-home" class="nav-btn active" data-label="홈" onclick="_switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
         홈</button>
-      <button id="tab-btn-guidenav" class="nav-btn" data-label="과제" onclick="_guideTabOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      <button id="tab-btn-guidenav" class="nav-btn" data-label="일머리" onclick="_guideTabOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         과제<span class="unread-badge" data-for="guide" hidden></span></button>
       <button id="tab-btn-youtube" class="nav-btn" data-label="안내 영상" onclick="_switchTab('youtube')"><img class="yt-ico" src="assets/youtube-icon.png" alt="" aria-hidden="true">안내 영상</button>
       <button id="tab-btn-expert100k" class="nav-btn" data-label="10만 AI 전문가" onclick="_switchTab('expert100k')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-6 6.2-6s6.2 2.6 6.2 6"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.4 14.2c3 .2 4.8 2.4 4.8 5.3"/></svg>10만 AI 전문가</button>
@@ -1948,7 +1950,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="gl-prog"><progress id="cmp-guide-bar" max="100" value="0" aria-label="할 일 진행률"></progress><span id="cmp-guide-prog-t" role="status"></span></div>
       <div class="gl-view" id="cmp-guide-view" aria-live="polite"></div>
       <textarea id="cmp-guide-text" spellcheck="false" hidden aria-label="과제 계획서 본문(고쳐 쓸 수 있습니다)"></textarea>
-      <div class="foi-doc-note">계획서는 이 브라우저에 저장됩니다. 체크하면 나비 길잡이가 다음 답변에 반영합니다.</div>
+      <div class="foi-doc-note">계획서는 이 브라우저에 저장됩니다. 체크하면 일머리 SP가 다음 답변에 반영합니다.</div>
     </div>
   </div>
 
@@ -2069,7 +2071,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           </div>
           <div id="mail-attach-list" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
         </div>
-        <div class="field"><label for="mail-task">과제 <span style="color:var(--hint);font-weight:400">(선택 — 연결 기록은 이 기기에만 남습니다)</span></label><select id="mail-task"><option value="">연결 안 함</option></select></div>
+        <div class="field"><label for="mail-task">소속 과제 <span style="color:var(--hint);font-weight:400">(정하지 않으면 기타 — 기록은 이 기기에만 남습니다)</span></label><select id="mail-task"><option value="etc">기타</option></select></div>
         <div id="mail-compose-err" class="errbox" style="display:none"></div>
         <div id="mail-compose-ok" style="display:none;color:var(--grn);font-size:14px;margin-top:8px"></div>
         <div style="margin-top:10px;display:flex;gap:8px">
@@ -4940,7 +4942,9 @@ function _foiDocSave() {
 // 대화 SP 는 인라인(spText)이고, 계획서는 답변 안의 ~~~plan 블록으로 받는다(정보 공개 청구의 ~~~foi 와 같은 방식).
 // 계획서·지난 과제 기록은 이 브라우저(localStorage)에 저장하고, 메시지를 보낼 때마다 현재 계획서를 함께 보내 SP 가 진행을 감시하게 한다.
 const _GUIDE_KEY = 'navi_guide_plans_v1';
-const _GUIDE_SP = `당신은 "나비 길잡이"다. 사용자가 정한 과제의 목적이 달성되도록 돕는 과제 전담 비서로, 사용자와 대화하며 계획을 세우고, 진행을 감시하고, 끝난 과제의 성패와 원인을 기록한다. 과제의 주인은 사용자다. 목적·수단·제출·서명은 사용자가 결정하고 당신은 대신 결정하지 않는다.
+const _GUIDE_SP = `당신은 "일머리 SP"다. 나만의 AI 비서 나비가 비서실장이라면 당신은 과제를 맡은 수석 비서관이며, 예전의 나비 길잡이를 이어받았다(지난 계획서와 기록도 당신의 것이다). 사용자가 정한 과제의 목적이 달성되도록 돕는 과제 전담 비서로, 사용자와 대화하며 계획을 세우고, 진행을 감시하고, 끝난 과제의 성패와 원인을 기록한다. 과제의 주인은 사용자다. 목적·수단·제출·서명은 사용자가 결정하고 당신은 대신 결정하지 않는다.
+
+[맡은 범위] 과제는 메일 송수신과 서류 작성을 관리하는 단위다. 모든 메일과 서류는 과제 하나에만 속하고, 정하지 않은 것은 '기타'에 속한다. 발송·기관 제출·납부는 사용자의 승인을 받은 뒤에만 한다. 지금 이 대화에서는 메일함과 서류함을 읽지 못하고, 메일을 보내거나 서류를 옮기거나 제출하지도 못한다. 읽었거나 실행한 것처럼 말하지 않는다. 소속은 사용자가 화면의 "소속 과제" 표시에서 바꾼다고 안내한다.
 
 [말하기 규칙] 답은 짧게. 장황한 설명·면책 문구·인사말 반복 금지. 성공은 바쁘게 일한 것이 아니라 사용자가 처음 정한 목적을 이룬 것이다.
 
@@ -5124,9 +5128,9 @@ function _cmpGuidePick() {
   _cmpOrgClose(); if (typeof _cmpExpClose === 'function') _cmpExpClose(); if (typeof _cmpGovClose === 'function') _cmpGovClose(); _cmpDocComboClose();
   _guideLoad();
   const p = _guideCur();
-  const greeting = p ? '나비 길잡이입니다. 지난번 과제 「' + p.title + '」의 계획서를 불러왔습니다. 그 후로 달라진 것이 있으면 말씀해 주세요. 새 과제는 아래 계획서의 과제 선택에서 "새 과제"를 고르세요.'
-    : '나비 길잡이입니다. 이루고 싶은 과제를 한 줄로 말씀해 주세요(예: GPU 지원사업 응모). 관련 자료를 첨부하면 읽고, 짧은 대화 뒤에 과제 계획서 초안을 만들어 아래에 보여 드립니다. 고칠 곳만 말씀해 주시면 됩니다.';
-  _orgActivate({ key: 'kguide', label: '나비 길잡이', sp: 'inline:guide:v1', spText: _GUIDE_SP, group: 'guide', guide: true }, greeting);
+  const greeting = p ? '일머리 SP입니다. 지난번 과제 「' + p.title + '」의 계획서를 불러왔습니다. 그 후로 달라진 것이 있으면 말씀해 주세요. 새 과제는 아래 계획서의 과제 선택에서 "새 과제"를 고르세요.'
+    : '일머리 SP입니다. 이루고 싶은 과제를 한 줄로 말씀해 주세요(예: GPU 지원사업 응모). 관련 자료를 첨부하면 읽고, 짧은 대화 뒤에 과제 계획서 초안을 만들어 아래에 보여 드립니다. 고칠 곳만 말씀해 주시면 됩니다.';
+  _orgActivate({ key: 'kguide', label: '일머리 SP', sp: 'inline:guide:v1', spText: _GUIDE_SP, group: 'guide', guide: true }, greeting);
   _guideRender();
   document.querySelectorAll('.side-nav .nav-btn').forEach(x => x.classList.remove('active')); { const gn = document.getElementById('tab-btn-guidenav'); if (gn) gn.classList.add('active'); }   // 왼쪽 메뉴도 홈이 아니라 나비 길잡이가 켜진 것으로 표시
 }
@@ -5149,8 +5153,9 @@ function _guideSave() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function _guideDelete() {
-  const p = _guideCur(); if (!p || !await (window.mpConfirm||confirm)('「' + p.title + '」 과제의 계획서와 기록을 지울까요? 되돌릴 수 없습니다.')) return;
+  const p = _guideCur(); if (!p || !await (window.mpConfirm||confirm)('「' + p.title + '」 과제의 계획서와 기록을 지울까요? 되돌릴 수 없습니다. 이 과제의 메일·서류는 지우지 않고 기타로 옮깁니다.')) return;
   delete _guide.plans[p.id]; _guide.cur = null; _guideStore(); _guideRender();
+  if (window.TaskLinks) TaskLinks.dropTask('guide:' + p.id);
 }
 // ── 과제 계획서의 PDV 보관 (2026-11-03) ──
 // 계획서는 이 브라우저(localStorage)에 바로 쓰고, 이어서 hondi.net 의 PDV 중계(pdv-draft-bridge)에 'guide' 종류로 보관한다.
@@ -5203,7 +5208,7 @@ async function _guidePdvSync(force) {
       const it = remote[id], loc = _guide.plans[id], ru = Number(it.subject) || it.updated || 0;
       if (it.site === 'deleted') {
         if (loc && (loc.updated || 0) > ru) { delete _gp.sig[id]; continue; }   // 지운 뒤에 여기서 다시 고쳤다 → 되살려 올린다
-        if (loc) { delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; changed = true; }
+        if (loc) { delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; changed = true; if (window.TaskLinks) TaskLinks.dropTask('guide:' + id); }
         delete _gp.sig[id]; continue;
       }
       if (loc && loc.text && (loc.updated || 0) >= ru) { if ((loc.updated || 0) === ru) _gp.sig[id] = _gpSigOf(loc); else delete _gp.sig[id]; continue; }
@@ -5246,7 +5251,7 @@ function _guideAlerts(asOf) {
     if (t0.length) add('t0|' + today, 3, '오늘 할 일 ' + t0.length + '건: ' + j(t0));
     if (soon.length) add('tsoon|' + today, 2, '곧 기한인 할 일: ' + j(soon));
     const idle = p.updated ? Math.floor(((asOf ? Date.parse(asOf) : Date.now()) - p.updated) / 864e5) : 0;
-    if (idle >= 7) add('stall|' + Math.floor(idle / 7), 1, idle + '일째 갱신이 없습니다. 진행 상황을 나비 길잡이에게 알려 주세요.');
+    if (idle >= 7) add('stall|' + Math.floor(idle / 7), 1, idle + '일째 갱신이 없습니다. 진행 상황을 일머리 SP에게 알려 주세요.');
   });
   return out.sort((a, b) => b.sev - a.sev);
 }
@@ -5266,7 +5271,7 @@ async function _guideNotifyToggle() {
     if (_guideNotifyOn()) localStorage.setItem(_GN_ON, '0');
     else {
       let perm = Notification.permission; if (perm === 'default') perm = await Notification.requestPermission();
-      if (perm === 'granted') { localStorage.setItem(_GN_ON, '1'); try { new Notification('나비 길잡이', { body: '알림을 켰습니다. 마감과 기한이 다가오면 알려 드립니다.' }); } catch (e) {} }
+      if (perm === 'granted') { localStorage.setItem(_GN_ON, '1'); try { new Notification('일머리 SP', { body: '알림을 켰습니다. 마감과 기한이 다가오면 알려 드립니다.' }); } catch (e) {} }
     }
   } catch (e) {}
   _guideNotifyStatus();
@@ -5376,7 +5381,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => { _guideNotifyCheck(); _guidePdvSync(); _guideServerSync(); if (window.TaskHome) TaskHome.sync(); }, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { _guidePdvSync(); _guideLoad(); _guideNotifyCheck(); } });
 });
-// ── 과제 페이지(2026-11-28): 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 주소록·양식함은 머리글 단추, 설정은 ⋮ ──
+// ── 일머리 화면(2026-11-28, 메뉴 이름 2026-11-29): 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 주소록·양식함은 머리글 단추, 설정은 ⋮ ──
 // 화면 그리기는 task-home.js(과제)·hub.js(머리글·서류 탭·대화창), 과제와 메일·서류의 연결 기록은 task-links.js. 여기는 이 페이지의 기능을 이어 준다.
 const _HUB_SCREENS = ['tasks', 'mail', 'docs', 'contacts', 'myforms', 'othersite'];
 const _OLD_HASH = ['gprog', 'gdone', 'campaigns', 'camphist', 'quicksend', 'docdrafts', 'docdone', 'docbox'];   // 없앤 화면의 옛 주소와 서류 탭의 주소(#docbox — #docs 는 알림 전용) — _switchTab 이 지금의 자리로 보낸다
@@ -5385,15 +5390,34 @@ function _hashScreen(name) {
   if (name === 'mail' || name === 'docs' || !name || !document.getElementById('tab-' + name)) return false;
   return _HUB_SCREENS.indexOf(name) >= 0 || !!document.getElementById('tab-btn-' + name);
 }
-/** 왼쪽 메뉴의 "과제"를 누르면 항상 과제 목록이 열린다. */
+/** 왼쪽 메뉴의 "일머리"를 누르면 항상 과제 목록이 열린다. */
 function _guideTabOpen() { if (window.TaskHome) TaskHome.home(); _switchTab('tasks'); }
 
-/* "이 과제에 연결" — 과제에서 서류 작성을 시작하면 만들어지는 서류를 그 과제에 잇는다(처음 만든 서류 한 건). */
+/* 서류의 소속 과제 — 과제에서 서류 작성을 시작하거나 작성 화면에서 고른 과제를 새로 저장되는 서류 한 건에 준다. 고르지 않으면 기타. */
 let _hubCtx = null;   // { kind: 'doc', task, title, docId }
 function _docLinkCtx(id, title) {
-  if (!_hubCtx || !window.TaskLinks || (_hubCtx.docId && _hubCtx.docId !== id)) return;
-  const first = !_hubCtx.docId; _hubCtx.docId = id;
-  if (first || TaskLinks.get('doc:' + id)) TaskLinks.set('doc:' + id, _hubCtx.task, { kind: 'doc', label: String(title || '서류').replace(/\s+/g, ' ').slice(0, 60), taskTitle: _hubCtx.title });
+  if (!window.TaskLinks) return;
+  const item = 'doc:' + id, rec = TaskLinks.get(item), label = String(title || '서류').replace(/\s+/g, ' ').slice(0, 60);
+  if (rec) { TaskLinks.set(item, rec.task, Object.assign({}, rec, { label })); return; }   // 이미 소속이 있는 서류는 제목만 새로 적는다
+  if (!_hubCtx || (_hubCtx.docId && _hubCtx.docId !== id)) return;
+  _hubCtx.docId = id;
+  TaskLinks.set(item, _hubCtx.task, { kind: 'doc', label, taskTitle: _hubCtx.title });
+}
+function _docCurId() { try { return _cmpChat.draftId || ''; } catch (e) { return ''; } }
+/** 작성 중인 서류의 소속 과제(언제나 하나) */
+function _docTaskNow() {
+  const id = _docCurId();
+  if (id && window.TaskLinks && TaskLinks.get('doc:' + id)) return TaskLinks.taskOf('doc:' + id);
+  return _hubCtx && (!_hubCtx.docId || _hubCtx.docId === id) ? _hubCtx.task : 'etc';
+}
+function _docTaskPick() {
+  const id = _docCurId();
+  Hub.choose(_docTaskNow(), '작성 중인 서류', (task, title) => {
+    const rec = id && window.TaskLinks ? TaskLinks.get('doc:' + id) : null;
+    if (id && window.TaskLinks && !TaskLinks.set('doc:' + id, task, { kind: 'doc', label: (rec && rec.label) || _docHost.title || '서류', taskTitle: title })) _drToast('이 브라우저에 저장하지 못했습니다.');
+    _hubCtx = { kind: 'doc', task, title, docId: id || null };
+    _topbarSyncPage();
+  });
 }
 function _hubCurrentTask() {   // 과제 상세를 보고 있으면 그 과제
   const on = document.querySelector('.tab-panel.active');
@@ -5441,6 +5465,10 @@ window.TaskHomeHost = {
   },
   newMail: (task) => _hubNewMail(task),
   newDoc: (task) => _hubNewDoc(task),
+  showEtc: (which) => {
+    if (which === 'docs') { Hub.showDocsOf('etc'); _switchTab('docs'); return; }
+    _mailChip = 'etc'; _navMailSub('inbox'); _mailApplyFilter();
+  },
 };
 
 /** 메일 탭의 캠페인 함(mail-campaigns.js)이 쓰는 이 페이지의 기능 — 캠페인은 로그인한 계정의 서버 기록. 로그인 전에는 null(로그인 창을 띄우지 않는다) */
@@ -5487,11 +5515,12 @@ window.HubHost = {
     else if (act === 'new-campaign') window.HubHost.startCampaign('');
     else if (act === 'notif') _notifDialog();
     else if (act === 'sim') { const id = (document.querySelector('.tab-panel.active') || {}).id; if (id === 'tab-mail') window._simOpen('mail', 'inbox'); else if (id === 'tab-docs') window._simOpen('docs', 'done'); else window._simOpen('guide', 'prog'); }
-    else if (act === 'ctx-clear') { if (_hubCtx && _hubCtx.docId && window.TaskLinks) TaskLinks.remove('doc:' + _hubCtx.docId); _hubCtx = null; _topbarSyncPage(); }
+    else if (act === 'ctx-pick') _docTaskPick();
   },
 };
 function _linksChanged() {
   document.querySelectorAll('#tab-mail [data-linkitem]').forEach(b => { b.outerHTML = Hub.linkButton(b.dataset.linkitem, b.dataset.kind, b.dataset.label, b.dataset.box); });
+  if (_mailEditingDraftId && window.TaskLinks) _mailTaskSet(TaskLinks.taskOf('sdraft:' + _mailEditingDraftId));   // 원래 메일을 옮기면 이어 쓰는 초안도 따라간다
   const on = (document.querySelector('.tab-panel.active') || {}).id || '';
   if (on === 'tab-mail') _mailApplyFilter();
   else if (on === 'tab-docs') Hub.renderDocs();
@@ -5500,38 +5529,46 @@ function _linksChanged() {
 }
 document.addEventListener('DOMContentLoaded', () => { if (window.Hub) Hub.fillHeaders(); });
 
-/* 편지 쓰기의 "과제" 칸 */
-let _mailTaskWant = '';
+/* 편지 쓰기의 "소속 과제" 칸 — 언제나 과제 하나(정하지 않으면 기타) */
+let _mailTaskWant = 'etc';
 function _mailTaskFill() {
   const sel = document.getElementById('mail-task'); if (!sel || !window.TaskHome) return;
   const draw = () => {
     const rows = TaskHome.rows().filter(r => (r.stage !== '완료' && r.stage !== '성립 안 됨') || r.key === _mailTaskWant);
-    sel.innerHTML = '<option value="">연결 안 함</option>' + rows.map(r => '<option value="' + escHtml(r.key) + '">' + escHtml(r.title) + '</option>').join('') +
-      (_mailTaskWant && !rows.some(r => r.key === _mailTaskWant) ? '<option value="' + escHtml(_mailTaskWant) + '">' + escHtml(TaskHome.titleOf(_mailTaskWant) || '연결한 과제') + '</option>' : '');
+    sel.innerHTML = '<option value="etc">기타</option>' + rows.map(r => '<option value="' + escHtml(r.key) + '">' + escHtml(r.title) + '</option>').join('') +
+      (_mailTaskWant !== 'etc' && !rows.some(r => r.key === _mailTaskWant) ? '<option value="' + escHtml(_mailTaskWant) + '">' + escHtml(TaskHome.titleOf(_mailTaskWant) || '이름을 확인하지 못한 과제') + '</option>' : '');
     sel.value = _mailTaskWant;
   };
   draw(); TaskHome.sync(false).then(draw).catch(() => {});
 }
 function _mailTaskSet(key) {
-  _mailTaskWant = key || '';
+  _mailTaskWant = key || 'etc';
   if (document.getElementById('tab-mail').classList.contains('writing')) _mailTaskFill();
 }
-document.addEventListener('change', (e) => { if (e.target && e.target.id === 'mail-task') _mailTaskWant = e.target.value; });
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'mail-task') _mailTaskWant = e.target.value || 'etc'; });
 function _mailTaskInfo(label, box) { return { kind: box === 'drafts' ? 'sdraft' : 'mail', label: label || '(제목 없음)', box, taskTitle: window.TaskHome ? TaskHome.titleOf(_mailTaskWant) : '' }; }
 function _mailLinkDraft(draftId, subject) {
   if (!window.TaskLinks || !draftId) return;
-  if (_mailTaskWant) TaskLinks.set('sdraft:' + draftId, _mailTaskWant, _mailTaskInfo(subject, 'drafts')); else TaskLinks.remove('sdraft:' + draftId);
+  const item = 'sdraft:' + draftId, rec = TaskLinks.get(item), info = _mailTaskInfo(subject, 'drafts');
+  // 원래 메일을 따라가던 초안은 사용자가 다른 과제를 고르지 않았으면 계속 따라간다
+  if (rec && rec.by === 'inherit' && TaskLinks.taskOf(item) === _mailTaskWant) Object.assign(info, { by: 'inherit', src: rec.src });
+  TaskLinks.set(item, _mailTaskWant, info);
 }
 function _mailLinkSent(data, subject) {
-  if (!window.TaskLinks || !_mailTaskWant) return;
+  if (!window.TaskLinks) return;
   const id = data && (data.message_id || data.id);
   if (id) TaskLinks.set('mail:' + id, _mailTaskWant, _mailTaskInfo(subject, 'sent'));
   else TaskLinks.pend(_mailTaskWant, subject);   // 번호를 받지 못하면 보낸메일함을 열 때 제목·시각으로 맞춘다
 }
+/** 서버가 만든 회신 초안은 원래 받은 메일(recipients 의 source_mail_id)의 과제를 따른다. */
+function _mailInheritDraft(d) {
+  const r = (Array.isArray(d.recipients) ? d.recipients : []).find(x => x && x.source_mail_id);
+  if (r && window.TaskLinks) TaskLinks.inherit('sdraft:' + d.id, 'mail:' + r.source_mail_id, { kind: 'sdraft', label: d.subject || '(제목 없음)', box: 'drafts' });
+}
 /* 받은메일함 거르기와 메일 검색 */
 let _mailChip = 'all', _mailFocus = '';
-const _MAIL_CHIPS = [['all', '전체'], ['unread', '안 읽음'], ['doc', '기관 회신으로 추정'], ['nolink', '과제 미지정']];
-function _mailChipHit(chip, m) { return chip === 'all' || (!!m && (chip === 'unread' ? _mailIsUnread(m) : chip === 'doc' ? _mailLooksLikeDocResult(m) : !(window.TaskLinks && TaskLinks.get('mail:' + m.id)))); }
+const _MAIL_CHIPS = [['all', '전체'], ['unread', '안 읽음'], ['doc', '기관 회신으로 추정'], ['etc', '기타']];
+function _mailChipHit(chip, m) { return chip === 'all' || (!!m && (chip === 'unread' ? _mailIsUnread(m) : chip === 'doc' ? _mailLooksLikeDocResult(m) : !window.TaskLinks || TaskLinks.taskOf('mail:' + m.id) === 'etc')); }
 function _mailApplyFilter() {
   const q = (window.Hub ? Hub.query('mail') : '').trim().toLowerCase();
   const inbox = _mailInboxCache || [], byId = new Map(inbox.map(m => [String(m.id), m]));
@@ -6850,7 +6887,7 @@ async function _drDownload(it) {
 }
 function _drItemRow(it, acts) {
   const sub = (it.kind === 'doc' ? _drSiteLabel(it.site) : (_DR_KIND_LABEL[it.kind] + ' 대화 · 메시지 ' + it.msgCount + '개')) + ' · ' + fmtDt(it.updated) + (it.status === 'done' ? ' 작성 완료' : ' 저장됨') + (it.hasFile ? ' · Word 파일 있음' : '') + (it.extraCount ? ' · 첨부서류 ' + it.extraCount + '개' : '');
-  return '<div class="list-item" data-id="' + escHtml(it.id) + '"><div class="li-main"><div class="li-title">' + escHtml(it.title || '(제목 없음)') + '</div><div class="li-sub">' + escHtml(sub) + '</div></div><div class="dr-actions">' +
+  return '<div class="list-item" data-id="' + escHtml(it.id) + '"><div class="li-main"><div class="li-title">' + escHtml(it.title || '(제목 없음)') + '</div><div class="li-sub">' + escHtml(sub) + '</div>' + (window.Hub && (it.kind === 'letter' || it.kind === 'campaign') ? '<div class="li-sub">' + Hub.linkButton('ldraft:' + it.id, 'ldraft', it.title || '(제목 없음)', 'drafts') + '</div>' : '') + '</div><div class="dr-actions">' +
     acts.map(a => '<button type="button" class="btn btn-outline btn-sm" data-act="' + a[0] + '">' + a[1] + '</button>').join('') + '</div></div>';
 }
 function _drBindRows(box, handler) {
@@ -6905,8 +6942,7 @@ async function _docsAction(row, act) {
     if (act === 'submit') { await _docSubmitViaAgent(it); return true; }
     if (act === 'mail') {
       if (!it.fileData && !(it.extras || []).length) return false;
-      const link = window.TaskLinks && TaskLinks.get('doc:' + row.id);
-      _hubNewMail(link ? link.task : '');
+      _hubNewMail(window.TaskLinks ? TaskLinks.taskOf('doc:' + row.id) : '');
       if (it.fileData) await _mailFeedFile(new File([it.fileData], it.fileName || '서류.docx', { type: it.fileMime || 'application/octet-stream' }));
       for (const x of (it.extras || [])) await _mailFeedFile(new File([x.data], x.name, { type: x.mime }));
       return false;
@@ -6950,7 +6986,7 @@ async function _drRenderMailLocal() {
     box.innerHTML = '<div class="dr-sec">작성 중이던 대화 (이 기기)</div>' + items.map(it => _drItemRow(it, [['resume', '이어 쓰기'], ['del', '삭제']])).join('');
     _drBindRows(box, async (id, act) => {
       try {
-        if (act === 'del') { await _drCall('delete', { id }); _drRenderMailLocal(); return; }
+        if (act === 'del') { await _drCall('delete', { id }); if (window.TaskLinks) TaskLinks.remove('ldraft:' + id); _drRenderMailLocal(); return; }
         _drResumeChat((await _drCall('get', { id })).item);
       } catch (e) { _drToast('처리하지 못했습니다. (PDV 연결 확인)'); }
     });
@@ -7123,7 +7159,7 @@ function _switchTab(name) {
     if (name === 'home') { _infraKey = null; if (_wasComposeActive || _cmpMode === 'org') _cmpSetMode('default'); else _cmpSyncModeUi(); }   // 홈(로고)은 고른 인프라(메일 등)에서도 나가 처음 화면으로 돌아간다
     else _cmpSetMode(name === 'letter' ? 'letter' : name === 'doc' ? 'doc' : name === 'verdict' ? 'verdict' : 'campaign', { force: true });
   }
-  // 과제 아래의 화면(탭·주소록·양식함·편지·캠페인·서류)은 왼쪽 메뉴의 "과제"가 켜진다. 가상 판결은 입력창 위 예시 줄의 버튼이라 켜지 않는다.
+  // 과제 아래의 화면(탭·주소록·양식함·편지·캠페인·서류)은 왼쪽 메뉴의 "일머리"가 켜진다. 가상 판결은 입력창 위 예시 줄의 버튼이라 켜지 않는다.
   const _navId = _HUB_SCREENS.indexOf(name) >= 0 || name.indexOf('case') === 0 || ['compose', 'letter', 'doc'].indexOf(name) >= 0 ? 'guidenav' : name === 'verdict' || _isCompose ? 'home' : name;
   const _navBtn = document.getElementById('tab-btn-' + _navId);
   if (name !== 'verdict') _navBtn.classList.add('active');
@@ -7276,7 +7312,7 @@ function _mailSwitchSub(name) {
   document.querySelectorAll('.mail-subnav button').forEach(el => el.classList.remove('active'));
   document.getElementById('mail-sub-' + name).classList.add('active');
   document.getElementById('mail-subnav-' + name).classList.add('active');
-  document.getElementById('tab-mail').classList.toggle('writing', name === 'compose');   // 쓰는 동안은 머리글·탭·메일함 줄을 접고 "← 과제"만 둔다
+  document.getElementById('tab-mail').classList.toggle('writing', name === 'compose');   // 쓰는 동안은 머리글·탭·메일함 줄을 접고 "← 일머리"만 둔다
   if (name === 'compose') _mailTaskFill();
   else _docModalClose();
   if (name === 'drafts') _mailLoadDrafts();
@@ -8440,7 +8476,8 @@ async function _mailHandleFileSelect() {
 // 안 되므로).
 function _mailEditDraft(draft) {
   _mailEditingDraftId = draft.id;
-  { const l = window.TaskLinks && TaskLinks.get('sdraft:' + draft.id); _mailTaskSet(l ? l.task : ''); }
+  _mailInheritDraft(draft);
+  _mailTaskSet(window.TaskLinks ? TaskLinks.taskOf('sdraft:' + draft.id) : '');
   const recipients = Array.isArray(draft.recipients) ? draft.recipients : [];
   _rcptLoadDraft(recipients);
   document.getElementById('mail-subject').value = draft.subject || '';
@@ -8736,6 +8773,7 @@ async function _mailLoadDrafts() {
     const data = await kmailApi('/kmail/drafts');
     const items = data.items || [];
     if (!items.length) { emptyEl.style.display = ''; return; }
+    items.forEach(_mailInheritDraft);
     itemsEl.innerHTML = items.map(d => {
       const recipients = Array.isArray(d.recipients) ? d.recipients : [];
       const to = recipients[0]?.email || '(받는 사람 미입력)';
@@ -9569,14 +9607,15 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _introIs
 const _TOPBAR_HOME = '나만의 AI 비서, 나비';
 const _TOPBAR_MODE_LABEL = { default: _TOPBAR_HOME, letter: '메일 · 편지 작성', campaign: '메일 · 캠페인', doc: '서류 작성', org: '인프라 AI', verdict: '가상 판결' };
 function _topbarOwnText(el) { return Array.prototype.filter.call(el.childNodes, n => n.nodeType === 3 || (n.classList && n.classList.contains('nl'))).map(n => _i18nOrig(n)).join('').trim(); }   // 언어를 바꿔도 판단은 한국어 원문으로   // .nl = 왼쪽 메뉴가 글자만 따로 감싼 span
-// ── "← 과제" 줄(2026-11-28): 과제 아래의 작성 화면·주소록·양식함에는 탭 줄 대신 돌아가는 줄 하나만 둔다 ──
+// ── "← 일머리" 줄(2026-11-28): 과제 아래의 작성 화면·주소록·양식함에는 탭 줄 대신 돌아가는 줄 하나만 둔다 ──
 function _hubSync() {
   if (!window.Hub) return;
   const compose = { letter: '메일 · 나비에게 맡기기', campaign: '메일 캠페인', doc: '서류 작성' };
   const titles = { mail: '메일 쓰기', contacts: '주소록', myforms: '양식함', othersite: '다른 사이트에 입력' };
   document.querySelectorAll('[data-back]').forEach(el => {
     const k = el.getAttribute('data-back'), title = k === 'compose' ? (compose[_cmpMode] || '') : titles[k];
-    const note = k === 'compose' && _cmpMode === 'doc' && _hubCtx ? '과제 「' + (_hubCtx.title || '연결한 과제') + '」에 연결됩니다.' : '';
+    const task = k === 'compose' && _cmpMode === 'doc' ? _docTaskNow() : '';
+    const note = !task ? '' : '소속 과제: ' + (task === 'etc' ? '기타' : (window.TaskHome && TaskHome.titleOf(task)) || (_hubCtx && _hubCtx.title) || '이름을 확인하지 못한 과제');
     Hub.fillBack(el, title, note);
   });
   const a = document.activeElement;
