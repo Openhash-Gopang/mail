@@ -1,8 +1,8 @@
 /* ═════════════════════════════════════════════════
-   hub.js — 과제 페이지의 공통 틀(2026-11-28)
+   hub.js — 일머리 화면의 공통 틀(2026-11-28)
    - 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 상태·역할·유형은 거르기, 주소록·양식함은 머리글 단추, 설정은 ⋮.
-   - 여기서 그리는 것: 머리글과 탭, "← 과제" 줄, 새 과제 대화창, 과제 지정 대화창, 서류 탭 목록.
-   - 의존(desktop.html 의 HubHost 로 주입). 과제 목록은 task-home.js, 연결 기록은 task-links.js.
+   - 여기서 그리는 것: 머리글과 탭, "← 일머리" 줄, 새 과제 대화창, 과제 지정 대화창, 서류 탭 목록.
+   - 의존(desktop.html 의 HubHost 로 주입). 과제 목록은 task-home.js, 소속 기록은 task-links.js.
    ═════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
@@ -17,11 +17,11 @@
   // ── 머리글과 탭 ───────────────────────────────
   function headerHtml(active) {
     var ph = { tasks: '과제 검색', mail: '메일 검색', docs: '서류 검색' }[active];
-    return '<div class="hub-head"><h1>' + esc(T('과제')) + '</h1><input type="search" class="hub-q" data-hubq="' + active + '" placeholder="' + esc(T(ph)) + '" aria-label="' + esc(T(ph)) + '" value="' + esc(query[active]) + '">' +
+    return '<div class="hub-head"><h1>' + esc(T('일머리')) + '</h1><input type="search" class="hub-q" data-hubq="' + active + '" placeholder="' + esc(T(ph)) + '" aria-label="' + esc(T(ph)) + '" value="' + esc(query[active]) + '">' +
       '<span class="hub-sp"></span><button type="button" class="btn btn-sm btn-outline" data-hub-act="contacts">' + esc(T('주소록')) + '</button><button type="button" class="btn btn-sm btn-outline" data-hub-act="forms">' + esc(T('양식함')) + '</button>' +
       '<details class="tk-more"><summary aria-label="' + esc(T('설정')) + '">⋮</summary><div><button type="button" data-hub-act="notif">' + esc(T('알림 설정')) + '</button><button type="button" data-hub-act="sim">' + esc(T('예시 데이터로 보기')) + '</button></div></details>' +
       '<details class="tk-more hub-new"><summary class="btn btn-sm btn-primary">＋ ' + esc(T('새로 만들기')) + '</summary><div><button type="button" data-hub-act="new-task">' + esc(T('새 과제')) + '</button><button type="button" data-hub-act="new-mail">' + esc(T('메일 쓰기')) + '</button><button type="button" data-hub-act="new-campaign">' + esc(T('메일 캠페인')) + '</button><button type="button" data-hub-act="new-doc">' + esc(T('서류 작성')) + '</button><button type="button" data-hub-act="othersite">' + esc(T('다른 사이트에 입력')) + '</button></div></details></div>' +
-      '<div class="cs-modes hub-tabs" role="tablist" aria-label="' + esc(T('과제')) + '">' + TABS.map(function (x) {
+      '<div class="cs-modes hub-tabs" role="tablist" aria-label="' + esc(T('일머리')) + '">' + TABS.map(function (x) {
         return '<button type="button" role="tab" class="cs-mode' + (x[0] === active ? ' on' : '') + '" aria-selected="' + (x[0] === active) + '" data-hub-act="tab-' + x[0] + '">' + esc(T(x[1])) +
           (x[0] === 'mail' ? '<span class="unread-badge" data-for="inbox" hidden></span>' : '') + '</button>';
       }).join('') + '</div>';
@@ -31,10 +31,10 @@
     Array.prototype.forEach.call(list, function (el) { el.innerHTML = headerHtml(el.getAttribute('data-hub')); });
     var H = host(); if (H && H.unreadBadge) H.unreadBadge();
   }
-  /** "← 과제" 줄: [data-back] 안을 채운다. note 가 있으면 어느 과제에 연결되는지 알린다. */
+  /** "← 일머리" 줄: [data-back] 안을 채운다. note 가 있으면 소속 과제를 알리고 바꿀 수 있게 한다. */
   function fillBack(el, title, note) {
-    el.innerHTML = '<button type="button" class="tk-link" data-hub-act="home">← ' + esc(T('과제')) + '</button>' + (title ? '<b>' + esc(T(title)) + '</b>' : '') +
-      (note ? '<span class="hub-ctx">' + esc(note) + ' <button type="button" class="tk-link" data-hub-act="ctx-clear">' + esc(T('연결 안 함')) + '</button></span>' : '');
+    el.innerHTML = '<button type="button" class="tk-link" data-hub-act="home">← ' + esc(T('일머리')) + '</button>' + (title ? '<b>' + esc(T(title)) + '</b>' : '') +
+      (note ? '<span class="hub-ctx">' + esc(note) + ' <button type="button" class="tk-link" data-hub-act="ctx-pick">' + esc(T('바꾸기')) + '</button></span>' : '');
   }
 
   // ── 대화창 ───────────────────────────────────
@@ -92,35 +92,43 @@
     $('nt-goal').focus();
   }
 
-  // ── 과제 지정 ─────────────────────────────────
-  function titleFor(link) { var H = root.TaskHome; return (H && H.titleOf(link.task)) || link.taskTitle || '연결한 과제'; }
-  /** 메일·서류 한 건의 "과제" 칸: 연결돼 있으면 과제 이름, 아니면 "＋ 과제 지정" */
+  // ── 소속 과제 ─────────────────────────────────
+  function titleFor(task, link) {
+    if (task === 'etc') return T('기타');
+    var H = root.TaskHome; return (H && H.titleOf(task)) || (link && link.task === task && link.taskTitle) || '이름을 확인하지 못한 과제';
+  }
+  /** 메일·서류 한 건의 "과제" 칸: 언제나 과제 하나(정하지 않았으면 기타)를 보여 주고, 누르면 옮긴다. */
   function linkButton(item, kind, label, box) {
     var L = root.TaskLinks; if (!L) return '';
-    var link = L.get(item);
-    return '<button type="button" class="hub-link' + (link ? ' on' : '') + '" data-linkitem="' + esc(item) + '" data-kind="' + esc(kind) + '" data-label="' + esc(label || '') + '" data-box="' + esc(box || '') + '">' + esc(link ? titleFor(link) : '＋ ' + T('과제 지정')) + '</button>';
+    var task = L.taskOf(item);
+    return '<button type="button" class="hub-link' + (task !== 'etc' ? ' on' : '') + '" title="' + esc(T('소속 과제 바꾸기')) + '" data-linkitem="' + esc(item) + '" data-kind="' + esc(kind) + '" data-label="' + esc(label || '') + '" data-box="' + esc(box || '') + '">' + esc(titleFor(task, L.get(item))) + '</button>';
   }
-  function pick(item, info) {
-    var L = root.TaskLinks, H = host(), th = root.TaskHome;
-    var ov = modal('과제 지정', '<div class="hub-hint">' + esc(info.label || '') + '</div><input type="search" class="hub-q" id="pk-q" placeholder="과제 검색" aria-label="과제 검색"><div id="pk-list" class="hub-picklist">불러오는 중…</div><div class="hub-hint">연결 기록은 이 기기(브라우저)에만 저장됩니다.</div>');
+  /** 과제 하나를 고르는 대화창. 맨 위는 기타. onPick(과제 번호, 과제 이름) */
+  function choose(current, label, onPick) {
+    var th = root.TaskHome;
+    var ov = modal('소속 과제', '<div class="hub-hint">' + esc(label || '') + '</div><input type="search" class="hub-q" id="pk-q" placeholder="과제 검색" aria-label="과제 검색"><div id="pk-list" class="hub-picklist">불러오는 중…</div><div class="hub-hint">메일과 서류는 과제 하나에 속합니다. 이 기록은 이 기기(브라우저)에만 저장됩니다.</div>');
+    function row(key, title, sub) { return '<button type="button" data-pk="' + esc(key) + '"' + (current === key ? ' class="on" aria-current="true"' : '') + '><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></button>'; }
     function draw() {
       var el = $('pk-list'); if (!el || modalEl !== ov) return;
-      var needle = $('pk-q').value.trim().toLowerCase(), cur = L.get(item);
+      var needle = $('pk-q').value.trim().toLowerCase();
       var rows = th.rows().filter(function (r) { return !needle || (r.title + ' ' + r.no).toLowerCase().indexOf(needle) >= 0; });
-      el.innerHTML = (cur ? '<button type="button" data-pk="">연결 해제</button>' : '') + (rows.length ? rows.map(function (r) {
-        return '<button type="button" data-pk="' + esc(r.key) + '"' + (cur && cur.task === r.key ? ' class="on" aria-current="true"' : '') + '><b>' + esc(r.title) + '</b><small>' + esc(r.no + ' · ' + r.stage) + '</small></button>';
-      }).join('') : '<div class="hub-hint">과제가 없습니다.</div>');
+      el.innerHTML = row('etc', '기타', '어느 과제인지 정하지 않음') + rows.map(function (r) { return row(r.key, r.title, r.no + ' · ' + r.stage); }).join('');
     }
     ov.addEventListener('click', function (ev) {
       var b = ev.target.closest && ev.target.closest('[data-pk]'); if (!b) return;
-      var key = b.getAttribute('data-pk');
-      if (!key) L.remove(item);
-      else if (!L.set(item, key, { kind: info.kind, label: info.label, box: info.box, taskTitle: th.titleOf(key) })) H.toast('이 브라우저에 저장하지 못했습니다. 화면을 닫으면 연결이 사라집니다.');
-      closeModal(); H.linksChanged();
+      var key = b.getAttribute('data-pk'), title = key === 'etc' ? '기타' : th.titleOf(key);
+      closeModal(); onPick(key, title);
     });
     $('pk-q').addEventListener('input', draw); $('pk-q').focus();
     draw();
     Promise.resolve(th.sync(false)).then(draw).catch(draw);
+  }
+  function pick(item, info) {
+    var L = root.TaskLinks, H = host();
+    choose(L.taskOf(item), info.label, function (key, title) {
+      if (!L.set(item, key, { kind: info.kind, label: info.label, box: info.box, taskTitle: title })) H.toast('이 브라우저에 저장하지 못했습니다. 화면을 닫으면 바꾼 소속이 사라집니다.');
+      H.linksChanged(item);
+    });
   }
 
   // ── 서류 탭 ───────────────────────────────────
@@ -161,27 +169,27 @@
     return a;
   }
   var docView = { chip: 'all', task: 'all', agency: 'all' }, docData = null, docSeq = 0, docBound = null;
-  function filterDocs(rows, v, q, linkOf, agencyOf) {
+  function filterDocs(rows, v, q, taskOf, agencyOf) {
     var needle = norm(q);
     return rows.filter(function (r) {
-      var l = linkOf(r);
-      return (v.chip === 'all' || GROUP[r.state] === v.chip) && (v.task === 'all' || (v.task === 'none' ? !l : l && l.task === v.task)) &&
+      return (v.chip === 'all' || GROUP[r.state] === v.chip) && (v.task === 'all' || (taskOf(r) || 'etc') === v.task) &&
         (v.agency === 'all' || agencyOf(r) === v.agency) && (!needle || norm(r.title + ' ' + agencyOf(r)).indexOf(needle) >= 0);
     });
   }
   function paintDocs() {
     var el = $('hub-docs'); if (!el || !docData) return;
     var H = host(), L = root.TaskLinks;
-    var linkOf = function (r) { return L ? L.get('doc:' + r.id) : null; };
+    var taskOf = function (r) { return L ? L.taskOf('doc:' + r.id) : 'etc'; };
     var agencyOf = function (r) { return r.agency || (r.site ? H.siteLabel(r.site) : ''); };
-    var rows = docData.rows, shown = filterDocs(rows, docView, query.docs, linkOf, agencyOf);
+    var rows = docData.rows, shown = filterDocs(rows, docView, query.docs, taskOf, agencyOf);
     var tasks = {}, agencies = {};
-    rows.forEach(function (r) { var l = linkOf(r); if (l) tasks[l.task] = titleFor(l); if (agencyOf(r)) agencies[agencyOf(r)] = 1; });
+    rows.forEach(function (r) { var k = taskOf(r); if (k !== 'etc') tasks[k] = titleFor(k, L.get('doc:' + r.id)); if (agencyOf(r)) agencies[agencyOf(r)] = 1; });
+    if (docView.task !== 'all' && docView.task !== 'etc' && !tasks[docView.task]) docView.task = 'all';
     var sel = function (name, label, items) { return '<label class="tk-sel"><span>' + label + '</span><select data-docsel="' + name + '">' + items.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (docView[name] === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>'; };
     el.innerHTML = '<div class="tk-filters"><div role="group" aria-label="상태">' + CHIPS.map(function (c) {
       var n = c[0] === 'all' ? rows.length : rows.filter(function (r) { return GROUP[r.state] === c[0]; }).length;
       return '<button type="button" class="tk-chip' + (docView.chip === c[0] ? ' on' : '') + '" aria-pressed="' + (docView.chip === c[0]) + '" data-docchip="' + c[0] + '">' + c[1] + ' ' + n + '</button>';
-    }).join('') + '</div><div class="tk-fsel">' + sel('task', '과제', [['all', '전체'], ['none', '미지정']].concat(Object.keys(tasks).map(function (k) { return [k, tasks[k]]; }))) +
+    }).join('') + '</div><div class="tk-fsel">' + sel('task', '과제', [['all', '전체'], ['etc', '기타']].concat(Object.keys(tasks).map(function (k) { return [k, tasks[k]]; }))) +
       sel('agency', '기관', [['all', '전체']].concat(Object.keys(agencies).sort().map(function (k) { return [k, k]; }))) + '</div></div>' +
       (shown.length ? '<div class="hub-table"><div class="hub-tr hub-th"><span>서류</span><span>상태</span><span>과제</span><span>갱신</span><span>다음 동작</span></div>' + shown.map(function (r) {
         var nx = nextAction(r);
@@ -237,7 +245,7 @@
   }
   if (root.document && root.document.addEventListener) { root.document.addEventListener('click', onClick, true); root.document.addEventListener('input', onInput); }
 
-  var api = { fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, pick: pick, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
+  var api = { fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
     query: function (tab) { return query[tab] || ''; },
     _pure: { docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml } };
   root.Hub = api;

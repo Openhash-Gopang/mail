@@ -4,8 +4,9 @@
      (메일 캠페인은 메일 탭의 "캠페인" 함 = mail-campaigns.js). 메일·서류는 과제에 연결해서 본다.
    - 목록에 올리는 것: 길잡이 계획서(자체 진행), 업무(Case: 맡은 일·맡긴 일·자체 진행). 나비 비서의 내부 원장(case_id 'assistant')은 뺀다.
    - 새 저장소를 만들지 않는다. 계획서·업무는 이 기기의 기록이다.
-   - "확인 필요"의 건수와 왼쪽 메뉴 "과제"의 숫자는 같은 계산(todayItems)을 쓴다.
-   - 메일·서류 연결은 task-links.js(이 기기에만 저장). 아직 없는 것: 회신 자동 분류, AI 비서의 제출 대행 기록.
+   - "확인 필요"의 건수와 왼쪽 메뉴 "일머리"의 숫자는 같은 계산(todayItems)을 쓴다.
+   - 모든 메일·서류는 과제 하나에 속한다(task-links.js, 이 기기에만 저장). 정하지 않은 것은 기본 과제 '기타'다.
+     기타는 목록에 넣지 않고 목록 아래에 따로 둔다. 아직 없는 것: 받은 메일의 자동 판정, AI 비서의 제출 대행 기록.
    - 의존(desktop.html 의 TaskHomeHost 로 주입): 계획서 읽기·저장·열기, 알림 계산, 확인창.
    ═════════════════════════════════════════════════ */
 (function (root) {
@@ -155,6 +156,9 @@
   function box() { return root.document && root.document.getElementById('task-root'); }
   function caseOn() { return !!(root.CaseUI && root.CaseUI.enabled()); }
   function links() { return root.TaskLinks || null; }
+  /** 지워진 계획서(다른 곳에서 지운 것 포함)를 가리키는 자료는 기타로 읽는다. 업무(Case)는 늦게 읽히므로 여기서 판단하지 않는다. */
+  function useResolver() { var L = links(); if (L && L.setResolver) L.setResolver(function (k) { return k.indexOf('guide:') !== 0 || !host() || !!host().plans()[k.slice(6)]; }); }
+  var ETC_CARD = '<button type="button" class="tk-etc" data-act="open" data-key="etc"><b>기타</b><span>어느 과제인지 정하지 않은 메일·서류가 속합니다.</span></button>';
   function loadCases() {
     if (!caseOn()) return Promise.resolve([]);
     var H = root.CaseHost;
@@ -194,10 +198,10 @@
   function listHtml() {
     var today = host().today(), rows = rowsNow(), items = itemsNow(rows), need = items.length ? needHtml(items) : '';
     // 과제가 하나도 없으면 비워 둔다(거르기·표·확인 필요를 그리지 않는다)
-    if (!rows.length) return '<div class="tk-none">진행 중인 과제가 없습니다.</div>';
+    if (!rows.length) return '<div class="tk-none">진행 중인 과제가 없습니다.</div>' + ETC_CARD;
     var base = filterRows(rows, view.role, 'all'), shown = filterRows(rows, view.role, view.stage, view.q);
     var n = function (st) { return filterRows(base, 'all', st).length; };
-    var table = shown.length ? '<div class="tk-table' + (view.select ? ' selecting' : '') + '" role="table"><div class="tk-tr tk-th" role="row">' + (view.select ? '<span></span>' : '') + '<span>과제</span><span>상태</span><span>다음 할 일</span><span>기한</span><span>연결 자료</span></div>' +
+    var table = shown.length ? '<div class="tk-table' + (view.select ? ' selecting' : '') + '" role="table"><div class="tk-tr tk-th" role="row">' + (view.select ? '<span></span>' : '') + '<span>과제</span><span>상태</span><span>다음 할 일</span><span>기한</span><span>메일·서류</span></div>' +
       shown.map(function (r) {
         var d = dday(r.due, today), sub = r.no + ' · ' + ROLE[r.role];
         var cells = '<span class="tk-name"><b>' + esc(r.title) + '</b><small>' + esc(sub) + '</small></span><span>' + tag(r.stage) + (r.stageNote ? '<small>' + esc(r.stageNote) + '</small>' : '') + '</span><span' + (r.need ? ' class="tk-need"' : '') + '>' + esc(r.next || r.need || '—') + '</span><span class="tk-due ' + d.cls + '">' + (r.due ? esc(r.due.slice(5)) + '<small>' + esc(d.text) + '</small>' : '—') + '</span><span class="tk-links">' + esc(linkText(r.key)) + '</span>';
@@ -212,22 +216,22 @@
         '<div class="tk-fsel">' + select('role', '역할', [['all', '전체'], ['solo', '자체 진행'], ['provider', '맡은 일'], ['consumer', '맡긴 일']], view.role) +
         '<button type="button" class="tk-chip' + (view.select ? ' on' : '') + '" aria-pressed="' + view.select + '" data-act="select">선택</button></div></div>' +
         (view.select ? '<div class="tk-bulk"><button type="button" class="tk-link" data-act="pick-all">보이는 과제 모두 선택</button><span>' + nsel + '개 선택</span><button type="button" class="btn btn-sm btn-outline" data-act="del-sel"' + (nsel ? '' : ' disabled') + '>선택한 과제 삭제</button><span class="tk-sub">업무(상대와의 기록)는 지울 수 없습니다.</span></div>' : '') +
-        table + '</section>' + FOOT;
+        table + '</section>' + ETC_CARD + FOOT;
   }
   function sideCard(title, inner) { return '<section class="tk-card2"><h4>' + esc(title) + '</h4>' + inner + '</section>'; }
   function tabsHtml(list) {
     return '<div class="cs-modes tk-dtabs" role="tablist">' + list.map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === view.tab ? ' on' : '') + '" aria-selected="' + (x[0] === view.tab) + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   var DTABS = [['todo', '할 일'], ['log', '기록'], ['files', '메일·서류'], ['plan', '계획·결과']];
-  /** 과제에 연결된 메일·서류 — 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
+  /** 과제에 속한 메일·서류 — 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
   function filesHtml(key) {
     var L = links(), list = L ? L.forTask(key) : [];
     return (list.length ? '<ul class="tk-files">' + list.map(function (x) {
       var isDoc = x.item.indexOf('doc:') === 0;
-      return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('sdraft:') === 0 ? '임시 메일' : '메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button><button type="button" class="tk-link" data-act="unlink" data-item="' + esc(x.item) + '">연결 해제</button></li>';
-    }).join('') + '</ul>' : '<div class="tk-empty">이 과제에 연결한 메일·서류가 없습니다. 메일 탭·서류 탭에서 “＋ 과제 지정”을 누르거나 아래에서 새로 만드세요.</div>') +
+      return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('sdraft:') === 0 ? '임시 메일' : '메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button><button type="button" class="tk-link" data-act="unlink" data-item="' + esc(x.item) + '">기타로 옮기기</button></li>';
+    }).join('') + '</ul>' : '<div class="tk-empty">이 과제에 속한 메일·서류가 없습니다. 메일 탭·서류 탭에서 “기타”를 눌러 이 과제로 옮기거나 아래에서 새로 만드세요.</div>') +
       '<div class="tk-btns"><button type="button" class="btn btn-sm btn-outline" data-act="mail-new" data-key="' + esc(key) + '">이 과제의 메일 쓰기</button><button type="button" class="btn btn-sm btn-outline" data-act="doc-new" data-key="' + esc(key) + '">이 과제의 서류 작성</button></div>' +
-      '<div class="tk-sub">연결 기록은 이 기기(브라우저)에만 저장됩니다.</div>';
+      '<div class="tk-sub">소속 기록은 이 기기(브라우저)에만 저장됩니다.</div>';
   }
   function frame(r, tagsExtra, sub, actions, more, tabs, body, side) {
     return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
@@ -246,13 +250,25 @@
     else if (view.tab === 'plan') body = (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + '<h4>계획서 원문</h4><pre class="tk-plan">' + esc(p.text) + '</pre>';
     else {
       var td = todosOf(p.text);
-      body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. “나비와 이어 하기”에서 정할 수 있습니다.</div>');
+      body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. “일머리 SP와 이어 하기”에서 정할 수 있습니다.</div>');
     }
     var hold = r.stage === '보류' ? '<button type="button" class="btn btn-sm btn-outline" data-act="resume">다시 진행</button>' : isOver(r) ? '' : '<button type="button" class="btn btn-sm btn-outline" data-act="hold">보류</button>';
     return frame(r, '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
-      '<button type="button" class="btn btn-sm btn-primary" data-act="talk">나비와 이어 하기</button>' + hold,
+      '<button type="button" class="btn btn-sm btn-primary" data-act="talk">일머리 SP와 이어 하기</button>' + hold,
       '<button type="button" data-act="del">과제 삭제</button>', DTABS, body,
       dueCard(r, today) + sideCard('과제 정보', '<dl><dt>식별 코드</dt><dd>' + esc(r.no) + '</dd><dt>유형</dt><dd>일반</dd><dt>저장 위치</dt><dd>이 기기(브라우저·PDV)</dd></dl>'));
+  }
+  /** 기본 과제 '기타': 계획서·기한·성패 판정이 없고 지우거나 끝낼 수 없다. */
+  function etcHtml() {
+    var L = links(), list = L ? L.forTask('etc') : [];
+    return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
+      '<div class="tk-dhead"><h2>기타</h2><div class="tk-sub">어느 과제인지 정하지 않은 메일·서류가 속하는 기본 과제입니다. 지우거나 끝낼 수 없습니다.</div>' +
+      '<div class="tk-btns tk-actions"><button type="button" class="btn btn-sm btn-primary" data-act="etc-mail">메일 탭에서 보기</button><button type="button" class="btn btn-sm btn-outline" data-act="etc-docs">서류 탭에서 보기</button></div></div>' +
+      '<div class="tk-body"><h4>기타로 지정했거나 옮긴 자료</h4>' + (list.length ? '<ul class="tk-files">' + list.map(function (x) {
+        var isDoc = x.item.indexOf('doc:') === 0;
+        return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('mail:') === 0 ? '메일' : '임시 메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button>' + (root.Hub ? root.Hub.linkButton(x.item, x.kind, x.label, x.box) : '') + '</li>';
+      }).join('') + '</ul>' : '<div class="tk-empty">따로 옮긴 자료가 없습니다.</div>') +
+      '<div class="tk-sub">따로 지정한 적이 없는 메일·서류도 기타에 속합니다. 그것들은 메일 탭과 서류 탭에서 “기타”로 걸러 볼 수 있습니다.</div></div>';
   }
   // NaviHist 는 desktop.html 아래쪽에서 정의된다 — 주소(#tasks)로 바로 열면 첫 화면을 그릴 때는 아직 없으므로, 생긴 뒤에 한 번 등록한다.
   function hist() {
@@ -262,9 +278,10 @@
   }
   function paint() {
     var el = box(); if (!el || !host()) return;
-    hist();
+    hist(); useResolver();
     var html = null, key = view.open || '';
-    if (key.indexOf('guide:') === 0) { var p = host().plans()[key.slice(6)]; if (p) html = detailHtml(p); else view.open = null; }
+    if (key === 'etc') html = etcHtml();
+    else if (key.indexOf('guide:') === 0) { var p = host().plans()[key.slice(6)]; if (p) html = detailHtml(p); else view.open = null; }
     el.innerHTML = html == null ? listHtml() : html;
     if (host().painted) host().painted(!!view.open);
   }
@@ -287,11 +304,11 @@
   function typing() { var a = root.document && root.document.activeElement; return !!(a && a.id === 'tk-log' && a.value); }
   /** 다른 곳(동기화 등)에서 기록이 바뀌었을 때: 이 화면이 열려 있고 입력 중이 아니면 다시 그린다. */
   function refresh() { var el = box(); badge(); if (el && el.closest('.tab-panel.active') && !typing()) paint(); }
-  /** 왼쪽 메뉴 "과제"를 누르면 항상 목록부터 */
+  /** 왼쪽 메뉴 "일머리"를 누르면 항상 목록부터 */
   function home() { view.open = null; view.select = false; view.sel = {}; }
   function search(q) { view.q = q || ''; if (view.open && view.q) view.open = null; paint(); }
-  function rows() { return host() ? rowsNow() : []; }
-  function titleOf(key) { var r = rows().filter(function (x) { return x.key === key; })[0]; return r ? r.title : ''; }
+  function rows() { useResolver(); return host() ? rowsNow() : []; }
+  function titleOf(key) { if (key === 'etc') return '기타'; var r = rows().filter(function (x) { return x.key === key; })[0]; return r ? r.title : ''; }
   /** 지금 상세를 열어 둔 과제(새로 만든 메일·서류를 자동으로 연결할 때 쓴다) */
   function currentKey() { var el = box(); return el && el.closest && el.closest('.tab-panel.active') && view.open ? view.open : null; }
   function openKey(key) {
@@ -306,7 +323,7 @@
     return true;
   }
   function save(p, text) { host().save(p.id, text); paint(); }
-  /** 계획서 과제를 지운다. 연결한 메일·서류는 남고 연결만 사라진다. */
+  /** 계획서 과제를 지운다. 그 과제의 메일·서류는 남고 기타로 옮겨진다. */
   function removeKeys(keys) {
     var H = host();
     keys.forEach(function (k) { if (k.indexOf('guide:') === 0) { H.remove(k.slice(6)); if (links()) links().dropTask(k); } });
@@ -324,7 +341,7 @@
     else if (act === 'pick-all') { filterRows(rowsNow(), view.role, view.stage, view.q).forEach(function (r) { if (r.source !== 'case') view.sel[r.key] = true; }); paint(); }
     else if (act === 'del-sel') {
       var keys = selectedKeys(); if (!keys.length) return;
-      Promise.resolve(H.confirm('선택한 과제 ' + keys.length + '개를 지울까요? 되돌릴 수 없습니다.')).then(function (ok) { if (!ok) return; view.sel = {}; view.select = false; return removeKeys(keys).then(paint); });
+      Promise.resolve(H.confirm('선택한 과제 ' + keys.length + '개를 지울까요? 되돌릴 수 없습니다. 이 과제들의 메일·서류는 지우지 않고 기타로 옮깁니다.')).then(function (ok) { if (!ok) return; view.sel = {}; view.select = false; return removeKeys(keys).then(paint); });
     }
     else if (act === 'back') { view.open = null; paint(); if (hist()) hist().push('tasks', ''); }
     else if (act === 'tab') { view.tab = v; paint(); }
@@ -334,14 +351,16 @@
     else if (act === 'add-log' && p) { var i = root.document.getElementById('tk-log'), msg = (i.value || '').trim(); if (msg) { i.value = ''; save(p, addLog(p.text, H.today(), msg)); } else i.focus(); }
     else if (act === 'todo' && p) save(p, toggleTodo(p.text, Number(t.getAttribute('data-line'))));
     else if (act === 'del' && p) {
-      Promise.resolve(H.confirm('「' + p.title + '」 과제의 계획서와 기록을 지울까요? 되돌릴 수 없습니다. 연결한 메일·서류는 남습니다.')).then(function (ok) { if (!ok) return; view.open = null; return removeKeys(['guide:' + p.id]).then(paint); });
+      Promise.resolve(H.confirm('「' + p.title + '」 과제의 계획서와 기록을 지울까요? 되돌릴 수 없습니다. 이 과제의 메일·서류는 지우지 않고 기타로 옮깁니다.')).then(function (ok) { if (!ok) return; view.open = null; return removeKeys(['guide:' + p.id]).then(paint); });
     }
     else onFileAct(t, paint);
   }
   /** "메일·서류" 탭의 단추 — 업무(Case) 상세도 함께 쓴다. 처리했으면 true */
   function onFileAct(t, repaint) {
     var act = t.getAttribute('data-act'), H = host(); if (!H) return false;
-    if (act === 'unlink') { if (links()) links().remove(t.getAttribute('data-item')); repaint(); }
+    if (act === 'unlink') { var L = links(), item = t.getAttribute('data-item'), old = L && L.get(item); if (L) L.set(item, 'etc', { kind: old && old.kind, label: old && old.label, box: old && old.box }); repaint(); }
+    else if (act === 'etc-mail') H.showEtc('mail');
+    else if (act === 'etc-docs') H.showEtc('docs');
     else if (act === 'file-open') H.showItem(t.getAttribute('data-item'), t.getAttribute('data-box'));
     else if (act === 'mail-new') H.newMail(t.getAttribute('data-key'));
     else if (act === 'doc-new') H.newDoc(t.getAttribute('data-key'));
