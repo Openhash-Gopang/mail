@@ -14,3 +14,5 @@
 
 ## 배포
 Cloudflare Workers Builds 로 연결되어 있다(루트 `ops/naviweb-proxy`, 배포 명령 `npx wrangler deploy`). main 에 병합되면 자동 배포된다.
+
+2026-11-29: #808·#809 병합 뒤 Pages 배포 기록이 없어, 배포를 다시 일으키려고 이 메모를 추가했다.
