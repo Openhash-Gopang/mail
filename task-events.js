@@ -1,0 +1,80 @@
+/* ═════════════════════════════════════════════════
+   task-events.js — Task 와 Event(2026-11-29)
+   - 어느 한 과제가 곧 Task 이고, 어느 한 과제를 이행하는 일련의 행위가 Event 다.
+   - Event 는 실제로 한 행위만 적는다(앞으로 할 것은 '할 일'). 모든 Event 는 Task 하나에만 속하며, 과제를 정하지 않은 행위는 '기타'에 속한다.
+   - 메일·서류에서 나온 Event 는 그 자료의 소속(task-links.js)을 따른다. 자료를 다른 과제로 옮기면 Event 도 함께 옮겨진다.
+   - 자동으로 기록하는 행위는 지금은 '메일 보내기' 하나다. 서버가 발송 요청에 성공으로 답한 뒤에만 적는다(상대의 수신 확인이 아니다). AI 를 쓰지 않는다.
+   - 보관: 이 브라우저(localStorage)에만. 서버로 보내지 않으며 다른 기기와 맞추지 않는다. 메일 본문은 저장하지 않는다.
+   ═════════════════════════════════════════════════ */
+(function (root) {
+  'use strict';
+  var KEY = 'navi_task_events_v1', MAX = 2000, ETC = 'etc';
+  var TYPES = { 'mail.sent': '메일 보내기' };
+  var mem = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cut(s, n) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); }
+  function all() {
+    if (mem) return mem;   // 저장에 실패한 값이 있으면 이번 화면에서는 그것이 최신이다
+    try { var v = JSON.parse(root.localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function write(list) {
+    var l = list.slice(-MAX);
+    try { root.localStorage.setItem(KEY, JSON.stringify(l)); mem = null; return true; } catch (e) { mem = l; return false; }
+  }
+  /** Event 의 소속 Task — 언제나 하나 */
+  function taskOf(ev) {
+    var L = root.TaskLinks;
+    if (L && ev.item && L.get(ev.item)) return L.taskOf(ev.item);
+    return L && L.valid ? L.valid(ev.task) : ev.task || ETC;
+  }
+  /** 메일 보내기 Event. info = { task, item, subject, to, cc, bcc, attachments, who, why }. 같은 메일은 한 번만 적는다. { event, saved } */
+  function mailSent(info, now) {
+    var list = all(), at = now || Date.now(), item = info.item || '';
+    if (item) { var dup = list.filter(function (e) { return e.type === 'mail.sent' && e.item === item; })[0]; if (dup) return { event: dup, saved: true }; }
+    var to = (info.to || []).slice(0, 20).map(function (x) { return cut(x, 120); });
+    var extra = [];
+    if ((info.cc || []).length) extra.push('참조 ' + info.cc.length + '명');
+    if ((info.bcc || []).length) extra.push('숨은참조 ' + info.bcc.length + '명');
+    var ev = { id: 'e' + at.toString(36) + '-' + list.length, type: 'mail.sent', task: info.task || ETC, item: item, at: at,
+      who: cut(info.who, 120), withWhom: to.join(', ') + (extra.length ? ' (' + extra.join(', ') + ')' : ''), where: '나비웹 메일 쓰기',
+      what: cut(info.subject, 120) || '(제목 없음)', how: '‘보내기’를 눌러 발송' + (info.attachments ? ' · 첨부 ' + info.attachments + '개' : ''), why: cut(info.why, 200) };
+    var saved = write(list.concat([ev]));
+    return { event: ev, saved: saved };
+  }
+  /** 보낸 직후 메일 번호를 몰랐던 Event 에, 보낸메일함에서 찾은 번호를 붙인다. */
+  function bindItem(subject, sentAt, item) {
+    var list = all(), what = cut(subject, 120);
+    for (var i = list.length - 1; i >= 0; i--) {
+      var e = list[i];
+      if (!e.item && e.what === what && Math.abs(e.at - sentAt) < 10000) { list[i] = Object.assign({}, e, { item: item }); write(list); return true; }
+    }
+    return false;
+  }
+  /** 과제를 지우면 그 과제의 Event 는 지우지 않고 기타로 옮긴다. */
+  function dropTask(task) {
+    if (!task || task === ETC) return 0;
+    var n = 0, list = all().map(function (e) { if (e.task !== task) return e; n++; return Object.assign({}, e, { task: ETC }); });
+    if (n) write(list);
+    return n;
+  }
+  /** 한 Task 의 Event — 최근 것이 먼저 */
+  function forTask(task) { return all().filter(function (e) { return taskOf(e) === task; }).sort(function (a, b) { return b.at - a.at; }); }
+  function stamp(ms) { return new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' '); }
+  function itemHtml(e) {
+    var rows = [['누가', e.who || '나'], ['누구에게', e.withWhom], ['언제', stamp(e.at) + ' (한국 시각)'], ['어디서', e.where], ['무엇을', e.what], ['어떻게', e.how], ['왜', e.why || '적지 않음']];
+    return '<li class="tk-ev"><time>' + stamp(e.at).slice(0, 10) + '</time><div><b>' + esc(TYPES[e.type] || e.type) + '</b> <span class="tk-tag off">자동 기록</span><dl>' +
+      rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div></li>';
+  }
+  /** 자동 Event 와 계획서에 적힌 기록([{date, text}])을 날짜순으로 한 목록에. */
+  function listHtml(task, written) {
+    var rows = forTask(task).map(function (e) { return { date: stamp(e.at).slice(0, 10), at: e.at, html: itemHtml(e) }; })
+      .concat((written || []).map(function (w, i) { return { date: w.date || '', at: -i, html: '<li><time>' + esc(w.date || '날짜 없음') + '</time><div>' + esc(w.text) + ' <span class="tk-tag off">계획서의 기록</span></div></li>' }; }));
+    rows.sort(function (a, b) { return b.date.localeCompare(a.date) || b.at - a.at; });
+    return rows.length ? '<ol class="tk-tl">' + rows.map(function (r) { return r.html; }).join('') + '</ol>' : '<div class="tk-empty">아직 Event가 없습니다.</div>';
+  }
+  var DEF = '<div class="tk-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
+
+  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, _KEY: KEY };
+  root.TaskEvents = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
