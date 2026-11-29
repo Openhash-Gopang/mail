@@ -39,6 +39,31 @@ tr.on th,tr.on td{background:var(--pri-bg);color:var(--txt);font-weight:700}
 a{color:var(--pri)}
 .src{font-size:14px;overflow-wrap:anywhere}
 @media (max-width:700px){.wrap{padding:24px 16px 40px}h1{font-size:22px}.stats{grid-template-columns:1fr}table{font-size:14px}th,td{padding:10px}.n{white-space:normal}}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.toc a{padding:6px 14px;border-radius:999px;background:var(--card);box-shadow:var(--e1);font-size:14px;font-weight:700;text-decoration:none}
+h3{font-size:17px;font-weight:800;margin:24px 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--e1);padding:16px}
+.card h3{margin:0 0 8px}.card p{font-size:15px}.card ul{font-size:15px}
+.card.pri{background:var(--pri-bg)}
+.flow{list-style:none;padding:0;display:flex;gap:28px;margin:16px 0;counter-reset:f}
+.flow li{flex:1 1 0;min-width:0;position:relative;margin:0;padding:12px;border-radius:12px;background:var(--card);box-shadow:var(--e1);font-size:14px;line-height:1.6}
+.flow li b{display:block;font-size:15px}
+.flow li+li::before{content:"→";position:absolute;left:-23px;top:50%;transform:translateY(-50%);color:var(--pri);font-weight:800}
+.flow.warn li{background:var(--warn-bg);color:var(--warn)}.flow.warn li b{color:inherit}
+.who{margin:12px 0;padding:16px;border-radius:12px;border:2px dashed var(--pri)}
+.who>b{display:block;margin-bottom:8px}
+.vaults{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vaults div{padding:10px 8px;border-radius:8px;background:var(--card);box-shadow:var(--e1);text-align:center;font-size:14px;color:var(--sub)}
+.shared{margin-top:12px;padding:16px;border-radius:12px;background:var(--pri-bg);box-shadow:var(--e1);text-align:center}
+.link{text-align:center;color:var(--pri);font-size:14px;font-weight:700;margin-top:12px}
+details{margin-top:16px;border-radius:12px;box-shadow:var(--e1);padding:0 16px}
+summary{cursor:pointer;padding:16px 0;font-weight:800;color:var(--pri)}
+details[open]{padding-bottom:16px}
+details section{margin-top:8px}
+section>.card,.shared+p{margin-top:12px}
+section[id]{scroll-margin-top:12px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}.flow{flex-direction:column;gap:28px}.flow li+li::before{content:"↓";left:50%;top:-25px;transform:translateX(-50%)}.vaults{grid-template-columns:repeat(2,minmax(0,1fr))}details{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
@@ -46,7 +71,7 @@ a{color:var(--pri)}
   <h1>개인 및 기관 전용 LLM: 100만 명이 함께 만드는 AI 클라우드</h1>
   <section class="purpose" aria-labelledby="purpose-h">
     <h2 id="purpose-h">취지</h2>
-    <p>DeepSeek, Gemini, ChatGPT, Claude, Grok 등 해외 거대 LLM으로 한국인의 민감한 개인 정보가 무제한 빠져나가는 현재 상황을 타개하기 위한 방안으로, 나비웹은 매 개인마다 그만의 전용 LLM을 할당합니다.</p>
+    <p>DeepSeek, Gemini, ChatGPT, Claude, Grok 등 해외 거대 LLM 서비스를 이용할 때 한국인의 민감한 개인 정보가 해외 서버로 전달될 수 있는 현재 상황을 타개하기 위한 방안으로, 나비웹은 매 개인마다 그만의 전용 LLM을 할당합니다.</p>
     <p><b>전용 LLM은 곧 ‘나만의 AI 비서’</b>이며, 스마트폰과 개인 PC처럼, 오직 한 사람의 데이터만 저장하고, 관리합니다.</p>
     <p class="note"><b>현재 상태:</b> 전용 LLM은 아직 구축 전입니다. 지금 나비웹의 일부 AI 기능은 해외 업체의 AI 모델(Claude, DeepSeek 등)을 이용하며, 입력한 내용이 그 모델 서버로 전달됩니다.</p>
   </section>
@@ -55,12 +80,100 @@ a{color:var(--pri)}
 
   <div class="stats">
     <div class="stat"><small>초기 구축비 (기본안)</small><b>약 540억 원</b><span>B200 GPU 368장</span></div>
-    <div class="stat"><small>1인당 초기 출자</small><b>약 5만 4천 원</b><span>100만 명 기준</span></div>
-    <div class="stat"><small>1인당 월 부담</small><b>약 1,900원</b><span>운영 1,000원 + 장비 교체 적립 900원</span></div>
+    <div class="stat"><small>1인당 초기 부담</small><b>약 5만 원</b><span>기본안 약 5만 4천 원, 100만 명 기준</span></div>
+    <div class="stat"><small>1인당 월 부담</small><b>약 2천 원</b><span>기본안 약 1,900원: 운영 1,000원 + 장비 교체 적립 900원</span></div>
   </div>
 
+  <nav class="toc" aria-label="목차">
+    <a href="#know">1 LLM과 지식</a><a href="#agent">2 AI Agent</a><a href="#risk">3 치명적 문제</a><a href="#answer">4 해법</a><a href="#cloud">5 Public LLM Cloud</a><a href="#cost">6 비용</a><a href="#safe">7 비공개 조건</a><a href="#plan">8 추진 순서</a>
+  </nav>
+
+  <section id="know">
+    <h2>1. LLM: 인류의 경험과 지식을 바로 꺼내 쓰는 기술</h2>
+    <p>나비웹은 <b>LLM(Large Language Model, 거대 언어 모델)</b>을 <b>인류의 경험과 지식을 즉각 표현하고 꺼내 쓰게 하는 기술적 방안</b>으로 봅니다.</p>
+    <p>또한 나비웹의 관점에서 ‘사람’은 <b>자연인, 법인, AI</b>를 아우릅니다. 법률이 정한 정의가 아니라 이 구상에서 쓰는 관점입니다. 자연인과 AI는 경험과 지식이 쌓이는 출발점이 다릅니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>자연인</h3><p>경험과 지식이 <b>태어난 때부터</b> 쌓입니다.</p></div>
+      <div class="card pri"><h3>AI</h3><p><b>인류(생명)가 시작된 때부터 지금까지</b> 쌓인 것을 이어받습니다. 다만 AI가 실제로 배우는 것은 그중 기록되어 학습에 쓰인 부분입니다.</p></div>
+    </div>
+    <p>AI 이전에도 인류의 지혜와 지식은 있었습니다. 그러나 도서관, 의사, 판사, 박사와 교수, 현인과 현자, 성직자에게 <b>조각조각 나뉘어 서로 떨어져</b> 있었습니다. AI는 이렇게 흩어진 지식과 경험을 한데 모아 곧바로 꺼내 줍니다. 지향하는 모습은 <b>‘모든 분야의 전문가 + 도서관 + 지혜’</b>입니다. 물론 AI의 답은 틀릴 수 있습니다.</p>
+  </section>
+
+  <section id="agent">
+    <h2>2. 대답하는 AI에서 일하는 AI Agent로</h2>
+    <p>이전의 AI가 질문에 답했다면, <b>AI Agent는 업무를 실제로 수행</b>합니다. 아래는 나비웹이 지향하는 모습이며, 지금 이 모든 절차를 처리한다는 뜻이 아닙니다. 자격을 가진 사람의 감독 아래, 본인 인증과 중요한 제출·납부의 승인은 사람이 맡습니다.</p>
+    <h3>민사소송: “이 사건을 민사소송으로 진행해 줘.”</h3>
+    <ol class="flow">
+      <li><b>① 서류 작성·제출</b>소장 등 소송 서류</li>
+      <li><b>② 수수료 납부</b>인지대·송달료</li>
+      <li><b>③ 보정 대응</b>법원의 보정명령이 오면 그에 맞춰 보완</li>
+    </ol>
+    <p>변호사의 전형적인 업무를 AI가 <b>인간 변호사의 감독 아래</b> 정해진 범위에서 수행하는 모습입니다. 변호사, 판사, 의사, 회계사, 변리사, 교수 등 대부분의 전문직과 지식 기반 노동에 같은 변화가 닿을 수 있습니다. 직업마다 AI가 맡을 수 있는 범위는 법령에 따라 다릅니다.</p>
+
+    <h3>K-Law: 결과를 가늠하는 시간</h3>
+    <p>민사소송은 3심까지 가면 수년이 걸리기도 합니다. 이 시간에는 대법관들의 지식과 지혜를 끌어내기까지 걸리는 시간이 담겨 있다고 볼 수 있습니다. 2024년 평균 처리 기간은 민사합의 1심 14.6개월, 고등법원 항소심 10.5개월, 대법원 민사 4.1개월이었습니다(동일인의 과다 소송은 대법원 수치에서 제외. 세 값은 같은 사건을 따라 잰 합계가 아니며, 심급 사이의 시간은 빠져 있습니다).</p>
+    <p><b>만약</b> K-Law의 대법원 판결 예상 정확도가 99% 이상에 이른다면, 3~10년을 기다려야 알 수 있던 <b>결과를 3~10초 만에 가늠</b>할 수 있게 됩니다. 이는 <b>가정이자 목표</b>입니다.</p>
+    <div class="card"><p><b>현재 측정값:</b> 2026년 4월, 대법원 민사 공개 판례 300건 평가에서 일치도는 <b>74%</b>였습니다. 개발자의 자체 실험이며 제3자 검증 전입니다. 예상 결과는 참고일 뿐 법적 효력이 없고, 실제 재판을 대신하거나 재판 기간을 줄이지 않습니다.</p></div>
+
+    <h3>변리사 업무: 특허 출원</h3>
+    <ol class="flow">
+      <li><b>① 아이디어 검토</b>특허를 받을 만한지 판단</li>
+      <li><b>② 선행기술 조사</b>비슷한 기술이 이미 있는지 확인</li>
+      <li><b>③ 요건 판단</b>신규성, 산업상 이용가능성, 진보성</li>
+      <li><b>④ 출원·수수료</b>지식재산처에 서류 제출</li>
+      <li><b>⑤ 심사·보정</b>의견과 보정 절차에 대응</li>
+      <li><b>⑥ 결정</b>등록 또는 거절</li>
+    </ol>
+    <p>출원 서류는 명세서(발명의 명칭, 해결하려는 과제, 해결 수단, 상세한 설명 등), 청구범위, 요약서, 필요한 도면으로 이뤄집니다. 보통 6개월에서 24개월이 걸린다고 보며, 심사 방식과 기술 분야에 따라 크게 다릅니다(일반심사는 1차 심사 결과까지 평균 14.7개월). <b>AI Agent는 변리사의 감독 아래</b> 명세서 작성, 출원, 수수료 납부, 보정 절차를 진행하는 것을 지향합니다. 실제 제공에 앞서 변호사법·변리사법 검토가 필요합니다.</p>
+  </section>
+
+  <section id="risk">
+    <h2>3. 유능해질수록 커지는 치명적 문제</h2>
+    <p>AI가 발전하고 Agent가 유능해질수록, 일을 맡기려면 더 많은 것을 알려 줘야 합니다. 건강과 질병, 소송, 등본, 인감, 통장, 비밀번호, 취향과 성격, 취미, 가족, 급여 같은 <b>가장 민감한 정보</b>입니다.</p>
+    <ol class="flow warn">
+      <li><b>① 민감한 정보 입력</b>일을 맡기려고 알려 줍니다</li>
+      <li><b>② 해외 서버로 전송</b>해외 거대 LLM 서비스를 이용할 때</li>
+      <li><b>③ 학습에 활용 가능</b>서비스와 설정에 따라 다릅니다</li>
+      <li><b>④ 모델 성장</b>학습에 쓰이면 이용자의 데이터가 성장의 재료가 됩니다</li>
+    </ol>
+    <p>학습에 쓰이는 경우, 전 세계 수천만 이용자가 LLM의 먹거리가 되는 셈입니다. 나비웹이 우려하는 결과는 두 가지입니다.</p>
+    <ol>
+      <li><b>데이터 집중:</b> 나라 전체의 민감한 데이터가 특정 해외 기업의 서버로 모일 수 있습니다.</li>
+      <li><b>격차 확대:</b> 해외 기업과 국내 기업의 기술 격차가 점점 벌어질 수 있습니다.</li>
+    </ol>
+    <p>이대로면 <b>기술 종속과 데이터 종속이 굳어질</b> 수 있습니다. 예컨대 인감증명 발급 같은 일까지 행정복지센터를 직접 찾지 않고 ChatGPT 같은 해외 AI 비서에게 부탁하게 될 수 있습니다(그 AI가 발급 권한을 갖는다는 뜻은 아닙니다). <b>나비웹은 3년 안에 이런 흐름이 올 수 있다고 전망합니다.</b> 확정된 사실이 아닌 전망입니다.</p>
+  </section>
+
+  <section id="answer">
+    <h2>4. 해법: 개인마다 자기 전용 LLM</h2>
+    <p>해법은 <b>사람마다 자신만의 전용 LLM을 갖는 것</b>입니다. 거대 LLM을 각자 두기에는 비용이 막대하므로, 비교적 작은 <b>오픈소스(Open Source) LLM, 예컨대 Gemma 4 31B</b>를 바탕으로 합니다. 작은 모델은 일부 작업에서 거대 모델보다 성능이 낮을 수 있습니다.</p>
+    <p>그렇다고 사람마다 독립 서버를 두면, 각자 자가용과 주차장을 갖는 것처럼 대부분의 시간 동안 자원이 놉니다. 그래서 <b>Tesla Taxi처럼</b> 장비는 함께 쓰고 내 데이터만 내 것으로 둡니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>자가용 + 주차장</h3><p>개인마다 독립 서버</p><ul><li>GPU·메모리·저장장치를 혼자 소유</li><li>쓰지 않는 시간에도 비용 발생</li><li>자원 낭비가 큼</li></ul></div>
+      <div class="card pri"><h3>Tesla Taxi 방식</h3><p>Public LLM Cloud</p><ul><li>GPU·메모리·저장장치를 함께 사용</li><li>필요할 때 나눠 쓰므로 1인당 비용 절감</li><li>데이터 공간은 사람마다 분리</li></ul></div>
+    </div>
+  </section>
+
+  <section id="cloud">
+    <h2>5. Public LLM Cloud와 PDV</h2>
+    <p><b>PDV(Private Data Vault, 개인 데이터 금고)</b>는 인감증명, 등본, 가족, 질병 이력, 재산, 재무제표처럼 나(법인이면 그 법인)만의 데이터를 두는 공간입니다. <b>원본은 기본적으로 내 기기</b>에 두고, <b>원하면 Public LLM Cloud의 개인 공간</b>을 선택합니다.</p>
+    <div class="who">
+      <b>각자의 공간 (사적)</b>
+      <div class="vaults"><div>나의 PDV<br>내 기기 (선택: 클라우드 개인 공간)</div><div>가족의 PDV</div><div>이웃의 PDV</div><div>법인의 PDV</div></div>
+    </div>
+    <p class="link">↕ 일을 처리할 때 필요한 정보만 전달하는 것이 원칙</p>
+    <div class="shared"><b>Public LLM Cloud (공용)</b><p>GPU · Memory · Storage · LLM</p></div>
+    <p><b>유의:</b> 원본이 내 기기에 있어도, 답을 만들 때 필요한 정보는 클라우드로 전달됩니다. 어느 방식이든 모델이 처리하는 순간에는 격리 구역 안에서 평문이 됩니다. 이를 보호하는 조건은 7장에 있습니다.</p>
+  </section>
+
+  <section id="cost">
+    <h2>6. 비용: 100만 명이 함께하면</h2>
+    <p>한국의 100만 명이 각자의 데이터 공간을 갖고 GPU를 함께 쓰면, <b>1인당 부담은 처음에 약 5만 원, 매월 약 2천 원</b>으로 추정합니다(기본안 계산값: 약 5만 4천 원, 월 약 1,900원). 이것이 <b>나비웹</b>이 그리는 모습입니다.</p>
+    <p class="note">클라우드 저장공간은 1인당 5GB를 잡았으므로, 원본을 클라우드에 두기로 선택하는 경우까지 담은 추정입니다. 법인의 이용 비용은 따로 추정하지 않았습니다.</p>
+    <details>
+      <summary>추정 근거 보기: 수요, GPU, 구축비, 운영비, 다른 방식과 비교</summary>
   <section>
-    <h2>1. 수요 가정</h2>
+    <h3>6-1. 수요 가정</h3>
     <p>하루 평균 이용 1시간, 중간 업무 강도를 아래처럼 정했습니다.</p>
     <div class="tbl"><table>
       <thead><tr><th>항목</th><th>가정</th></tr></thead>
@@ -75,7 +188,7 @@ a{color:var(--pri)}
   </section>
 
   <section>
-    <h2>2. GPU 규모</h2>
+    <h3>6-2. GPU 규모</h3>
     <p>NVIDIA B200 8장짜리 서버를 기준으로 했습니다. Gemma 4 31B를 H100 1장에서 돌린 자료에는 동시 32건일 때 초당 1,042토큰이라는 실측치가 있습니다. <b>B200의 같은 모델 실측치는 찾지 못해</b>, 아래 처리량은 8비트 구동을 전제로 한 가정입니다. 목표 가동률은 70%, 예비 장비는 10%입니다.</p>
     <div class="tbl"><table>
       <thead><tr><th>시나리오</th><th>GPU 1장의 초당 출력 / 입력 (각각 전담할 때)</th><th class="n">GPU 수</th></tr></thead>
@@ -89,7 +202,7 @@ a{color:var(--pri)}
   </section>
 
   <section>
-    <h2>3. 초기 구축비 (기본안)</h2>
+    <h3>6-3. 초기 구축비 (기본안)</h3>
     <div class="tbl"><table>
       <thead><tr><th>항목</th><th class="n">금액</th></tr></thead>
       <tbody>
@@ -111,7 +224,7 @@ a{color:var(--pri)}
   </section>
 
   <section>
-    <h2>4. 연간 운영비 (기본안, 모두 가정)</h2>
+    <h3>6-4. 연간 운영비 (기본안, 모두 가정)</h3>
     <div class="tbl"><table>
       <thead><tr><th>항목</th><th class="n">연간</th></tr></thead>
       <tbody>
@@ -128,7 +241,7 @@ a{color:var(--pri)}
   </section>
 
   <section>
-    <h2>5. 시나리오별 1인당 부담액</h2>
+    <h3>6-5. 시나리오별 1인당 부담액</h3>
     <div class="tbl"><table>
       <thead><tr><th>시나리오</th><th class="n">총 구축비</th><th class="n">1인당 초기 출자</th><th class="n">1인당 월 부담</th></tr></thead>
       <tbody>
@@ -141,7 +254,7 @@ a{color:var(--pri)}
   </section>
 
   <section>
-    <h2>6. 다른 방식과 비교</h2>
+    <h3>6-6. 다른 방식과 비교</h3>
     <div class="tbl"><table>
       <thead><tr><th>방식</th><th class="n">1인당 월 비용</th><th>특징</th></tr></thead>
       <tbody>
@@ -152,8 +265,10 @@ a{color:var(--pri)}
     </table></div>
     <p>공용 클라우드는 개인 자가 서버보다 훨씬 싸지만 <b>외부 API보다는 비쌉니다.</b> 장점은 최저가가 아니라 <b>데이터 통제권과 공동 소유</b>입니다.</p>
   </section>
+    </details>
+  </section>
 
-  <section>
+  <section id="safe">
     <h2>7. 비공개를 지키는 조건</h2>
     <p>투명한 이사회 운영은 중요하지만, 그것만으로 <b>관리자나 해커가 데이터를 볼 수 없게 되지는 않습니다.</b> 공유 GPU에는 처리 중인 데이터가 함께 올라가므로 아래 장치가 필요합니다.</p>
     <ol>
@@ -166,7 +281,7 @@ a{color:var(--pri)}
     <p>암호화해도 모델이 처리하는 순간에는 격리 구역 안에서 평문이 됩니다. 따라서 목표는 “누출 가능성 0”이 아니라 <b>운영자도 접근하기 어렵고 검증할 수 있는 구조</b>입니다. 수사기관의 법적 요청에 대한 처리 원칙도 미리 공개해야 합니다.</p>
   </section>
 
-  <section>
+  <section id="plan">
     <h2>8. 추진 순서</h2>
     <ol>
       <li><b>법률 검토:</b> 100만 명에게서 돈을 모으기 전에 조직 형태(협동조합 등), 자본시장법상 증권 해당 여부, 개인정보보호법을 확인해야 합니다. 이 추정에서는 조사하지 않았습니다.</li>
@@ -179,6 +294,8 @@ a{color:var(--pri)}
   <section>
     <h2>참고 자료</h2>
     <ul class="src">
+      <li><a href="https://biz.sbs.co.kr/amp/article/20000337416" target="_blank" rel="noopener">2024년 민사소송 평균 처리 기간 (SBS Biz, 사법연감 인용)</a></li>
+      <li><a href="https://www.segye.com/newsView/20260223515776" target="_blank" rel="noopener">특허 일반심사 평균 14.7개월 (세계일보)</a></li>
       <li><a href="https://github.com/serbulent-av/agentic-coding/blob/main/benchmarks/local-llm-coding-benchmark.md" target="_blank" rel="noopener">H100의 Gemma 4 31B 처리량</a></li>
       <li><a href="https://www.mercatus-ai.com/blog/b200-server-price" target="_blank" rel="noopener">B200 8장 서버 가격대</a></li>
       <li><a href="https://tech-insider.org/nvidia-blackwell-gpu-pricing/" target="_blank" rel="noopener">2026년 11월 12일 B200 서버 최저 등록가</a></li>

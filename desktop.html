@@ -1546,7 +1546,7 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 .yt-empty{padding:28px 8px;font-size:.95rem;line-height:1.6;color:var(--hint,#64748b)}
 @media(max-width:560px){.yt-th{width:96px}.yt-row{gap:10px}}
 .intro-bar{position:sticky;top:var(--ur,48px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px 10px;background:var(--bg,#f5f6f8)}
-.intro-bar .intro-tabs{flex:1;min-width:0;padding:0;border-bottom:0;flex-wrap:wrap}
+.intro-bar .intro-tabs{flex:1;min-width:0;padding:0;border-bottom:0;flex-wrap:wrap;overflow:visible}
 .intro-close{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--bdr,#cbd5e1);border-radius:18px;background:#fff;color:var(--sub,#334155);font:600 14px/1 inherit;cursor:pointer}
 .intro-close:hover{background:var(--pri-bg,#e8f0fe)}.intro-close:focus-visible{outline:3px solid var(--pri,#2563eb);outline-offset:2px}
 #tab-intro iframe{background:#fff;border-radius:10px}
@@ -9483,7 +9483,7 @@ function _cmpSyncModeUi() {
 }
 // 상단 바 가운데에 지금 페이지를 보여 준다. 작성 화면(홈)은 모드별 이름, 그 밖의 화면은 왼쪽 메뉴에서 켜진 항목의 이름(하위 메뉴면 "메일 · 받은메일함"처럼 묶음 이름과 함께).
 // ── '나만의 AI 비서, 나비' 문구 → 소개 페이지가 상단 바 밑으로 미끄러져 내려온다(2026-11-03) ──
-const _PANEL_URL = { core: 'navi-core.html?v=20261129b', manual: 'whitepaper.html?embed=mail&v=20261129b', wp: 'manual.html?embed=mail', openhash: 'openhash.html?embed=mail&v=20261129a', llm: 'navi-llm.html?v=20261129b' };
+const _PANEL_URL = { core: 'navi-core.html?v=20261129b', manual: 'whitepaper.html?embed=mail&v=20261129b', wp: 'manual.html?embed=mail', openhash: 'openhash.html?embed=mail&v=20261129a', llm: 'navi-llm.html?v=20261129c' };
 let _panelKind = '';
 function _introIsOpen() { const p = document.getElementById('tab-intro'); return !!(p && p.classList.contains('active')); }
 function _panelSync() {
