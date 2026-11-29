@@ -163,15 +163,16 @@ function(){
   el('circle',{cx:cx,cy:cy,r:5.5,fill:'var(--card)',stroke:'var(--teal)','stroke-width':3});
 })();
 
-// 보관 서류: 서류 작성 중 PDV 에 보관된 첨부서류(kind=attach)를 보여 준다. 같은 hondi.net 의 draft 중계(pdv-draft-bridge.html)를 숨은 iframe 으로 열어 읽는다.
+// 보관 서류: 서류 작성 중 PDV 에 보관된 첨부서류(kind=attach)를 보여 준다. 서류 화면과 같은 draft 중계(desktop.html 의 _DR_BRIDGE_URL)를 숨은 iframe 으로 열어 읽는다.
 (function(){
   var fr=null,seq=0,pend={},ready=false,q=[];
-  function open(){ if(fr) return; fr=document.createElement('iframe'); fr.src=(typeof _HONDI_BASE==='string'?_HONDI_BASE:'')+'/pdv-draft-bridge.html'; fr.hidden=true; fr.title='PDV 중계';
+  var ORIGIN=typeof _DR_ORIGIN==='string'?_DR_ORIGIN:'https://naviweb.kr';
+  function open(){ if(fr) return; fr=document.createElement('iframe'); fr.src=ORIGIN+'/_h/pdv-draft-bridge.html'; fr.hidden=true; fr.title='PDV 중계';
     fr.addEventListener('load',function(){ ready=true; q.splice(0).forEach(function(f){f()}); }); document.body.appendChild(fr); }
-  window.addEventListener('message',function(e){ var d=e.data; if(e.origin!==location.origin||!d||d.type!=='pdv-draft-result'||!pend[d.reqId]) return; var f=pend[d.reqId]; delete pend[d.reqId]; f(d); });
+  window.addEventListener('message',function(e){ var d=e.data; if(e.origin!==ORIGIN||!fr||e.source!==fr.contentWindow||!d||d.type!=='pdv-draft-result'||!pend[d.reqId]) return; var f=pend[d.reqId]; delete pend[d.reqId]; f(d); });
   function call(op,p){ return new Promise(function(res,rej){ open(); var id=++seq, t=setTimeout(function(){delete pend[id];rej(new Error('TIMEOUT'))},15000);
     pend[id]=function(r){clearTimeout(t); r.ok?res(r):rej(new Error(r.error||'FAILED'))};
-    var send=function(){ fr.contentWindow.postMessage(Object.assign({type:'pdv-draft',reqId:id,op:op},p||{}),location.origin) }; ready?send():q.push(send); }); }
+    var send=function(){ fr.contentWindow.postMessage(Object.assign({type:'pdv-draft',reqId:id,op:op},p||{}),ORIGIN) }; ready?send():q.push(send); }); }
   var L=document.getElementById('kd-list');
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function dt(ms){ if(!ms) return '-'; var d=new Date(ms); return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2); }
