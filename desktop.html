@@ -2333,12 +2333,13 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="gdc-kv"><span>기본</span><b>$10 / 월</b></div>
           <div class="gdc-kv"><span>서류</span><b>$100 / 월</b></div>
           <div class="gdc-kv"><span>프로</span><b><span id="gdc-pl-pro">$200</span> / 월</b></div>
-          <div class="ps-banner" data-notice="gdc-beta" id="gdc-pl-beta" style="margin-top:12px;display:block"><b>베타 테스트 기간(2026년 12월 말까지)</b><br>유료 플랜은 어느 것을 고르셔도 $200 플랜을 90% 할인한 <b>$20</b>에 이용합니다.</div>
+          <div class="gdc-kv"><span>GDC 충전</span><b>원하는 금액 · 1원 = 1 GDC</b></div>
+          <div class="set-hint" style="margin:6px 0 0">AI 사용 원가(AI 모델 토큰 단가 기준)의 몇 배로 받는지: <b>플랜 2배</b>(부가세 별도), <b>GDC 충전 2.5배</b>.</div>
           <div class="set-hint" style="margin:12px 0 6px">입금 계좌 (지정 계좌 입금만 가능)</div>
           <div class="gdc-kv"><span>입금 은행</span><b id="gdc-ci-bank">중소기업은행</b></div>
           <div class="gdc-kv"><span>계좌번호</span><b><span id="gdc-ci-acct">415-092028-04-011</span> <button type="button" class="btn btn-outline btn-sm" id="gdc-ci-copy" onclick="_gdcCopyAcct()">복사</button></b></div>
           <div class="gdc-kv"><span>예금주</span><b id="gdc-ci-holder">에이아이시티주식회사</b></div>
-          <div class="set-hint" data-notice="gdc-deposit" style="margin-top:12px">입금액은 <b>요금제 화면</b>에서 플랜을 고르면 그날 환율로 정해집니다. 입금자명은 나비웹에 등록한 실명과 같게 하세요(실명을 입력하지 않으면 입금자를 확인할 수 없어 자동 처리되지 않습니다). 입금자 이름과 입금액이 맞으면(금액은 10원 미만 차이까지 인정, 띄어쓰기는 달라도 됨) 본인 입금으로 확인되어 플랜이 적용됩니다(보통 몇 분). 플랜 이용료는 GDC로 충전되지 않습니다. <b>GDC 충전</b>은 플랜과 별개로, 같은 계좌에 원하는 금액을 입금자명(등록한 실명)으로 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 늘어납니다.</div>
+          <div class="set-hint" data-notice="gdc-deposit" style="margin-top:12px">입금액은 <b>요금제 화면</b>에서 플랜을 고르고 <b>확정</b>하면 그때의 환율로 정해집니다. 입금자명은 나비웹에 등록한 실명과 같게 하세요(실명을 입력하지 않으면 입금자를 확인할 수 없어 자동 처리되지 않습니다). 입금자 이름과 입금액이 맞으면(금액은 10원 미만 차이까지 인정, 띄어쓰기는 달라도 됨) 본인 입금으로 확인되어 플랜이 적용됩니다(보통 몇 분). 플랜 이용료는 GDC로 충전되지 않습니다. <b>GDC 충전</b>은 플랜과 별개로, 같은 계좌에 원하는 금액을 입금자명(등록한 실명)으로 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 늘어납니다. AI를 쓰면 AI 사용 원가의 2.5배가 GDC에서 차감됩니다.</div>
           <div class="set-actions" style="justify-content:flex-end"><button type="button" class="btn btn-outline" onclick="_gdcChargeClose()">닫기</button><button type="button" class="btn btn-primary" onclick="_gdcChargeClose();_switchTab('pricing')">요금제 열기</button></div>
         </div>
       </div>
@@ -7833,9 +7834,7 @@ function _gdcHistToggle() {
   b.setAttribute('aria-expanded', String(open)); p.hidden = !open; document.getElementById('gdc-hist-sub').textContent = open ? '최근 20건 · 눌러서 접기' : '최근 20건 · 눌러서 펼치기';
 }
 function _gdcChargeOpen() {
-  // 요금제(pricing.html)와 같은 값: 유료 플랜은 베타(2026-12-31까지)에 $200 플랜을 90% 할인한 $20. 전화번호 매칭 코드는 쓰지 않는다(2026-11-07 폐지).
-  const beta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()) <= '2026-12-31';
-  document.getElementById('gdc-pl-beta').style.display = beta ? 'block' : 'none';
+  // 요금제(pricing.html)와 같은 값: 기본 $10 · 서류 $100 · 프로 $200 (2026-11-30 정가로 변경). 전화번호 매칭 코드는 쓰지 않는다(2026-11-07 폐지).
   document.getElementById('gdc-pl-pro').textContent = '$200';
   document.getElementById('gdc-dialog').hidden = false;
 }
