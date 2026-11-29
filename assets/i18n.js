@@ -306,7 +306,7 @@
     var id = 'lp' + (++uid);
     host.innerHTML =
       '<div class="lp">' +
-        '<button type="button" class="lp-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="' + id + '-pop"><span class="lp-fl"></span><span class="lp-cur"></span></button>' +
+        '<button type="button" class="lp-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="' + id + '-pop"><span class="lp-fl"></span><span class="lp-cur"></span><span class="lp-two" aria-hidden="true"><span class="lp-k"></span><span class="lp-v"></span></span></button>' +
         '<div class="lp-pop" id="' + id + '-pop" role="dialog" aria-label="" hidden>' +
           '<div class="lp-search">' + MAG + '<input type="search" class="lp-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="' + id + '-list" autocomplete="off" spellcheck="false"></div>' +
           '<ul class="lp-list" id="' + id + '-list" role="listbox"></ul>' +
@@ -321,6 +321,8 @@
       fl.innerHTML = GLOBE;   // 버튼에는 국기 대신 지구본(구글 방식). 국기는 목록 안에서만 보인다
       cur.textContent = regionName(state.country, 'en');
       btn.setAttribute('aria-label', t('언어·국가 선택') + ': ' + regionName(state.country, 'en') + ', ' + LANG_OF[state.lang].n);
+      box.querySelector('.lp-k').textContent = t('언어·국가 선택');
+      box.querySelector('.lp-v').textContent = regionName(state.country, 'en') + ', ' + LANG_OF[state.lang].n;
       pop.setAttribute('aria-label', t('언어·국가 선택'));
       q.setAttribute('placeholder', t('국가 검색')); q.setAttribute('aria-label', t('국가 검색'));
       empty.textContent = t('일치하는 국가가 없습니다.');
