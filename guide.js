@@ -1,7 +1,7 @@
 /* ═════════════════════════════════════════════════
    guide.js — 사용법(desktop.html 왼쪽 메뉴 "사용법")
    2026-11-15 개편: 예전 25쪽 퀴즈 강의를 없애고 나비 사용자 매뉴얼(manual/) 한 곳으로 합쳤다.
-   탭: 나비 사용자 매뉴얼 | 질문·답변 | 소개 영상 | 10만 나비웹 전문가(2026-11-29, Openhash·Navi Pro 탭은 삭제). 매뉴얼 장 아래에 사용법 도우미(manual-chat.js)가 붙어 현재 장을 안다.
+   탭: 소개 영상 | 사용자 매뉴얼 | 10만 나비웹 전문가 | 질문과 답변(2026-11-29, Openhash·Navi Pro 탭은 삭제). 매뉴얼 장 아래에 사용법 도우미(manual-chat.js)가 붙어 현재 장을 안다.
    나비 지식 온도는 매뉴얼 진행률(localStorage naviweb_manual_frac_v1)만으로 계산한다. 순수 함수(_pure)는 DOM 없이 Node 에서 테스트한다.
    ═════════════════════════════════════════════════ */
 (function (root) {
@@ -16,10 +16,10 @@
   function manualFr() { try { var m = JSON.parse(localStorage.getItem('naviweb_manual_frac_v1')); return m ? [m.beginner, m.intermediate, m.advanced] : null; } catch (_) { return null; } }
   function tempNow() { return naviTemp(manualFr()); }
 
-  var TABS = [['manual', '나비 사용자 매뉴얼'], ['qna', '질문·답변'], ['videos', '소개 영상'], ['experts', '10만 나비웹 전문가']];
-  // 소개 영상 · 10만 나비웹 전문가 탭(2026-11-29): 왼쪽 메뉴의 같은 화면(desktop.html 의 패널)을 복사하지 않고 탭 줄 아래에 그대로 함께 보여 준다.
+  var TABS = [['videos', '소개 영상'], ['manual', '사용자 매뉴얼'], ['experts', '10만 나비웹 전문가'], ['qna', '질문과 답변']];   // 첫 탭이 처음 열리는 탭
+  // 소개 영상 · 10만 나비웹 전문가 탭(2026-11-29): desktop.html 의 패널(왼쪽 메뉴 항목은 없앴다)을 복사하지 않고 탭 줄 아래에 그대로 함께 보여 준다.
   var EMBED = { videos: 'tab-youtube', experts: 'tab-expert100k' };
-  var S = { mode: 'manual', mn: null, mnP: null, qn: null, mc: null, mcApi: null, api: null };
+  var S = { mode: TABS[0][0], mn: null, mnP: null, qn: null, mc: null, mcApi: null, api: null };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
 
@@ -110,6 +110,7 @@
     else el.innerHTML = modesHtml();
     syncEmbed(el);
   }
+  function setMode(m) { S.mode = TABS.some(function (x) { return x[0] === m; }) ? m : TABS[0][0]; }
   function onClick(ev) {
     var t = ev.target.closest && ev.target.closest('[data-act]'); if (!t) return;
     var act = t.getAttribute('data-act');
@@ -117,7 +118,7 @@
       S.mode = 'manual'; render();
       mountManual().then(function (api) { if (api) api.openCns(); }).catch(function () { /* 못 열면 매뉴얼 안의 배너로 발급 */ });
     } else if (act === 'mode') {
-      var m = t.getAttribute('data-m'); S.mode = TABS.some(function (x) { return x[0] === m; }) ? m : 'manual'; render();
+      setMode(t.getAttribute('data-m')); render();
     }
   }
   function show() {
@@ -126,6 +127,6 @@
     render();
   }
 
-  root.GuideUI = { show: show, _pure: { naviTemp: naviTemp, CNS_AT: CNS_AT, TABS: TABS }, _state: S };
+  root.GuideUI = { show: show, setMode: setMode, _pure: { naviTemp: naviTemp, CNS_AT: CNS_AT, TABS: TABS }, _state: S };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.GuideUI;
 })(typeof window !== 'undefined' ? window : globalThis);

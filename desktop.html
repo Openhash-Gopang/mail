@@ -134,9 +134,9 @@ window.addEventListener('load', () => {
 <script src="task-flow.js?v=20261127b"></script>
 <script src="doc-helper.js?v=20261107"></script>
 <script src="qna-ui.js?v=20261106b"></script>
-<script src="manual-chat.js?v=20261129n"></script>
+<script src="manual-chat.js?v=20261129r"></script>
 <script src="manual-videos.js?v=20261106b"></script>
-<script src="guide.js?v=20261129a"></script>
+<script src="guide.js?v=20261129b"></script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap">
@@ -1521,7 +1521,6 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 /* 나비 로고: 왼쪽 메뉴 맨 위(홈 단추 위). 아이콘 열(가운데 32px)에 맞춰 접힌 64px 레일에서도 같은 자리에 있다 */
 /* 소개(백서): 다른 화면처럼 본문에 나타난다. 위쪽 줄의 닫기 단추로 읽던 화면으로 돌아간다 */
 /* YouTube 재생목록: 카드를 재생목록 순서대로 */
-#tab-btn-youtube{margin-top:2cm}   /* 소개 영상: 바로 위 '나비 길잡이'보다 2cm 아래 */
 .side-nav .nav-btn .yt-ico{width:20px;height:auto;flex-shrink:0;display:block}
 .yt-sec{max-width:1100px;margin:0 auto 28px}
 .yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
@@ -1580,6 +1579,10 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 .side-nav .nav-btn:hover{background:#F4F6FA}
 .side-nav .nav-btn.active{background:#EEF1F6;color:var(--txt);font-weight:500;box-shadow:inset 3px 0 0 var(--pri)}
 .side-nav .nav-btn.active svg{color:var(--pri)}
+/* 태스크 메뉴(2026-11-29): 아이콘을 위 나비 로고 크기로 키우고 가로 중심을 로고(32px)에 맞추며, 약 1cm 아래에 둔다. 글자 시작 위치는 다른 메뉴와 같다 */
+.side-nav #tab-btn-guidenav svg{width:32px;height:32px;stroke-width:1.75}
+@media (min-width:961px){.side-nav #tab-btn-guidenav{margin-top:1cm;padding-left:16px;gap:8px}}
+@media (max-width:960px){.side-nav #tab-btn-guidenav svg{width:28px;height:28px}}
 
 
 
@@ -1817,9 +1820,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <button id="tab-btn-home" class="nav-btn active" data-label="홈" onclick="_switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
         홈</button>
       <button id="tab-btn-guidenav" class="nav-btn" data-label="일머리" onclick="_guideTabOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        과제<span class="unread-badge" data-for="guide" hidden></span></button>
-      <button id="tab-btn-youtube" class="nav-btn" data-label="소개 영상" onclick="_switchTab('youtube')"><img class="yt-ico" src="assets/youtube-icon.png" alt="" aria-hidden="true">소개 영상</button>
-      <button id="tab-btn-expert100k" class="nav-btn" data-label="10만 나비웹 전문가" onclick="_switchTab('expert100k')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-6 6.2-6s6.2 2.6 6.2 6"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.4 14.2c3 .2 4.8 2.4 4.8 5.3"/></svg>10만 나비웹 전문가</button>
+        태스크<span class="unread-badge" data-for="guide" hidden></span></button>
     </div>
     <div class="side-group">
       <div class="side-label">도움말</div>
@@ -5432,7 +5433,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── 일머리 화면(2026-11-28, 메뉴 이름 2026-11-29): 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 주소록·양식함은 머리글 단추, 설정은 ⋮ ──
 // 화면 그리기는 task-home.js(과제)·hub.js(머리글·서류 탭·대화창), 과제와 메일·서류의 연결 기록은 task-links.js. 여기는 이 페이지의 기능을 이어 준다.
 const _HUB_SCREENS = ['tasks', 'mail', 'docs', 'contacts', 'myforms', 'othersite'];
-const _OLD_HASH = ['gprog', 'gdone', 'campaigns', 'camphist', 'quicksend', 'docdrafts', 'docdone', 'docbox'];   // 없앤 화면의 옛 주소와 서류 탭의 주소(#docbox — #docs 는 알림 전용) — _switchTab 이 지금의 자리로 보낸다
+const _OLD_HASH = ['gprog', 'gdone', 'campaigns', 'camphist', 'quicksend', 'docdrafts', 'docdone', 'docbox', 'youtube', 'expert100k'];   // 없앤 화면의 옛 주소와 서류 탭의 주소(#docbox — #docs 는 알림 전용) — _switchTab 이 지금의 자리로 보낸다
 /** 주소(#이름)나 새로 고침으로 다시 열 수 있는 화면인가. 메일·서류는 #mail·#docs 가 "받은메일함 알림"의 주소라 여기서 뺀다. */
 function _hashScreen(name) {
   if (name === 'mail' || name === 'docs' || !name || !document.getElementById('tab-' + name)) return false;
@@ -7217,6 +7218,7 @@ function _switchTab(name) {
   else if (name === 'campaigns' || name === 'camphist') { name = 'mail'; _mailSubAfter = 'camp'; }
   else if (name === 'docdrafts' || name === 'docdone' || name === 'docbox') name = 'docs';
   else if (name === 'quicksend') { name = 'mail'; _mailSubAfter = 'compose'; }
+  else if (name === 'youtube' || name === 'expert100k') { if (window.GuideUI) GuideUI.setMode(name === 'youtube' ? 'videos' : 'experts'); name = 'guide'; }   // 왼쪽 메뉴에서 뺀 두 화면(2026-11-29)은 사용법의 탭으로
   const _wasComposeActive = document.getElementById('tab-compose').classList.contains('active');
   if (_wasComposeActive && _NAV_COMPOSE_NAMES.indexOf(name) < 0) _drAutoSave('leave');   // 편지·캠페인·서류 화면을 떠나면 Draft 로 저장해 둔다(화면 상태는 그대로 유지)
   document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
@@ -7270,14 +7272,12 @@ function _switchTab(name) {
   if (name === 'mail' && !_mailLoadedOnce) { _mailLoadedOnce = true; _mailInitQuill(); _mailSwitchSub(_mailSubAfter || 'inbox'); }
   else if (_mailSubAfter) _mailSwitchSub(_mailSubAfter);
   if ((name === 'tasks' || name === 'docs' || name === 'home') && !_scrRestoring) _hubCtx = null;   // 과제 화면으로 돌아오면 "이 과제에 연결" 상태는 끝난다(위의 자동 저장 뒤)
-  if (name === 'youtube') _ytRender();
   if (name === 'devlog' && window.DevLog) DevLog.show();   // 개발 현황 — devlog.js
   if (name === 'settings') _settingsInit();
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
-  if (name === 'expert100k') _exSwitch(_subGet('ex') || 'overview');   // 10만 나비웹 전문가 — 위쪽 탭(개요 …)의 문서를 연다
   _infraChatSync(name); if (name === 'bank') _bankShow(); if (name === 'stock') _stockShow(); if (name === 'insure') _insureShow(); if (name === 'emg') _emgShow(); if (name === 'pol') _polShow(); if (name === 'med') _medShow(); if (name === 'tax') _taxShow(); if (name === 'mkt') _mktShow(); if (name === 'trf') _trfShow(); if (name === 'lgs') _lgsShow(); if (name === 'pub') _pubShow(); if (name === 'dem') _demShow(); if (name === 'sch') _schShow(); if (name === 'biz') _bizShow(); if (name === 'plan') _planShow(); if (name === 'wch') _wchShow(); if (name === 'job') _jobShow(); if (name === 'jit') _jitShow(); if (name === 'cty') _ctyShow(); if (name === 'mtg') _mtgShow(); if (name === 'learn') { _learnShow(); if (window.LearnHost) LearnHost.enter(); } else if (window.LearnHost) LearnHost.leave(); if (name === 'pricing') { const f = document.getElementById('pricing-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'pricing.html?embed=mail'); }   // 요금제 — 같은 저장소의 pricing.html(환율은 열 때마다 새로 불러온다)
   if (name === 'feedback') { const f = document.getElementById('feedback-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _HONDI_BASE + '/feedback.html?embed=mail'); }   // 제안 게시판은 hondi 의 한 페이지를 그대로 끼워 쓴다(두 곳을 따로 고치지 않는다)
   if (name === 'tasks') { _guidePdvSync(); if (window.TaskHome) TaskHome.render(); }

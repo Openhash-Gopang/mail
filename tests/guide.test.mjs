@@ -351,16 +351,11 @@ test('사용법 3장(왼쪽 메뉴): 옛 방식의 화면 이미지를 싣지 �
   assert.ok(!g.includes('ui-sidemenu'));
 });
 
-test('소개 영상: 왼쪽 메뉴 "나비 길잡이" 아래, YouTube 아이콘 이미지, 영상 3개(navi 01·02·003)를 번호 순으로, 카드에 설명', () => {
+test('소개 영상: 왼쪽 메뉴에는 없고 사용법의 첫 탭, 영상 3개(navi 01·02·003)를 번호 순으로, 카드에 설명', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.ok(h.includes('id="tab-btn-youtube"') && h.includes('data-label="소개 영상"') && h.includes('assets/youtube-icon.png') && h.includes('id="tab-youtube"'));
-  assert.ok(h.indexOf('id="tab-btn-guidenav"') < h.indexOf('id="tab-btn-youtube"') && h.indexOf('id="tab-btn-youtube"') < h.indexOf('class="side-settings"'));
+  assert.ok(!h.includes('tab-btn-youtube') && h.includes('id="tab-youtube"'));
   const ids = ['PsqV8Rj445k', 'pFSTOKbYGAE', 'yv0THEXTF58'].map(x => h.indexOf("id: '" + x + "'"));
   assert.ok(ids.every(x => x > 0) && ids[0] < ids[1] && ids[1] < ids[2] && !h.includes("id: 'aLfvRkbX4mE'") && h.includes('navi 02 - 대략적 구성') && h.includes('class="yt-desc"'));
-});
-
-test('소개 영상 항목은 나비 길잡이보다 2cm 아래', () => {
-  assert.match(readFileSync(new URL('../desktop.html', import.meta.url), 'utf8'), /#tab-btn-youtube\{margin-top:2cm\}/);
 });
 
 test('소개 영상: 재생목록(YouTube)을 자동으로 따라간다 — 동기화 스크립트·워크플로·JSON 읽기, 실패 시 기본 목록', async () => {

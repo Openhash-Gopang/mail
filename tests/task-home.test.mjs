@@ -69,7 +69,7 @@ test('과제 화면 연결: 탭·주소·옛 주소 전환, 예시 데이터는 
   const h = R('desktop.html');
   assert.ok(h.includes('id="tab-tasks"') && h.includes('id="task-root"') && h.includes('src="task-home.js?v=') && h.includes('src="hub.js?v=') && h.includes('src="task-links.js?v='));
   assert.ok(h.includes('window.TaskHomeHost = {') && h.includes('window.HubHost'));
-  assert.ok(h.includes("const _OLD_HASH = ['gprog', 'gdone', 'campaigns', 'camphist', 'quicksend', 'docdrafts', 'docdone', 'docbox'];"));
+  assert.ok(h.includes("const _OLD_HASH = ['gprog', 'gdone', 'campaigns', 'camphist', 'quicksend', 'docdrafts', 'docdone', 'docbox', 'youtube', 'expert100k'];"));
   for (const id of ['tab-tasks', 'tab-mail', 'tab-docs']) assert.ok(h.includes('id="' + id + '"'), id);
   for (const id of ['tab-gprog', 'tab-gdone', 'tab-campaigns', 'tab-camphist', 'tab-quicksend', 'tab-docdrafts', 'tab-docdone']) assert.ok(!h.includes('id="' + id + '"'), id);
   assert.match(R('case-ui.js'), /create: create, openNew: openNew/);
