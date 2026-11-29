@@ -1,14 +1,14 @@
 /* ═════════════════════════════════════════════════════════════════
-   butterfly-landing.js — 첫 화면 제목("오픈해시 + 개인 전용 LLM") 위에 나비가 날아와 앉는 애니메이션 (2026-11-11 신설)
+   butterfly-landing.js — 첫 화면 제목("오픈해시 + 개인 전용 LLM = 나비")의 '나비' 글자 위에 나비가 날아와 앉는 애니메이션 (2026-11-11 신설)
    · 나비 로고(icons/nb-*.png: 앞 날개·뒤 날개·몸통)를 조각으로 나눠, 두 날개가 몸통 쪽 한 점을 축으로 팔랑입니다.
-   · 상단의 임의 지점에서 작고 흐릿하게 나타나 → 다가오며 앉은 크기로 커지고 → 문구 위 임의 자리에 걸터앉습니다.
+   · 상단의 임의 지점에서 작고 흐릿하게 나타나 → 다가오며 앉은 크기로 커지고 → '나비' 글자 위에 걸터앉습니다('나비' 표시가 없는 화면은 문구 위 임의 자리).
    · 페이지를 연 뒤 이 화면이 처음 보일 때 한 번 날아오고, 이후 화면을 오가면 이미 앉은 모습으로 보입니다.
    · 문구가 다른 모드(캠페인·판결 등)로 바뀌거나 화면이 안 보이면 숨기고 멈춥니다(CPU 사용 없음).
    · 움직임 줄이기(prefers-reduced-motion)를 켠 기기에서는 날갯짓 없이 앉은 모습만 보여 줍니다.
    ═════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var TITLE_TEXTS = ['오픈해시 + 개인 전용 LLM', '무엇을 도와드릴까요?'];   // 기본 화면 · 기관 선택 화면
+  var TITLE_TEXTS = ['오픈해시 + 개인 전용 LLM = 나비', '무엇을 도와드릴까요?'];   // 기본 화면 · 기관 선택 화면
   var TOTAL = 6200, S0 = 100, raf = 0, bf = null, lb = null, lf = null, started = false, running = false;
   var landT = Math.random(), startR = { x: Math.random(), y: Math.random() };
   var fromRight = false, phase = 0, rot = 0, el = 0, last = 0, px = null, py = null, fo = null, pts = null, S = 70;
@@ -44,12 +44,15 @@
   function geom() {
     var t = titleEl(), cs = getComputedStyle(t), fs = parseFloat(cs.fontSize) || 30;
     var lh = parseFloat(cs.lineHeight); if (!isFinite(lh)) lh = fs * 1.35;
-    var rg = document.createRange(); rg.selectNodeContents(t);
+    var word = t.querySelector('.lt-navi');                                // 기본 화면: '나비' 글자 위에 앉는다
+    var rg = document.createRange(); rg.selectNodeContents(word || t);
     var tr = rg.getBoundingClientRect(), r = t.getBoundingClientRect();
     S = S0 * fs / 30;
     var left = tr.width > 0 ? tr.left : r.left, width = tr.width > 0 ? tr.width : r.width;
     var top = r.top + (lh - fs) / 2 - 1;                                  // 글자 윗선 근처
-    return { x: left + width * (0.08 + 0.84 * landT), y: top - 0.361 * S * 0.72, top: top };
+    if (word) top = tr.top > 0 || tr.height > 0 ? tr.top + (tr.height - fs) / 2 - 1 : top;   // 제목이 두 줄로 나뉘어도 '나비' 가 있는 줄에 맞춘다
+    var at01 = word ? 0.4 + 0.2 * landT : 0.08 + 0.84 * landT;             // '나비' 위에서는 글자 가운데 근처만
+    return { x: left + width * at01, y: top - 0.361 * S * 0.72, top: top };
   }
   function buildPath(g) {
     var W = window.innerWidth, topMin = 64, avail = Math.max(g.top - topMin - 30, 60);
