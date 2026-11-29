@@ -56,7 +56,8 @@ test('setSp: 패널 SP 전환 메시지를 보내고 다시 로드돼도 announc
   const j = readFileSync(new URL('../hondi-chat.js', import.meta.url), 'utf8');
   assert.match(j, /function setSp\(msg\)/);
   assert.match(j, /setSp: setSp/);
-  assert.match(j, /S\.spMsg \? 'self' : 'delegate'/);
+  assert.match(j, /function current\(\) \{ return \(S\.pageForce && S\.pageMsg\) \|\| S\.spMsg \|\| S\.pageMsg/);
+  assert.match(j, /ai: m \? 'self' : 'delegate'/);
 });
 
 import { readFileSync as _rf } from 'node:fs';

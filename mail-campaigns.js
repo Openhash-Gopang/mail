@@ -26,8 +26,13 @@
     return (items || []).slice().sort(function (a, b) { return (stageOf(b) === '발송 실패') - (stageOf(a) === '발송 실패') || at(b) - at(a); });
   }
   function filterItems(items, stage, q) {
-    var needle = String(q || '').trim().toLowerCase();
-    return sortItems(items).filter(function (c) { return (stage === 'all' || stageOf(c) === stage) && (!needle || (titleOf(c) + ' ' + (c.subject || '')).toLowerCase().indexOf(needle) >= 0); });
+    var cond = typeof q === 'string' ? { text: q, field: 'all' } : q || {}, needle = String(cond.text || '').trim().toLowerCase();
+    return sortItems(items).filter(function (c) {
+      if (stage !== 'all' && stageOf(c) !== stage) return false;
+      var text = titleOf(c) + ' ' + (c.subject || ''), H = root.Hub;
+      if (H && H.match) return H.match(cond, { fields: { subject: text }, date: when(c.send_at || c.created_at || c.created || c.updated).slice(0, 10) });
+      return !needle || text.toLowerCase().indexOf(needle) >= 0;
+    });
   }
   /** 캠페인 보고 내용(복사·파일로 받을 때 쓰는 글) */
   function reportText(c, digest) {
@@ -74,21 +79,21 @@
   function detailHtml(c) {
     var x = camp.extra[c.id] || (camp.extra[c.id] = {}), s = stageOf(c), body = '';
     if (view.tab === 'log') {
-      body = x.messages ? (x.messages.length ? '<ol class="tk-tl">' + x.messages.map(function (m) { return '<li><time>' + (m.role === 'user' ? '나' : '나비') + '</time><div>' + esc(m.content) + '</div></li>'; }).join('') + '</ol>' : '<div class="tk-empty">이 캠페인의 대화 기록이 없습니다.</div>')
+      body = x.messages ? (x.messages.length ? '<ol class="tk-tl">' + x.messages.map(function (m) { return '<li><time>' + (m.role === 'user' ? '나' : '메일 도우미') + '</time><div>' + esc(m.content) + '</div></li>'; }).join('') + '</ol>' : '<div class="tk-empty">이 캠페인의 대화 기록이 없습니다.</div>')
         : '<div class="tk-empty">' + (x.msgError ? '대화 기록을 불러오지 못했습니다(' + esc(x.msgError) + ').' : '이 캠페인을 만들며 나눈 대화를 읽기 전용으로 봅니다.') + '</div><button type="button" class="btn btn-sm btn-outline" data-camp="log">' + (x.msgLoading ? '불러오는 중…' : '대화 기록 불러오기') + '</button>';
     } else {
       var kv = [['메일 제목', c.subject || '—'], ['수신자', (c.recipients || 0) + '명'], ['발송 시각', when(c.send_at)], ['회신 수집 마감', when(c.collect_replies_until)], ['보고 생성 시각', when(c.digest_at)],
         ['보고 상태', c.digest_status && c.digest_status !== 'none' ? (c.digest_status === 'sent' ? '보고 완료' : '보고 대기') : '보고 요청 안 함']];
       if (c.closed_at) kv.push(['종료 시각', when(c.closed_at)]);
       if (c.kplan_plan_id) kv.push(['K-Plan 연결', c.kplan_plan_id + (c.kplan_checkpoint_label ? ' (' + c.kplan_checkpoint_label + ')' : '')]);
-      body = (s === '발송 실패' ? '<div class="tk-source bad">발송에 실패했습니다. 원인은 “나비와 이어 하기”에서 확인하세요.</div>' : s === '작성 중' ? '<div class="tk-source">아직 보내지 않은 캠페인입니다. “나비와 이어 하기”에서 내용과 수신자를 확정합니다.</div>' : '') +
+      body = (s === '발송 실패' ? '<div class="tk-source bad">발송에 실패했습니다. 원인은 “메일 도우미와 이어 하기”에서 확인하세요.</div>' : s === '작성 중' ? '<div class="tk-source">아직 보내지 않은 캠페인입니다. “메일 도우미와 이어 하기”에서 내용과 수신자를 확정합니다.</div>' : '') +
         '<h4>발송 설정</h4><dl class="tk-kv">' + kv.map(function (k) { return '<dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl><h4>회신 취합 보고</h4>' +
         (c.digest_status !== 'sent' ? '<div class="tk-empty">아직 완료된 보고가 없습니다.</div>' : x.digest ? '<pre class="tk-plan">' + esc(x.digest) + '</pre>' : '<div class="tk-empty" role="status">' + (x.digestError ? '보고를 불러오지 못했습니다(' + esc(x.digestError) + ').' : x.digestLoaded ? '받은메일함에서 보고 메일을 찾지 못했습니다.' : '보고를 불러오는 중…') + '</div>') +
         '<div class="tk-btns"><button type="button" class="btn btn-sm btn-outline" data-camp="copy">복사</button><button type="button" class="btn btn-sm btn-outline" data-camp="file">파일로 받기</button></div>' +
-        '<div class="tk-sub" data-notice="campaign-stats">수신자별 발송·회신 현황과 기관별 집계는 “나비와 이어 하기”에서 물어보세요.</div>';
+        '<div class="tk-sub" data-notice="campaign-stats">수신자별 발송·회신 현황과 기관별 집계는 “메일 도우미와 이어 하기”에서 물어보세요.</div>';
     }
     return '<button type="button" class="tk-link" data-camp="back">← 캠페인 목록</button><div class="tk-dhead"><div class="tk-chips">' + tag(s) + '</div><h2>' + esc(titleOf(c)) + '</h2><div class="tk-sub">' + esc('수신자 ' + (c.recipients || 0) + '명' + (c.subject ? ' · 메일 제목: ' + c.subject : '')) + '</div>' +
-      '<div class="tk-btns tk-actions"><button type="button" class="btn btn-sm btn-primary" data-camp="talk">나비와 이어 하기</button><button type="button" class="btn btn-sm btn-outline" data-camp="del">캠페인 삭제</button></div></div>' +
+      '<div class="tk-btns tk-actions"><button type="button" class="btn btn-sm btn-primary" data-camp="talk">메일 도우미와 이어 하기</button><button type="button" class="btn btn-sm btn-outline" data-camp="del">캠페인 삭제</button></div></div>' +
       '<div class="cs-modes tk-dtabs" role="tablist">' + DTABS.map(function (t) { return '<button type="button" role="tab" class="cs-mode' + (t[0] === view.tab ? ' on' : '') + '" aria-selected="' + (t[0] === view.tab) + '" data-camp="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="tk-body">' + body + '</div>';
   }
   function loadDigest(c) {

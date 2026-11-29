@@ -111,7 +111,7 @@ test('메일함은 위쪽 가로 탭이다 — 왼쪽 칸을 만들지 않는다
 
 test('일머리: 화면 머리글과 돌아가기 줄은 일머리이고, 담당은 일머리 SP다(저장 키와 PDV 종류는 길잡이 때 그대로)', () => {
   const h = R('desktop.html'), hub = R('hub.js'), home = R('task-home.js');
-  assert.ok(hub.includes("<h1>' + esc(T('일머리'))") && hub.includes("← ' + esc(T('일머리'))"));
+  assert.ok(!hub.includes('<h1>') && hub.includes("aria-label=\"' + esc(T('일머리'))") && hub.includes("['home', '일머리']"));
   assert.ok(h.includes('당신은 "일머리 SP"다') && h.includes("label: '일머리 SP'") && home.includes('일머리 SP와 이어 하기'));
   assert.ok(!/나비 길잡이입니다|label: '나비 길잡이'|과제 SP/.test(h + home + hub));
   assert.ok(h.includes('navi_guide_plans_v1') && h.includes("sp: 'inline:guide:v1'"));

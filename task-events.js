@@ -102,11 +102,13 @@
     if (id) { if (d.open) opened[id] = 1; else delete opened[id]; }
   }, true);
   /** 자동 Event 와 계획서에 적힌 기록([{date, text}])을 날짜순으로 한 목록에. */
-  function listHtml(task, written) {
+  /** extra = 완료한 서류 작성 등 [{date, at, html}]. hasOpen = 위에 진행 중인 것이 따로 보이는가 */
+  function listHtml(task, written, extra, hasOpen) {
     var rows = forTask(task).map(function (e) { return { date: stamp(e.at).slice(0, 10), at: e.at, html: itemHtml(e) }; })
       .concat((written || []).map(function (w, i) { return { date: w.date || '', at: -i, html: '<li><time>' + esc(w.date || '날짜 없음') + '</time><div>' + esc(w.text) + ' <span class="tk-tag off">계획서의 기록</span></div></li>' }; }));
+    rows = rows.concat(extra || []);
     rows.sort(function (a, b) { return b.date.localeCompare(a.date) || b.at - a.at; });
-    return rows.length ? '<ol class="tk-tl">' + rows.map(function (r) { return r.html; }).join('') + '</ol>' : '<div class="tk-empty">아직 Event가 없습니다.</div>';
+    return rows.length ? '<ol class="tk-tl">' + rows.map(function (r) { return r.html; }).join('') + '</ol>' : hasOpen ? '' : '<div class="tk-empty">아직 Event가 없습니다.</div>';
   }
   var DEF = '<div class="tk-def" data-notice="task-event-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
 
