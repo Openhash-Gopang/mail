@@ -4,7 +4,7 @@
      기록이 없거나 가리키는 과제가 없으면 기본 과제 '기타'(etc)로 읽는다. "연결 해제"는 없고 이동만 있다.
    - 회신 초안은 직접 지정하기 전까지 원래 메일의 과제를 따라간다(by='inherit', src=원래 자료).
    - 과제를 지우면 그 과제의 자료는 기타로 옮긴다.
-   - 기록은 이 기기(브라우저 localStorage)에만 둔다. 서버로 보내지 않으며 다른 기기와 맞추지 않는다.
+   - 기록은 이 브라우저(localStorage)에 둔다. 과제 동기화를 켠 경우에만 task-sync.js 가 같은 계정의 다른 브라우저와 맞춘다.
    - 저장하는 것: 자료 번호, 과제 번호, 자료·과제 제목, 종류, 지정 주체, 지정 시각, 이동 이력. 본문은 저장하지 않는다.
    - 자료 번호: 'mail:<메일 id>' · 'sdraft:<임시보관 id>' · 'ldraft:<이 기기의 작성 중 편지 id>' · 'doc:<PDV 서류 id>'
    ═════════════════════════════════════════════════ */
@@ -90,7 +90,9 @@
     write(PKEY, rest);
     return done;
   }
-  var api = { ETC: ETC, ETC_TITLE: ETC_TITLE, get: get, set: set, inherit: inherit, taskOf: taskOf, setResolver: setResolver, valid: valid, remove: remove, forTask: forTask, counts: counts, dropTask: dropTask, pend: pend, matchPending: matchPending, all: all, _KEY: KEY };
+  /** 과제 동기화(task-sync.js)가 합친 기록으로 바꾼다. */
+  function replaceAll(m) { return write(KEY, m && typeof m === 'object' ? m : {}); }
+  var api = { replaceAll: replaceAll, ETC: ETC, ETC_TITLE: ETC_TITLE, get: get, set: set, inherit: inherit, taskOf: taskOf, setResolver: setResolver, valid: valid, remove: remove, forTask: forTask, counts: counts, dropTask: dropTask, pend: pend, matchPending: matchPending, all: all, _KEY: KEY };
   root.TaskLinks = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

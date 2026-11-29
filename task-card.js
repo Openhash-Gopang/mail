@@ -3,7 +3,7 @@
    - 과제를 알아보는 값: 유형, 기관·상대, 확인한 메일 주소, 출원·사건·접수번호. 값마다 출처(직접 입력·접수증·통지서)와 적은 때를 남긴다.
    - 사용자가 입력한 값만 저장한다. AI 가 채우거나 계획서에서 뽑아 넣지 않는다 — 나중에 받은 메일의 과제를 판정하는 근거가 되기 때문이다.
      이 값으로 받은 메일을 자동 판정하는 기능은 아직 없다.
-   - 보관: 계획서 과제는 계획서에 함께(이 브라우저, PDV 중계가 되면 PDV 의 같은 항목). 업무(Case)는 이 브라우저에만. 서버로 보내지 않는다.
+   - 보관: 계획서 과제는 계획서에 함께(이 브라우저, PDV 중계가 되면 PDV 의 같은 항목). 업무(Case)는 이 브라우저에만. 계획서 과제의 카드는 과제 동기화를 켠 경우 계획서와 함께 맞춘다.
    - 의존(desktop.html 의 TaskHomeHost): card(계획서 id), saveCard(계획서 id, card), plans()
    ═════════════════════════════════════════════════ */
 (function (root) {
@@ -105,7 +105,7 @@
       '<select data-cardf="source" aria-label="확인한 곳"><option value="">확인한 곳 선택</option>' + opts(SOURCES, '') + '</select><button type="button" class="btn btn-sm btn-primary" data-act="card-add">추가</button></div>' +
       '<div class="tk-cardmsg" data-cardf="msg" role="alert"></div>' +
       '<div class="tk-sub" data-notice="task-card-input">직접 입력한 값만 저장하며, 자동으로 채우지 않습니다. 이 값으로 받은 메일의 과제를 자동으로 판정하는 기능은 아직 없습니다. 주민등록번호·계좌번호는 적지 마세요.<br>' +
-      (key.indexOf('guide:') === 0 ? '계획서와 함께 이 기기(브라우저·PDV)에 보관합니다.' : '이 브라우저에만 보관합니다.') + ' 서버로 보내지 않습니다.</div></div>';
+      (key.indexOf('guide:') === 0 ? '계획서와 함께 이 브라우저(PDV 포함)에 보관합니다. 과제 동기화를 켜면 나비웹 서버에도 암호화한 사본을 둡니다.' : '이 브라우저에만 보관합니다. 서버로 보내지 않습니다.') + '</div></div>';
   }
   /** 카드의 추가·지우기 단추를 처리한다. 처리했으면 true. 바뀌었으면 repaint 를 부른다. */
   function onAct(t, repaint) {
