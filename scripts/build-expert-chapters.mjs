@@ -1,4 +1,4 @@
-// 사용법 고급 과정의 앞쪽 13장(10만 AI 전문가: 개요 + 분야 12개)을 만든다.
+// 사용법 고급 과정의 앞쪽 13장(10만 나비웹 전문가: 개요 + 분야 12개)을 만든다.
 // 원문: expert100k-doc.js 의 분야 초안(F), 개요 장은 expert100k-overview.html 을 요약해 아래 OVERVIEW 에 둔다.
 // 분야 초안을 고친 뒤:  node scripts/build-expert-chapters.mjs
 // 갱신하는 곳: manual/hondi_interactive_manual.html 의 CHAPTERS(ex_*), sim-howto.js 의 EXPERT-GEN 구간.
@@ -50,8 +50,8 @@ function q(text, right, wrong, explain, shift) {
 
 function fieldChapter(key, d, n) {
   const scope = '「' + d.t + '」 재구성 초안의 네 층을 나누고, 일상의 흐름을 순서대로 맞추고, L3 전문가의 역할을 가려 봅니다. 초안의 예시이며 실제 서비스 화면이 아닙니다.';
-  const body = hero + '<h2>10만 AI 전문가 · ' + d.t + ' — ' + d.sub + '</h2>\n'
-    + box('AI와 OpenHash 기반 재구성 초안', '전문가 검토 전의 사고 실험이며 확정안이 아닙니다. 지금 모두 제공하는 서비스를 설명하는 장이 아닙니다. 원문은 <b>왼쪽 메뉴 → 10만 AI 전문가 → ' + d.t + '</b> 탭에 있습니다.')
+  const body = hero + '<h2>10만 나비웹 전문가 · ' + d.t + ' — ' + d.sub + '</h2>\n'
+    + box('AI와 OpenHash 기반 재구성 초안', '전문가 검토 전의 사고 실험이며 확정안이 아닙니다. 지금 모두 제공하는 서비스를 설명하는 장이 아닙니다. 원문은 <b>왼쪽 메뉴 → 10만 나비웹 전문가 → ' + d.t + '</b> 탭에 있습니다.')
     + '\n<p>' + d.def + '</p>\n<h3>현재의 문제</h3>' + ul(d.pain)
     + '\n<h3>재구성 구조</h3>' + steps(d.layers)
     + '\n<h3>일상의 흐름(예시)</h3>' + ul(d.flow, 'ol')
@@ -65,15 +65,15 @@ function fieldChapter(key, d, n) {
     q('「' + d.t + '」 장에서 L3 전문가의 역할로 적힌 것은?', d.l3[0], ['AI 결과를 확인하지 않고 그대로 확정한다', '본인 허락 없이 원문 기록을 외부에 공개한다', '책임은 AI에게 넘기고 이름만 올린다'], '사람 전문가는 AI가 준비한 것을 검토하고 책임지는 쪽을 맡습니다.', n + 1),
     q('「' + d.t + '」 장의 선결 과제·위험에 해당하는 것은?', d.gate[0], ['해결할 과제가 없어 지금 바로 전면 시행할 수 있다', '사람 전문가를 모두 없애는 것이 목표라 확인할 것이 없다', '모든 원문 기록을 한곳의 중앙 서버에 모으기만 하면 된다'], '이 장은 확정안이 아니라 초안이며, 먼저 풀어야 할 과제를 함께 적었습니다.', n + 2),
   ];
-  return { tier: 'advanced', id: 'ex_' + key, title: '10만 AI 전문가 · ' + d.t + ' — ' + d.sub, body, quiz, sp: [], updated: UPDATED };
+  return { tier: 'advanced', id: 'ex_' + key, title: '10만 나비웹 전문가 · ' + d.t + ' — ' + d.sub, body, quiz, sp: [], updated: UPDATED };
 }
 
 const OVERVIEW_SCOPE = 'L3 인원을 구하는 산식을 계산하고, 근거 표기(산식·단위·가정)를 가리고, “AI가 하는 일과 사람이 하는 일”을 나눠 봅니다. 숫자는 사고 실험의 가정입니다.';
 const OVERVIEW_SAY = ['L3 전문가 10만 명은 어떤 분야에 배치돼?', '의사 L3 9,000명은 어떻게 계산했어?', '이 숫자 중 가정인 것은 얼마나 돼?'];
 
 function overviewChapter() {
-  const body = hero + '<h2>10만 AI 전문가 · 개요 — L3 전문가 10만 명은 어디에 필요한가</h2>\n'
-    + box('초안 v0.2 · 사고 실험', '확정안이 아닙니다. 출처와 전체 표는 <b>왼쪽 메뉴 → 10만 AI 전문가 → 개요</b> 탭에 있습니다.')
+  const body = hero + '<h2>10만 나비웹 전문가 · 개요 — L3 전문가 10만 명은 어디에 필요한가</h2>\n'
+    + box('초안 v0.2 · 사고 실험', '확정안이 아닙니다. 출처와 전체 표는 <b>왼쪽 메뉴 → 10만 나비웹 전문가 → 개요</b> 탭에 있습니다.')
     + '\n<p>인구 5,000만 명 가운데 10만 명(0.2%, 500명당 1명)이 L3 인증을 받아 사회 인프라를 운영한다고 <b>가정</b>합니다. L3는 AI가 준비한 결과를 검토·승인하고 최종 책임을 지는 분야별 감독자로 계산했습니다.</p>'
     + '\n<h3>일이 갈라지는 방식</h3><p>업종마다 하던 일이 “정보를 모으고 서류를 옮기는 일”과 “판단하고 책임지는 일”로 갈라진다고 봅니다. 앞의 일은 AI가 옮겨 가고, 뒤의 일은 사람에게 남습니다. 해외 기관의 “AI 노출도” 추정은 업무 중 AI가 할 수 있는 몫이며 곧바로 일자리 대체를 뜻하지 않습니다.</p>'
     + steps([['지금', '사람 → 재래식 웹·창구 → 기관. 사이트를 찾고, 로그인하고, 서류를 발급·제출하고, 보정을 받아 다시 냅니다.'], ['전환 후(목표)', '사람 → 나비(내 AI) → 기관 AI → 기관. 사람은 목적을 말하고 승인합니다. 로그인·결제·서명·제출처럼 되돌리기 어려운 일은 승인 뒤에만 실행합니다.']])
@@ -90,7 +90,7 @@ function overviewChapter() {
     q('필요 인원을 구하는 산식은?', '전환 업무량 × 건당 검토 시간 ÷ 1,500시간', ['인구 ÷ 1,500', '전환 업무량 ÷ 건당 검토 시간', '기관 수 × 1,500시간'], 'L3 1명이 이 업무에 쓰는 시간을 연 1,500시간으로 봅니다.', 2),
     q('개인 파산·회생 사례의 “10초 내외”는 무엇인가요?', '전제가 갖춰졌을 때 서류·제출·형식 심사의 목표', ['지금 측정된 법원의 평균 처리 시간', '법원의 최종 결정까지 걸리는 시간', '현행 법 아래에서 보장되는 처리 시간'], '목표이며, 법원 결정 구간과 법정 기간은 따로 남습니다.', 3),
   ];
-  return { tier: 'advanced', id: 'ex_overview', title: '10만 AI 전문가 · 개요 — L3 전문가 10만 명은 어디에 필요한가', body, quiz, sp: [], updated: UPDATED };
+  return { tier: 'advanced', id: 'ex_overview', title: '10만 나비웹 전문가 · 개요 — L3 전문가 10만 명은 어디에 필요한가', body, quiz, sp: [], updated: UPDATED };
 }
 
 export function buildChapters(F = loadFields()) {
@@ -104,14 +104,14 @@ export function buildChapters(F = loadFields()) {
 export function buildScenarios(first, F = loadFields()) {
   const j = JSON.stringify;
   const out = [];
-  out.push("S('ex_overview', { n: " + first + ", short: '10만 AI 전문가 개요', focus: " + j('시뮬레이션이 맡는 것: ' + OVERVIEW_SCOPE) + ", say: " + j(OVERVIEW_SAY) + ", steps: [\n"
+  out.push("S('ex_overview', { n: " + first + ", short: '10만 나비웹 전문가 개요', focus: " + j('시뮬레이션이 맡는 것: ' + OVERVIEW_SCOPE) + ", say: " + j(OVERVIEW_SAY) + ", steps: [\n"
     + "    { k: 'calc', name: 'L3 인원 계산', gen: function (r) { var p = shuf([15, 30, 45], r)[0], n = 900000000 * p / 100 * 3 / 60 / 1500; return { q: '외래 진료 연 약 9억 회 중 ' + p + '%를 AI가 준비하고 L3 의사가 건당 3분 검토합니다. L3 1명이 연 1,500시간을 쓴다면 필요한 인원은?', facts: '필요 인원 = 업무량 × 건당 검토 시간 ÷ 1,500시간. 비율은 가정입니다.', a: n, tol: 0, unit: '명', why: '9억 × ' + p + '% × 3분 ÷ 60 ÷ 1,500 = ' + won(n) + '명. 개요는 30%일 때 9,000명으로 잡았습니다.', hint: '검토에 드는 총 시간을 먼저 구한 뒤 1,500으로 나눕니다.' }; } },\n"
     + "    { k: 'sort', name: '근거 표기 가리기', q: '이 인원은 어떤 근거로 정했을까요?', buckets: ['산식(업무량 자료)', '단위(기관 수 × 인원)', '가정(비중 배정)'], items: [['의료 L3 의사 9,000명', 0], ['유·초·중·고 L3 교사 8,500명', 0], ['지방 행정 7,700명', 1], ['지방의회 1,000명', 1], ['국방 2,500명', 2], ['복지·돌봄·노동 6,000명', 2]], why: '전체 10만 명 중 산식 18.4%, 단위 16.4%, 가정 65.2%입니다.' },\n"
     + "    { k: 'sort', name: 'AI 몫 · 사람 몫', q: '전환 후 이 일은 누구의 몫일까요?', buckets: ['AI(나비)로 옮겨 가는 일', '사람(L3 포함)이 맡는 일'], items: [['서류 수집·작성·제출', 0], ['요건 확인과 절차 안내', 0], ['판단과 최종 승인', 1], ['이해관계 조정과 책임', 1]], why: '정보를 모으고 서류를 옮기는 일은 AI로, 판단하고 책임지는 일은 사람에게 남는다고 봅니다.' }\n  ] });\n");
   Object.keys(F).forEach((k, i) => {
     const d = F[k], names = d.layers.map((r) => r[0]);
     const scope = '「' + d.t + '」 재구성 초안의 네 층을 나누고, 일상의 흐름을 순서대로 맞추고, L3 전문가의 역할을 가려 봅니다. 초안의 예시이며 실제 서비스 화면이 아닙니다.';
-    out.push("S('ex_" + k + "', { n: " + (first + 1 + i) + ", short: " + j('10만 AI 전문가 · ' + d.t) + ", focus: " + j('시뮬레이션이 맡는 것: ' + scope) + ", say: " + j(SAY[k]) + ", steps: [\n"
+    out.push("S('ex_" + k + "', { n: " + (first + 1 + i) + ", short: " + j('10만 나비웹 전문가 · ' + d.t) + ", focus: " + j('시뮬레이션이 맡는 것: ' + scope) + ", say: " + j(SAY[k]) + ", steps: [\n"
       + "    { k: 'sort', name: '네 층 나누기', q: " + j('이 설명은 「' + d.t + '」 재구성 구조의 어느 층일까요?') + ", buckets: " + j(names) + ", items: " + j(d.layers.map((r, n) => [r[1].split(/(?<=다\.)\s/)[0], n])) + ", why: " + j('네 층은 ' + names.join(' → ') + ' 순서입니다.') + " },\n"
       + "    { k: 'order', name: '일상의 흐름', q: '예시 흐름을 일어나는 순서대로 눌러 보세요.', items: " + j(d.flow) + ", why: " + j(d.def) + " },\n"
       + "    { k: 'pick', name: 'L3의 역할', q: " + j('「' + d.t + '」 분야에서 L3 전문가가 맡는 일로 알맞은 것은?') + ", opts: " + j([d.l3[0], 'AI 결과를 확인하지 않고 그대로 확정한다', '책임은 AI에게 넘기고 이름만 올린다']) + ", a: 0, why: " + j(d.l3.join(' ')) + " }\n  ] });\n");

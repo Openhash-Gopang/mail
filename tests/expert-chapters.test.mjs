@@ -1,4 +1,4 @@
-// 사용법 고급 과정: 10만 AI 전문가 13장(개요 → 의식주)이 앞에 오고, 예전 40장을 합친 10장이 뒤를 잇는다.
+// 사용법 고급 과정: 10만 나비웹 전문가 13장(개요 → 의식주)이 앞에 오고, 예전 40장을 합친 10장이 뒤를 잇는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ const C = JSON.parse(/var CHAPTERS = (\[.*\]);\n/.exec(man)[1]);
 const adv = C.filter((c) => c.tier === 'advanced');
 const MERGED = JSON.parse(/var MERGED_FROM = (\{.*\});\n/.exec(man)[1]);
 
-test('고급 23장: 전문가 13장이 10만 AI 전문가 탭 순서대로, 이어서 통합 10장', () => {
+test('고급 23장: 전문가 13장이 10만 나비웹 전문가 탭 순서대로, 이어서 통합 10장', () => {
   const tabs = ['overview'].concat(Object.keys(loadFields()));
   assert.deepEqual(adv.map((c) => c.id), tabs.map((k) => 'ex_' + k).concat(Object.keys(MERGED)));
   assert.equal(adv.length, 23);
