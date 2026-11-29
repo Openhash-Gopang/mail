@@ -26,11 +26,11 @@ test('요금제 — 베타 테스트 보상 안내와 제안 화면 이동 버�
   assert.match(p, /100,000 GDC/);
   assert.match(p, /_switchTab\('feedback'\)/);
 });
-test('플랜 — 무료·$10·$100·$200 네 가지, 무료 플랜 선택은 서버 /auth/free-plan, 내부 10원·5시간 값은 화면에 없다', () => {
+test('플랜 — 무료·$10·$100·$200 네 가지, 내부 10원·5시간 값은 화면에 없다', () => {
   assert.match(p, /id="plan-free"/);
   for (const id of ['plan-p10', 'plan-p100', 'plan-p200']) assert.match(p, new RegExp('id="' + id + '"'));
   assert.match(p, /\$10<small>/); assert.match(p, /\$100<small>/); assert.match(p, /가상 판결/);
-  assert.match(p, /\/auth\/free-plan/); assert.match(p, /현재 플랜/);
+  assert.match(p, /현재 플랜/);
   assert.match(p, /\$20/); assert.doesNotMatch(p, /10원|5시간/);
 });
 test('플랜 — 추가 사용량(종량제): 켜기·월 한도 입력, 서버 /auth/extra-usage', () => {
@@ -43,4 +43,11 @@ test('부가세 별도·환불·유효기간·사업자 정보·발행 요청 �
   const h = readFileSync(new URL('../pricing.html', import.meta.url), 'utf8');
   for (const w of ['부가세', '환불 규칙', '최장 3년', '선입선출', '368-88-02993', '발행 요청하기', '/biz/receipt-request']) assert.ok(h.includes(w), w + ' 안내 누락');
   assert.ok(!/혼디/.test(h), '"혼디" 표기 금지');
+});
+
+test('요금제 — 플랜 버튼 없이, 유료 카드를 누르면 입금 요청을 만든다(자동 입금 확인에 필요)', () => {
+  assert.doesNotMatch(p, /입금 안내 보기|무료 플랜으로 (사용|시작)하기|pick-free|pay-go/);
+  for (const id of ['p10', 'p100', 'p200']) assert.match(p, new RegExp('class="card pc pick" id="plan-' + id + '" data-tier="' + id + '" role="button" tabindex="0"'));
+  assert.match(p, /\/biz\/plan-request/);
+  assert.match(p, /card\.onclick=go;card\.onkeydown=/);
 });

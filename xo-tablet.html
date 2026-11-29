@@ -237,6 +237,7 @@ h4{font-size:15px;font-weight:600}
 
 <section id="t6">
 <h2><span class="n">6</span>서명과 신뢰</h2>
+<p><span class="tag">참고</span><a href="#tko">10절의 KolibriOS 시험 과제</a>에서는 태블릿에 서명 키를 두지 않고 <b>폰에서만 서명</b>한다(2026-11-30 결정). 이 절의 본 구성에도 적용할지는 정하지 않았다.</p>
 <h3>승인 흐름: 화면에 보이는 것 = 서명되는 것</h3>
 <ol>
 <li>나의 AI 비서가 작업 안건을 만든다. 예: 서류 제출, 계약 승인.</li>
@@ -307,7 +308,7 @@ h4{font-size:15px;font-weight:600}
 <h2><span class="n">8</span>출시 계획</h2>
 <ul>
 <li><b>2026년 말 · 시험:</b> 일부 태블릿 브랜드 제품을 대상으로 XO+ 운영체제(OS)를 시험하고 있다.</li>
-<li><b>2027년 · 출시 목표:</b> 100달러 가격이 목표다. OLPC가 내건 ‘100달러 노트북’과 같은 가격대다. 키패드·마우스·트랙패드를 포함하며, 단말 가격과 실제 원가의 차이는 나비웹 플랜으로 충당하는 구상이다.</li>
+<li><b>2027년 · 출시 목표:</b> <b>구매할 때 100달러</b>가 목표다. OLPC가 내건 ‘100달러 노트북’과 같은 가격대다. 이 가격에 <b>키보드(트랙패드)와 충전기</b>를 포함한다. 실제 판매가와의 차액은 구독과 함께 나눠 낸다(예: 판매가 200달러면 구매할 때 100달러, 나머지 100달러는 할부). 마우스 포함 여부는 정하지 않았다. 비용 추정은 <a href="#tko">10절</a>에 있다.</li>
 <li><b>특화:</b> 나비웹과 ‘나만의 AI 비서, 나비’에 특화한 기기다. 나비웹 사용자 1천만 명 모집을 상정해 보급 계획을 작성하고 있다.</li>
 </ul>
 <h3>개발 순서</h3>
@@ -428,10 +429,10 @@ h4{font-size:15px;font-weight:600}
 
 <section id="tko">
 <h2><span class="n">10</span>KolibriOS 기반 나비웹 전용 브라우저</h2>
-<p><span class="tag">제안</span><span class="tag">추정</span>KolibriOS로 나비웹 전용 브라우저를 만드는 방안과, 그때의 최소 사양, 100만 대 단가다. 확정된 결정이 아니며 5절의 구성(최소 리눅스)은 바꾸지 않는다. 2026년 11월 30일에 공개 자료와 소스(커밋 <code>07e548cc2</code>, 11월 28일)를 읽어 확인했다. KolibriOS를 실행하거나 기기에서 시험하지는 않았다. 금액은 미국 달러이며, 제조사나 부품 공급사의 견적이 아니다.</p>
-<div class="callout"><p><b>브라우저</b>: 기존 웹 엔진을 옮기지 않는다. 스크립트가 없는 <b>나비 뷰어</b>를 새로 만들고, 앱의 로직은 폰과 서버에 둔다.</p>
-<p><b>서명</b>: 지금의 KolibriOS는 프로그램 사이의 격리가 약하다. 이 안에서는 <b>태블릿에 서명 키를 두지 않고</b> 승인과 서명은 폰에서 한다. 태블릿도 자기 키로 서명한다는 4절·6절과 다르므로, 채택하려면 먼저 이 점을 결정해야 한다.</p>
-<p><b>단가</b>: 10.1인치 1280×800(HD) 기준으로 제조와 부대 비용은 <b>기준 추정 약 $145</b>다. 부품을 줄인 <b>$100 목표 구성은 약 $94</b>이지만, 아직 확인하지 못한 조건이 모두 맞아야 한다. 마진과 부가세는 뺀 금액이다.</p></div>
+<p><span class="tag">제안</span><span class="tag">추정</span>KolibriOS로 나비웹 전용 브라우저를 만드는 방안과, 그때의 최소 사양, 100만 대 단가다. <b>2026-11-30에 시험 과제로 진행하기로 결정했다.</b> 제품 채택을 정한 것은 아니며 5절의 구성(최소 리눅스)은 바꾸지 않는다. 2026년 11월 30일에 공개 자료와 소스(커밋 <code>07e548cc2</code>, 11월 28일)를 읽어 확인했다. KolibriOS를 실행하거나 기기에서 시험하지는 않았다. 금액은 미국 달러이며, 제조사나 부품 공급사의 견적이 아니다.</p>
+<div class="callout"><p><b>결정(2026-11-30)</b>: ① KolibriOS 안은 <b>시험 과제</b>로 진행한다. ② 이 안의 태블릿에는 <b>서명 키를 두지 않고 폰에서만 서명</b>한다. ③ <b>100달러는 판매가에서 구매할 때 내는 금액</b>이며 키보드와 충전기를 포함한다. 나머지는 구독과 함께 할부로 받는다.</p>
+<p><b>브라우저</b>: 기존 웹 엔진을 옮기지 않는다. 스크립트가 없는 <b>나비 뷰어</b>를 새로 만들고, 앱의 로직은 폰과 서버에 둔다.</p>
+<p><b>대당 비용</b>: 10.1인치 1280×800(HD), 키보드·충전기를 포함해 <b>절감 구성 약 $107, 기준 구성 약 $162</b>다(마진·부가세 제외 추정). 예로 든 판매가 $200(구매 시 $100 + 할부 $100)은 기준 구성의 비용을 겨우 넘고, 높은 시나리오($237)는 회수하지 못한다.</p></div>
 <h3>KolibriOS에서 확인한 것</h3>
 <p>KolibriOS는 어셈블리어(FASM)로 쓴 32비트 x86 전용 운영체제이며 GPL-2.0이다. 공식 사이트는 몇 MB의 저장 공간, i586 CPU, 12MB 메모리를 요구한다고 안내하고, 외부 기사는 8MB를 적었다. 저장소의 연간 커밋은 2023년 64개, 2024년 139개, 2025년 171개, 2026년(11월 28일까지) 322개다. 아래의 “찾지 못함”은 소스 검색 결과이며, 없다는 것을 모두 증명한 것은 아니다.</p>
 <div class="tbl"><table>
@@ -472,7 +473,7 @@ h4{font-size:15px;font-weight:600}
 <li>제품 이미지에는 커널, 필요한 드라이버, 나비 뷰어만 넣는다. 셸, 디버거, 파일 관리자, 게임 등 다른 프로그램은 뺀다.</li>
 <li>커널을 고쳐 I/O 포트 접근, 다른 프로세스 메모리 접근, 프로세스 종료, 드라이버 추가 로드를 막는다. 프로그램을 빼는 것만으로는 뷰어가 뚫렸을 때를 막지 못한다.</li>
 <li>보안 부팅은 칩이 지원하는지부터 확인한다. 지원하지 않으면 기기를 손에 넣은 공격자를 막기 어렵다.</li>
-<li>태블릿에는 서명 키와 PDV 원본을 두지 않는다. 저장하는 것은 기기 식별 키(보조 칩 쪽 보안 소자)와 지워도 되는 임시 자료다. 5절의 “태블릿에도 PDV 백업”은 이 안에서는 하지 않는다.</li>
+<li>태블릿에는 서명 키를 두지 않는다(결정). PDV 원본도 두지 않는 것을 제안한다. 저장하는 것은 기기 식별 키(보조 칩 쪽 보안 소자)와 지워도 되는 임시 자료다. 5절의 “태블릿에도 PDV 백업”은 이 안에서는 하지 않는다.</li>
 <li>커널을 고쳐 배포하면 GPL-2.0에 따라 해당 소스를 공개해야 한다. 뷰어와 라이브러리의 라이선스 범위는 법률 검토를 받는다.</li>
 <li>작은 팀의 취미 프로젝트이므로, 보안 수정은 우리가 직접 책임진다고 보고 인력을 잡는다.</li>
 </ul>
@@ -482,7 +483,7 @@ h4{font-size:15px;font-weight:600}
 <h3>하드웨어 최소 사양</h3>
 <p><span class="tag">추정</span>메모리 예산(측정값이 아닌 설계 가정): 커널·시스템 12MB, 화면 버퍼 3개 12MB, 한글 글꼴·글자 캐시 32MB, 뷰어·문서 32MB, 이미지 캐시 64MB, 통신 버퍼 8MB. 합계 160MB이고 여유 50%를 더하면 240MB다.</p>
 <div class="tbl"><table>
-<tr><th>항목</th><th>기술적 하한</th><th>$100 목표 구성</th><th>기준 구성</th></tr>
+<tr><th>항목</th><th>기술적 하한</th><th>절감 구성</th><th>기준 구성</th></tr>
 <tr><td>CPU</td><td>i586급 32비트 x86(OS 요건)</td><td>Vortex86DX3, 1GHz</td><td>Vortex86DX3, 1GHz(코어 하나만 계산에 씀)</td></tr>
 <tr><td>메모리</td><td>256MB(예산 240MB)</td><td>DDR3 512MB</td><td>DDR3 1GB</td></tr>
 <tr><td>저장장치</td><td>256MB(갱신용 두 벌 포함, 설계 가정)</td><td>4~8GB</td><td>4~8GB</td></tr>
@@ -490,55 +491,89 @@ h4{font-size:15px;font-weight:600}
 <tr><td>무선</td><td>Wi-Fi</td><td>보조 칩의 2.4GHz Wi-Fi·BLE</td><td>같음</td></tr>
 <tr><td>배터리</td><td>-</td><td>6,000mAh</td><td>8,000mAh</td></tr>
 <tr><td>보안·시계</td><td>하드웨어 난수, 배터리 백업 시계</td><td>보안 소자(기기 식별용)</td><td>같음</td></tr>
-<tr><td>기타</td><td>-</td><td>스피커·마이크, USB 충전(충전기 별매)</td><td>충전기 포함</td></tr>
+<tr><td>키보드</td><td>-</td><td>접점·USB 유선 키보드 덮개(트랙패드, 두벌식 각인) 포함</td><td>같음</td></tr>
+<tr><td>충전기</td><td>-</td><td>USB-C 15W(5V 3A) 이상, 국내 인증품 포함</td><td>같음</td></tr>
+<tr><td>기타</td><td>-</td><td>스피커·마이크</td><td>같음</td></tr>
 </table></div>
 <p>KolibriOS의 메모리 요건은 12MB 이하지만, 실제 하한은 글꼴과 이미지, 시판 DDR3 칩의 용량이 정한다. 화면 갱신에 필요한 메모리 대역폭은 1280×800, 60Hz에서 초당 약 246MB다. 1920×1200(FHD급)은 약 553MB이며 칩의 출력 범위 안이지만, 이 안은 비용 때문에 1280×800으로 잡았다. 4절의 “고해상도·화질 최우선”에는 FHD급이 더 맞는다.</p>
+<p><b>키보드</b>는 블루투스가 아니라 <b>유선(접점·USB)</b>으로 한다. 저장소에 USB 키보드·마우스 드라이버는 있고 블루투스 드라이버는 찾지 못했다. 키보드에 따로 배터리도 필요 없다. 이 키보드와의 동작은 시험해야 한다. <b>충전기</b>는 쓰면서 충전할 수 있도록 15W 이상으로 잡았다.</p>
 <p><b>배터리</b>: 시판 Vortex86DX3 보드의 소비 전력은 5V에서 약 5.5~6.5W로 적혀 있다(랜 등이 포함된 범용 보드이며 구성이 서로 다름). 이를 화면을 뺀 값으로 보고, 화면과 무선을 더한 전체를 6~9W로 가정하고 용량의 85%(3.8V 기준)를 쓰면 <b>6,000mAh는 약 2.2~3.2시간, 8,000mAh는 약 2.9~4.3시간</b>이다. 휴대용 태블릿으로는 짧다. 팬 없이 열을 빼는 설계도 확인해야 한다.</p>
 <h3>100만 대 기준 단가</h3>
 <p><span class="tag">추정</span>“참고”는 공개된 시세나 소량 가격을 보고 정한 값, “가정”은 근거 가격 없이 둔 값이다. 둘 다 100만 대 계약 견적이 아니다.</p>
 <div class="tbl"><table>
-<tr><th>부품 (대당, $)</th><th>근거</th><th>$100 목표</th><th>낮음</th><th>기준</th><th>높음</th></tr>
+<tr><th>부품 (대당, $)</th><th>근거</th><th>절감</th><th>낮음</th><th>기준</th><th>높음</th></tr>
 <tr><td>10.1" IPS 1280×800 + 정전식 터치</td><td>참고</td><td>18.0</td><td>16.0</td><td>22.0</td><td>35.0</td></tr>
 <tr><td>SoC Vortex86DX3</td><td><b>가정</b></td><td>15.0</td><td>15.0</td><td>22.0</td><td>35.0</td></tr>
-<tr><td>DDR3 (목표 512MB, 그 외 1GB)</td><td>1GB 참고 / 512MB 가정</td><td>11.0</td><td>18.0</td><td>27.0</td><td>31.0</td></tr>
+<tr><td>DDR3 (절감 512MB, 그 외 1GB)</td><td>1GB 참고 / 512MB 가정</td><td>11.0</td><td>18.0</td><td>27.0</td><td>31.0</td></tr>
 <tr><td>저장장치 4~8GB + 부팅 플래시</td><td>참고(eMMC 시세)</td><td>9.0</td><td>9.0</td><td>12.0</td><td>18.0</td></tr>
 <tr><td>보조 칩 모듈(Wi-Fi·BLE)</td><td>참고(소량 모듈 $3.4~3.6)</td><td>2.8</td><td>2.5</td><td>3.0</td><td>3.6</td></tr>
 <tr><td>화면 변환 칩 + 터치 연결</td><td>가정</td><td>1.0</td><td>0.8</td><td>1.5</td><td>2.5</td></tr>
 <tr><td>보안 소자</td><td>가정</td><td>0.8</td><td>0.8</td><td>1.2</td><td>2.0</td></tr>
-<tr><td>전원 관리·충전</td><td>가정</td><td>2.8</td><td>2.5</td><td>3.5</td><td>5.0</td></tr>
-<tr><td>배터리 (목표 6,000 / 그 외 8,000mAh)</td><td>참고</td><td>8.0</td><td>10.0</td><td>11.0</td><td>13.0</td></tr>
+<tr><td>전원 관리·충전 회로</td><td>가정</td><td>2.8</td><td>2.5</td><td>3.5</td><td>5.0</td></tr>
+<tr><td>배터리 (절감 6,000 / 그 외 8,000mAh)</td><td>참고</td><td>8.0</td><td>10.0</td><td>11.0</td><td>13.0</td></tr>
 <tr><td>회로 기판</td><td>가정</td><td>3.0</td><td>3.0</td><td>4.0</td><td>6.0</td></tr>
 <tr><td>수동 소자·커넥터 등</td><td>가정</td><td>3.0</td><td>3.0</td><td>4.0</td><td>6.0</td></tr>
 <tr><td>오디오</td><td>가정</td><td>1.2</td><td>1.5</td><td>2.0</td><td>3.0</td></tr>
 <tr><td>케이스·방열·기구</td><td>가정</td><td>5.0</td><td>5.0</td><td>6.5</td><td>9.0</td></tr>
-<tr><td>케이블·충전기·포장 (목표는 충전기 제외)</td><td>가정</td><td>1.5</td><td>2.5</td><td>3.5</td><td>5.0</td></tr>
-<tr><td><b>부품비 합계</b></td><td></td><td><b>82.1</b></td><td><b>89.6</b></td><td><b>123.2</b></td><td><b>174.1</b></td></tr>
+<tr><td>트랙패드 키보드 덮개(유선)</td><td><b>가정</b>(게시가 $14.5~25, 수량 조건 제각각)</td><td>10.0</td><td>9.0</td><td>13.0</td><td>18.0</td></tr>
+<tr><td>충전기 15W 이상</td><td>가정(PD 20W 게시가 약 $3.7)</td><td>2.5</td><td>2.5</td><td>3.5</td><td>4.5</td></tr>
+<tr><td>케이블·포장</td><td>가정</td><td>1.5</td><td>1.5</td><td>2.0</td><td>2.5</td></tr>
+<tr><td><b>부품비 합계</b></td><td></td><td><b>94.6</b></td><td><b>100.1</b></td><td><b>138.2</b></td><td><b>194.1</b></td></tr>
 <tr><td>조립·검사</td><td>참고</td><td>4.0</td><td>4.0</td><td>5.5</td><td>8.0</td></tr>
-<tr><td><b>직접 제조 원가</b></td><td></td><td><b>86.1</b></td><td><b>93.6</b></td><td><b>128.7</b></td><td><b>182.1</b></td></tr>
-<tr><td>수율 손실·보증 충당 (직접 원가의 3.5 / 3.5 / 5.5 / 8%)</td><td>가정</td><td>3.0</td><td>3.3</td><td>7.1</td><td>14.6</td></tr>
-<tr><td>개발·금형·인증 배분</td><td>가정</td><td>3.2</td><td>3.2</td><td>6.4</td><td>12.8</td></tr>
-<tr><td>운송 등 물류</td><td>가정</td><td>1.5</td><td>1.5</td><td>2.5</td><td>4.0</td></tr>
-<tr><td><b>합계 (대당)</b></td><td></td><td><b>93.8</b></td><td><b>101.6</b></td><td><b>144.7</b></td><td><b>213.5</b></td></tr>
-<tr><td>100만 대 합계 (백만 달러)</td><td></td><td>94</td><td>102</td><td>145</td><td>213</td></tr>
+<tr><td><b>직접 제조 원가</b></td><td></td><td><b>98.6</b></td><td><b>104.1</b></td><td><b>143.7</b></td><td><b>202.1</b></td></tr>
+<tr><td>수율 손실·보증 충당 (직접 원가의 3.5 / 3.5 / 5.5 / 8%)</td><td>가정</td><td>3.5</td><td>3.6</td><td>7.9</td><td>16.2</td></tr>
+<tr><td>개발·금형·인증 배분</td><td>가정</td><td>3.3</td><td>3.3</td><td>6.7</td><td>13.4</td></tr>
+<tr><td>운송 등 물류</td><td>가정</td><td>2.0</td><td>2.0</td><td>3.2</td><td>5.0</td></tr>
+<tr><td><b>합계 (대당)</b></td><td></td><td><b>107.4</b></td><td><b>113.0</b></td><td><b>161.5</b></td><td><b>236.7</b></td></tr>
+<tr><td>100만 대 합계 (백만 달러)</td><td></td><td>107</td><td>113</td><td>162</td><td>237</td></tr>
 </table></div>
 <ul>
-<li>개발·금형·인증 배분은 총액을 100만 대로 나눈 값이다. 낮음 320만, 기준 640만, 높음 1,280만 달러를 가정했다(기판·기구·금형 100만/200만/400만, 소프트웨어 200만/400만/800만, 인증·보안 감사 20만/40만/80만). 출시 뒤의 소프트웨어 유지 비용은 넣지 않았다.</li>
-<li>마진, 유통비, 부가세, 관세, 금융 비용, 키보드는 넣지 않았다. 키보드 덮개를 더하면 대당 $6~12를 추가로 가정한다.</li>
-<li><b>“$100 전후”의 뜻</b>: 목표 구성의 $93.8에 부가세 10%만 더하면 약 $103이고, 마진은 남지 않는다. 기준 추정 $144.7은 같은 계산으로 약 $159다.</li>
-<li>민감도(목표 구성): SoC가 $10 오르거나 화면이 $10 오르면 각각 약 $104, 메모리가 50% 오르면 약 $99다. 개발비 배분과 물류를 기준값으로 두면 약 $98이다. 저장장치는 11월 24일 게시 시세 중 8GB eMMC $16인 값도 있어, 그 값이면 약 $101이다.</li>
+<li>개발·금형·인증 배분은 총액을 100만 대로 나눈 값이다. 낮음 330만, 기준 670만, 높음 1,340만 달러를 가정했고(키보드 금형 포함), 절감 구성은 낮음의 값을 썼다. 출시 뒤의 소프트웨어 유지 비용은 넣지 않았다.</li>
+<li>마진, 유통비, 부가세, 관세는 넣지 않았다. <b>마우스는 넣지 않았다</b>(트랙패드로 대신).</li>
+<li>절감 구성은 부품을 줄인 안이다. 이름의 $100는 원가 목표가 아니다. <b>키보드와 충전기를 넣으면 절감 구성도 $100를 넘으므로, 구매 시 $100만으로는 어느 시나리오도 회수되지 않는다.</b></li>
 </ul>
-<h3>$100 목표 구성이 성립할 조건</h3>
+<h3>판매 구조: 구매 시 $100 + 할부</h3>
+<p><span class="tag">결정</span>구매할 때 $100를 내고, 판매가와의 차액은 구독과 함께 나눠 낸다. 아래는 마진 없이 비용만 회수하는 금액이다. <span class="tag">가정</span>부가세 10% 포함 가격, 결제 수수료 2%, 할부금 미납 5%, 자금 비용 연 8%.</p>
+<div class="tbl"><table>
+<tr><th>시나리오</th><th>대당 비용</th><th>일시불 손익분기가</th><th>월 할부 12개월</th><th>월 할부 24개월</th><th>월 할부 36개월</th><th>24개월 총 판매가</th></tr>
+<tr><td>절감</td><td>$107.4</td><td>$120.5</td><td>$1.88</td><td>$0.98</td><td>$0.68</td><td>$123</td></tr>
+<tr><td>낮음</td><td>$113.0</td><td>$126.9</td><td>$2.46</td><td>$1.28</td><td>$0.89</td><td>$131</td></tr>
+<tr><td>기준</td><td>$161.5</td><td>$181.3</td><td>$7.44</td><td>$3.87</td><td>$2.68</td><td>$193</td></tr>
+<tr><td>높음</td><td>$236.7</td><td>$265.6</td><td>$15.17</td><td>$7.89</td><td>$5.46</td><td>$289</td></tr>
+</table></div>
+<p>“일시불 손익분기가”는 한 번에 받을 때 비용과 부가세, 수수료만 메우는 판매가다. 월 할부 금액은 구매 시 $100를 낸 뒤의 금액이다. 기준 구성·24개월에서 마진 10%를 더하면 월 약 $4.73이고, 미납이 10%면 월 약 $4.08, 20%면 약 $4.60이다. 대당 비용이 $10 늘면 24개월 할부금은 월 약 $0.53 오른다.</p>
+<h3>예시: 판매가 $200 (구매 시 $100 + 할부 $100)</h3>
+<p>아래 “남는 돈”은 할부의 미납과 자금 비용, 결제 수수료, 부가세를 빼고 구매 시점 가치로 환산한 수입에서 대당 비용을 뺀 값이다. 여기서 출시 뒤 유지 비용과 영업·관리비를 더 감당해야 한다.</p>
+<div class="tbl"><table>
+<tr><th>할부 기간</th><th>월 할부금</th><th>남는 돈: 절감</th><th>낮음</th><th>기준</th><th>높음</th></tr>
+<tr><td>12개월</td><td>$8.33</td><td>+$62.8</td><td>+$57.1</td><td>+$8.7</td><td>−$66.5</td></tr>
+<tr><td>24개월</td><td>$4.17</td><td>+$59.7</td><td>+$54.0</td><td>+$5.6</td><td>−$69.6</td></tr>
+<tr><td>36개월</td><td>$2.78</td><td>+$56.8</td><td>+$51.1</td><td>+$2.6</td><td>−$72.6</td></tr>
+</table></div>
+<ul>
+<li><b>구독료와 할부금은 따로 표시하는 것을 제안한다.</b> 지금 요금제는 기본 월 $10, 서류 월 $100, 프로 월 $200다(2026년 12월 말까지 베타 할인). 할부금을 구독료에 녹이면 기본 플랜에서는 $4.17이 요금의 약 42%가 되고, 해지할 때 남은 단말 대금이 불분명해진다. 구독을 해지해도 남은 할부금은 계속 내거나 한꺼번에 낼 수 있게 정해야 한다.</li>
+<li><b>자금</b>: 구매 시 $100에서 부가세와 수수료를 빼면 약 $89.1이 들어온다. 100만 대를 팔면 비용과의 차이가 절감 구성 약 1,830만, 기준 7,240만, 높음 1억 4,760만 달러다. 할부금이 들어오기 전까지 이 돈을 조달해야 한다(생산 시점과 재고에 묶이는 돈은 별도).</li>
+</ul>
+<h3>할부 판매에 적용되는 규정</h3>
+<p><span class="tag">확인 필요</span>법률 자문이 아니며 출시 전에 검토를 받아야 한다. 할부거래법은 대금을 2개월 이상에 걸쳐 3회 이상 나눠 내고, 다 내기 전에 물건을 받는 계약에 적용된다. 이 구조는 계약 이름이 “구독”이어도 해당할 수 있다.</p>
+<ul>
+<li>계약서에 현금가격, 할부가격, 각 할부금의 금액·횟수·시기, 할부수수료의 실제 연간요율 등을 적어야 한다. 실제 연간요율의 상한은 연 20%로 안내돼 있다.</li>
+<li>소비자는 원칙적으로 계약서를 받은 날(물건이 늦게 오면 받은 날)부터 7일 안에 청약을 철회할 수 있고, 남은 할부금을 미리 갚을 수 있다. 철회할 수 없는 예외가 있다.</li>
+<li>현금가격을 일시불 손익분기가로 낮게 두고 할부가격을 위 표의 금액으로 하면 그 차이가 할부수수료가 된다. 위 가정으로는 12개월이 연 약 17.8%로 상한에 가깝다(24개월 약 13.1%, 36개월 약 11.5%). <b>현금가격과 할부가격을 같게 하는 무이자 할부(예: 둘 다 $200)</b>가 설명하기 쉽다. 이 경우 자금 비용과 미납 손실은 가격 안에서 부담한다.</li>
+</ul>
+<h3>“구매 시 $100 + 할부 $100”가 성립할 조건</h3>
 <ol>
-<li>Vortex86DX3를 100만 대 물량에 <b>$15 이하</b>로, 필요한 기간 동안 공급받는다는 견적. 가장 큰 미확인 항목이다.</li>
-<li>2Gb DDR3 칩의 공급이 이어지고 512MB가 $11 안팎이어야 한다. 이 용량의 시세는 확인하지 못했다.</li>
-<li>화면과 터치를 $18 이하로 하면서 글자 선명도, 눈부심, 깜박임 기준을 지킨다. 공개된 대량 구간 가격 $16은 한 공급사의 게시 가격이다.</li>
-<li>배터리 2~3시간대, 충전기 별매, 키보드 별도를 받아들인다.</li>
-<li>낮게 잡은 불량률(3.5%)과 개발비(320만 달러)를 지킨다.</li>
+<li>대당 비용이 24개월 할부에서 약 $167을 넘지 않아야 한다. 출시 뒤 유지 비용과 마진은 그 안의 남는 돈에서 나온다.</li>
+<li>Vortex86DX3 견적과 공급 기간 확인. 가장 큰 미확인 항목이다.</li>
+<li>키보드 덮개를 $9~13에 조달한다는 견적. 확인한 게시가는 $14.5~25로 이보다 높다. 수량 조건이 제각각이고, 가장 높은 값은 1만 개 이상 구간이다.</li>
+<li>절감 구성은 2Gb DDR3의 공급과 가격(512MB $11 가정), $18 이하의 화면, 2~3시간대 배터리를 받아들여야 한다.</li>
+<li>할부 미납률을 가정 범위 안에서 관리한다.</li>
 </ol>
 <p>메모리 시세는 변동이 크다. TrendForce의 현물표에서 DDR3 4Gb(256M×16)의 평균은 11월 11일 $15.20이었다. 집계 사이트에는 약 $9인 값도 있어, 1GB는 $18~31 범위로 두었다. 100만 대 계약에는 가격 조정 조항이 필요하다.</p>
 <h3>ARM·리눅스와 견주면</h3>
-<p>KolibriOS의 장점은 메모리가 적게 든다는 것이다. 단점은 x86 칩에 묶인다는 것이다. 같은 기준에서 SoC·화면 변환·보조 칩을 보급형 ARM 칩($10)과 Wi-Fi 모듈($4)로, DDR3 1GB를 LPDDR4X 2GB($34)로 바꿔 거칠게 계산하면 직접 원가는 약 $123으로, x86 안의 $129와 <b>약 $5 차이</b>다. 이 차이는 가정의 오차 안이며, ARM 칩에서는 KolibriOS가 돌지 않는다. 그 대신 리눅스는 터치·무선·절전 드라이버, 보안 부팅, 유지되는 브라우저 엔진을 활용할 수 있다. 지금 자료로는 <b>KolibriOS가 원가에서 확실히 유리하다고 말할 수 없다.</b></p>
-<h3>진행 순서와 중단 기준</h3>
+<p>KolibriOS의 장점은 메모리가 적게 든다는 것이다. 단점은 x86 칩에 묶인다는 것이다. 양쪽에 똑같이 드는 키보드를 빼고, 충전기는 앞선 묶음 가정으로 둔 상태에서 SoC·화면 변환·보조 칩을 보급형 ARM 칩($10)과 Wi-Fi 모듈($4)로, DDR3 1GB를 LPDDR4X 2GB($34)로 바꿔 거칠게 계산하면 직접 원가는 약 $123으로, x86 안의 $129와 <b>약 $5 차이</b>다. 이 차이는 가정의 오차 안이며, ARM 칩에서는 KolibriOS가 돌지 않는다. 그 대신 리눅스는 터치·무선·절전 드라이버, 보안 부팅, 유지되는 브라우저 엔진을 활용할 수 있다. 지금 자료로는 <b>KolibriOS가 원가에서 확실히 유리하다고 말할 수 없다.</b></p>
+<h3>시험 과제: 진행 순서와 중단 기준</h3>
+<p><span class="tag">결정</span>2026-11-30에 시험 과제로 정했다. 아직 착수한 단계는 없다. 첫 일은 1단계 PC 시험이다.</p>
 <div class="tbl"><table>
 <tr><th>단계</th><th>할 일</th><th>통과 기준 (못 넘으면 중단)</th></tr>
 <tr><td>1. PC 시험</td><td>가상 머신에서 나비 뷰어의 문서 표시, 한글 입력, 승인 안건 화면</td><td>허용 목록 문서가 정확히 그려지고 퍼지 시험을 통과</td></tr>
@@ -551,6 +586,8 @@ h4{font-size:15px;font-weight:600}
 <li><a href="https://kolibrios.org/" target="_blank" rel="noopener">KolibriOS 공식 사이트</a> · <a href="https://hackaday.com/2026/07/02/jennys-daily-drivers-kolibrios-0-7-7/" target="_blank" rel="noopener">Hackaday 사용기(2026-07)</a></li>
 <li>KolibriOS 소스(GitHub 미러): <a href="https://github.com/KolibriOS/kolibrios" target="_blank" rel="noopener">저장소</a> · <a href="https://github.com/KolibriOS/kolibrios/blob/main/kernel/trunk/docs/sysfuncs.txt" target="_blank" rel="noopener">시스템 호출</a> · <a href="https://github.com/KolibriOS/kolibrios/blob/main/kernel/trunk/kernel.asm" target="_blank" rel="noopener">커널(다중 코어)</a> · <a href="https://github.com/KolibriOS/kolibrios/tree/main/drivers/ethernet" target="_blank" rel="noopener">랜 드라이버</a> · <a href="https://github.com/KolibriOS/kolibrios/blob/main/drivers/usb/usbnet/usbcdc.asm" target="_blank" rel="noopener">USB 네트워크</a> · <a href="https://github.com/KolibriOS/kolibrios/tree/main/drivers/i2chid" target="_blank" rel="noopener">I2C 입력</a> · <a href="https://github.com/KolibriOS/kolibrios/tree/main/programs/develop/libraries/kos_mbedtls" target="_blank" rel="noopener">TLS</a> · <a href="https://github.com/KolibriOS/kolibrios/blob/main/kernel/trunk/detect/vortex86.inc" target="_blank" rel="noopener">Vortex86 감지</a> · <a href="https://github.com/KolibriOS/kolibrios/tree/main/contrib/network/webview_proxy" target="_blank" rel="noopener">WebView 프록시</a>. WebView 브라우저의 소스는 별도 저장소라 읽지 못했고, 그 한계는 공개 자료를 따랐다.</li>
 <li><a href="https://www.cnx-software.com/2015/04/09/vortex86dx3-is-a-new-x86-soc-for-embedded-systems/" target="_blank" rel="noopener">Vortex86DX3 사양(CNX Software)</a> · <a href="https://dtsheet.com/doc/1580753/download" target="_blank" rel="noopener">DX3 데이터시트 사본</a> · <a href="https://www.trendforce.com/price/dram/lpddr_spot" target="_blank" rel="noopener">TrendForce 메모리 현물표</a>. 공급 수명은 제조사 사이트(vortex86.com)의 안내다.</li>
+<li>할부 규정: <a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%95%A0%EB%B6%80%EA%B1%B0%EB%9E%98%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0/%EC%A0%9C2%EC%A1%B0" target="_blank" rel="noopener">할부거래법 제2조</a> · <a href="https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?csmSeq=585&ccfNo=1&cciNo=2&cnpClsNo=1" target="_blank" rel="noopener">계약서 기재사항·요율 상한(생활법령)</a> · <a href="https://m.easylaw.go.kr/MOB/CsmInfoRetrieve.laf?csmSeq=1894&ccfNo=2&cciNo=4&cnpClsNo=1" target="_blank" rel="noopener">청약 철회 기간(생활법령)</a> · <a href="pricing.html">나비웹 요금제</a></li>
+<li>키보드·충전기 게시가: <a href="https://www.globalsources.com/Tablet-case/Tablet-cases-1237466620p.htm" target="_blank" rel="noopener">터치패드 키보드 덮개</a> · <a href="https://www.globalsources.com/USB-adapter/Fast-Charger-1192829113p.htm" target="_blank" rel="noopener">20W 충전기</a>. 블루투스형 등 이 안과 다른 제품이다.</li>
 <li>그 밖의 가격 참고(링크 생략): memorymarket·memoryindex의 메모리·eMMC 시세, K&amp;D 등 화면 공급사의 게시 가격, LCSC의 ESP32-S3 모듈 가격, liyuelec·hubble·kingsunpcb의 태블릿·보드 원가 설명. 게시 시점과 거래 조건이 서로 다르다.</li>
 </ul>
 </section>
@@ -558,8 +595,12 @@ h4{font-size:15px;font-weight:600}
 <section id="t9">
 <h2><span class="n">11</span>정해야 할 것</h2>
 <ul>
-<li><span class="tag">미결</span>KolibriOS 안을 시험 과제로 진행할지, 그때 태블릿에 서명 키를 두지 않는 구성을 받아들일지</li>
-<li><span class="tag">미결</span>“$100”이 제조 원가인지 판매가인지, 키보드와 충전기를 포함하는지</li>
+<li><span class="tag">미결</span>“태블릿에 서명 키 없이 폰에서만 서명”을 XO+ 본 구성(4·6절)에도 적용할지</li>
+<li><span class="tag">미결</span>KolibriOS 시험 과제에서 태블릿의 PDV 백업을 빼는 안</li>
+<li><span class="tag">미결</span>판매가(예: 200달러)와 할부 기간, 무이자 여부</li>
+<li><span class="tag">미결</span>구독을 해지할 때 남은 할부금의 처리</li>
+<li><span class="tag">미결</span>할부 자금 조달과 미납 위험 부담 주체(직접 할부 또는 카드·금융사)</li>
+<li><span class="tag">미결</span>마우스 포함 여부</li>
 <li><span class="tag">미결</span>A 등급이 인정하는 보안 패치 기간</li>
 <li><span class="tag">미결</span>기기 등록·폐기 때 알림 뒤 대기 시간의 길이</li>
 <li><span class="tag">미결</span>복구용 백업 키의 보관 방식</li>
