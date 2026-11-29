@@ -114,15 +114,17 @@ window.addEventListener('load', () => {
 <script src="assistant-runtime.js?v=20261101e"></script>
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
-<script src="task-links.js?v=20261129y"></script>
-<script src="task-events.js?v=20261129y"></script>
-<script src="task-sync.js?v=20261129y"></script>
-<script src="task-replies.js?v=20261129t"></script>
+<script src="task-account.js?v=20261130a"></script>
+<script src="task-links.js?v=20261130a"></script>
+<script src="task-events.js?v=20261130a"></script>
+<script src="task-sync.js?v=20261130a"></script>
+<script src="draft-sync.js?v=20261130a"></script>
+<script src="task-replies.js?v=20261130a"></script>
 <script src="task-report.js?v=20261129t"></script>
-<script src="task-card.js?v=20261129y"></script>
+<script src="task-card.js?v=20261130a"></script>
 <script src="mail-campaigns.js?v=20261129w"></script>
-<script src="case-ui.js?v=20261129w"></script>
-<script src="task-home.js?v=20261129y"></script>
+<script src="case-ui.js?v=20261130a"></script>
+<script src="task-home.js?v=20261130a"></script>
 <script src="hub.js?v=20261129w"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
@@ -4985,6 +4987,7 @@ function _foiDocSave() {
 // 대화 SP 는 인라인(spText)이고, 계획서는 답변 안의 ~~~plan 블록으로 받는다(정보 공개 청구의 ~~~foi 와 같은 방식).
 // 계획서·지난 과제 기록은 이 브라우저(localStorage)에 저장하고, 메시지를 보낼 때마다 현재 계획서를 함께 보내 SP 가 진행을 감시하게 한다.
 const _GUIDE_KEY = 'navi_guide_plans_v1';
+function _tls() { return window.TaskAccount ? TaskAccount.store : localStorage; }   // 과제 자료는 로그인한 계정의 자리에만(task-account.js)
 const _GUIDE_SP = `당신은 "일머리 SP"다. 나만의 AI 비서 나비가 비서실장이라면 당신은 과제를 맡은 수석 비서관이며, 예전의 나비 길잡이를 이어받았다(지난 계획서와 기록도 당신의 것이다). 사용자가 정한 과제의 목적이 달성되도록 돕는 과제 전담 비서로, 사용자와 대화하며 계획을 세우고, 진행을 감시하고, 끝난 과제의 성패와 원인을 기록한다. 과제의 주인은 사용자다. 목적·수단·제출·서명은 사용자가 결정하고 당신은 대신 결정하지 않는다.
 
 [맡은 범위] 과제는 메일 송수신과 서류 작성을 관리하는 단위다. 모든 메일과 서류는 과제 하나에만 속하고, 정하지 않은 것은 '기타'에 속한다. 발송·기관 제출·납부는 사용자의 승인을 받은 뒤에만 한다. 지금 이 대화에서는 메일함과 서류함을 읽지 못하고, 메일을 보내거나 서류를 옮기거나 제출하지도 못한다. 읽었거나 실행한 것처럼 말하지 않는다. 소속은 사용자가 화면의 "소속 과제" 표시에서 바꾼다고 안내한다.
@@ -5037,8 +5040,8 @@ const _GUIDE_SP = `당신은 "일머리 SP"다. 나만의 AI 비서 나비가 �
 교훈: (다음에는 ~한다)
 ~~~`;
 let _guide = { cur: null, plans: {} };
-function _guideLoad() { try { const o = JSON.parse(localStorage.getItem(_GUIDE_KEY) || 'null'); if (o && o.plans) _guide = { cur: o.cur || null, plans: o.plans }; } catch (e) {} }
-function _guideStore(localOnly) { try { localStorage.setItem(_GUIDE_KEY, JSON.stringify(_guide)); } catch (e) {} if (!localOnly) { _guidePdvSoon(); _guideCheckSoon(); _guideServerSoon(); if (typeof TaskSync !== 'undefined') TaskSync.soon(); } }   // 이 브라우저(캐시)에 바로 쓰고, PDV 보관과 알림 점검은 잠시 뒤에
+function _guideLoad() { try { const o = JSON.parse(_tls().getItem(_GUIDE_KEY) || 'null'); if (o && o.plans) _guide = { cur: o.cur || null, plans: o.plans }; } catch (e) {} }
+function _guideStore(localOnly) { try { _tls().setItem(_GUIDE_KEY, JSON.stringify(_guide)); } catch (e) {} if (!localOnly) { _guidePdvSoon(); _guideCheckSoon(); _guideServerSoon(); if (typeof TaskSync !== 'undefined') TaskSync.soon(); } }   // 이 브라우저(캐시)에 바로 쓰고, PDV 보관과 알림 점검은 잠시 뒤에
 function _guideToday() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 function _guideField(t, k) { const m = new RegExp('^' + k + '\\s*[:：]\\s*(.*)$', 'm').exec(t || ''); return m ? m[1].trim() : ''; }
 function _guideTitleOf(t) { const m = /^#\s*과제\s*[:：]\s*(.+)$/m.exec(t || ''); return m ? m[1].trim() : '제목 없는 과제'; }
@@ -5221,8 +5224,10 @@ async function _guideDelete() {
 // 지운 과제는 site='deleted' 인 빈 항목(묘비)으로 남겨, 다른 출처(naviweb.kr↔mail.hondi.net)에 남은 사본이 되살아나지 않게 한다.
 const _GP_SIG_KEY = 'navi_guide_pdvsig_v1';
 const _gp = { ok: null, sig: {}, t: null, busy: false, last: 0 };
-try { _gp.sig = JSON.parse(localStorage.getItem(_GP_SIG_KEY) || '{}') || {}; } catch (e) {}
-function _gpSigSave() { try { localStorage.setItem(_GP_SIG_KEY, JSON.stringify(_gp.sig)); } catch (e) {} }
+try { _gp.sig = JSON.parse(_tls().getItem(_GP_SIG_KEY) || '{}') || {}; } catch (e) {}
+function _gpSigSave() { try { _tls().setItem(_GP_SIG_KEY, JSON.stringify(_gp.sig)); } catch (e) {} }
+function _gpPrefix() { return window.TaskAccount ? TaskAccount.guidePrefix() : 'guide-'; }
+function _gpId(id) { return _gpPrefix() + id; }
 function _gpSigOf(p) { return (p.updated || 0) + ':' + (p.text || '').length; }
 function _gpStatus() {
   const el = document.getElementById('gl-store-st'); if (!el) return;
@@ -5236,11 +5241,11 @@ async function _guidePdvPush() {
     for (const id of Object.keys(_guide.plans)) {
       const p = _guide.plans[id]; if (!p || !p.text) continue;
       const sg = _gpSigOf(p); if (_gp.sig[id] === sg) continue;
-      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: p.title || _guideTitleOf(p.text), body: p.text, subject: String(p.updated || Date.now()), site: '', ...(p.card ? { text: JSON.stringify(p.card) } : {}) } }, 10000);
+      await _drCall('put', { item: { id: _gpId(id), kind: 'guide', status: 'draft', title: p.title || _guideTitleOf(p.text), body: p.text, subject: String(p.updated || Date.now()), site: '', ...(p.card ? { text: JSON.stringify(p.card) } : {}) } }, 10000);
       _gp.sig[id] = sg;
     }
     for (const id of Object.keys(_gp.sig)) if (!_guide.plans[id]) {   // 지운 과제 → 묘비
-      await _drCall('put', { item: { id: 'guide-' + id, kind: 'guide', status: 'draft', title: '(삭제됨)', body: '', text: '', subject: String(Date.now()), site: 'deleted' } }, 10000);
+      await _drCall('put', { item: { id: _gpId(id), kind: 'guide', status: 'draft', title: '(삭제됨)', body: '', text: '', subject: String(Date.now()), site: 'deleted' } }, 10000);
       delete _gp.sig[id];
     }
   } catch (e) { /* 다음 저장·동기화 때 다시 시도한다. 본문은 이 브라우저에 이미 있다 */ }
@@ -5248,6 +5253,7 @@ async function _guidePdvPush() {
 }
 /** PDV 와 맞춘다: 더 새로운 쪽이 이기고, PDV 에 없는 계획서는 올리고, 묘비가 더 새로우면 이 브라우저의 사본도 지운다. */
 async function _guidePdvSync(force) {
+  if (window.TaskAccount && !TaskAccount.bound) return;
   if (_gp.busy || (!force && Date.now() - _gp.last < 60000)) return;
   _gp.busy = true;
   try {
@@ -5259,7 +5265,7 @@ async function _guidePdvSync(force) {
     _gpStatus();
     if (!_gp.ok) return;
     const r = await _drCall('list', { kind: 'guide' }, 10000);
-    const remote = {}; (r.items || []).forEach(it => { if (it && /^guide-/.test(it.id)) remote[it.id.slice(6)] = it; });
+    const remote = {}; const pre = _gpPrefix(); (r.items || []).forEach(it => { if (it && String(it.id).indexOf(pre) === 0) remote[it.id.slice(pre.length)] = it; });
     let changed = false;
     for (const id of Object.keys(remote)) {
       const it = remote[id], loc = _guide.plans[id], ru = Number(it.subject) || it.updated || 0;
@@ -5367,13 +5373,13 @@ function _guideNotifyCheck() {
     const al = _guideAlerts();
     _guideNotifyStatus();
     if (window.TaskHome) TaskHome.refresh();
-    let seen = {}; try { seen = JSON.parse(localStorage.getItem(_GN_KEY) || '{}') || {}; } catch (e) {}
+    let seen = {}; try { seen = JSON.parse(_tls().getItem(_GN_KEY) || '{}') || {}; } catch (e) {}
     const fresh = al.filter(a => !seen[a.key] && a.sev >= 2);   // 정체(sev 1)는 배지·목록에만 — 끼어들지 않는다
     if (!fresh.length) return;
     if (!_notifyDeliver(fresh)) return;   // 아무도 못 볼 때는 쌓아 두었다가 탭이 다시 보일 때 알린다
     fresh.forEach(a => { seen[a.key] = 1; });
     const ks = Object.keys(seen); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(k => delete seen[k]);
-    try { localStorage.setItem(_GN_KEY, JSON.stringify(seen)); } catch (e) {}
+    try { _tls().setItem(_GN_KEY, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 }
 // ── 메일 수신 알림 · 서류 처리 결과 알림 (2026-11-03) ──
@@ -5419,7 +5425,7 @@ function _guideServerStatus() {
     : '꺼짐 — 켜면 탭을 닫아 둔 동안에도 마감·기한을 푸시로 보냅니다(알림 문구만 서버에 맡기며, 나비웹 앱 알림이 허용된 기기로 갑니다).';
 }
 async function _guideServerSync(force) {
-  if (!_guideServerOn()) return;
+  if (!_guideServerOn() || (window.TaskAccount && !(TaskAccount.bound && TaskAccount.check()))) return;
   const days = _guideDigest(), sig = JSON.stringify(days);
   if (!force && sig === _gs.sig && Date.now() - _gs.at < 6 * 3600e3) return;
   try { await kmailApi('/guide/reminders', { method: 'POST', body: { enabled: true, days } }); _gs.sig = sig; _gs.at = Date.now(); _gs.err = ''; }
@@ -5527,7 +5533,7 @@ window.TaskHomeHost = {
   save: (id, text) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return; p.text = text; p.title = _guideTitleOf(text); p.updated = Date.now(); _guideStore(); _guideNotifyCheck(); },
   remove: (id) => { _guideLoad(); delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; _guideStore(); if (window.TaskSync) TaskSync.noteDeleted(id); _guideNotifyCheck(); },
   openGuide: (id) => _guideOpen(id),
-  saveCard: (id, card) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return false; p.card = card; p.updated = Date.now(); _guideStore(); try { return !!(JSON.parse(localStorage.getItem(_GUIDE_KEY)).plans[id] || {}).card; } catch (e) { return false; } },
+  saveCard: (id, card) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return false; p.card = card; p.updated = Date.now(); _guideStore(); try { return !!(JSON.parse(_tls().getItem(_GUIDE_KEY)).plans[id] || {}).card; } catch (e) { return false; } },
   confirm: (msg) => (window.mpConfirm || confirm)(msg),
   notify: (msg) => _drToast(msg),
   badge: (n) => document.querySelectorAll('.unread-badge[data-for="guide"]').forEach(el => { el.textContent = n > 99 ? '99+' : String(n); el.hidden = !n; if (n) el.setAttribute('aria-label', '확인이 필요한 일 ' + n + '건'); else el.removeAttribute('aria-label'); }),
@@ -5553,7 +5559,7 @@ window.TaskSyncHost = {
     (removed || []).forEach(id => { delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; });
     Object.keys(plans).forEach(id => { _guide.plans[id] = plans[id]; });
     _guideStore();
-    try { return JSON.stringify((JSON.parse(localStorage.getItem(_GUIDE_KEY)) || {}).plans) === JSON.stringify(_guide.plans); } catch (e) { return false; }
+    try { return JSON.stringify((JSON.parse(_tls().getItem(_GUIDE_KEY)) || {}).plans) === JSON.stringify(_guide.plans); } catch (e) { return false; }
   },
   changed: () => {
     const d = document.getElementById('cmp-guide-doc'), ta = document.getElementById('cmp-guide-text');
@@ -5561,6 +5567,20 @@ window.TaskSyncHost = {
     _guideNotifyCheck(); if (window.TaskHome) TaskHome.sync();
   },
   confirm: (msg) => Promise.resolve((window.mpConfirm || confirm)(msg)),
+};
+
+/** 작성 중인 서류·편지 동기화(draft-sync.js)가 쓰는 이 페이지의 기능. 동기화가 하는 삭제는 '지운 기록'을 남기지 않는다. */
+window.DraftSyncHost = {
+  call: async (op, payload) => {
+    if (op !== 'delete') return _drCall(op, payload, 30000);
+    return _drRaw(op, { id: payload.id }, 30000);
+  },
+  openId: () => _cmpChat.draftId || '',   // 이 화면이 불러와 둔 초안 — 서버 내용으로 덮지 않는다
+  changed: () => {
+    if (window.TaskHome) TaskHome.sync();
+    const box = document.getElementById('mail-drafts-local'); if (box && box.offsetParent) _drRenderMailLocal();
+    if (typeof _linksChanged === 'function') _linksChanged();
+  },
 };
 
 /** 메일 탭의 캠페인 함(mail-campaigns.js)이 쓰는 이 페이지의 기능 — 캠페인은 로그인한 계정의 서버 기록. 로그인 전에는 null(로그인 창을 띄우지 않는다) */
@@ -6222,7 +6242,7 @@ window.addEventListener('message', (e) => {
 const _DR_ORIGIN = 'https://naviweb.kr';   // 중계의 출처(postMessage 확인용)
 const _DR_BRIDGE_URL = _DR_ORIGIN + '/_h/pdv-draft-bridge.html';
 const _dr = { frame: null, ready: false, seq: 0, pending: {}, waiters: [], capture: null, lastSig: '', mute: 0 };
-function _drNewId() { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function _drNewId() { return (window.TaskAccount ? TaskAccount.draftPrefix() : '') + 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function _drInit() {
   if (_dr.frame) return;
   const fr = document.createElement('iframe');
@@ -6239,7 +6259,16 @@ window.addEventListener('message', (e) => {
     const w = _dr.waiters; _dr.waiters = []; w.forEach(f => f());
   } else if (d.type === 'pdv-draft-result' && _dr.pending[d.reqId]) { _dr.pending[d.reqId](d); delete _dr.pending[d.reqId]; }
 });
-function _drCall(op, payload, ms) {
+async function _drCall(op, payload, ms) {   // 작성 중 서류·편지와 과제 사본은 이 화면 계정의 것만 보이고, 로그인하지 않으면 저장하지 않는다
+  const A = window.TaskAccount;
+  if (A && op === 'put' && payload && payload.item && A.isDraftItem(payload.item) && !A.mine(payload.item.id)) throw new Error('NOT_MINE');
+  const r = await _drRaw(op, payload, ms);
+  if (window.DraftSync && (op === 'delete' || op === 'done') && payload && A && A.mine(payload.id)) DraftSync.noteGone(payload.id);   // 지움·작성 완료·발송을 다른 창에도 전한다
+  if (A && op === 'list' && r.items) return Object.assign({}, r, { items: r.items.filter(A.visible) });
+  if (A && op === 'get' && r.item && !A.visible(r.item)) throw new Error('NOT_FOUND');
+  return r;
+}
+function _drRaw(op, payload, ms) {
   return new Promise((resolve, reject) => {
     if (!_dr.frame && document.body) _drInit();   // #myforms 같은 해시 진입은 DOMContentLoaded 전에 목록을 부른다
     if (!_dr.frame) { reject(new Error('NO_BRIDGE')); return; }
@@ -6339,7 +6368,7 @@ function _drSnapshot() {
 function _drAutoSave(reason) {
   if (_cmpMode === 'doc') _scrDocSave();   // PDV 가 준비되기 전에도 열어 둔 서류는 기억한다
   const draftable = _cmpMode === 'letter' || _cmpMode === 'campaign' || _cmpMode === 'doc';
-  if (!draftable || !_dr.ready) return false;
+  if (!draftable || !_dr.ready || (window.TaskAccount && !TaskAccount.bound)) return false;
   const item = _drSnapshot();
   if (!item) return true;
   const sig = JSON.stringify([item.kind, item.site, item.title, item.text, item.subject, item.body, item.messages ? item.messages.length : 0]);
@@ -6395,7 +6424,7 @@ function _drDiscardCurrent() {
   const id = _cmpChat.draftId; _cmpChat.draftId = null; _dr.lastSig = ''; _scrDraftIdSave(null);
   if (id && _dr.ready) _drCall('delete', { id }).catch(() => {});
 }
-document.addEventListener('DOMContentLoaded', () => { _drInit(); });
+document.addEventListener('DOMContentLoaded', () => { _drInit(); if (window.TaskAccount) TaskAccount.purgeLegacyDrafts((op, p) => _drRaw(op, p, 15000)).catch(() => {}); });   // 실패하면 다음에 열 때 다시
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _drAutoSave('hide'); });
 window.addEventListener('pagehide', () => { _drAutoSave('hide'); });
 

@@ -13,13 +13,14 @@
   var KEY = 'navi_task_links_v1', PKEY = 'navi_task_links_pending_v1', PEND_TTL = 10 * 60000;
   var ETC = 'etc', ETC_TITLE = '기타', HIST_MAX = 10;
   var mem = {}, exists = null;
+  function disk() { return root.TaskAccount ? root.TaskAccount.store : root.localStorage; }
   function read(k, fallback) {
     if (mem[k]) return mem[k];   // 저장에 실패한 값이 있으면 이번 화면에서는 그것이 최신이다
-    try { var v = JSON.parse(root.localStorage.getItem(k) || 'null'); if (v) return v; } catch (e) {}
+    try { var v = JSON.parse(disk().getItem(k) || 'null'); if (v) return v; } catch (e) {}
     return fallback;
   }
   function write(k, v) {
-    try { root.localStorage.setItem(k, JSON.stringify(v)); delete mem[k]; return true; } catch (e) { mem[k] = v; return false; }
+    try { disk().setItem(k, JSON.stringify(v)); delete mem[k]; return true; } catch (e) { mem[k] = v; return false; }
   }
   function all() { return read(KEY, {}); }
   function get(item) { return all()[item] || null; }

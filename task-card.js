@@ -9,6 +9,7 @@
 (function (root) {
   'use strict';
   var CKEY = 'navi_task_cards_v1', MAX_ITEMS = 50, MAX_LEN = 120;
+  function disk() { return root.TaskAccount ? root.TaskAccount.store : root.localStorage; }
   var TYPES = ['일반', '특허·상표', '소송', '행정·민원', '거래·계약'];
   /** 값 칸의 예시 — 항목을 고르기 전에는 특정 분야의 예를 보이지 않는다 */
   var HINTS = { appno: '예: 10-2026-0012345', caseno: '예: 2026가단12345', rcptno: '접수증에 적힌 번호', party: '예: ○○시청, ○○ 주식회사', addr: '예: name@example.go.kr' };
@@ -68,7 +69,7 @@
 
   // ── 보관 ─────────────────────────────────────
   function host() { return root.TaskHomeHost; }
-  function localCards() { try { return JSON.parse(root.localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function localCards() { try { return JSON.parse(disk().getItem(CKEY) || '{}') || {}; } catch (e) { return {}; } }
   function get(key) {
     if (key.indexOf('guide:') === 0) { var H = host(), p = H && H.plans()[key.slice(6)]; return clean(p && p.card); }
     return clean(localCards()[key]);
@@ -78,7 +79,7 @@
     if (key.indexOf('guide:') === 0) { var H = host(); return !!(H && H.saveCard && H.saveCard(key.slice(6), clean(card))); }
     if (key.indexOf('case:') !== 0) return false;
     var m = localCards(); m[key] = clean(card);
-    try { root.localStorage.setItem(CKEY, JSON.stringify(m)); return true; } catch (e) { return false; }
+    try { disk().setItem(CKEY, JSON.stringify(m)); return true; } catch (e) { return false; }
   }
   function allCards() {
     var out = {}, H = host(), plans = H ? H.plans() : {}, m = localCards();

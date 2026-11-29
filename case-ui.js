@@ -20,6 +20,8 @@
   var PURPOSE = { info: '안내·정보', request: '요청', report: '보고', consult: '상담', agreement: '합의', payment: '결제', other: '기타' };
   var CHANNEL = { mail: '메일', chat: '채팅', phone: '전화', video: '화상', in_person: '대면', document: '서류', other: '기타' };
   var store = null, cur = {};
+  // 업무 기록은 로그인한 계정의 저장소에. 로그인하지 않으면 남기지 않는다(task-account.js).
+  function caseAdapter(S) { var A = root.TaskAccount; if (!A) return S.IdbAdapter(); return A.caseDb() ? S.IdbAdapter(A.caseDb()) : S.MemoryAdapter(); }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
@@ -27,7 +29,7 @@
   function getStore() {
     if (!store) {
       var S = root.CaseStore;
-      store = new S.CaseStore(cfg().adapter || S.IdbAdapter(), cfg());
+      store = new S.CaseStore(cfg().adapter || caseAdapter(S), cfg());
     }
     return store;
   }

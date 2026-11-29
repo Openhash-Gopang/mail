@@ -13,6 +13,7 @@
   var KEY = 'navi_reply_dismissed_v1', MAX = 500, ETC = 'etc', EARLY = 5 * 60000;
   var PUBLIC = /^(gmail|googlemail|naver|daum|hanmail|nate|kakao|outlook|hotmail|live|yahoo|icloud|me|proton|protonmail)\./;
   var mem = null, found = [], sig = '';
+  function disk() { return root.TaskAccount ? root.TaskAccount.store : root.localStorage; }
 
   /** 주소를 서버의 받은메일함 표기와 같은 형태로(소문자, a-z0-9@. 만) */
   function slug(a) { return String(a || '').toLowerCase().replace(/[^a-z0-9@.]/g, ''); }
@@ -31,11 +32,11 @@
 
   function dismissed() {
     if (mem) return mem;
-    try { var v = JSON.parse(root.localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    try { var v = JSON.parse(disk().getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   function dismiss(mailId, task) {
     var list = dismissed().concat([mailId + '|' + task]).slice(-MAX);
-    try { root.localStorage.setItem(KEY, JSON.stringify(list)); mem = null; return true; } catch (e) { mem = list; return false; }
+    try { disk().setItem(KEY, JSON.stringify(list)); mem = null; return true; } catch (e) { mem = list; return false; }
   }
 
   /** 보낸 메일 Event 하나와 받은 메일 하나를 견준다. 근거가 없으면 null */
