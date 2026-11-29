@@ -106,7 +106,7 @@
   /** 과제 하나를 고르는 대화창. 맨 위는 기타. onPick(과제 번호, 과제 이름) */
   function choose(current, label, onPick) {
     var th = root.TaskHome;
-    var ov = modal('소속 과제', '<div class="hub-hint">' + esc(label || '') + '</div><input type="search" class="hub-q" id="pk-q" placeholder="과제 검색" aria-label="과제 검색"><div id="pk-list" class="hub-picklist">불러오는 중…</div><div class="hub-hint">메일과 서류는 과제 하나에 속합니다. 이 기록은 이 기기(브라우저)에만 저장됩니다.</div>');
+    var ov = modal('소속 과제', '<div class="hub-hint">' + esc(label || '') + '</div><input type="search" class="hub-q" id="pk-q" placeholder="과제 검색" aria-label="과제 검색"><div id="pk-list" class="hub-picklist">불러오는 중…</div><div class="hub-hint" data-notice="hub-one-task">메일과 서류는 과제 하나에 속합니다. 이 기록은 이 기기(브라우저)에만 저장됩니다.</div>');
     function row(key, title, sub) { return '<button type="button" data-pk="' + esc(key) + '"' + (current === key ? ' class="on" aria-current="true"' : '') + '><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></button>'; }
     function draw() {
       var el = $('pk-list'); if (!el || modalEl !== ov) return;
@@ -198,7 +198,7 @@
           '<details class="tk-more"><summary aria-label="더보기">⋮</summary><div>' + moreActions(r).map(function (a) { return '<button type="button" data-docact="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div></details></span></div>';
       }).join('') + '</div>' : '<div class="tk-empty">' + (rows.length ? '이 조건에 맞는 서류가 없습니다.' : '아직 작성하거나 제출한 서류가 없습니다. “＋ 새로 만들기 ▸ 서류 작성”으로 시작하세요.') + '</div>') +
       (docData.noHistory ? '<div class="tk-source">작성·제출 이력은 지금 연결된 내 기록(PDV)에서 읽을 수 없어 빠져 있습니다.</div>' : '') +
-      '<div class="tk-sub">서류는 이 기기에만 보관됩니다. 같은 이름의 작성·제출 이력은 한 줄로 합쳐 보여 줍니다.</div>';
+      '<div class="tk-sub" data-notice="hub-docs-local">서류는 이 기기에만 보관됩니다. 같은 이름의 작성·제출 이력은 한 줄로 합쳐 보여 줍니다.</div>';
   }
   function renderDocs() {
     var el = $('hub-docs'); if (!el) return Promise.resolve();

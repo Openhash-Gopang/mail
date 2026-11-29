@@ -103,7 +103,7 @@
       '<div class="tk-cardadd"><select data-cardf="kind" aria-label="항목">' + opts(KINDS, 'appno') + '</select><input data-cardf="value" maxlength="' + MAX_LEN + '" aria-label="값" placeholder="값 (예: 10-2026-0012345)">' +
       '<select data-cardf="source" aria-label="확인한 곳"><option value="">확인한 곳 선택</option>' + opts(SOURCES, '') + '</select><button type="button" class="btn btn-sm btn-primary" data-act="card-add">추가</button></div>' +
       '<div class="tk-cardmsg" data-cardf="msg" role="alert"></div>' +
-      '<div class="tk-sub">직접 입력한 값만 저장하며, 나비가 채우지 않습니다. 이 값으로 받은 메일의 과제를 자동으로 판정하는 기능은 아직 없습니다. 주민등록번호·계좌번호는 적지 마세요.<br>' +
+      '<div class="tk-sub" data-notice="task-card-input">직접 입력한 값만 저장하며, 나비가 채우지 않습니다. 이 값으로 받은 메일의 과제를 자동으로 판정하는 기능은 아직 없습니다. 주민등록번호·계좌번호는 적지 마세요.<br>' +
       (key.indexOf('guide:') === 0 ? '계획서와 함께 이 기기(브라우저·PDV)에 보관합니다.' : '이 브라우저에만 보관합니다.') + ' 서버로 보내지 않습니다.</div></div>';
   }
   /** 카드의 추가·지우기 단추를 처리한다. 처리했으면 true. 바뀌었으면 repaint 를 부른다. */

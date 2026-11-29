@@ -27,7 +27,7 @@
     var h = '<section class="mc" aria-label="사용법 도우미"><div class="mc-head"><b>사용법 도우미</b><span class="mc-ctx">' + (chapter ? '지금 보는 장: ' + esc(chapter.n + '. ' + chapter.title) : '') + '</span>' +
       (S.msgs.length ? '<button type="button" class="mc-link" data-act="mc-reset">새 대화</button>' : '') + '</div>';
     h += '<div class="mc-log" role="log" aria-live="polite">' + (S.msgs.length ? S.msgs.map(bubbleHtml).join('') + (S.busy ? '<div class="mc-m mc-bot"><div class="mc-tx mc-dots">찾는 중…</div></div>' : '')
-      : '<div class="mc-hint">사용법이 궁금하면 물어보세요. 예: “이 장에서 말하는 예시 줄이 뭐예요?”, “서류는 어디서 만들어요?”</div>') + '</div>';
+      : '<div class="mc-hint" data-notice="manual-chat-hint">사용법이 궁금하면 물어보세요. 예: “이 장에서 말하는 예시 줄이 뭐예요?”, “서류는 어디서 만들어요?”</div>') + '</div>';
     if (S.sent) {
       h += '<div class="mc-ok">관리자에게 접수되었습니다. 답이 오면 <button type="button" class="mc-link" data-act="mode" data-m="qna">질문·답변 탭의 “내 질문”</button>에 표시됩니다.</div>';
     } else {

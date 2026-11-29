@@ -90,6 +90,7 @@ export const MAIL_FILES = new Set([
  "navi-core.html",
  "navi-intro.html",
  "navi-llm.html",
+ "notice.js",
  "openhash.html",
  "orgtree.js",
  "pdv-panel.css",

@@ -99,9 +99,10 @@ window.addEventListener('load', () => {
      GitHub star)이자 가볍고 빠르다(주피터 지시: "가장 널리 쓰이고
      성능이 우수한 오픈소스로 적용"). 공식 CDN(jsdelivr) 안내를 그대로
      따름. -->
-<script src="orgtree.js"></script>
+<script src="notice.js?v=20261129n"></script>
+<script src="orgtree.js?v=20261129n"></script>
 <link rel="stylesheet" href="devlog.css?v=20261117f">
-<script src="devlog.js?v=20261117f"></script>
+<script src="devlog.js?v=20261129n"></script>
 <script src="case-core.js?v=20261101b"></script>
 <script src="case-invite.js?v=20261101d"></script>
 <script src="case-store.js?v=20261101b"></script>
@@ -114,12 +115,12 @@ window.addEventListener('load', () => {
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
 <script src="task-links.js?v=20261129c"></script>
-<script src="task-events.js?v=20261129c"></script>
-<script src="task-card.js?v=20261129a"></script>
-<script src="mail-campaigns.js?v=20261128a"></script>
-<script src="case-ui.js?v=20261129c"></script>
-<script src="task-home.js?v=20261129c"></script>
-<script src="hub.js?v=20261129a"></script>
+<script src="task-events.js?v=20261129n"></script>
+<script src="task-card.js?v=20261129n"></script>
+<script src="mail-campaigns.js?v=20261129n"></script>
+<script src="case-ui.js?v=20261129n"></script>
+<script src="task-home.js?v=20261129n"></script>
+<script src="hub.js?v=20261129n"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
 <script src="verdict-host.js?v=20261102"></script>
@@ -131,7 +132,7 @@ window.addEventListener('load', () => {
 <script src="task-flow.js?v=20261127b"></script>
 <script src="doc-helper.js?v=20261107"></script>
 <script src="qna-ui.js?v=20261106b"></script>
-<script src="manual-chat.js?v=20261106a"></script>
+<script src="manual-chat.js?v=20261129n"></script>
 <script src="manual-videos.js?v=20261106b"></script>
 <script src="guide.js?v=20261115b"></script>
 
@@ -1253,6 +1254,13 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-actions{margin-top:12px}.tk-actions .tk-more{margin-left:auto}
 .tk-detail{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
 .tk-def{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:9px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.65;color:var(--sub)}.tk-def p{margin:0}.tk-def b{display:inline-block;min-width:44px;color:var(--txt)}
+/* 안내 배너와 '다시 보지 않기' — notice.js */
+.nv-notice.nv-notice{display:flow-root;box-sizing:border-box;background:var(--sur);border:1px solid var(--bdr);border-left:3px solid var(--pri);border-radius:var(--r);padding:9px 12px;margin-top:8px;margin-bottom:10px;font-size:13px;line-height:1.65;color:var(--sub);text-align:left;overflow-wrap:anywhere}
+.nv-notice>.nv-x{float:right;margin:0 0 4px 12px;padding:2px 9px;font:inherit;font-size:12px;line-height:1.7;color:var(--sub);background:transparent;border:1px solid var(--bdr);border-radius:999px;cursor:pointer;white-space:nowrap}
+.nv-notice>.nv-x:hover,.nv-notice>.nv-x:focus-visible{color:var(--txt);border-color:var(--pri)}
+.nv-notice.ps-banner{display:flex;flex-wrap:wrap}.nv-notice.ps-banner>.nv-x{order:3;margin:0 0 0 auto;background:var(--sur)}.nv-notice.ps-banner>div{flex:1 1 220px;min-width:0}
+.nv-notice.nv-off{display:none!important}
+.nv-restore{text-align:right;margin:0 0 6px}.nv-restore:has(>button[hidden]){display:none}
 .tk-ev dl{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 8px;margin:4px 0 0;font-size:13.5px}.tk-ev dt{color:var(--hint)}.tk-ev dd{margin:0;overflow-wrap:anywhere}
 .tk-dtabs{margin:0 0 12px;overflow-x:auto}.tk-dtabs .cs-mode{white-space:nowrap;flex-shrink:0}
 .tk-side{display:flex;flex-direction:column;gap:10px}
@@ -1841,7 +1849,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <div class="hub-back" data-back="compose"></div>
     <div class="chat-landing" id="cmp-landing">
       <div class="chat-landing-title"><span class="lt-term">오픈해시<button type="button" class="lt-q" data-panel="openhash" aria-label="오픈해시 설명 보기" title="오픈해시 설명 보기"></button></span> + <span class="lt-term">개인 전용 LLM<button type="button" class="lt-q" data-panel="llm" aria-label="개인 전용 LLM 설명 보기" title="개인 전용 LLM 설명 보기"></button></span> <span class="lt-term">= <span class="lt-navi">나비</span></span></div>
-      <div class="chat-landing-sub">누구에게 무엇을 보낼지 말씀해 주세요. 발송 전에 반드시 확인받습니다.</div>
+      <div class="chat-landing-sub" data-notice="mail-chat-sub">누구에게 무엇을 보낼지 말씀해 주세요. 발송 전에 반드시 확인받습니다.</div>
     </div>
 
     <div class="home-xo"><a role="button" tabindex="0" onclick="_switchTab('xokorea')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();_switchTab('xokorea')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.7 4 5.9 4 9.5s-1.4 6.8-4 9.5c-2.6-2.7-4-5.9-4-9.5s1.4-6.8 4-9.5z"/></svg>XO Korea</a></div>
@@ -1938,10 +1946,10 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <input type="file" id="doc-host-form" accept="image/*,.pdf,application/pdf" style="display:none">
       </div>
       <div class="vd-notice" id="cmp-verdict-notice"><div>
-        <p>참고용 가상 판결문이며 법률 자문이 아닙니다. 개인정보는 빼고 입력해 주세요. 입력 내용은 AI 제공자에게 전송되며 사용량만큼 GDC가 차감됩니다. <a href="https://klaw.hondi.net/verdict-generate.html" target="_blank" rel="noopener">K-Law에서 자세히 보기</a></p>
+        <p data-notice="verdict">참고용 가상 판결문이며 법률 자문이 아닙니다. 개인정보는 빼고 입력해 주세요. 입력 내용은 AI 제공자에게 전송되며 사용량만큼 GDC가 차감됩니다. <a href="https://klaw.hondi.net/verdict-generate.html" target="_blank" rel="noopener">K-Law에서 자세히 보기</a></p>
         <p class="vd-meter-row"><span id="cmp-verdict-meter" aria-live="polite"></span><span class="vd-keyhint">Enter 줄바꿈 · Ctrl/⌘+Enter 전송</span></p>
       </div></div>
-      <div class="hint">회신 취합을 요청하면 보고서는 메일 탭의 캠페인 함에서 볼 수 있습니다.</div>
+      <div class="hint" data-notice="compose-campaign">회신 취합을 요청하면 보고서는 메일 탭의 캠페인 함에서 볼 수 있습니다.</div>
     </div>
     <div id="cmp-foi-doc" aria-label="정보 공개 청구서" hidden>
       <div class="foi-doc-bar"><strong id="cmp-foi-title">정보 공개 청구서</strong><span class="foi-doc-sp"></span>
@@ -1951,7 +1959,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <button type="button" class="btn btn-sm btn-primary" onclick="window.open('https://www.open.go.kr','_blank','noopener')">정보공개포털 열기</button>
       </div>
       <textarea id="cmp-foi-text" spellcheck="false" aria-label="정보 공개 청구서 본문(고쳐 쓸 수 있습니다)" placeholder="대화로 알려 주시면 청구서가 여기에 만들어집니다. 만들어진 청구서는 직접 고쳐 쓸 수 있습니다."></textarea>
-      <div class="foi-doc-note">[도우미에게 맡기기]를 누르면 도우미가 포털에 입력하고 제출합니다. 로그인·본인확인과 [대괄호] 청구인 정보만 직접 입력해 주세요.</div>
+      <div class="foi-doc-note" data-notice="foi-helper">[도우미에게 맡기기]를 누르면 도우미가 포털에 입력하고 제출합니다. 로그인·본인확인과 [대괄호] 청구인 정보만 직접 입력해 주세요.</div>
     </div>
     <div id="cmp-guide-doc" aria-label="과제 계획서" hidden>
       <div class="gl-bar"><strong>과제 계획서</strong>
@@ -1965,7 +1973,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="gl-prog"><progress id="cmp-guide-bar" max="100" value="0" aria-label="할 일 진행률"></progress><span id="cmp-guide-prog-t" role="status"></span></div>
       <div class="gl-view" id="cmp-guide-view" aria-live="polite"></div>
       <textarea id="cmp-guide-text" spellcheck="false" hidden aria-label="과제 계획서 본문(고쳐 쓸 수 있습니다)"></textarea>
-      <div class="foi-doc-note">계획서는 이 브라우저에 저장됩니다. 체크하면 일머리 SP가 다음 답변에 반영합니다.</div>
+      <div class="foi-doc-note" data-notice="guide-plan-check">계획서는 이 브라우저에 저장됩니다. 체크하면 일머리 SP가 다음 답변에 반영합니다.</div>
     </div>
   </div>
 
@@ -1978,7 +1986,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <div class="ct-actions"><button type="button" class="btn btn-sm btn-outline" data-cttool="ai" aria-expanded="false" onclick="_ctTool('ai')">나비에게 정리 맡기기</button><button type="button" class="btn btn-sm btn-outline" data-cttool="csv" aria-expanded="false" onclick="_ctTool('csv')">파일 올리기</button><button type="button" class="btn btn-sm btn-primary" data-cttool="new" aria-expanded="false" onclick="_ctTool('new')">＋ 연락처</button></div>
     <div class="card ct-tool" id="ct-tool-ai" hidden>
       <h2>AI로 일괄 관리 (K-Address)</h2>
-      <div class="sub">명단을 붙여넣고 “등록해줘”라고 말하세요. 수정·병합·태그·삭제도 대화로 됩니다.</div>
+      <div class="sub" data-notice="addr-paste">명단을 붙여넣고 “등록해줘”라고 말하세요. 수정·병합·태그·삭제도 대화로 됩니다.</div>
       <div id="kaddr-thread"></div>
       <div id="kaddr-loading" class="loading-row" style="display:none"><span class="spinner"></span>처리 중…</div>
       <div id="kaddr-err" class="errbox" style="display:none"></div>
@@ -1992,7 +2000,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
     <div class="card ct-tool" id="ct-tool-csv" hidden>
       <h2>CSV/엑셀 일괄 업로드</h2>
-      <div class="sub">CSV·엑셀(.xlsx)을 올리면 바로 등록합니다. 첫 행은 이름·이메일·소속·부서·전화·직책·관계·주소·웹사이트·메모·태그·카테고리 헤더이며, 이메일만 있어도 됩니다. 소속명으로 분류가 가능하면 카테고리를 자동으로 채웁니다.</div>
+      <div class="sub" data-notice="addr-csv">CSV·엑셀(.xlsx)을 올리면 바로 등록합니다. 첫 행은 이름·이메일·소속·부서·전화·직책·관계·주소·웹사이트·메모·태그·카테고리 헤더이며, 이메일만 있어도 됩니다. 소속명으로 분류가 가능하면 카테고리를 자동으로 채웁니다.</div>
       <input type="file" id="ct-csv-file" accept=".csv,.xlsx,.xls" onchange="_ctCsvFileSelected(event)">
       <div id="ct-csv-preview" style="display:none;font-size:14px;color:var(--hint);margin-top:6px"></div>
       <div id="ct-csv-err" class="errbox" style="display:none"></div>
@@ -2002,7 +2010,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
     <div class="card ct-tool" id="ct-tool-new" hidden>
       <h2>새 연락처 등록</h2>
-      <div class="sub">이름과 이메일을 입력하면 <b>바로 주소록에 등록(확인됨)</b>되어 캠페인·메일에 쓸 수 있습니다. 분류는 기존 것을 고르거나 새로 적어 넣을 수 있습니다.</div>
+      <div class="sub" data-notice="addr-one">이름과 이메일을 입력하면 <b>바로 주소록에 등록(확인됨)</b>되어 캠페인·메일에 쓸 수 있습니다. 분류는 기존 것을 고르거나 새로 적어 넣을 수 있습니다.</div>
       <div class="field-row">
         <div class="field"><label>이름</label><input type="text" id="ct-new-name" placeholder="홍길동"></div>
         <div class="field"><label>이메일</label><input type="email" id="ct-new-email" placeholder="name@example.com"></div>
@@ -2012,7 +2020,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="field-row">
         <div class="field"><label>주소록 분류(선택)</label><input type="text" id="ct-new-path" list="ct-new-path-list" autocomplete="off" placeholder="예: 지인>제주 (비우면 미분류)" onfocus="_ctNewPathLoad()"><datalist id="ct-new-path-list"></datalist></div>
       </div>
-      <div class="sub" style="margin:-8px 0 12px">분류는 ‘&gt;’로 단계를 나눕니다. 목록에 없는 이름은 새 분류로 만들어집니다.</div>
+      <div class="sub" data-notice="addr-category" style="margin:-8px 0 12px">분류는 ‘&gt;’로 단계를 나눕니다. 목록에 없는 이름은 새 분류로 만들어집니다.</div>
       <div id="ct-new-err" class="errbox" style="display:none"></div>
       <div style="margin-top:6px"><button class="btn btn-primary btn-sm" id="ct-new-btn" onclick="_ctAddNew()">등록</button></div>
       <div id="ct-new-result" style="display:none"></div>
@@ -2020,7 +2028,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
     <div class="card">
       <h2>주소록</h2>
-      <div class="sub">검색으로 찾은 후보는 “승인 대기”에 올라옵니다. 승인하면 발송에 쓸 수 있습니다. 검색어가 없으면 카테고리별 건수를, 검색하면 전체에서 바로 찾습니다.</div>
+      <div class="sub" data-notice="addr-search">검색으로 찾은 후보는 “승인 대기”에 올라옵니다. 승인하면 발송에 쓸 수 있습니다. 검색어가 없으면 카테고리별 건수를, 검색하면 전체에서 바로 찾습니다.</div>
       <div class="filter-row">
         <select id="ct-filter-status" onchange="_ctFilterChanged()">
           <option value="all">전체 상태</option>
@@ -2086,7 +2094,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           </div>
           <div id="mail-attach-list" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
         </div>
-        <div class="field"><label for="mail-task">소속 과제 <span style="color:var(--hint);font-weight:400">(정하지 않으면 기타. 보내면 이 과제에 ‘메일 보내기’ Event를 남깁니다. 기록은 이 기기에만 남습니다)</span></label><select id="mail-task"><option value="etc">기타</option></select></div>
+        <div class="field"><label for="mail-task">소속 과제</label><select id="mail-task"><option value="etc">기타</option></select><div data-notice="mail-task">정하지 않으면 기타입니다. 보내면 이 과제에 ‘메일 보내기’ Event를 남깁니다. 기록은 이 기기에만 남습니다.</div></div>
         <div id="mail-compose-err" class="errbox" style="display:none"></div>
         <div id="mail-compose-ok" style="display:none;color:var(--grn);font-size:14px;margin-top:8px"></div>
         <div style="margin-top:10px;display:flex;gap:8px">
@@ -2098,7 +2106,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
       <!-- 임시보관함 -->
       <div id="mail-sub-drafts" class="mail-sub">
-        <div class="sub">저장해 둔 편지입니다. 눌러서 이어 쓰거나 삭제합니다. 홈에서 쓰다 나가면 이 기기에 자동 저장됩니다.</div>
+        <div class="sub" data-notice="mail-drafts">저장해 둔 편지입니다. 눌러서 이어 쓰거나 삭제합니다. 홈에서 쓰다 나가면 이 기기에 자동 저장됩니다.</div>
         <div id="mail-drafts-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
         <div id="mail-drafts-empty" style="display:none;font-size:14px;color:var(--hint)">저장된 Draft가 없습니다.</div>
         <div id="mail-drafts-items"></div>
@@ -2107,7 +2115,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
       <!-- 보낸메일함 -->
       <div id="mail-sub-sent" class="mail-sub">
-        <div class="sub">직접 보낸 메일만 표시됩니다. 메일 캠페인의 발송·회신은 캠페인 함에서 확인하세요.</div>
+        <div class="sub" data-notice="mail-sent">직접 보낸 메일만 표시됩니다. 메일 캠페인의 발송·회신은 캠페인 함에서 확인하세요.</div>
         <div id="mail-sent-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
         <div id="mail-sent-empty" style="display:none;font-size:14px;color:var(--hint)">보낸 메일이 없습니다.</div>
         <div id="mail-sent-items"></div>
@@ -2115,7 +2123,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
       <!-- 받은메일함 -->
       <div id="mail-sub-inbox" class="mail-sub">
-        <div class="sub">제목을 누르면 열리고 읽음 처리됩니다. 라벨은 “태그별 보관함”에서 모아 봅니다.</div>
+        <div class="sub" data-notice="mail-inbox">제목을 누르면 열리고 읽음 처리됩니다. 라벨은 “태그별 보관함”에서 모아 봅니다.</div>
         <div class="tk-filters"><div role="group" aria-label="받은메일 거르기" id="mail-inbox-chips"></div><button type="button" class="btn btn-outline btn-sm" id="mail-inbox-markall" onclick="_mailMarkAllRead()">모두 읽음으로 표시</button></div>
         <div id="mail-inbox-nomatch" class="tk-empty" hidden>이 조건에 맞는 메일이 없습니다.</div>
         <div id="mail-inbox-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
@@ -2152,6 +2160,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <h2>설정</h2>
       <button type="button" class="mfb-btn simbtn" id="settings-sim" aria-label="가상 데이터로 시뮬레이션" onclick="window._simOpen&&window._simOpen('settings',_SET_CUR_SEC())">시뮬레이션</button>
     </div>
+    <div class="nv-restore"><button type="button" class="btn btn-outline btn-sm" data-notice-restore hidden>숨긴 안내 다시 보기</button></div>
     <div class="set-tabs" role="tablist" aria-label="설정 항목">
       <button type="button" role="tab" id="set-tab-account" class="active" aria-selected="true" onclick="_settingsSwitch('account')">계정</button>
       <button type="button" role="tab" id="set-tab-profile" aria-selected="false" onclick="_settingsSwitch('profile')">프로필</button>
@@ -2210,7 +2219,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <div class="md-item"><div class="md-txt"><div class="md-lbl">아이디</div><div class="md-val" id="rn-id">—</div></div><span class="md-ic lock" title="변경할 수 없습니다"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg></span></div>
         <div class="md-item"><div class="md-txt"><div class="md-lbl">이메일</div><div class="md-val" id="rn-mail">—</div></div><span class="md-ic lock" title="변경할 수 없습니다"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg></span></div>
         <div class="md-item"><div class="md-txt"><div class="md-lbl">전화번호</div><div class="md-val" id="rn-phone">—</div></div><span class="md-ic lock" title="변경할 수 없습니다"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg></span></div>
-        <div class="md-note">실명은 입금자를 확인하는 데 쓰입니다. 은행 입금자명과 같게 적어 주세요(띄어쓰기는 달라도 됩니다). 실명이 없으면 입금자를 확인할 수 없어 유료 서비스(플랜·GDC 충전)를 이용할 수 없습니다. 전화번호와 이메일은 변경할 수 없습니다.</div>
+        <div class="md-note" data-notice="realname">실명은 입금자를 확인하는 데 쓰입니다. 은행 입금자명과 같게 적어 주세요(띄어쓰기는 달라도 됩니다). 실명이 없으면 입금자를 확인할 수 없어 유료 서비스(플랜·GDC 충전)를 이용할 수 없습니다. 전화번호와 이메일은 변경할 수 없습니다.</div>
       </div>
         <div class="pf-head">나비와 대화하거나 아래 <b>내 정보 항목</b>을 직접 채우고, 메뉴판·전단지 같은 파일이 있으면 말해 주세요. <b>나의 프로필 웹페이지</b>가 만들어지고 <b>내 나비가 24시간 상주</b>합니다. <b>공개</b>로 바꾼 항목만 페이지에 나옵니다.</div>
         <div id="pf-box" class="pf-box">
@@ -2220,7 +2229,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
             <button type="button" id="pf-send" class="pf-send" onclick="_profSend()" disabled>보내기</button>
           </div>
         </div>
-        <div class="pf-hint">Enter 전송 · Shift+Enter 줄바꿈. 나비는 주소·이메일·나이·성별을 먼저 묻지 않으며, 공개 여부는 아래 항목에서 직접 정합니다.</div>
+        <div class="pf-hint" data-notice="profile-keys">Enter 전송 · Shift+Enter 줄바꿈. 나비는 주소·이메일·나이·성별을 먼저 묻지 않으며, 공개 여부는 아래 항목에서 직접 정합니다.</div>
         <div class="pf-grid">
           <div class="pf-prev">
             <div class="pf-prev-bar">
@@ -2235,7 +2244,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="pf-side">
           <div class="pf-fields">
             <div class="pf-fields-head"><b>내 정보 항목</b><span id="pf-count" class="pf-count"></span><button type="button" class="btn btn-outline btn-sm" onclick="_profReset()">처음부터</button></div>
-            <div class="pf-fields-note">개인 정보는 처음에는 <b>이름만 공개</b>이고 나머지는 모두 <b>비공개</b>입니다. 내가 <b>공개</b>로 바꾼 항목만 페이지와 저장한 HTML 파일에 들어갑니다.</div>
+            <div class="pf-fields-note" data-notice="profile-public">개인 정보는 처음에는 <b>이름만 공개</b>이고 나머지는 모두 <b>비공개</b>입니다. 내가 <b>공개</b>로 바꾼 항목만 페이지와 저장한 HTML 파일에 들어갑니다.</div>
             <div id="pf-rows"></div>
             <div class="pf-add">
               <input type="text" id="pf-add-label" maxlength="20" placeholder="새 항목 이름 (예: 좋아하는 음식)" aria-label="새 항목 이름" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();_profAddField();}">
@@ -2245,14 +2254,14 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           </div>
           <div class="pf-fields" id="pf-bizbox">
             <div class="pf-fields-head"><b>상품·서비스</b><span id="pf-offcount" class="pf-count"></span></div>
-            <div class="pf-fields-note">판매하는 <b>상품</b>이나 제공하는 <b>서비스</b>를 추가하세요. 추가한 것은 <b>공개</b>로 시작해 페이지에 카드로 나옵니다. 숨기고 싶은 것은 <b>공개</b> 버튼을 눌러 <b>비공개</b>로 바꾸세요. 가격·재고는 내가 적은 값이 그대로 나오며 페이지에는 기준일이 표시됩니다.</div>
+            <div class="pf-fields-note" data-notice="profile-items">판매하는 <b>상품</b>이나 제공하는 <b>서비스</b>를 추가하세요. 추가한 것은 <b>공개</b>로 시작해 페이지에 카드로 나옵니다. 숨기고 싶은 것은 <b>공개</b> 버튼을 눌러 <b>비공개</b>로 바꾸세요. 가격·재고는 내가 적은 값이 그대로 나오며 페이지에는 기준일이 표시됩니다.</div>
             <div id="pf-offers"></div>
             <div class="pf-addoffer">
               <button type="button" class="btn btn-primary btn-sm" onclick="_profAddOffer('product')">＋ 상품 추가</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="_profAddOffer('service')">＋ 서비스 추가</button>
             </div>
             <div class="pf-biz-title">주문·예약·배송·방문 안내</div>
-            <div class="pf-sub">이 페이지는 손님(사람)과 손님의 나비(AI 비서)가 주문·예약·문의·리뷰로 내 나비를 만나는 곳입니다. 화면에서 결제를 바로 받는 기능은 준비 중이므로, 지금은 손님이 어떻게 주문·예약하는지 여기에 적거나 링크를 넣어 안내하세요. 적은 안내는 공개로 시작하지만, 위치가 드러날 수 있는 <b>찾아가는 길·지도 링크</b>는 비공개로 시작합니다. 소비자 평가는 직접 쓰는 항목이 아니며, 후기가 있는 곳의 주소를 <b>후기 보기 링크</b>에 적어 두세요.</div>
+            <div class="pf-sub" data-notice="profile-page">이 페이지는 손님(사람)과 손님의 나비(AI 비서)가 주문·예약·문의·리뷰로 내 나비를 만나는 곳입니다. 화면에서 결제를 바로 받는 기능은 준비 중이므로, 지금은 손님이 어떻게 주문·예약하는지 여기에 적거나 링크를 넣어 안내하세요. 적은 안내는 공개로 시작하지만, 위치가 드러날 수 있는 <b>찾아가는 길·지도 링크</b>는 비공개로 시작합니다. 소비자 평가는 직접 쓰는 항목이 아니며, 후기가 있는 곳의 주소를 <b>후기 보기 링크</b>에 적어 두세요.</div>
             <div id="pf-biz-rows"></div>
           </div>
           </div>
@@ -2298,17 +2307,17 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div id="gdc-dialog" class="gdc-scrim" hidden onclick="if(event.target===this)_gdcChargeClose()">
         <div class="gdc-dialog" role="dialog" aria-modal="true" aria-labelledby="gdc-dlg-title">
           <h3 id="gdc-dlg-title">요금제와 입금 안내</h3>
-          <div class="ps-banner" style="margin-bottom:12px"><span>ℹ️</span><div><b>나비는 정기 자동결제를 쓰지 않습니다.</b> 사용자가 직접 은행 앱에서 계좌이체를 할 때만 적용됩니다. 이체 뒤 추가로 자동 청구되는 금액은 없습니다.</div></div>
+          <div class="ps-banner" data-notice="pay-no-auto" style="margin-bottom:12px"><span>ℹ️</span><div><b>나비는 정기 자동결제를 쓰지 않습니다.</b> 사용자가 직접 은행 앱에서 계좌이체를 할 때만 적용됩니다. 이체 뒤 추가로 자동 청구되는 금액은 없습니다.</div></div>
           <div class="gdc-kv"><span>무료</span><b>$0 · 전화번호 인증 후 24시간 넉넉히, 그 뒤에도 가볍게</b></div>
           <div class="gdc-kv"><span>기본</span><b>$10 / 월</b></div>
           <div class="gdc-kv"><span>서류</span><b>$100 / 월</b></div>
           <div class="gdc-kv"><span>프로</span><b><span id="gdc-pl-pro">$200</span> / 월</b></div>
-          <div class="ps-banner" id="gdc-pl-beta" style="margin-top:12px;display:block"><b>베타 테스트 기간(2026년 12월 말까지)</b><br>유료 플랜은 어느 것을 고르셔도 $200 플랜을 90% 할인한 <b>$20</b>에 이용합니다.</div>
+          <div class="ps-banner" data-notice="gdc-beta" id="gdc-pl-beta" style="margin-top:12px;display:block"><b>베타 테스트 기간(2026년 12월 말까지)</b><br>유료 플랜은 어느 것을 고르셔도 $200 플랜을 90% 할인한 <b>$20</b>에 이용합니다.</div>
           <div class="set-hint" style="margin:12px 0 6px">입금 계좌 (지정 계좌 입금만 가능)</div>
           <div class="gdc-kv"><span>입금 은행</span><b id="gdc-ci-bank">중소기업은행</b></div>
           <div class="gdc-kv"><span>계좌번호</span><b><span id="gdc-ci-acct">415-092028-04-011</span> <button type="button" class="btn btn-outline btn-sm" id="gdc-ci-copy" onclick="_gdcCopyAcct()">복사</button></b></div>
           <div class="gdc-kv"><span>예금주</span><b id="gdc-ci-holder">에이아이시티주식회사</b></div>
-          <div class="set-hint" style="margin-top:12px">입금액은 <b>요금제 화면</b>에서 플랜을 고르면 그날 환율로 정해집니다. 입금자명은 나비웹에 등록한 실명과 같게 하세요(실명을 입력하지 않으면 입금자를 확인할 수 없어 자동 처리되지 않습니다). 입금자 이름과 입금액이 맞으면(금액은 10원 미만 차이까지 인정, 띄어쓰기는 달라도 됨) 본인 입금으로 확인되어 플랜이 적용됩니다(보통 몇 분). 플랜 이용료는 GDC로 충전되지 않습니다. <b>GDC 충전</b>은 플랜과 별개로, 같은 계좌에 원하는 금액을 입금자명(등록한 실명)으로 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 늘어납니다.</div>
+          <div class="set-hint" data-notice="gdc-deposit" style="margin-top:12px">입금액은 <b>요금제 화면</b>에서 플랜을 고르면 그날 환율로 정해집니다. 입금자명은 나비웹에 등록한 실명과 같게 하세요(실명을 입력하지 않으면 입금자를 확인할 수 없어 자동 처리되지 않습니다). 입금자 이름과 입금액이 맞으면(금액은 10원 미만 차이까지 인정, 띄어쓰기는 달라도 됨) 본인 입금으로 확인되어 플랜이 적용됩니다(보통 몇 분). 플랜 이용료는 GDC로 충전되지 않습니다. <b>GDC 충전</b>은 플랜과 별개로, 같은 계좌에 원하는 금액을 입금자명(등록한 실명)으로 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 늘어납니다.</div>
           <div class="set-actions" style="justify-content:flex-end"><button type="button" class="btn btn-outline" onclick="_gdcChargeClose()">닫기</button><button type="button" class="btn btn-primary" onclick="_gdcChargeClose();_switchTab('pricing')">요금제 열기</button></div>
         </div>
       </div>
@@ -2321,7 +2330,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <div class="set-lbl">나비웹 도우미</div>
         <div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="sa-state">확인 중…</span><button type="button" class="sa-btn btn btn-primary" onclick="window._agentGuideOpen &amp;&amp; window._agentGuideOpen()">설치하기</button></div>
-          <div class="set-hint">정부24 등 기관 사이트에서 첨부서류를 대신 발급받아 오는 Chrome 확장 프로그램입니다. PC의 Chrome에서만 설치할 수 있습니다.</div>
+          <div class="set-hint" data-notice="helper-ext">정부24 등 기관 사이트에서 첨부서류를 대신 발급받아 오는 Chrome 확장 프로그램입니다. PC의 Chrome에서만 설치할 수 있습니다.</div>
         </div>
       </div>
       <div id="mail-id-content" style="display:none">
@@ -2347,14 +2356,14 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
             <div class="set-actions">
               <button type="button" class="btn btn-primary" id="mail-id-save-btn" data-requires-login="메일 ID 저장" onclick="_mailIdSave()" disabled>이 ID로 저장</button>
             </div>
-            <div class="set-hint">영문 소문자·숫자·하이픈(-)·밑줄(_) 3~30자이고 숫자만으로는 만들 수 없습니다. <b>30일에 3번까지</b> 바꿀 수 있으며, 바꾸면 <b>이전 아이디로 온 메일은 받지 못합니다.</b></div>
+            <div class="set-hint" data-notice="mailid-rule">영문 소문자·숫자·하이픈(-)·밑줄(_) 3~30자이고 숫자만으로는 만들 수 없습니다. <b>30일에 3번까지</b> 바꿀 수 있으며, 바꾸면 <b>이전 아이디로 온 메일은 받지 못합니다.</b></div>
           </div>
         </div>
 
         <div class="set-row">
           <div class="set-lbl">보내는 사람 표시<small>(선택)</small></div>
           <div>
-            <div class="set-hint" style="margin:0 0 8px">받는 사람의 메일 화면에 보이는 <b>이름</b>입니다. 비워 두면 <b>주소만</b> 보입니다. 예: <b>김 철수</b>이라고 적으면 <b>김 철수 &lt;ceo@naviweb.kr&gt;</b>로 보입니다. 받는 모든 사람에게 보이며, 이후에 보내는 메일부터 적용됩니다.</div>
+            <div class="set-hint" data-notice="sendername" style="margin:0 0 8px">받는 사람의 메일 화면에 보이는 <b>이름</b>입니다. 비워 두면 <b>주소만</b> 보입니다. 예: <b>김 철수</b>이라고 적으면 <b>김 철수 &lt;ceo@naviweb.kr&gt;</b>로 보입니다. 받는 모든 사람에게 보이며, 이후에 보내는 메일부터 적용됩니다.</div>
             <input type="text" id="sender-name-input" maxlength="40" autocomplete="off" placeholder="예: 김 철수 (40자까지)" oninput="_senderNamePreview()">
             <div class="set-hint" style="margin-top:10px">받는 사람에게 이렇게 보입니다</div>
             <div id="sender-name-preview" style="margin-top:2px;padding:10px 12px;border:1px solid var(--bdr,#ddd);border-radius:8px;background:var(--bg);font-weight:700;font-size:16px;word-break:break-all"></div>
@@ -2365,12 +2374,12 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
               <button type="button" class="btn btn-primary" id="sender-name-save-btn" data-requires-login="보내는 사람 표시 저장" onclick="_senderNameSave()" disabled>이 이름으로 저장</button>
               <button type="button" class="btn btn-outline" id="sender-name-clear-btn" data-requires-login="보내는 사람 표시 저장" onclick="_senderNameClear()">이름 없이 주소만 보내기</button>
             </div>
-            <div class="set-hint">화면 오른쪽 위 아이디를 눌러 나오는 메뉴에서 <b>보내는 이름</b>을 눌러도 바로 고칠 수 있습니다.</div>
+            <div class="set-hint" data-notice="sendername-menu">화면 오른쪽 위 아이디를 눌러 나오는 메뉴에서 <b>보내는 이름</b>을 눌러도 바로 고칠 수 있습니다.</div>
           </div>
         </div>
       </div>
     
-      <div class="ps-banner"><span>📱</span><div><b>아래는 폰 설정에만 있는 계정 항목</b>입니다. 폰 ⚙ 설정의 위쪽 바로가기와 맨 아래에 있습니다.</div></div>
+      <div class="ps-banner" data-notice="phone-account"><span>📱</span><div><b>아래는 폰 설정에만 있는 계정 항목</b>입니다. 폰 ⚙ 설정의 위쪽 바로가기와 맨 아래에 있습니다.</div></div>
       <div class="set-row"><div class="set-lbl">나비코드<small>폰 전용</small></div><div>
         <ol class="ps-steps"><li>폰 ⚙ <b>설정</b> → 위쪽 <b>나비코드</b>를 누릅니다.</li><li>내 나비 코드가 크게 나옵니다.</li></ol>
       </div></div>
@@ -2388,7 +2397,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
     <section id="set-sec-ai" class="set-sec">
       <div class="m3-head"><h3>AI 비서</h3><p>내 비서가 어떻게 일할지 지시를 적습니다. 공용 규칙 위에 내 방식을 더합니다.</p></div>
-      <div class="ps-banner"><span>🤖</span><div><b>내 AI 비서에게 일하는 방식을 알려 주는 곳</b>입니다. 모든 AI 비서는 <b>공용 시스템 프롬프트</b>를 따르고, 여기에 적은 내용은 그 위에 <b>내 방식</b>을 더합니다. 폰 채팅창의 AI 비서에도 같은 내용이 쓰입니다.</div></div>
+      <div class="ps-banner" data-notice="ai-assistant"><span>🤖</span><div><b>내 AI 비서에게 일하는 방식을 알려 주는 곳</b>입니다. 모든 AI 비서는 <b>공용 시스템 프롬프트</b>를 따르고, 여기에 적은 내용은 그 위에 <b>내 방식</b>을 더합니다. 폰 채팅창의 AI 비서에도 같은 내용이 쓰입니다.</div></div>
       <div class="set-row"><div class="set-lbl">공용 시스템 프롬프트<small>(수정 불가)</small></div><div>
         <p style="font-size:14.5px;line-height:1.8;margin:0 0 8px">모든 나비(AI 비서)가 지키는 기본 규칙입니다. <b>사용자가 고칠 수 없습니다.</b> 내용은 언제든 읽어 볼 수 있습니다.</p>
         <a class="btn btn-outline" id="ai-common-sp-link" href="https://github.com/Openhash-Gopang/hondi/blob/main/prompts/AC-PRO-CORE_v2_3.txt" target="_blank" rel="noopener noreferrer">공용 시스템 프롬프트 보기 ↗</a>
@@ -2397,7 +2406,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="set-row"><div class="set-lbl">내 AI 비서 지시<small>(나만의 설정)</small></div><div>
         <textarea id="ai-user-sp" maxlength="4000" rows="9" readonly placeholder="예: 존댓말로 짧게 답해 줘. 숫자는 항상 표로 정리해 줘. 메일 답장은 먼저 초안만 보여 주고 내가 확인한 뒤 보내. 우리 가게는 월요일 휴무야." oninput="_aiSpDirty()"></textarea>
         <div class="set-hint"><span id="ai-sp-count">0</span> / 4000자. <b>편집</b>을 눌러야 고칠 수 있습니다. 이 브라우저에 저장됩니다.</div>
-        <div class="set-hint"><b>이렇게 적어 보세요</b> — “답변은 세 줄 이내로.” · “낯선 사람에게 온 메일은 먼저 알려 줘.” · “금액이 들어간 서류는 내가 확인하기 전에는 보내지 마.” · “외국어 메일은 한국어로 요약해 줘.” · “우리 식당 영업시간은 11시~21시, 월요일 휴무.”</div>
+        <div class="set-hint" data-notice="aisp-examples"><b>이렇게 적어 보세요</b> — “답변은 세 줄 이내로.” · “낯선 사람에게 온 메일은 먼저 알려 줘.” · “금액이 들어간 서류는 내가 확인하기 전에는 보내지 마.” · “외국어 메일은 한국어로 요약해 줘.” · “우리 식당 영업시간은 11시~21시, 월요일 휴무.”</div>
         <div id="ai-sp-files" class="set-hint"></div>
         <input type="file" id="ai-sp-file" multiple accept=".txt,.md,.csv,.json,text/*" style="display:none">
         <div id="ai-sp-err" class="errbox" style="display:none"></div>
@@ -2408,24 +2417,24 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <button type="button" class="btn btn-primary" id="ai-sp-save-btn" onclick="_aiSpSave()" disabled>저장</button>
           <button type="button" class="btn btn-outline" id="ai-sp-cancel-btn" onclick="_aiSpCancel()" style="display:none">취소</button>
         </div>
-        <div class="set-hint">첨부는 글자 파일(.txt .md .csv .json)만 되고, 파일 하나 2만 자 · 최대 5개입니다. 개인정보(주민번호·계좌·비밀번호)는 적지 마세요.</div>
+        <div class="set-hint" data-notice="aisp-files">첨부는 글자 파일(.txt .md .csv .json)만 되고, 파일 하나 2만 자 · 최대 5개입니다. 개인정보(주민번호·계좌·비밀번호)는 적지 마세요.</div>
       </div></div>
     </section>
 
     <section id="set-sec-phone" class="set-sec">
       <div class="m3-head"><h3>폰 전용</h3><p>폰 설정에만 있는 항목의 사용법입니다.</p></div>
-      <div class="ps-banner"><span>📱</span><div><b>폰 설정에만 있는 항목</b>입니다. PC에는 같은 화면이 없어 사용법을 한곳에 모아 설명합니다. 폰에서는 <b>⚙ 설정</b>에서 각 항목을 찾습니다.</div></div>
+      <div class="ps-banner" data-notice="phone-only"><span>📱</span><div><b>폰 설정에만 있는 항목</b>입니다. PC에는 같은 화면이 없어 사용법을 한곳에 모아 설명합니다. 폰에서는 <b>⚙ 설정</b>에서 각 항목을 찾습니다.</div></div>
       <div class="set-row"><div class="set-lbl">Navi Wallet · 백업 키</div><div>
         <p style="font-size:14.5px;line-height:1.8;margin:0 0 8px">백업 키는 새 폰·새 기기에서 지갑을 되살릴 때 쓰는 열쇠입니다. <b>서버에 사본이 없어 잃어버리면 되찾을 수 없습니다.</b> PC 설정에는 이 항목이 없으니 폰에서 확인하세요.</p>
-        <ol class="ps-steps"><li>폰 화면 오른쪽 위 ⚙ <b>설정</b>을 누릅니다.</li><li>위쪽 바로가기의 <b>백업 키</b>(또는 Navi Wallet 아래 백업 키)를 누릅니다.</li><li>나오는 키를 <b>안전한 곳</b>(종이, 비밀번호 관리자)에 보관합니다. 화면 캡처나 공유는 하지 않습니다.</li><li><b>재무제표</b>도 같은 Navi Wallet 아래에서 볼 수 있습니다.</li></ol><p class="set-hint">폰에서의 위치: <b>⚙ 설정 → 백업 키 / Navi Wallet</b></p><p class="set-hint">자세한 내용은 사용법의 「지갑과 백업 키 — 새 폰·새 기기에서 쓰기」 장을 보세요.</p>
+        <ol class="ps-steps"><li>폰 화면 오른쪽 위 ⚙ <b>설정</b>을 누릅니다.</li><li>위쪽 바로가기의 <b>백업 키</b>(또는 Navi Wallet 아래 백업 키)를 누릅니다.</li><li>나오는 키를 <b>안전한 곳</b>(종이, 비밀번호 관리자)에 보관합니다. 화면 캡처나 공유는 하지 않습니다.</li><li><b>재무제표</b>도 같은 Navi Wallet 아래에서 볼 수 있습니다.</li></ol><p class="set-hint" data-notice="phone-wallet-doc">폰에서의 위치: <b>⚙ 설정 → 백업 키 / Navi Wallet</b></p><p class="set-hint">자세한 내용은 사용법의 「지갑과 백업 키 — 새 폰·새 기기에서 쓰기」 장을 보세요.</p>
       </div></div>
       <div class="set-row"><div class="set-lbl">알림</div><div>
         <p style="font-size:14.5px;line-height:1.8;margin:0 0 8px">폰에서 대화 요청·메일·촬영 요청 같은 알림을 받을 때 소리와 켜기/끄기를 정합니다.</p>
-        <ol class="ps-steps"><li>폰 ⚙ <b>설정</b>을 열고 아래로 내려 <b>알림</b>을 찾습니다.</li><li><b>메시지 알림 소리</b>를 기본 · 벨 · 물방울 · 차임 · 없음 중에서 고르고 <b>미리듣기</b>로 들어 봅니다.</li><li><b>알림 끄기/켜기</b> 스위치로 알림을 켜고 끕니다.</li><li>“브라우저에서 알림이 차단돼 있습니다”가 나오면 주소창 왼쪽 아이콘 → 사이트 설정 → 알림을 <b>허용</b>으로 바꾼 뒤 다시 켭니다.</li></ol><p class="set-hint">폰에서의 위치: <b>⚙ 설정 → 알림</b></p><p class="set-hint">폰으로 서류를 촬영해 PC로 보낼 때도 폰 알림이 켜져 있어야 촬영 요청이 도착합니다.</p>
+        <ol class="ps-steps"><li>폰 ⚙ <b>설정</b>을 열고 아래로 내려 <b>알림</b>을 찾습니다.</li><li><b>메시지 알림 소리</b>를 기본 · 벨 · 물방울 · 차임 · 없음 중에서 고르고 <b>미리듣기</b>로 들어 봅니다.</li><li><b>알림 끄기/켜기</b> 스위치로 알림을 켜고 끕니다.</li><li>“브라우저에서 알림이 차단돼 있습니다”가 나오면 주소창 왼쪽 아이콘 → 사이트 설정 → 알림을 <b>허용</b>으로 바꾼 뒤 다시 켭니다.</li></ol><p class="set-hint" data-notice="phone-alarm">폰에서의 위치: <b>⚙ 설정 → 알림</b></p><p class="set-hint">폰으로 서류를 촬영해 PC로 보낼 때도 폰 알림이 켜져 있어야 촬영 요청이 도착합니다.</p>
       </div></div>
       <div class="set-row"><div class="set-lbl">권한 설정</div><div>
         <p style="font-size:14.5px;line-height:1.8;margin:0 0 8px">카메라·마이크·위치는 폰 브라우저에서 허용해야 쓸 수 있습니다. 허용 방법은 기종마다 다릅니다.</p>
-        <ol class="ps-steps"><li><b>Android</b> 크롬 ⋮ → 사이트 설정 → 위치·카메라·마이크를 허용합니다.</li><li><b>iPhone</b> 주소창의 AA → 웹사이트 설정 → 위치·마이크를 허용합니다.</li><li>허용한 뒤 나비웹 화면을 새로고침합니다.</li></ol><p class="set-hint">폰에서의 위치: <b>⚙ 설정 → 권한 설정</b></p><p class="set-hint">폰으로 서류를 촬영해 PC로 보내려면 카메라 권한이 허용되어 있어야 합니다.</p>
+        <ol class="ps-steps"><li><b>Android</b> 크롬 ⋮ → 사이트 설정 → 위치·카메라·마이크를 허용합니다.</li><li><b>iPhone</b> 주소창의 AA → 웹사이트 설정 → 위치·마이크를 허용합니다.</li><li>허용한 뒤 나비웹 화면을 새로고침합니다.</li></ol><p class="set-hint" data-notice="phone-camera">폰에서의 위치: <b>⚙ 설정 → 권한 설정</b></p><p class="set-hint">폰으로 서류를 촬영해 PC로 보내려면 카메라 권한이 허용되어 있어야 합니다.</p>
       </div></div>
       <div class="set-row"><div class="set-lbl">앱 관리</div><div>
         <p style="font-size:14.5px;line-height:1.8;margin:0 0 8px">나비웹을 폰 바탕화면에 두고 쓰거나, 새 버전이 안 보일 때 갱신하는 곳입니다.</p>
@@ -2459,7 +2468,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="set-lbl">서명</div>
           <div>
             <textarea id="set-sig-input" maxlength="1000" placeholder="비워 두면 Signed by 내 이름 이 붙습니다. 예: 나비웹 개발 총괄 {이름} 드림" oninput="_sigDirty()"></textarea>
-            <div class="set-hint">내가 보내는 메일의 <b>본문 끝</b>에 한 줄을 띄우고 자동으로 붙습니다(글자만, 1000자까지). <b>비워 두면 “Signed by 내 이름”</b>(보내는 이름, 없으면 메일 아이디)이 붙고, 글 안의 <code>{이름}</code>은 보내는 이름으로 바뀝니다. 서명을 아예 붙이지 않으려면 <code>-</code> 한 글자만 적으세요. 저장한 뒤 <b>보내는 메일부터</b> 적용됩니다.</div>
+            <div class="set-hint" data-notice="signature">내가 보내는 메일의 <b>본문 끝</b>에 한 줄을 띄우고 자동으로 붙습니다(글자만, 1000자까지). <b>비워 두면 “Signed by 내 이름”</b>(보내는 이름, 없으면 메일 아이디)이 붙고, 글 안의 <code>{이름}</code>은 보내는 이름으로 바뀝니다. 서명을 아예 붙이지 않으려면 <code>-</code> 한 글자만 적으세요. 저장한 뒤 <b>보내는 메일부터</b> 적용됩니다.</div>
             <div id="set-sig-err" class="errbox" style="display:none"></div>
             <div id="set-sig-ok" style="display:none;color:var(--grn);font-size:14px;margin-top:8px"></div>
             <div class="set-actions">
@@ -2476,7 +2485,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="set-lbl">부재중 자동응답</div>
           <div>
             <label class="set-switch"><input type="checkbox" id="set-ar-enabled" onchange="_arDirty()">부재중 자동응답 사용</label>
-            <div class="set-hint">켜 두면 <b>@naviweb.kr이 아닌 주소</b>에서 온 메일에 아래 문구를 자동으로 회신합니다. 같은 사람에게는 <b>24시간에 한 번</b>만 보내고, 제목은 "자동 응답: 부재중 안내"로 나갑니다.</div>
+            <div class="set-hint" data-notice="autoreply">켜 두면 <b>@naviweb.kr이 아닌 주소</b>에서 온 메일에 아래 문구를 자동으로 회신합니다. 같은 사람에게는 <b>24시간에 한 번</b>만 보내고, 제목은 "자동 응답: 부재중 안내"로 나갑니다.</div>
           </div>
         </div>
         <div class="set-row">
@@ -2489,7 +2498,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="set-lbl">마지막 날<small>(선택)</small></div>
           <div>
             <input type="date" id="set-ar-until" onchange="_arDirty()">
-            <div class="set-hint">선택한 날 23:59(한국 시간)까지 보냅니다. 비우면 끌 때까지 보냅니다.</div>
+            <div class="set-hint" data-notice="autoreply-until">선택한 날 23:59(한국 시간)까지 보냅니다. 비우면 끌 때까지 보냅니다.</div>
             <div id="set-ar-msg" style="font-size:14px;margin-top:6px;min-height:1.4em;color:var(--red)"></div>
             <div id="set-ar-err" class="errbox" style="display:none"></div>
             <div id="set-ar-ok" style="display:none;color:var(--grn);font-size:14px;margin-top:8px"></div>
@@ -2534,7 +2543,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <a class="btn btn-sm da-install" hidden target="_blank" rel="noopener">Chrome에 추가</a>
     </div>
     <iframe id="doc-frame" title="서류 작성" allow="clipboard-write"></iframe>
-    <div class="hint">서류를 다 쓴 뒤 <b>완료</b>를 누르면 Word 파일이 편지쓰기 화면에 첨부됩니다. 받는 사람은 그 화면에서 고르세요.</div>
+    <div class="hint" data-notice="docfill-done">서류를 다 쓴 뒤 <b>완료</b>를 누르면 Word 파일이 편지쓰기 화면에 첨부됩니다. 받는 사람은 그 화면에서 고르세요.</div>
   </div>
 
   <div id="tab-docs" class="tab-panel">
@@ -2546,7 +2555,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <div class="hub-back" data-back="othersite"></div>
     <div class="card" style="max-width:760px;margin-left:auto;margin-right:auto">
       <div class="gl-head"><h2>어느 사이트에 입력할까요?</h2><span class="gl-sp"></span><button type="button" class="mfb-btn simbtn" id="othersite-sim" aria-label="가상 데이터로 시뮬레이션" onclick="window._simOpen&&window._simOpen('othersite','steps')">시뮬레이션</button></div>
-      <div class="sub" id="ots-sub">종이 서류 사진이나 적어 둔 내용을, 다른 사이트의 입력 칸에 나비웹 도우미가 옮겨 적습니다. 로그인과 마지막 제출은 사용자가 직접 합니다.</div>
+      <div class="sub" data-notice="ots-sub" id="ots-sub">종이 서류 사진이나 적어 둔 내용을, 다른 사이트의 입력 칸에 나비웹 도우미가 옮겨 적습니다. 로그인과 마지막 제출은 사용자가 직접 합니다.</div>
       <div id="ots-agent" class="hint" role="status" style="margin:10px 0"></div>
       <label for="ots-url" style="display:block;font-size:14px;font-weight:600;margin:12px 0 4px">사이트 주소</label>
       <input id="ots-url" type="url" inputmode="url" autocomplete="off" placeholder="https://  (이미 열어 둔 사이트면 비워 두세요)" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--bdr);border-radius:var(--r);padding:0 12px;font:inherit;background:var(--sur);color:inherit">
@@ -2560,14 +2569,14 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div id="ots-phone" role="region" aria-label="폰에서 온 사진" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid #bfe3c9;background:#f0faf3;border-radius:12px;font-size:13px;color:#14532d"></div>
       <textarea id="ots-text" rows="5" placeholder="사진 대신 또는 사진에 더해, 옮겨 적을 내용을 직접 적어도 됩니다. 예) 환자 홍길동, 아목시실린 500mg 하루 3회 7일" style="width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--bdr);border-radius:var(--r);padding:10px 12px;font:inherit;background:var(--sur);color:inherit"></textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn btn-primary" id="ots-go" onclick="_otsGo()">읽어서 확인하기</button></div>
-      <div class="hint" id="ots-foot" style="margin-top:10px">사진의 글자는 이 기기 안에서만 읽습니다. 확인 창에서 틀린 글자를 고친 뒤 도우미에 맡기며, 도우미는 제출·저장·결제 전에 멈춥니다.</div>
+      <div class="hint" data-notice="ots-foot" id="ots-foot" style="margin-top:10px">사진의 글자는 이 기기 안에서만 읽습니다. 확인 창에서 틀린 글자를 고친 뒤 도우미에 맡기며, 도우미는 제출·저장·결제 전에 멈춥니다.</div>
     </div>
   </div>
   <div id="tab-myforms" class="tab-panel">
     <div class="hub-back" data-back="myforms"></div>
     <div class="card">
       <div class="gl-head"><h2>양식함</h2><span class="gl-sp"></span><button type="button" class="mfb-btn simbtn" id="myforms-sim" aria-label="가상 데이터로 시뮬레이션" onclick="window._simOpen&&window._simOpen('myforms','forms')">시뮬레이션</button><button type="button" class="mfb-btn mfb-filled" onclick="_mfNewOpen()">＋ 새 양식 만들기</button></div>
-      <div class="sub">자주 쓰는 양식이 이 기기에만 보관됩니다. 누르면 바로 열리며, 서류 작성 중 “양식함에 담기”로 추가할 수 있습니다.</div>
+      <div class="sub" data-notice="formbox">자주 쓰는 양식이 이 기기에만 보관됩니다. 누르면 바로 열리며, 서류 작성 중 “양식함에 담기”로 추가할 수 있습니다.</div>
       <div id="mf-new" hidden></div>
       <div id="mf-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
       <div id="mf-empty" style="display:none;font-size:14px;color:var(--hint)">아직 보관한 양식이 없습니다.</div>
@@ -5458,7 +5467,7 @@ function _hubPrefill(text) {
 function _notifDialog() {
   if (!window.Hub) return;
   Hub.modal('알림 설정', '<div class="gl-notify"><button type="button" class="btn btn-sm btn-outline" id="gl-notify-btn" onclick="_guideNotifyToggle()">브라우저 알림 켜기</button><span id="gl-notify-st"></span></div>' +
-    '<div class="gl-notify"><button type="button" class="btn btn-sm btn-outline" id="gl-server-btn" onclick="_guideServerToggle()">서버 알림 켜기</button><span id="gl-server-st"></span></div><div class="hub-hint" id="gl-store-st">계획서는 이 브라우저에 저장됩니다.</div>');
+    '<div class="gl-notify"><button type="button" class="btn btn-sm btn-outline" id="gl-server-btn" onclick="_guideServerToggle()">서버 알림 켜기</button><span id="gl-server-st"></span></div><div class="hub-hint" id="gl-store-st" data-notice="guide-store">계획서는 이 브라우저에 저장됩니다.</div>');
   _guideNotifyStatus(); _guideServerStatus(); _gpStatus();
 }
 
@@ -6483,7 +6492,7 @@ function _mfbCanvasHtml() {
 }
 function _mfbInspHtml() {
   const f = _mfbFind(_MFB.sel);
-  if (!f) return '<div class="mfb-ihint">항목을 누르면 종류·크기·필수를 바꿀 수 있습니다. 이름은 글자를 눌러 바로 고치고, 오른쪽·아래 모서리를 끌어 크기를 정합니다.<br>키보드: 항목에 포커스를 두고 <kbd>Shift</kbd>+방향키 크기 · <kbd>Alt</kbd>+↑↓ 이동 · <kbd>Delete</kbd> 삭제 · <kbd>Enter</kbd> 이름 고치기</div>';
+  if (!f) return '<div class="mfb-ihint" data-notice="formbuilder-help">항목을 누르면 종류·크기·필수를 바꿀 수 있습니다. 이름은 글자를 눌러 바로 고치고, 오른쪽·아래 모서리를 끌어 크기를 정합니다.<br>키보드: 항목에 포커스를 두고 <kbd>Shift</kbd>+방향키 크기 · <kbd>Alt</kbd>+↑↓ 이동 · <kbd>Delete</kbd> 삭제 · <kbd>Enter</kbd> 이름 고치기</div>';
   const x = f.x, i = f.s.f.indexOf(x);
   const step = (lab, key, val, d) => '<div class="mfb-step" role="group" aria-label="' + lab + '"><span class="mfb-sl">' + lab + '</span><button type="button" data-a="step" data-k="' + key + '" data-d="-1" aria-label="' + lab + ' 줄이기">−</button><output>' + val + '</output><button type="button" data-a="step" data-k="' + key + '" data-d="1" aria-label="' + lab + ' 늘리기">+</button></div>';
   return '<div class="mfb-irow">' +

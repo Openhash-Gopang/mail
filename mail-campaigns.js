@@ -85,7 +85,7 @@
         '<h4>발송 설정</h4><dl class="tk-kv">' + kv.map(function (k) { return '<dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl><h4>회신 취합 보고</h4>' +
         (c.digest_status !== 'sent' ? '<div class="tk-empty">아직 완료된 보고가 없습니다.</div>' : x.digest ? '<pre class="tk-plan">' + esc(x.digest) + '</pre>' : '<div class="tk-empty" role="status">' + (x.digestError ? '보고를 불러오지 못했습니다(' + esc(x.digestError) + ').' : x.digestLoaded ? '받은메일함에서 보고 메일을 찾지 못했습니다.' : '보고를 불러오는 중…') + '</div>') +
         '<div class="tk-btns"><button type="button" class="btn btn-sm btn-outline" data-camp="copy">복사</button><button type="button" class="btn btn-sm btn-outline" data-camp="file">파일로 받기</button></div>' +
-        '<div class="tk-sub">수신자별 발송·회신 현황과 기관별 집계는 “나비와 이어 하기”에서 물어보세요.</div>';
+        '<div class="tk-sub" data-notice="campaign-stats">수신자별 발송·회신 현황과 기관별 집계는 “나비와 이어 하기”에서 물어보세요.</div>';
     }
     return '<button type="button" class="tk-link" data-camp="back">← 캠페인 목록</button><div class="tk-dhead"><div class="tk-chips">' + tag(s) + '</div><h2>' + esc(titleOf(c)) + '</h2><div class="tk-sub">' + esc('수신자 ' + (c.recipients || 0) + '명' + (c.subject ? ' · 메일 제목: ' + c.subject : '')) + '</div>' +
       '<div class="tk-btns tk-actions"><button type="button" class="btn btn-sm btn-primary" data-camp="talk">나비와 이어 하기</button><button type="button" class="btn btn-sm btn-outline" data-camp="del">캠페인 삭제</button></div></div>' +

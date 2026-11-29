@@ -196,7 +196,7 @@
         : '<div class="tk-empty">기한이 임박하거나 지난 일이 없습니다.</div>') + '</section>';
   }
   function selectedKeys() { return Object.keys(view.sel).filter(function (k) { return view.sel[k]; }); }
-  var FOOT = '<div class="tk-foot"><span class="tk-sub">과제 기록은 이 기기(브라우저·PDV)의 것입니다.</span></div>';
+  var FOOT = '<div class="tk-foot"><span class="tk-sub" data-notice="task-store">과제 기록은 이 기기(브라우저·PDV)의 것입니다.</span><button type="button" class="tk-link" data-notice-restore hidden>숨긴 안내 다시 보기</button></div>';
   function listHtml() {
     var today = host().today(), rows = rowsNow(), items = itemsNow(rows), need = items.length ? needHtml(items) : '';
     // 과제가 하나도 없으면 비워 둔다(거르기·표·확인 필요를 그리지 않는다)
@@ -238,7 +238,7 @@
       return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('sdraft:') === 0 ? '임시 메일' : '메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button><button type="button" class="tk-link" data-act="unlink" data-item="' + esc(x.item) + '">기타로 옮기기</button></li>';
     }).join('') + '</ul>' : '<div class="tk-empty">이 과제에 속한 메일·서류가 없습니다. 메일 탭·서류 탭에서 “기타”를 눌러 이 과제로 옮기거나 아래에서 새로 만드세요.</div>') +
       '<div class="tk-btns"><button type="button" class="btn btn-sm btn-outline" data-act="mail-new" data-key="' + esc(key) + '">이 과제의 메일 쓰기</button><button type="button" class="btn btn-sm btn-outline" data-act="doc-new" data-key="' + esc(key) + '">이 과제의 서류 작성</button></div>' +
-      '<div class="tk-sub">소속 기록은 이 기기(브라우저)에만 저장됩니다.</div>';
+      '<div class="tk-sub" data-notice="task-links-local">소속 기록은 이 기기(브라우저)에만 저장됩니다.</div>';
   }
   function frame(r, tagsExtra, sub, actions, more, tabs, body, side) {
     return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
@@ -269,13 +269,13 @@
   function etcHtml() {
     var L = links(), list = L ? L.forTask('etc') : [];
     return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
-      '<div class="tk-dhead"><h2>기타</h2><div class="tk-sub">어느 과제인지 정하지 않은 메일·서류가 속하는 기본 과제입니다. 지우거나 끝낼 수 없습니다.</div>' +
+      '<div class="tk-dhead"><h2>기타</h2><div class="tk-sub" data-notice="etc-desc">어느 과제인지 정하지 않은 메일·서류가 속하는 기본 과제입니다. 지우거나 끝낼 수 없습니다.</div>' +
       '<div class="tk-btns tk-actions"><button type="button" class="btn btn-sm btn-primary" data-act="etc-mail">메일 탭에서 보기</button><button type="button" class="btn btn-sm btn-outline" data-act="etc-docs">서류 탭에서 보기</button></div></div>' +
       '<div class="tk-body"><h4>Event</h4>' + eventsHtml('etc', []) + '<h4>기타로 지정했거나 옮긴 자료</h4>' + (list.length ? '<ul class="tk-files">' + list.map(function (x) {
         var isDoc = x.item.indexOf('doc:') === 0;
         return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('mail:') === 0 ? '메일' : '임시 메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button>' + (root.Hub ? root.Hub.linkButton(x.item, x.kind, x.label, x.box) : '') + '</li>';
       }).join('') + '</ul>' : '<div class="tk-empty">따로 옮긴 자료가 없습니다.</div>') +
-      '<div class="tk-sub">따로 지정한 적이 없는 메일·서류도 기타에 속합니다. 그것들은 메일 탭과 서류 탭에서 “기타”로 걸러 볼 수 있습니다.</div></div>';
+      '<div class="tk-sub" data-notice="etc-others">따로 지정한 적이 없는 메일·서류도 기타에 속합니다. 그것들은 메일 탭과 서류 탭에서 “기타”로 걸러 볼 수 있습니다.</div></div>';
   }
   // NaviHist 는 desktop.html 아래쪽에서 정의된다 — 주소(#tasks)로 바로 열면 첫 화면을 그릴 때는 아직 없으므로, 생긴 뒤에 한 번 등록한다.
   function hist() {
