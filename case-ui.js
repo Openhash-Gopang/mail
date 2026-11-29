@@ -88,7 +88,7 @@
     var f = []; try { f = await A.findings(); } catch (_) {}
     if (!f.length) return '';
     return '<div class="cs-card cs-notes"><b>나비 비서 알림</b>' + f.slice(0, 8).map(function (x) { return '<div class="cs-note-row' + (x.severity >= 3 ? ' cs-bad' : '') + '">' + esc(x.text) + '</div>'; }).join('') +
-      '<div class="cs-sub">이 기기의 기록에서 계산한 알림입니다. 법적 결과를 보장하지 않으며, 중요한 판단은 인간 전문가의 조언을 구하세요.</div></div>';
+      '<div class="cs-sub" data-notice="case-alert-basis">이 기기의 기록에서 계산한 알림입니다. 법적 결과를 보장하지 않으며, 중요한 판단은 인간 전문가의 조언을 구하세요.</div></div>';
   }
   function isDone(c) { return c.state === 'closed' || c.state === 'archived'; }
   /** 과제 화면이 있는 페이지(PC)인가 */
@@ -104,7 +104,7 @@
         return '<button class="cs-row" data-act="open" data-id="' + esc(c.case_id) + '"><span class="cs-title">' + esc(c.title) + '</span>' +
           '<span class="cs-meta">' + esc(KIND[c.kind] || c.kind) + '</span><span class="cs-badge cs-st-' + esc(c.state) + '">' + esc(STATE[c.state] || c.state) + '</span></button>';
       }).join('') + '</div>' : '<div class="cs-empty">아직 일이 없습니다. “+ 새 일”로 시작하세요.</div>') +
-      '<div class="cs-note">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div>';
+      '<div class="cs-note" data-notice="case-local">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div>';
     cur[name] = null;
   }
 
@@ -180,7 +180,7 @@
         '<div class="cs-actions"><button class="cs-btn" data-act="send-invite">' + (c.invite_mail_sent_at ? '초대 메일 다시 보내기' : '초대 메일 보내기') + '</button>' +
         (c.invite_mail_sent_at ? '<span class="cs-sub">' + esc(fmt(c.invite_mail_sent_at)) + ' ' + esc(c.invitation && c.invitation.invitee_email || '') + '로 보냄</span>' : '') + '</div>' +
         (cur['inv-msg'] ? '<div class="cs-msg">' + esc(cur['inv-msg']) + '</div>' : '') +
-        '<div class="cs-sub">링크 유효기간 14일 · 상대가 가입하면 가입 사실과 아이디, 메일 아이디가 전달되고 키가 교환됩니다.</div>' : ' — 초대 링크가 없습니다.'));
+        '<div class="cs-sub" data-notice="case-invite-link">링크 유효기간 14일 · 상대가 가입하면 가입 사실과 아이디, 메일 아이디가 전달되고 키가 교환됩니다.</div>' : ' — 초대 링크가 없습니다.'));
       if (c.invitation && !c.invite_registered) parts.push('<div class="cs-msg">초대가 서버에 등록되지 않았습니다. 로그인 후 <button class="cs-link" data-act="reg-invite">초대 등록</button>을 누르세요(등록해야 상대가 가입 후 연결됩니다).</div>');
     } else {
       parts.push('<b>상대</b> ' + esc(c.peer_mail || (c.incoming ? '초대한 분' : c.peer)) + (c.peer_email_match === false ? ' <span class="cs-bad">⚠ 초대한 메일 주소와 다른 계정으로 가입했습니다. 본인이 맞는지 확인하세요.</span>' : ''));
@@ -188,11 +188,11 @@
     if (ki && ki.peer) parts.push('<div class="cs-sub">' + (c.peer_fp_verified ? '✓ 상대와 키 지문을 대조해 확인했습니다.' : '상대와 전화·대면으로 키 지문을 대조했다면 <button class="cs-link" data-act="fp">지문 확인함</button>을 눌러 기록하세요.') + '</div>');
     if (ki) {
       parts.push('<div class="cs-fp">내 키 지문 <code>' + esc(ki.mine) + '</code>' + (ki.peer ? ' · 상대 키 지문 <code>' + esc(ki.peer) + '</code>' : '') + '</div>' +
-        (ki.ready ? '<div class="cs-sub">서명 키를 주고받았습니다. 합의 전에 상대와 전화·대면으로 지문이 같은지 한 번 확인하면 가장 안전합니다. 상대 키가 나중에 바뀌면 진행이 중단됩니다.</div>' : (c.peer ? '<div class="cs-sub">키 교환 중입니다. “새로 고침”을 눌러 주세요.</div>' : '')));
+        (ki.ready ? '<div class="cs-sub" data-notice="case-keys">서명 키를 주고받았습니다. 합의 전에 상대와 전화·대면으로 지문이 같은지 한 번 확인하면 가장 안전합니다. 상대 키가 나중에 바뀌면 진행이 중단됩니다.</div>' : (c.peer ? '<div class="cs-sub">키 교환 중입니다. “새로 고침”을 눌러 주세요.</div>' : '')));
     }
     var q = (c.outq || []).length;
     parts.push('<div class="cs-actions"><button class="cs-btn" data-act="sync">새로 고침(우편함)</button>' + (q ? '<span class="cs-bad">보내지 못한 항목 ' + q + '건</span>' : '') + '</div><div id="cs-sync-msg" class="cs-msg"></div>');
-    var pending = c.state === 'proposed' ? '<div class="cs-sub">양측이 같은 제안 내용에 서명해야 합의가 성립합니다. 서명은 이 기기의 키로만 만들어지고, 상대의 서명이 없으면 상대가 했다고 인정하지 않습니다.</div>' : '';
+    var pending = c.state === 'proposed' ? '<div class="cs-sub" data-notice="case-sign">양측이 같은 제안 내용에 서명해야 합의가 성립합니다. 서명은 이 기기의 키로만 만들어지고, 상대의 서명이 없으면 상대가 했다고 인정하지 않습니다.</div>' : '';
     return '<div class="cs-card ' + (c.state === 'proposed' ? 'cs-warn' : '') + '">' + parts.join('') + pending + '</div>';
   }
 
@@ -268,7 +268,7 @@
     else if (dtab === 'card') body = T.cardHtml(key);
     else if (dtab === 'plan') {
       var changes = h.filter(function (e) { return e.type.indexOf('state_') === 0; }).reverse();
-      body = '<div class="tk-sub">업무에는 계획서가 따로 없습니다. 상태가 바뀐 기록과 결과를 보여 줍니다.</div>' + (changes.length ? '<div class="cs-tl">' + changes.map(function (e) { return entryHtml(e, m); }).join('') + '</div>' : '<div class="tk-empty">상태가 바뀐 기록이 없습니다.</div>');
+      body = '<div class="tk-sub" data-notice="case-noplan">업무에는 계획서가 따로 없습니다. 상태가 바뀐 기록과 결과를 보여 줍니다.</div>' + (changes.length ? '<div class="cs-tl">' + changes.map(function (e) { return entryHtml(e, m); }).join('') + '</div>' : '<div class="tk-empty">상태가 바뀐 기록이 없습니다.</div>');
     } else {
       var A = assist(), notes = []; if (A && A.findings) { try { notes = (await A.findings()).filter(function (f) { return f.case_id === c.case_id; }); } catch (_) {} }
       var need = { proposed: '합의 확인이 필요합니다', agreed: '진행 시작 전입니다', closing: '종료 협의 중입니다' }[c.state] || '';

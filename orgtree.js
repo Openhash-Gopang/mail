@@ -614,7 +614,7 @@
       confirmLabel: '추가',
       html: '<label for="ot-f-name">이름</label><input type="text" id="ot-f-name" maxlength="100" placeholder="예: 제주대학교">' +
         '<label for="ot-f-alias">별칭(선택, 쉼표로 구분)</label><input type="text" id="ot-f-alias" placeholder="예: 제주대, JNU">' +
-        '<div class="hint">별칭은 표기 통일용입니다(같은 기관의 다른 이름). 이름에는 &gt; % \\ 를 쓸 수 없습니다.</div>',
+        '<div class="hint" data-notice="org-alias">별칭은 표기 통일용입니다(같은 기관의 다른 이름). 이름에는 &gt; % \\ 를 쓸 수 없습니다.</div>',
       onConfirm: async function (m) {
         var v = validateName(m.querySelector('#ot-f-name').value); if (!v.ok) throw new Error(v.message);
         var aText = m.querySelector('#ot-f-alias').value, bad = aliasesInvalid(aText); if (bad) throw new Error('별칭 "' + bad + '"을 쓸 수 없습니다');
@@ -633,7 +633,7 @@
       confirmLabel: '저장',
       html: '<label for="ot-f-name">이름</label><input type="text" id="ot-f-name" maxlength="100" value="' + esc(n.name) + '">' +
         '<label for="ot-f-alias">별칭(쉼표로 구분)</label><input type="text" id="ot-f-alias" value="' + esc((n.aliases || []).join(', ')) + '">' +
-        '<div class="hint">이름을 바꾸면 하위 소속과 소속 연락처의 경로가 함께 갱신됩니다.</div>',
+        '<div class="hint" data-notice="org-rename">이름을 바꾸면 하위 소속과 소속 연락처의 경로가 함께 갱신됩니다.</div>',
       onConfirm: async function (m) {
         var v = validateName(m.querySelector('#ot-f-name').value); if (!v.ok) throw new Error(v.message);
         var aText = m.querySelector('#ot-f-alias').value, bad = aliasesInvalid(aText); if (bad) throw new Error('별칭 "' + bad + '"을 쓸 수 없습니다');
@@ -654,7 +654,7 @@
       title: '“' + n.name + '” 이동',
       confirmLabel: '이동',
       html: '<label for="ot-f-parent">새 상위 소속</label><select id="ot-f-parent">' + optionsHtml(exclude, true, n.parent_id || '') + '</select>' +
-        '<div class="hint">하위 소속과 소속 연락처가 함께 옮겨집니다. 같은 위치에 같은 이름이 있으면 이동할 수 없습니다.</div>',
+        '<div class="hint" data-notice="org-move">하위 소속과 소속 연락처가 함께 옮겨집니다. 같은 위치에 같은 이름이 있으면 이동할 수 없습니다.</div>',
       onConfirm: async function (m) {
         var target = m.querySelector('#ot-f-parent').value;
         if ((n.parent_id || '') === target) throw new Error('이미 그 위치에 있습니다');
@@ -705,7 +705,7 @@
         '<div id="ot-how-pick"><input type="text" id="ot-f-filter" placeholder="소속 검색(경로 일부)"><label for="ot-f-unit">소속</label>' +
         '<select id="ot-f-unit" size="8">' + optionsHtml(null, false, '') + '</select></div>' +
         '<div id="ot-how-path" style="display:none"><label for="ot-f-path">소속 경로</label><input type="text" id="ot-f-path" placeholder="학교>제주대학교>학부>컴퓨터공학과">' +
-        '<div class="hint">‘&gt;’로 단계를 나눕니다. 이미 있는 단계는 재사용하고, 없는 단계만 새로 만듭니다.</div></div>',
+        '<div class="hint" data-notice="org-add">‘&gt;’로 단계를 나눕니다. 이미 있는 단계는 재사용하고, 없는 단계만 새로 만듭니다.</div></div>',
       onOpen: function (m) {
         var pick = m.querySelector('#ot-how-pick'), path = m.querySelector('#ot-how-path');
         m.querySelectorAll('input[name=ot-how]').forEach(function (r) {

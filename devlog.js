@@ -73,7 +73,7 @@
       : rows.length ? rows.map(dayHtml).join('') : '<div class="dl-empty">조건에 맞는 작업이 없습니다.</div>';
     return '<div class="dl-stats"><div class="dl-stat"><b>' + (h ? h.total.toLocaleString() : '-') + '</b><span>hondi 누적 커밋</span></div><div class="dl-stat"><b>' + sum.feat + '</b><span>기능 추가 (선택 기간)</span></div><div class="dl-stat"><b>' + sum.fix + '</b><span>수정</span></div><div class="dl-stat"><b>' + sum.docs + '</b><span>문서</span></div></div>' +
       '<section class="dl-card" aria-label="일자별 개발 내역"><h3>' + esc(cur[1]) + ' <span>· ' + rows.length + '일</span></h3>' + list + '</section>' +
-      '<p class="dl-note">빌드 번호·저장소 요약 같은 자동 갱신 기록은 제외했습니다. 일자를 누르면 그날의 주요 작업이 펼쳐집니다.</p>';
+      '<p class="dl-note" data-notice="devlog-excluded">빌드 번호·저장소 요약 같은 자동 갱신 기록은 제외했습니다. 일자를 누르면 그날의 주요 작업이 펼쳐집니다.</p>';
   }
 
   function render() {

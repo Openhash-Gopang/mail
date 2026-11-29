@@ -72,7 +72,7 @@
     rows.sort(function (a, b) { return b.date.localeCompare(a.date) || b.at - a.at; });
     return rows.length ? '<ol class="tk-tl">' + rows.map(function (r) { return r.html; }).join('') + '</ol>' : '<div class="tk-empty">아직 Event가 없습니다.</div>';
   }
-  var DEF = '<div class="tk-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
+  var DEF = '<div class="tk-def" data-notice="task-event-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
 
   var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, _KEY: KEY };
   root.TaskEvents = api;
