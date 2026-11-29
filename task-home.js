@@ -258,7 +258,7 @@
         : '<div class="tk-empty">기한이 임박하거나 지난 일이 없습니다.</div>') + '</section>';
   }
   function selectedKeys() { return Object.keys(view.sel).filter(function (k) { return view.sel[k]; }); }
-  var FOOT = '<div class="tk-foot"><span class="tk-sub" data-notice="task-store">과제 기록은 이 기기(브라우저·PDV)의 것입니다.</span><button type="button" class="tk-link" data-notice-restore hidden>숨긴 안내 다시 보기</button></div>';
+  var FOOT = '<div class="tk-foot"><span class="tk-sub" data-notice="task-store">과제 기록의 원본은 이 브라우저에 있습니다.</span><button type="button" class="tk-link" data-notice-restore hidden>숨긴 안내 다시 보기</button></div>';
   function listHtml() {
     var today = host().today(), rows = rowsNow(), items = itemsNow(rows), need = items.length ? needHtml(items) : '';
     // 과제가 하나도 없으면 비워 둔다(거르기·표·확인 필요를 그리지 않는다)
@@ -360,7 +360,7 @@
     var html = null, key = view.open || '';
     if (key === 'etc') html = etcHtml();
     else if (key.indexOf('guide:') === 0) { var p = host().plans()[key.slice(6)]; if (p) html = detailHtml(p); else view.open = null; }
-    el.innerHTML = html == null ? listHtml() : html;
+    el.innerHTML = html == null ? (root.TaskSync ? root.TaskSync.barHtml() : '') + listHtml() : html;
     if (host().painted) host().painted(!!view.open);
   }
   /** 업무(Case)·비서 알림을 다시 읽고 화면과 왼쪽 메뉴 숫자를 맞춘다. */

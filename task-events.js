@@ -5,7 +5,7 @@
    - 메일·서류에서 나온 Event 는 그 자료의 소속(task-links.js)을 따른다. 자료를 다른 과제로 옮기면 Event 도 함께 옮겨진다.
    - 기록하는 행위는 '메일 보내기'와 '메일 받기'다. 보내기는 서버가 발송 요청에 성공으로 답한 뒤에만 적는다(상대의 수신 확인이 아니다).
      받기는 사용자가 그 받은 메일의 과제를 정한 뒤에만 적는다(task-replies.js). AI 를 쓰지 않는다.
-   - 보관: 이 브라우저(localStorage)에만. 서버로 보내지 않으며 다른 기기와 맞추지 않는다. 메일 본문은 저장하지 않는다.
+   - 보관: 이 브라우저(localStorage). 과제 동기화를 켠 경우에만 task-sync.js 가 같은 계정의 다른 브라우저와 맞춘다. 메일 본문은 저장하지 않는다.
    ═════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
@@ -68,6 +68,8 @@
     }
     return false;
   }
+  /** 과제 동기화(task-sync.js)가 합친 목록으로 바꾼다. */
+  function replaceAll(list) { return write(Array.isArray(list) ? list : []); }
   /** 과제를 지우면 그 과제의 Event 는 지우지 않고 기타로 옮긴다. */
   function dropTask(task) {
     if (!task || task === ETC) return 0;
@@ -112,7 +114,7 @@
   }
   var DEF = '<div class="tk-def" data-notice="task-event-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
 
-  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, mailReceived: mailReceived, setReport: setReport, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, _KEY: KEY };
+  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, mailReceived: mailReceived, setReport: setReport, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, replaceAll: replaceAll, _KEY: KEY };
   root.TaskEvents = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -114,14 +114,15 @@ window.addEventListener('load', () => {
 <script src="assistant-runtime.js?v=20261101e"></script>
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
-<script src="task-links.js?v=20261129c"></script>
-<script src="task-events.js?v=20261129w"></script>
+<script src="task-links.js?v=20261129y"></script>
+<script src="task-events.js?v=20261129y"></script>
+<script src="task-sync.js?v=20261129y"></script>
 <script src="task-replies.js?v=20261129t"></script>
 <script src="task-report.js?v=20261129t"></script>
-<script src="task-card.js?v=20261129w"></script>
+<script src="task-card.js?v=20261129y"></script>
 <script src="mail-campaigns.js?v=20261129w"></script>
 <script src="case-ui.js?v=20261129w"></script>
-<script src="task-home.js?v=20261129w"></script>
+<script src="task-home.js?v=20261129y"></script>
 <script src="hub.js?v=20261129w"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
@@ -1255,6 +1256,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-report{border-left-color:var(--pri)}.tk-rpbox{border-top:1px solid var(--bdr);padding-top:8px;margin:8px 0}.tk-rpask{margin:8px 0 0}
 .tk-reply dl.tk-rp,.tk-needs dl.tk-rp,.tk-ev dl.tk-rp{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 8px;margin:6px 0;font-size:13.5px}.tk-rp dt{color:var(--hint)}.tk-rp dd{margin:0;overflow-wrap:anywhere}.tk-rp dd small{display:block;font-size:12px;color:var(--hint)}
 .tk-due.late,.tk-due.late small{color:var(--red);font-weight:800}.tk-due.soon,.tk-due.soon small{color:var(--org);font-weight:800}
+.tk-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 16px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--sur)}.tk-sync .tk-sub{flex:1 1 260px;margin:0}.tk-sync .tk-sub.bad{color:#d93025}
 .tk-foot{margin-top:12px}
 .tk-none{font-size:14px;color:var(--hint);text-align:center;padding:48px 16px}
 .camp-tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:11px 14px;font:inherit;font-size:14px;color:var(--txt);cursor:pointer}
@@ -5036,7 +5038,7 @@ const _GUIDE_SP = `당신은 "일머리 SP"다. 나만의 AI 비서 나비가 �
 ~~~`;
 let _guide = { cur: null, plans: {} };
 function _guideLoad() { try { const o = JSON.parse(localStorage.getItem(_GUIDE_KEY) || 'null'); if (o && o.plans) _guide = { cur: o.cur || null, plans: o.plans }; } catch (e) {} }
-function _guideStore(localOnly) { try { localStorage.setItem(_GUIDE_KEY, JSON.stringify(_guide)); } catch (e) {} if (!localOnly) { _guidePdvSoon(); _guideCheckSoon(); _guideServerSoon(); } }   // 이 브라우저(캐시)에 바로 쓰고, PDV 보관과 알림 점검은 잠시 뒤에
+function _guideStore(localOnly) { try { localStorage.setItem(_GUIDE_KEY, JSON.stringify(_guide)); } catch (e) {} if (!localOnly) { _guidePdvSoon(); _guideCheckSoon(); _guideServerSoon(); if (typeof TaskSync !== 'undefined') TaskSync.soon(); } }   // 이 브라우저(캐시)에 바로 쓰고, PDV 보관과 알림 점검은 잠시 뒤에
 function _guideToday() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 function _guideField(t, k) { const m = new RegExp('^' + k + '\\s*[:：]\\s*(.*)$', 'm').exec(t || ''); return m ? m[1].trim() : ''; }
 function _guideTitleOf(t) { const m = /^#\s*과제\s*[:：]\s*(.+)$/m.exec(t || ''); return m ? m[1].trim() : '제목 없는 과제'; }
@@ -5210,11 +5212,12 @@ function _guideSave() {
 async function _guideDelete() {
   const p = _guideCur(); if (!p || !await (window.mpConfirm||confirm)('「' + p.title + '」 과제의 계획서와 기록을 지울까요? 되돌릴 수 없습니다. 이 과제의 메일·서류는 지우지 않고 기타로 옮깁니다.')) return;
   delete _guide.plans[p.id]; _guide.cur = null; _guideStore(); _guideRender();
+  if (window.TaskSync) TaskSync.noteDeleted(p.id);
   if (window.TaskLinks) TaskLinks.dropTask('guide:' + p.id);
 }
 // ── 과제 계획서의 PDV 보관 (2026-11-03) ──
 // 계획서는 이 브라우저(localStorage)에 바로 쓰고, 이어서 PDV 중계(pdv-draft-bridge)에 'guide' 종류로 보관한다(저장소: https://naviweb.kr 하나 — 아래 _DR_ORIGIN).
-// 기기 간(폰↔PC) 동기화는 PDV 자체가 아직 없어서 되지 않는다. 옛 중계(guide 미지원)는 caps 명령에 BAD_OP 로 답하므로 그때는 예전처럼 이 브라우저에만 저장한다.
+// PDV 자체에는 기기 간 동기화가 없다(다른 프로필·기기와 맞추는 일은 task-sync.js 가 한다). 옛 중계(guide 미지원)는 caps 명령에 BAD_OP 로 답하므로 그때는 예전처럼 이 브라우저에만 저장한다.
 // 지운 과제는 site='deleted' 인 빈 항목(묘비)으로 남겨, 다른 출처(naviweb.kr↔mail.hondi.net)에 남은 사본이 되살아나지 않게 한다.
 const _GP_SIG_KEY = 'navi_guide_pdvsig_v1';
 const _gp = { ok: null, sig: {}, t: null, busy: false, last: 0 };
@@ -5223,7 +5226,7 @@ function _gpSigSave() { try { localStorage.setItem(_GP_SIG_KEY, JSON.stringify(_
 function _gpSigOf(p) { return (p.updated || 0) + ':' + (p.text || '').length; }
 function _gpStatus() {
   const el = document.getElementById('gl-store-st'); if (!el) return;
-  el.textContent = _gp.ok === true ? '계획서는 이 기기의 PDV에 보관됩니다(다른 기기와의 동기화는 아직 없습니다).'
+  el.textContent = _gp.ok === true ? '계획서는 이 기기의 PDV에 보관됩니다. 다른 창·기기와 맞추는 과제 동기화는 과제 화면에서 켜고 끕니다.'
     : _gp.ok === false ? '계획서는 이 브라우저에만 저장됩니다(PDV 연결이 아직 이 기능을 지원하지 않습니다).' : '계획서는 이 브라우저에 저장됩니다. PDV 연결을 확인하는 중입니다.';
 }
 function _guidePdvSoon() { if (_gp.ok !== true) return; clearTimeout(_gp.t); _gp.t = setTimeout(_guidePdvPush, 1500); }
@@ -5262,9 +5265,11 @@ async function _guidePdvSync(force) {
       const it = remote[id], loc = _guide.plans[id], ru = Number(it.subject) || it.updated || 0;
       if (it.site === 'deleted') {
         if (loc && (loc.updated || 0) > ru) { delete _gp.sig[id]; continue; }   // 지운 뒤에 여기서 다시 고쳤다 → 되살려 올린다
+        if (window.TaskSync) TaskSync.noteDeleted(id, ru);
         if (loc) { delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; changed = true; if (window.TaskLinks) TaskLinks.dropTask('guide:' + id); }
         delete _gp.sig[id]; continue;
       }
+      if (!loc && window.TaskSync && TaskSync.deletedAt(id) >= ru) { _gp.sig[id] = 'deleted'; continue; }   // 다른 창에서 지운 과제의 옛 사본 → 되살리지 않고 아래에서 PDV 에도 지운 기록을 남긴다
       if (loc && loc.text && (loc.updated || 0) >= ru) { if ((loc.updated || 0) === ru) _gp.sig[id] = _gpSigOf(loc); else delete _gp.sig[id]; continue; }
       const g = await _drCall('get', { id: it.id }, 10000), t = g.item && g.item.body; if (!t) continue;
       const card = g.item.text && window.TaskCard ? TaskCard.clean(g.item.text) : loc && loc.card;   // PDV 에 카드가 없으면(카드를 모르는 옛 화면이 보관) 이 브라우저의 카드를 지킨다
@@ -5520,7 +5525,7 @@ window.TaskHomeHost = {
   alerts: () => _guideAlerts(),
   today: () => _guideToday(),
   save: (id, text) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return; p.text = text; p.title = _guideTitleOf(text); p.updated = Date.now(); _guideStore(); _guideNotifyCheck(); },
-  remove: (id) => { _guideLoad(); delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; _guideStore(); _guideNotifyCheck(); },
+  remove: (id) => { _guideLoad(); delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; _guideStore(); if (window.TaskSync) TaskSync.noteDeleted(id); _guideNotifyCheck(); },
   openGuide: (id) => _guideOpen(id),
   saveCard: (id, card) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return false; p.card = card; p.updated = Date.now(); _guideStore(); try { return !!(JSON.parse(localStorage.getItem(_GUIDE_KEY)).plans[id] || {}).card; } catch (e) { return false; } },
   confirm: (msg) => (window.mpConfirm || confirm)(msg),
@@ -5538,6 +5543,24 @@ window.TaskHomeHost = {
     if (which === 'docs') { Hub.showDocsOf('etc'); _switchTab('docs'); return; }
     _mailChip = 'etc'; _navMailSub('inbox'); _mailApplyFilter();
   },
+};
+
+/** 과제 동기화(task-sync.js)가 쓰는 이 페이지의 기능. writePlans 는 받은 과제를 써 넣고 removed 에 든 것만 지운다(본문이 아직 없는 새 과제 등은 건드리지 않는다). */
+window.TaskSyncHost = {
+  readPlans: () => { _guideLoad(); return _guide.plans; },
+  writePlans: (plans, removed) => {
+    _guideLoad();
+    (removed || []).forEach(id => { delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; });
+    Object.keys(plans).forEach(id => { _guide.plans[id] = plans[id]; });
+    _guideStore();
+    try { return JSON.stringify((JSON.parse(localStorage.getItem(_GUIDE_KEY)) || {}).plans) === JSON.stringify(_guide.plans); } catch (e) { return false; }
+  },
+  changed: () => {
+    const d = document.getElementById('cmp-guide-doc'), ta = document.getElementById('cmp-guide-text');
+    if (d && !d.hidden && (!ta || ta.hidden)) _guideRender();   // 계획서를 고치는 중이면 그리지 않는다
+    _guideNotifyCheck(); if (window.TaskHome) TaskHome.sync();
+  },
+  confirm: (msg) => Promise.resolve((window.mpConfirm || confirm)(msg)),
 };
 
 /** 메일 탭의 캠페인 함(mail-campaigns.js)이 쓰는 이 페이지의 기능 — 캠페인은 로그인한 계정의 서버 기록. 로그인 전에는 null(로그인 창을 띄우지 않는다) */
