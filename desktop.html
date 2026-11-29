@@ -7,7 +7,7 @@
 <script src="https://naviweb.kr/assets/material-dialog.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="assets/i18n.js"></script>
+<script src="assets/i18n.js?v=20261129a"></script>
 <script>
 /* 스킨(2026-11-06): 설정 > 화면(스킨)에서 고른 값을 본문이 그려지기 전에 <html data-*> 로 걸어 깜박임을 막는다. 저장: 이 브라우저(localStorage) */
 (function(){try{var s=JSON.parse(localStorage.getItem('naviweb_skin')||'{}');var h=document.documentElement;['color','menu','dens','btn','field','card'].forEach(function(k){if(s[k])h.setAttribute('data-'+k,String(s[k]).replace(/[^a-z]/g,''));});}catch(e){}})();
@@ -961,7 +961,7 @@ header.topbar .logo-wide{display:block;height:40px;width:auto}
 .lp-empty{margin:0;padding:12px 10px;color:#5b6678;font-size:14px}
 .lp-empty[hidden]{display:none}
 /* 구글 방식(2026-11-06): 버튼에는 지구본 아이콘만, 국가 이름은 스크린리더용 aria-label로만 남고 국기는 목록 안에서만 보인다 */
-.lp-cur{display:none}.lp-btn{width:38px;padding:0;gap:0;justify-content:center;border-radius:50%}
+.lp-cur,.lp-two{display:none}.lp-btn{width:38px;padding:0;gap:0;justify-content:center;border-radius:50%}
 .lp-lf{display:inline-flex;flex:none;margin-right:10px;line-height:1}.lp-lf .lp-flag{width:22px;height:22px}
 @media (max-width:560px){.lp{position:static}.lp-pop{position:fixed;top:64px;left:12px;right:12px;width:auto}}
 header.topbar .logo-txt{font-family:Nunito,Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:800;letter-spacing:0;line-height:1;color:#fff;white-space:nowrap}   /* 영문 로고 Navi Web: Nunito 800, 19px */
@@ -1610,7 +1610,7 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 
 .side-brand{display:flex;align-items:center;flex:none;width:100%}
 .side-brand .side-logo{width:auto;flex:none}
-.side-intro{margin-left:auto;margin-right:14px;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--pri,#2563eb);font:600 14px/1 inherit;cursor:pointer;padding:8px 6px;border-radius:8px}
+.side-intro{margin-left:auto;margin-right:14px;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--pri,#2563eb);font:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;padding:8px 6px;border-radius:8px}
 .side-intro:hover{background:var(--pri-bg,#e8f0fe)}.side-intro .tp-chev{transition:transform .35s cubic-bezier(.22,1,.36,1)}.side-intro[aria-expanded=true] .tp-chev{transform:rotate(180deg)}
 /* ── 상단 제목 막대 제거(2026-11-07) ─ 사용자·언어는 왼쪽 메뉴 맨 아래, 도우미 버튼·상태는 오른쪽 위에 필요할 때만 ── */
 :root{--hd:0px}
@@ -1644,9 +1644,9 @@ html[data-menu=open] .side-nav .side-intro{opacity:1!important;pointer-events:au
 .user-row:has(#hondi-user-badge) > .lp-host,.user-row:has(#hondi-user-badge) > .fb-top{display:none}
 .user-row #hondi-user-badge .hub-extra{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .user-row #hondi-user-badge .hub-extra .lp-host,.user-row #hondi-user-badge .hub-extra .lp{display:block;width:100%;position:static}
-.user-row #hondi-user-badge .hub-extra .lp-btn{display:flex;width:100%;height:auto;min-height:38px;padding:6px 10px;gap:8px;justify-content:center;border-radius:10px;border:1px solid var(--bdr,#cbd5e1);color:var(--sub,#334155);white-space:normal;box-sizing:border-box}
+.user-row #hondi-user-badge .hub-extra .lp-btn{display:flex;width:100%;height:auto;min-height:52px;padding:8px 14px;gap:12px;justify-content:flex-start;border-radius:12px;border:1px solid var(--bdr,#cbd5e1);color:var(--sub,#334155);white-space:normal;box-sizing:border-box}
 .user-row #hondi-user-badge .hub-extra .lp-btn .lp-fl{flex:none}.user-row #hondi-user-badge .hub-extra .lp-btn .lp-fl svg{width:20px;height:20px}
-.user-row #hondi-user-badge .hub-extra .lp-btn::after{content:attr(aria-label);min-width:0;font-size:13px;line-height:1.35;text-align:left}
+.user-row #hondi-user-badge .hub-extra .lp-two{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.user-row #hondi-user-badge .hub-extra .lp-k{font-size:12px;font-weight:500;color:var(--hint,#64748b)}.user-row #hondi-user-badge .hub-extra .lp-v{font-size:14px;font-weight:600}
 .user-row #hondi-user-badge .hub-extra .lp-pop{position:static;width:100%;max-height:260px;margin-top:6px;box-sizing:border-box;text-align:left}
 .user-row #hondi-user-badge .hub-extra .lp-pop[hidden]{display:none}
 .user-row #hondi-user-badge .hub-extra .fb-top{width:100%;min-height:38px}
@@ -1814,7 +1814,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
   <nav class="side-nav" aria-label="K-Mail 메뉴">
     <div class="side-brand">
       <button type="button" class="side-logo" id="side-logo-home" aria-label="홈" title="홈" onclick="_switchTab('home')"><img src="icons/navi-icon-96.png" alt="" width="32" height="32"></button>
-      <button type="button" class="side-intro" id="side-intro" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나비와 나비웹 소개" onclick="_panelToggle('manual')"><span>소개</span><svg class="tp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="side-intro" id="side-intro" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나비와 나비웹 소개" onclick="_panelToggle('manual')"><span>소개</span><svg class="tp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button>
     </div>
     <div class="side-group">
       <button id="tab-btn-home" class="nav-btn active" data-label="홈" onclick="_switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
@@ -9685,6 +9685,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _introIs
   }
   function addPlan() {
     root.querySelectorAll('#hondi-user-badge .hub-menu').forEach(menu => {
+      menu.querySelectorAll('p.hub-note').forEach(p => { if (p.textContent.indexOf('⋮') >= 0) p.remove(); });   // 2026-11-29 '아이디 바꾸기는 오른쪽 ⋮ 설정에서…' 안내는 보이지 않는다
       addExtra(menu);
       if (menu.querySelector('.hub-plan')) return;
       const out = [].find.call(menu.querySelectorAll('button.hub-text'), b => /로그아웃/.test(b.textContent)); if (!out) return;
