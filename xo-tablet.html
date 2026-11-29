@@ -51,6 +51,7 @@ h4{font-size:15px;font-weight:600}
 .sd{fill:none;stroke:var(--pri);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}
 @media (max-width:700px){.figs{grid-template-columns:1fr}}
 @media (max-width:700px){.key{grid-template-columns:1fr}h1{font-size:24px}.wrap{padding:24px 16px 48px}}
+#tsl td:first-child b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@ h4{font-size:15px;font-weight:600}
 <h1><small>XO+ · TABLET</small>XO+ 태블릿</h1>
 <p class="lead">나비웹 전용 단말의 하드웨어, OS, 물리적 구성</p>
 <p class="meta">철학과 개념, 목표는 <a href="#" class="go-tab" data-k="xo">XO+ 탭</a>에 적는다. 이 페이지는 그것을 기기로 구현하는 방법을 적는다.</p>
-<div class="toc"><a href="#t1">1. 역할과 모드</a><a href="#t2">2. 구성</a><a href="#t3">3. 사용 형태</a><a href="#t4">4. 하드웨어</a><a href="#t5">5. OS와 브라우저</a><a href="#t6">6. 서명과 신뢰</a><a href="#t7">7. 분실과 복구</a><a href="#t8">8. 출시 계획</a><a href="#t9">9. 정해야 할 것</a></div>
+<div class="toc"><a href="#t1">1. 역할과 모드</a><a href="#t2">2. 구성</a><a href="#t3">3. 사용 형태</a><a href="#t4">4. 하드웨어</a><a href="#t5">5. OS와 브라우저</a><a href="#t6">6. 서명과 신뢰</a><a href="#t7">7. 분실과 복구</a><a href="#t8">8. 출시 계획</a><a href="#tsl">9. SerenityOS·Ladybird 적용</a><a href="#t9">10. 정해야 할 것</a></div>
 
 <section id="t1">
 <h2><span class="n">1</span>역할과 모드</h2>
@@ -322,8 +323,111 @@ h4{font-size:15px;font-weight:600}
 <p>제조 파트너는 아직 정하지 않았다. 부품 변경 금지, 메모리 가격 변동 조항, 키 주입 금지, 설계 소유권을 계약 조건으로 요구할 계획이다.</p>
 </section>
 
+<section id="tsl">
+<h2><span class="n">9</span>SerenityOS와 Ladybird 적용 방안</h2>
+<p><span class="tag">제안</span>이 절은 두 공개 프로젝트를 XO+에 쓰는 방안이다. 확정된 결정이 아니며, 5절의 구성(최소 리눅스 위의 전용 브라우저 하나)은 바꾸지 않는다. 사실 관계는 2026년 11월 30일에 공식 문서와 소스를 읽어 확인했다. 두 프로그램을 직접 실행해 시험하지는 않았다.</p>
+<div class="callout"><p><b>결론</b>: SerenityOS는 제품 OS로 쓰지 않고 <b>설계를 배우는 참고 대상</b>으로 둔다. Ladybird는 XO+ 브라우저 엔진의 <b>후보</b>로 올려 지금부터 시험하되, 아래 판정 기준을 통과하기 전에는 서명·결제를 맡는 제품에 넣지 않는다.</p></div>
+
+<h3>XO+의 취지와 판단 기준</h3>
+<p>XO+는 아이콘·창·메뉴 없이 말과 글로 일을 맡기고, 사람은 결과를 검토해 승인하는 컴퓨터다. 승인은 하드웨어 키로 서명하며 화면에 보이는 내용과 서명되는 내용이 같아야 한다. 개인 기록은 PDV에, 해시는 OpenHash에 남긴다. 운영체제·브라우저·AI 비서·데이터가 특정 기업에 묶이는 것을 줄이고, 100달러 단말을 목표로 한다. 그래서 두 프로젝트는 다섯 가지로 본다.</p>
+<ol>
+<li><b>승인과 서명을 지킬 수 있는가</b></li>
+<li><b>보안 패치를 계속, 빠르게 받을 수 있는가</b></li>
+<li><b>태블릿에 필요한 하드웨어와 한글을 지원하는가</b></li>
+<li><b>특정 기업에 대한 종속을 줄이는가</b></li>
+<li><b>저사양 기기에서 desktop.html이 쓸 만하게 동작하는가</b></li>
+</ol>
+
+<h3>두 프로젝트의 현재 상태</h3>
+<div class="tbl"><table>
+<tr><th>항목</th><th>SerenityOS</th><th>Ladybird</th></tr>
+<tr><td>무엇인가</td><td>자체 커널과 화면·라이브러리·앱을 한 저장소에서 만드는 유닉스 계열 OS. 64비트 x86, Arm, RISC-V 대상</td><td>Chromium·WebKit·Gecko 코드를 쓰지 않고 새로 만드는 웹 엔진과 브라우저. SerenityOS의 브라우저에서 출발해 2024년 6월 별도 프로젝트로 갈라졌다.</td></tr>
+<tr><td>성숙도</td><td>비전문 사용자가 실제 기기에서 쓸 단계가 아니라고 설치 안내에 적혀 있다. 스스로 밝힌 대상은 개발자 자신들이다.</td><td>2026년 11월 23일 첫 알파. 일부 사이트가 동작하지 않고 비정상 종료가 있으며, <b>보안은 아직 약속하지 않는다.</b> 계획은 2027년 베타, 2028년 일반용 안정판이다.</td></tr>
+<tr><td>개발 활동</td><td>계속 개발 중이나 예전보다 줄었다. 기본 브랜치 커밋 수는 2023년 12,551개, 2025년 2,048개, 2026년(11월 29일까지) 1,747개다. 최근 90일은 910개(작성자 35명)다. 창시자는 2024년 6월 대표직에서 물러나 Ladybird에 전념한다.</td><td>미국 비영리 단체가 기부·후원으로 운영한다. 검색 기본값 계약 같은 수익화를 하지 않는다. 2026년 6월부터 외부의 공개 코드 기여(PR)를 받지 않고 관리자만 코드를 넣는다.</td></tr>
+<tr><td>라이선스</td><td>BSD 2-Clause</td><td>BSD 2-Clause (함께 쓰는 외부 라이브러리의 라이선스는 따로 확인해야 한다)</td></tr>
+<tr><td>플랫폼</td><td>가상 머신 중심. 라즈베리 파이 4·5는 USB 드라이브로 바탕화면까지 부팅한다.</td><td>macOS와 Linux. 화면 코드는 Qt 하나다. 모바일은 지금의 개발 대상이 아니다.</td></tr>
+</table></div>
+
+<h3>SerenityOS: 제품 OS로 쓰지 않는 이유</h3>
+<p>XO+ 태블릿의 핵심 기능과 SerenityOS의 현재 상태를 맞대면 다음과 같다. “찾지 못함”은 저장소 소스를 검색한 결과이며, 없다는 것을 모두 증명한 것은 아니다.</p>
+<div class="tbl"><table>
+<tr><th>XO+가 필요로 하는 것</th><th>SerenityOS의 현재</th></tr>
+<tr><td>Wi-Fi, Wi-Fi Direct (폰·클라우드 연결)</td><td>실기 설치 안내에 Wi-Fi 미지원. 유선 랜 일부 칩만 안내한다.</td></tr>
+<tr><td>블루투스 (페어링, 서명 요청 알림)</td><td>커널 소스에서 찾지 못함</td></tr>
+<tr><td>터치, 펜</td><td>커널의 입력·버스 소스에서 터치 드라이버를 찾지 못함</td></tr>
+<tr><td>절전과 복귀 (휴대 기기)</td><td>확인한 커널 전원 인터페이스에는 재부팅과 전원 끄기만 있다.</td></tr>
+<tr><td>서명된 부팅, 보안 칩</td><td>커널 소스와 문서에서 해당 기능을 찾지 못함</td></tr>
+<tr><td>한글 입력</td><td>한글 입력기와 한국어 자판 배열을 찾지 못함</td></tr>
+<tr><td>부드러운 화면</td><td>실기에서 GPU 가속이 사실상 없다고 안내한다.</td></tr>
+</table></div>
+<p>이 빈자리는 대부분 드라이버 개발이다. 5절의 최소 리눅스는 이미 있는 드라이버와 보안 부팅 수단을 활용할 수 있으므로, 2027년 출시 목표와 100달러 단말에는 리눅스 쪽이 현실적이다. 다만 어느 리눅스 구성이 시판 보드에서 위 항목을 모두 지원하는지는 시제품에서 확인해야 한다.</p>
+
+<h3>SerenityOS에서 가져올 설계</h3>
+<div class="tbl"><table>
+<tr><th>SerenityOS의 방식</th><th>XO+ 적용</th></tr>
+<tr><td><code>pledge</code>·<code>unveil</code>: 프로그램이 쓸 시스템 기능과 볼 파일을 스스로 좁힌다.</td><td>리눅스의 seccomp·Landlock으로 같은 원칙을 쓴다. XO+가 직접 만드는 모든 프로세스는 <b>시작할 때 권한을 좁히고, 좁히지 못하면 시작하지 않는다.</b></td></tr>
+<tr><td>화면, 네트워크 요청 같은 일을 나눠 맡는 시스템 서비스</td><td>승인 화면, 서명, PDV, 네트워크를 서로 다른 프로세스로 나눈다.</td></tr>
+<tr><td>커널부터 화면까지 한 저장소, 한 가지 규칙, 외부 의존 최소화</td><td>XO+ 자체 코드와 시스템 이미지 정의를 한곳에서 관리해, 기기에 무엇이 들어가는지 빠짐없이 알 수 있게 한다.</td></tr>
+<tr><td>작아서 전체를 읽고 이해할 수 있는 코드</td><td>승인·서명 경로는 한 사람이 전부 읽고 감사할 수 있는 크기를 설계 목표로 둔다.</td></tr>
+</table></div>
+<p>1990년대식 창·아이콘 화면은 가져오지 않는다. 화면의 아이콘과 창을 걷어 내는 XO+의 방향과 반대이기 때문이다. 코드를 일부라도 옮겨 쓰면 BSD 라이선스의 저작권 표시를 지킨다. 제품과 분리한 연구 과제로는 가상 머신과 라즈베리 파이에서 대화 화면과 승인 화면만 있는 최소 구성을 실험할 수 있다. 제품 일정은 이 실험에 의존하지 않는다.</p>
+
+<h3>Ladybird: XO+ 브라우저 후보로서의 판정</h3>
+<p>Ladybird는 큰 기업의 엔진에 기대지 않는 선택지라 XO+의 취지에 맞는다. 페이지를 그리는 프로세스 등을 나누고, 서로 다른 사이트의 문서를 다른 프로세스에 둔다. 리눅스에서는 seccomp와 Landlock으로 격리한다. 2026년 10월에는 웹 표준 시험(WPT) 통과 수가 Safari Technology Preview를 넘었다고 발표했다. 다만 이 수치가 desktop.html의 정상 동작이나 보안을 보장하지는 않는다.</p>
+<div class="tbl"><table>
+<tr><th>판정 항목</th><th>통과 조건</th><th>2026-11-30 확인 상태</th></tr>
+<tr><td><b>① 나비웹 동작</b></td><td>desktop.html의 로그인, 과제, 서류 작성, 첨부, PDV 저장, 서명 흐름이 모두 동작한다. 저장소, 암호 기능, WebRTC, 출처가 다른 안쪽 화면의 통신을 포함한다.</td><td><span class="tag">미시험</span></td></tr>
+<tr><td><b>② 한글 입력</b></td><td>조합 중 글자, 커서 이동, 수정이 편집 화면에서 정확하다.</td><td><span class="tag">미시험</span>Qt 화면에 입력기 조합 처리 코드는 있다.</td></tr>
+<tr><td><b>③ 터치·펜</b></td><td>누르기, 밀기, 확대가 웹 화면에 전달된다.</td><td><span class="tag">미시험</span>엔진에는 10월에 터치 이벤트가 추가됐다. Qt 웹 화면 코드에서 터치를 직접 처리하는 부분은 찾지 못했다.</td></tr>
+<tr><td><b>④ 패스키·서명</b></td><td>보안 칩의 키를 쓰는 기기 내장 인증기가 동작한다.</td><td><span class="tag">미충족</span>패스키 웹 API는 있으나, 내장 인증기의 키 보관·사용자 확인은 macOS에만 구현돼 있고 Linux는 비어 있다. 연결 지점은 코드에 따로 정의돼 있다.</td></tr>
+<tr><td><b>⑤ 격리</b></td><td>웹 콘텐츠가 닿는 모든 프로세스가 격리되고, 승인·서명 영역에 접근할 수 없다.</td><td><span class="tag">부분</span>보조 프로세스는 격리된다. 화면 담당(UI)과 중심(Hub) 프로세스는 아직 격리되지 않는다.</td></tr>
+<tr><td><b>⑥ 보안 패치</b></td><td>상위 프로젝트의 수정이 정한 기간 안에 시험을 거쳐 기기에 배포된다.</td><td><span class="tag">미충족</span>알파는 보안을 약속하지 않는다. 보안 수정은 개발 브랜치와 최신 릴리스에 반영한다. 따라서 최신판을 계속 따라가야 한다.</td></tr>
+<tr><td><b>⑦ 전용 화면</b></td><td>주소창·탭 없이 전체 화면으로 실행하고, 나비웹 출처와 폰 연결만 허용한다.</td><td><span class="tag">추가 개발</span>새 화면은 정해진 클래스(<code>WebView::ViewImplementation</code>)를 구현해 만든다. 외부 프로그램에 넣어 쓰는 공식 방법은 확인하지 못했고, 이를 요청한 이슈에는 답변이 없었다.</td></tr>
+<tr><td><b>⑧ 성능·안정성</b></td><td>목표 메모리의 보드에서 긴 문서와 장시간 사용을 견딘다.</td><td><span class="tag">미시험</span>JavaScript JIT 컴파일러가 10월에 추가돼, 확인한 소스에서는 x86-64·Arm64 리눅스에서 기본으로 켜진다(공식 FAQ에는 아직 없다고 적혀 있다). 알파 배포본에 들어갔는지는 확인하지 않았다. JIT는 빠르게 하지만 공격 지점을 늘릴 수 있으므로, 켠 상태와 끈 상태(<code>ENABLE_JS_JIT=OFF</code>)의 속도를 모두 재서 정한다.</td></tr>
+</table></div>
+<p>XO+는 서명과 결제를 맡는 기기이므로 ④, ⑤, ⑥이 하나라도 통과하지 못하면 다른 항목과 관계없이 제품에 넣지 않는다.</p>
+
+<h3>권장 구성: 신뢰를 엔진 밖에 둔다</h3>
+<p>어느 엔진을 쓰든 <b>엔진이 해킹돼도 서명은 속일 수 없게</b> 만든다. 이렇게 하면 엔진을 바꾸어도 서명 구조는 그대로 남는다.</p>
+<div class="tbl"><table>
+<tr><th>계층</th><th>맡는 일</th><th>원칙</th></tr>
+<tr><td><b>① 부팅·시스템</b></td><td>서명된 부트로더, 읽기 전용 최소 리눅스, 드라이버, 업데이트</td><td>5절 그대로</td></tr>
+<tr><td><b>② 승인·서명 서비스</b></td><td>승인 화면 그리기, 하드웨어 확인 입력, 보안 칩 서명, 감사 기록</td><td>XO+가 직접 만든다. 서명 대상 원문을 받아 <b>스스로 해석해 그리고</b>, 같은 원문의 해시에 서명한다. 승인 화면이 떠 있는 동안 웹 화면은 그 위를 덮거나 입력을 가로챌 수 없어야 한다. 화면 합성 계층에서 이를 보장하는 방법을 시제품에서 검증한다.</td></tr>
+<tr><td><b>③ 좁은 연결</b></td><td>브라우저가 서명·PDV를 요청하는 통로</td><td>정해진 몇 가지 요청만 받고, 키와 PDV 원본은 넘기지 않는다. 표준 WebAuthn 요청은 Ladybird의 내장 인증기 연결 지점을 ②에 잇는 방식을 시험한다.</td></tr>
+<tr><td><b>④ 브라우저 엔진</b></td><td>desktop.html과 문서 표시</td><td>교체할 수 있는 부품으로 본다. Ladybird를 쓸 때는 XO+ 전용 화면 코드를 얇게 둔다. 접속 허용 목록은 엔진 설정에만 맡기지 않고 OS의 네트워크 규칙으로도 막는다.</td></tr>
+</table></div>
+<ul>
+<li><b>문서의 스크립트 차단</b>: desktop.html은 JavaScript로 동작한다. Ladybird의 <code>--disable-scripting</code> 옵션은 브라우저의 기본값을 끄는 것이므로 그대로 쓰지 않는다. 문서는 스크립트를 허용하지 않는 안쪽 화면(<code>sandbox</code>)과 콘텐츠 보안 정책(CSP <code>script-src 'none'</code>)으로 표시한다. 5절의 “콘텐츠와 껍데기”를 이렇게 구체화하고, 엔진이 두 규칙을 지키는지 시험한다.</li>
+<li><b>원격 제어 기능 제거</b>: Ladybird의 WebDriver와 개발자 도구 연결은 시험용이다. 제품 이미지에서는 끄거나 뺀다. AI 간 통신 채널은 이 기능을 빌려 만들지 않는다.</li>
+<li><b>자체 수정 관리</b>: 외부 PR을 받지 않으므로 XO+에 필요한 수정(Linux 인증기, 전용 화면)은 XO+가 계속 유지해야 한다고 본다. 수정은 적게, 연결 지점에 모으고, 상위 새 버전마다 자동 시험을 돌린다. 담당 인력과 비용을 계획에 넣는다.</li>
+</ul>
+<p><b>종속에 관한 한계</b>: Ladybird를 써도 한 해외 단체의 개발 방향에는 기댄다. BSD 라이선스라 코드를 갈라 이어 갈 수는 있지만, 웹 엔진의 보안을 홀로 유지하는 비용은 크다. 엔진을 교체 가능하게 두는 것이 종속을 줄이는 실질적인 장치다.</p>
+
+<h3>단계별 계획</h3>
+<div class="tbl"><table>
+<tr><th>시기</th><th>할 일</th><th>다음으로 넘어가는 조건</th></tr>
+<tr><td><b>1. 지금부터</b></td><td>나비웹을 특정 브라우저 전용 기능에 묶지 않고, Ladybird 알파를 시험 대상에 더한다. ①②를 PC Linux에서 먼저 잰다.</td><td>실패 목록과 원인 정리</td></tr>
+<tr><td><b>2. 시제품 (8절 개발 순서의 5단계)</b></td><td>Linux Arm64 개발 보드에서 ①~⑧을 시험한다. 같은 시험을 비교 대상(Chromium 계열, 임베디드용 WebKit)에도 적용한다. ②의 승인·서명 서비스를 엔진과 분리해 만든다.</td><td>같은 시험표의 엔진별 결과</td></tr>
+<tr><td><b>3. 2027년 제품 목표</b></td><td>최소 리눅스에, 필수 항목을 통과한 엔진을 쓴다. 현재 상태와 Ladybird의 일정(안정판 2028년)을 보면, 첫 제품은 보안 패치를 계속 받는 비교 대상 엔진으로 준비하는 것이 안전하다.</td><td>독립 보안 감사와 침투 시험</td></tr>
+<tr><td><b>4. Ladybird 베타·안정판 때</b></td><td>시험표를 다시 돌린다. 통과하면 일부 시험 기기부터 바꾸고, 문제가 있으면 이전 이미지로 되돌린다.</td><td>필수 항목 ④⑤⑥ 통과</td></tr>
+</table></div>
+<ul>
+<li><span class="tag">미결</span>필수 항목 외의 합격선(메모리, 속도, 사이트 동작)</li>
+<li><span class="tag">미결</span>보안 수정을 기기에 배포하는 최대 기간(주 단위)</li>
+<li><span class="tag">미결</span>Ladybird 자체 수정을 맡을 인력과 비용</li>
+<li><span class="tag">미결</span>SerenityOS 연구 실험을 할지 여부</li>
+</ul>
+<h3>출처 (2026-11-30 확인)</h3>
+<ul class="small">
+<li><a href="https://ladybird.org/posts/alpha" target="_blank" rel="noopener">Ladybird 알파 발표</a> · <a href="https://ladybird.org/posts/changing-how-we-develop-ladybird/" target="_blank" rel="noopener">개발 방식 변경</a> · <a href="https://ladybird.org/newsletter/2026-10-31" target="_blank" rel="noopener">2026년 10월 소식</a> · <a href="https://ladybird.org/" target="_blank" rel="noopener">운영과 지원 플랫폼</a></li>
+<li>Ladybird 소스(커밋 <code>1285803e</code>, 11월 28일): <a href="https://github.com/LadybirdBrowser/ladybird/blob/master/Documentation/ProcessArchitecture.md" target="_blank" rel="noopener">프로세스와 격리</a> · <a href="https://github.com/LadybirdBrowser/ladybird/blob/master/Documentation/FAQ.md" target="_blank" rel="noopener">일정</a> · <a href="https://github.com/LadybirdBrowser/ladybird/blob/master/Documentation/Porting.md" target="_blank" rel="noopener">이식</a> · <a href="https://github.com/LadybirdBrowser/ladybird/blob/master/SECURITY.md" target="_blank" rel="noopener">보안 정책</a> · <a href="https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWebView/AuthenticatorManager.cpp" target="_blank" rel="noopener">인증기 코드</a> · <a href="https://github.com/LadybirdBrowser/ladybird/issues/12599" target="_blank" rel="noopener">끼워 넣기 요청 이슈</a></li>
+<li>SerenityOS 소스(커밋 <code>02b0f06f32</code>, 11월 29일): <a href="https://github.com/SerenityOS/serenity" target="_blank" rel="noopener">저장소 소개</a> · <a href="https://github.com/SerenityOS/serenity/blob/master/Documentation/BareMetalInstallation.md" target="_blank" rel="noopener">실기 설치</a> · <a href="https://github.com/SerenityOS/serenity/blob/master/Documentation/RunningOnRaspberryPi.md" target="_blank" rel="noopener">라즈베리 파이</a> · <a href="https://github.com/SerenityOS/serenity/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener">참여 안내</a></li>
+<li><a href="https://ladybird.org/posts/fork/" target="_blank" rel="noopener">창시자의 분리 발표 (2024-06-03)</a></li>
+</ul>
+</section>
+
 <section id="t9">
-<h2><span class="n">9</span>정해야 할 것</h2>
+<h2><span class="n">10</span>정해야 할 것</h2>
 <ul>
 <li><span class="tag">미결</span>A 등급이 인정하는 보안 패치 기간</li>
 <li><span class="tag">미결</span>기기 등록·폐기 때 알림 뒤 대기 시간의 길이</li>
