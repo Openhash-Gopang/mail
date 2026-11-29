@@ -451,7 +451,7 @@ test('서류 작성 대화창: 사진 → 다른 사이트 입력(OCR → 확인
 test('다른 사이트 입력 탭: 메뉴·위쪽 탭·화면·흐름이 연결돼 있다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes('id="tab-othersite"') && h.includes('data-back="othersite"'));
-  assert.match(readFileSync(new URL('../hub.js', import.meta.url), 'utf8'), /data-hub-act="othersite">/, '＋ 새로 만들기 메뉴');
+  assert.match(readFileSync(new URL('../hub.js', import.meta.url), 'utf8'), /\['othersite', '다른 사이트에 입력'\]|data-hub-act="othersite"|item\('othersite'/, '＋ 새로 만들기 메뉴');
   assert.ok(h.includes("if (name === 'othersite') _otsRender();") && h.includes('async function _otsGo(') && h.includes('_photoFillConfirm(all, url)'));
 });
 

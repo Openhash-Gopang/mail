@@ -102,7 +102,7 @@
       '<div id="cs-form-' + name + '"></div>' + await notesHtml() +
       (cases.length ? '<div class="cs-list">' + cases.map(function (c) {
         return '<button class="cs-row" data-act="open" data-id="' + esc(c.case_id) + '"><span class="cs-title">' + esc(c.title) + '</span>' +
-          '<span class="cs-meta">' + esc(KIND[c.kind] || c.kind) + '</span><span class="cs-badge cs-st-' + esc(c.state) + '">' + esc(STATE[c.state] || c.state) + '</span></button>';
+          '<span class="cs-badge cs-st-' + esc(c.state) + '">' + esc(STATE[c.state] || c.state) + '</span></button>';
       }).join('') + '</div>' : '<div class="cs-empty">아직 일이 없습니다. “+ 새 일”로 시작하세요.</div>') +
       '<div class="cs-note" data-notice="case-local">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div>';
     cur[name] = null;
@@ -111,7 +111,6 @@
   function newForm(name) {
     var m = MODES[name], h = $('cs-form-' + name);
     h.innerHTML = '<div class="cs-card"><label>제목<input id="cs-f-title" maxlength="120" placeholder="예: ○○ 사건 / 무릎 치료"></label>' +
-      '<label>종류<select id="cs-f-kind"><option value="case">사건·건</option><option value="transaction">거래</option><option value="event">행사</option></select></label>' +
       (m.solo ? '' : '<label>상대방 메일 주소 (초대권을 보낼 곳)<input id="cs-f-email" type="email" placeholder="client@example.com"></label>' +
         '<label class="cs-inl"><input type="checkbox" id="cs-f-sendmail" checked> 만들면서 초대 메일을 바로 보내기 (내 K-Mail 주소로 발송, 사건 제목은 메일에 넣지 않음)</label>') +
       '<div class="cs-actions"><button class="cs-btn cs-pri" data-act="create">만들기</button><button class="cs-btn" data-act="cancel-new">취소</button></div>' +
@@ -120,7 +119,7 @@
 
   async function createFromForm(name) {
     var msg = $('cs-f-msg'), mailNow = $('cs-f-sendmail');
-    var r = await create(name, { title: $('cs-f-title').value, kind: $('cs-f-kind').value, email: ($('cs-f-email') || {}).value, sendMail: !!(mailNow && mailNow.checked) });
+    var r = await create(name, { title: $('cs-f-title').value, email: ($('cs-f-email') || {}).value, sendMail: !!(mailNow && mailNow.checked) });
     if (!r.ok) { msg.textContent = r.error; return; }
     await openNew(name, r.id);
   }
@@ -239,7 +238,7 @@
     };
     if (hub()) { p.innerHTML = await hubDetailHtml(name, c, h, ki, H, acts, pending, parts); if (root.TaskHomeHost.painted) root.TaskHomeHost.painted(true); return; }
     p.innerHTML = '<div class="cs-head"><div><button class="cs-link" data-act="back">← ' + esc(m.label) + '</button><h2 class="cs-h">' + esc(c.title) + '</h2>' +
-      '<div class="cs-sub">' + esc(KIND[c.kind] || c.kind) + ' · <span class="cs-badge cs-st-' + esc(c.state) + '">' + esc(STATE[c.state] || c.state) + '</span>' +
+      '<div class="cs-sub"><span class="cs-badge cs-st-' + esc(c.state) + '">' + esc(STATE[c.state] || c.state) + '</span>' +
       ' · <span class="' + (v.ok ? 'cs-ok' : 'cs-bad') + '">' + (v.ok ? '기록 무결성 확인됨 (' + v.length + '건)' : '⚠ 기록 변조 의심 (#' + v.brokenAt + ')') + '</span>' +
       ' · 이 기기의 해시 전송 대기 ' + pending + '건</div></div><div class="cs-actions">' + acts + '</div></div>' +
       (!m.solo ? connHtml(c, ki, h) : '') + deadlinesHtml(c) + parts.logTabs + parts.forms + parts.timeline;
@@ -278,7 +277,7 @@
         (!over && ds.length ? '<ul class="tk-todos">' + ds.map(function (d) { return '<li><span>' + esc(d.label) + '</span><small class="tk-due">' + esc(String(d.due).slice(0, 10)) + '</small></li>'; }).join('') + '</ul>' : '<div class="tk-empty">' + (over ? '끝난 업무입니다.' : '정해진 기한이 없습니다. 오른쪽 “기한”에서 추가하세요.') + '</div>');
     }
     var side = (over ? '' : deadlinesHtml(c)) + (!m.solo ? connHtml(c, ki, h) : '') +
-      '<section class="tk-card2"><h4>과제 정보</h4><dl><dt>식별 코드</dt><dd>' + esc(no) + '</dd><dt>종류</dt><dd>' + esc(KIND[c.kind] || c.kind) + '</dd><dt>무결성</dt><dd>' + parts.integrity + '</dd><dt>저장 위치</dt><dd>이 기기(해시 전송 대기 ' + pending + '건)</dd></dl><div class="tk-sub">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div></section>';
+      '<section class="tk-card2"><h4>과제 정보</h4><dl><dt>무결성</dt><dd>' + parts.integrity + '</dd><dt>저장 위치</dt><dd>이 기기(해시 전송 대기 ' + pending + '건)</dd></dl><div class="tk-sub">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div></section>';
     return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
       '<div class="tk-dhead"><div class="tk-chips"><span class="tk-tag ' + cls + '">' + stage + '</span><span class="tk-tag off">' + esc(m.solo ? '자체 진행' : m.label) + '</span><span class="tk-tag off">' + esc(STATE[c.state] || c.state) + '</span></div><h2>' + esc(c.title) + '</h2><div class="tk-sub">식별 코드 ' + esc(no) + '</div><div class="cs-actions tk-actions">' + acts + '</div></div>' +
       '<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="tk-body">' + body + '</div></div><aside class="tk-side">' + side + '</aside></div>';
@@ -379,7 +378,7 @@
   function show(name) {
     if (!MODES[name]) return;
     var p = $('tab-' + name); if (!p) return;
-    if (!p.__csBound) { p.__csBound = true; p.addEventListener('click', function (ev) { onClick(name, ev); }); p.addEventListener('change', function (ev) { if (root.TaskCard) root.TaskCard.onType(ev.target); }); }
+    if (!p.__csBound) { p.__csBound = true; p.addEventListener('click', function (ev) { onClick(name, ev); }); p.addEventListener('change', function (ev) { if (root.TaskCard) root.TaskCard.onKind(ev.target); }); }
     var go = function () { return cur[name] ? openCase(name, cur[name]) : renderList(name); };
     var H = host();
     if (!H) return go();

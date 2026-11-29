@@ -10,6 +10,8 @@
   'use strict';
   var CKEY = 'navi_task_cards_v1', MAX_ITEMS = 50, MAX_LEN = 120;
   var TYPES = ['일반', '특허·상표', '소송', '행정·민원', '거래·계약'];
+  /** 값 칸의 예시 — 항목을 고르기 전에는 특정 분야의 예를 보이지 않는다 */
+  var HINTS = { appno: '예: 10-2026-0012345', caseno: '예: 2026가단12345', rcptno: '접수증에 적힌 번호', party: '예: ○○시청, ○○ 주식회사', addr: '예: name@example.go.kr' };
   var KINDS = [['appno', '출원번호'], ['caseno', '사건번호'], ['rcptno', '접수번호'], ['party', '기관·상대 이름'], ['addr', '확인한 메일 주소']];
   var SOURCES = [['user', '직접 알고 있음'], ['receipt', '접수증에서 확인'], ['notice', '통지서에서 확인']];
   function labelOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
@@ -98,12 +100,11 @@
         '<button type="button" class="tk-link" data-act="card-del" data-kind="' + x.kind + '" data-value="' + esc(x.value) + '">지우기</button></li>';
     }).join('');
     return '<div class="tk-card-edit" data-card="' + esc(key) + '">' +
-      '<label class="tk-sel"><span>유형</span><select data-card-type="' + esc(key) + '">' + opts(TYPES.map(function (t) { return [t, t]; }), card.type) + '</select></label>' +
       (rows ? '<ul class="tk-files">' + rows + '</ul>' : '<div class="tk-empty">아직 적은 값이 없습니다. 접수증이나 통지서에 있는 번호, 상대 기관과 확인한 메일 주소를 적어 두세요.</div>') +
-      '<div class="tk-cardadd"><select data-cardf="kind" aria-label="항목">' + opts(KINDS, 'appno') + '</select><input data-cardf="value" maxlength="' + MAX_LEN + '" aria-label="값" placeholder="값 (예: 10-2026-0012345)">' +
+      '<div class="tk-cardadd"><select data-cardf="kind" aria-label="항목">' + opts([['', '항목 선택']].concat(KINDS), '') + '</select><input data-cardf="value" maxlength="' + MAX_LEN + '" aria-label="값" placeholder="값">' +
       '<select data-cardf="source" aria-label="확인한 곳"><option value="">확인한 곳 선택</option>' + opts(SOURCES, '') + '</select><button type="button" class="btn btn-sm btn-primary" data-act="card-add">추가</button></div>' +
       '<div class="tk-cardmsg" data-cardf="msg" role="alert"></div>' +
-      '<div class="tk-sub" data-notice="task-card-input">직접 입력한 값만 저장하며, 나비가 채우지 않습니다. 이 값으로 받은 메일의 과제를 자동으로 판정하는 기능은 아직 없습니다. 주민등록번호·계좌번호는 적지 마세요.<br>' +
+      '<div class="tk-sub" data-notice="task-card-input">직접 입력한 값만 저장하며, 자동으로 채우지 않습니다. 이 값으로 받은 메일의 과제를 자동으로 판정하는 기능은 아직 없습니다. 주민등록번호·계좌번호는 적지 마세요.<br>' +
       (key.indexOf('guide:') === 0 ? '계획서와 함께 이 기기(브라우저·PDV)에 보관합니다.' : '이 브라우저에만 보관합니다.') + ' 서버로 보내지 않습니다.</div></div>';
   }
   /** 카드의 추가·지우기 단추를 처리한다. 처리했으면 true. 바뀌었으면 repaint 를 부른다. */
@@ -121,10 +122,11 @@
     repaint();
     return true;
   }
-  /** 유형 칸. 처리했으면 true */
-  function onType(el) {
-    var key = el && el.getAttribute && el.getAttribute('data-card-type'); if (!key) return false;
-    var c = get(key); c.type = el.value; put(key, c);
+  /** 항목을 고르면 값 칸의 예시만 바꾼다(다시 그리지 않는다). 처리했으면 true */
+  function onKind(el) {
+    if (!el || !el.getAttribute || el.getAttribute('data-cardf') !== 'kind') return false;
+    var wrap = el.closest('[data-card]'), v = wrap && wrap.querySelector('[data-cardf="value"]');
+    if (v) v.placeholder = HINTS[el.value] || '값';
     return true;
   }
   /** 입력 중인지(주기적인 다시 그리기가 적던 값을 지우지 않게) */
@@ -134,7 +136,7 @@
   }
 
   var api = { TYPES: TYPES, KINDS: KINDS, SOURCES: SOURCES, norm: norm, clean: clean, add: add, without: without, sharedWith: sharedWith, looksResidentNo: looksResidentNo,
-    get: get, put: put, html: html, onAct: onAct, onType: onType, typing: typing, _KEY: CKEY };
+    get: get, put: put, html: html, onAct: onAct, onKind: onKind, typing: typing, _KEY: CKEY };
   root.TaskCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

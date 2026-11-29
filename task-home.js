@@ -19,7 +19,7 @@
   var CASE_NOTE = { proposed: '합의 확인이 필요합니다', agreed: '진행 시작 전입니다', closing: '종료 협의 중입니다' };
   function freshView() { return { role: 'all', stage: 'open', q: '', open: null, tab: 'todo', select: false, sel: {}, more: false }; }
   var view = freshView();
-  var cases = [], findings = [], bound = false, seq = 0, histOn = null;
+  var cases = [], findings = [], work = null, bound = false, seq = 0, histOn = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function host() { return root.TaskHomeHost; }
@@ -134,12 +134,19 @@
   }
   function isOver(r) { return r.stage === '완료' || r.stage === '성립 안 됨'; }
   /** stage: 'open'(미완료) · 'all' · 단계 이름. '완료'에는 성립 안 됨도 함께 보인다. */
-  function filterRows(rows, role, stage, q) {
-    var needle = String(q || '').trim().toLowerCase();
+  function filterRows(rows, role, stage, q, recOf) {
+    var cond = typeof q === 'string' ? { text: q, field: 'all' } : q || {}, needle = String(cond.text || '').trim().toLowerCase();
     return rows.filter(function (r) {
-      return (role === 'all' || r.role === role) && (stage === 'all' || (stage === 'open' ? !isOver(r) : stage === '완료' ? isOver(r) : r.stage === stage)) &&
-        (!needle || (r.title + ' ' + r.no + ' ' + r.next).toLowerCase().indexOf(needle) >= 0);
+      if (!((role === 'all' || r.role === role) && (stage === 'all' || (stage === 'open' ? !isOver(r) : stage === '완료' ? isOver(r) : r.stage === stage)))) return false;
+      var H = root.Hub, rec = recOf ? recOf(r) : { fields: { title: r.title, no: r.no, next: r.next }, dates: { due: [r.due], event: [] } };
+      if (H && H.match) return H.match(cond, rec);
+      return !needle || (r.title + ' ' + r.no + ' ' + r.next).toLowerCase().indexOf(needle) >= 0;
     });
+  }
+  /** 과제 한 줄의 검색 자료: 이름·식별 코드·다음 할 일·Event 와, 기한·Event 날짜 */
+  function searchRec(r) {
+    var ev = activities(r.key, writtenOf(r.key));
+    return { fields: { title: r.title, no: r.no, next: r.next, event: ev.map(function (a) { return a.name + ' ' + a.what; }).join('\n') }, dates: { due: [r.due], event: ev.map(function (a) { return a.date; }) } };
   }
   /** 계획서의 '상태:' 줄을 바꾼다(없으면 제목 아래에 더한다). 다른 줄은 건드리지 않는다. */
   function setStatus(text, value) {
@@ -207,13 +214,40 @@
     return '<label class="tk-sel"><span>' + esc(label) + '</span><select data-sel="' + name + '">' + items.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>';
   }
   function tag(stage) { var c = { '진행 중': 'run', '개시 전': 'pre', '완료': 'done', '보류': 'hold' }[stage] || 'off'; return '<span class="tk-tag ' + c + '">' + esc(stage) + '</span>'; }
+  var STATE = { run: ['진행 중', 'run'], done: ['완료', 'done'], unknown: ['상태 확인 못 함', 'off'] };
+  function msOf(v) { var n = typeof v === 'number' ? v : Date.parse(String(v || '').replace(' ', 'T')); return isNaN(n) ? 0 : n; }
+  function dayOf(ms) { return ms ? new Date(ms + 9 * 3600000).toISOString().slice(0, 10) : ''; }
+  /** 한 Task 의 Event 를 진행 중·완료로 모은다. 진행 중이 먼저, 그다음 최근에 한 것.
+      완료 = 기록된 Event(메일 보내기·받기), 작성 완료 서류, 보낸 메일, 직접 적은 기록. 진행 중 = 작성 중인 서류·메일 초안.
+      서류 상태를 읽지 못했으면 진행 중이나 완료로 추측하지 않는다. */
+  function activities(key, written) {
+    var out = [], E = root.TaskEvents, L = links(), seen = {};
+    (E ? E.forTask(key) : []).forEach(function (e) { if (e.item) seen[e.item] = 1; out.push({ from: 'event', state: 'done', name: E.TYPES[e.type] || e.type, what: e.what, at: e.at, date: dayOf(e.at), item: e.item }); });
+    (L ? L.forTask(key) : []).forEach(function (x) {
+      var kind = x.item.slice(0, x.item.indexOf(':')), id = x.item.slice(kind.length + 1), a = { from: 'item', what: x.label || '(제목 없음)', at: 0, date: '', item: x.item, box: x.box || '' };
+      if (kind === 'doc') {
+        var d = work && work.docs[id];
+        a.name = '서류 작성'; a.state = d ? (d.done ? 'done' : 'run') : 'unknown'; if (d) a.at = msOf(d.at);
+      } else if (kind === 'sdraft') { a.name = '메일 작성'; a.state = 'run'; a.at = x.at || 0; }
+      else if (kind === 'ldraft') {
+        if (work && !work.letters[id]) return;   // 보냈거나 지운 초안은 진행 중이 아니다
+        a.name = '메일 작성'; a.state = work ? 'run' : 'unknown'; if (work) a.at = msOf(work.letters[id].at);
+      } else if (kind === 'mail' && x.box === 'sent' && !seen[x.item]) { a.name = '메일 보내기'; a.state = 'done'; }
+      else return;
+      a.date = dayOf(a.at); out.push(a);
+    });
+    (written || []).forEach(function (w) { out.push({ from: 'written', state: 'done', name: '직접 적은 기록', what: w.text, at: msOf(w.date), date: w.date || '' }); });
+    var order = { run: 0, done: 1, unknown: 2 };
+    return out.sort(function (a, b) { return order[a.state] - order[b.state] || b.date.localeCompare(a.date) || b.at - a.at; });
+  }
+  function writtenOf(key) { var H = host(), p = key.indexOf('guide:') === 0 && H ? H.plans()[key.slice(6)] : null; return p ? logsOf(p.text) : []; }
+  function stateTag(st) { return '<span class="tk-tag ' + STATE[st][1] + '">' + STATE[st][0] + '</span>'; }
+  /** 목록의 Event 칸 — 개수가 아니라 무엇을 하고 있고 무엇을 했는지 보인다. */
   function linkText(key) {
-    var L = links(); if (!L) return '—';
-    var c = L.counts(key), a = [];
-    if (c.mail) a.push('메일 ' + c.mail);
-    if (c.doc) a.push('서류 ' + c.doc);
-    var ne = eventCount(key); if (ne) a.push('Event ' + ne);
-    return a.join(' · ') || '—';
+    var list = activities(key, writtenOf(key));
+    if (!list.length) return '—';
+    return list.slice(0, 3).map(function (a) { return '<span class="tk-act" title="' + esc(a.what) + '">' + stateTag(a.state) + esc(a.name) + (a.date ? ' ' + esc(a.date.slice(5)) : '') + '</span>'; }).join('') +
+      (list.length > 3 ? '<small>그 밖에 ' + (list.length - 3) + '건</small>' : '');
   }
   function needHtml(items) {
     var shown = view.more ? items : items.slice(0, 3);
@@ -229,12 +263,12 @@
     var today = host().today(), rows = rowsNow(), items = itemsNow(rows), need = items.length ? needHtml(items) : '';
     // 과제가 하나도 없으면 비워 둔다(거르기·표·확인 필요를 그리지 않는다)
     if (!rows.length) return defHtml() + '<div class="tk-none">진행 중인 과제가 없습니다.</div>' + ETC_CARD;
-    var base = filterRows(rows, view.role, 'all'), shown = filterRows(rows, view.role, view.stage, view.q);
+    var base = filterRows(rows, view.role, 'all'), shown = filterRows(rows, view.role, view.stage, view.q, searchRec);
     var n = function (st) { return filterRows(base, 'all', st).length; };
-    var table = shown.length ? '<div class="tk-table' + (view.select ? ' selecting' : '') + '" role="table"><div class="tk-tr tk-th" role="row">' + (view.select ? '<span></span>' : '') + '<span>과제</span><span>상태</span><span>다음 할 일</span><span>기한</span><span>메일·서류·Event</span></div>' +
+    var table = shown.length ? '<div class="tk-table' + (view.select ? ' selecting' : '') + '" role="table"><div class="tk-tr tk-th" role="row">' + (view.select ? '<span></span>' : '') + '<span>과제</span><span>상태</span><span>다음 할 일</span><span>기한</span><span>Event</span></div>' +
       shown.map(function (r) {
         var d = dday(r.due, today), sub = r.no + ' · ' + ROLE[r.role];
-        var cells = '<span class="tk-name"><b>' + esc(r.title) + '</b><small>' + esc(sub) + '</small></span><span>' + tag(r.stage) + (r.stageNote ? '<small>' + esc(r.stageNote) + '</small>' : '') + '</span><span' + (r.need ? ' class="tk-need"' : '') + '>' + esc(r.next || r.need || '—') + '</span><span class="tk-due ' + d.cls + '">' + (r.due ? esc(r.due.slice(5)) + '<small>' + esc(d.text) + '</small>' : '—') + '</span><span class="tk-links">' + esc(linkText(r.key)) + '</span>';
+        var cells = '<span class="tk-name"><b>' + esc(r.title) + '</b><small>' + esc(sub) + '</small></span><span>' + tag(r.stage) + (r.stageNote ? '<small>' + esc(r.stageNote) + '</small>' : '') + '</span><span' + (r.need ? ' class="tk-need"' : '') + '>' + esc(r.next || r.need || '—') + '</span><span class="tk-due ' + d.cls + '">' + (r.due ? esc(r.due.slice(5)) + '<small>' + esc(d.text) + '</small>' : '—') + '</span><span class="tk-links">' + linkText(r.key) + '</span>';
         if (!view.select) return '<button type="button" class="tk-tr" role="row" data-act="open" data-key="' + esc(r.key) + '">' + cells + '</button>';
         var can = r.source !== 'case';
         return '<label class="tk-tr" role="row"><span><input type="checkbox" data-act="pick" data-key="' + esc(r.key) + '"' + (view.sel[r.key] ? ' checked' : '') + (can ? '' : ' disabled title="상대와의 기록이 있는 업무는 지울 수 없습니다. 과제를 열어 종료·보관하세요."') + ' aria-label="' + esc(r.title) + ' 선택"></span>' + cells + '</label>';
@@ -255,20 +289,25 @@
   var DTABS = [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
   function eventsHtml(key, written) {
     var ask = (root.TaskReplies ? root.TaskReplies.candidates(key) : []).map(function (c) { return '<div class="tk-reply"><span class="tk-tag hold">답장 확인</span><p>' + esc(replyText(c)) + '</p>' + replyButtons(c) + '</div>'; }).join('');
-    return reportBoxes(key) + ask + (root.TaskEvents ? root.TaskEvents.listHtml(key, written) : '<div class="tk-source bad">Event를 불러오지 못했습니다. 새로 고쳐 주세요.</div>');
+    // 진행 중(과 상태를 모르는) 작성은 위에, 완료한 서류·보낸 메일은 날짜순 목록에 넣는다.
+    var items = activities(key, []).filter(function (a) { return a.from === 'item'; });
+    function row(a) {
+      return '<span class="tk-fname">' + stateTag(a.state) + ' ' + esc(a.name) + ' · ' + esc(a.what) + (a.date && a.state !== 'done' ? '<small>마지막 저장 ' + esc(a.date) + '</small>' : '') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(a.item) + '" data-box="' + esc(a.box) + '">열기 →</button>';
+    }
+    var open = items.filter(function (a) { return a.state !== 'done'; });
+    var doneRows = items.filter(function (a) { return a.state === 'done'; }).map(function (a) { return { date: a.date, at: a.at, html: '<li><time>' + esc(a.date || '날짜 없음') + '</time><div class="tk-actrow">' + row(a) + '</div></li>' }; });
+    return reportBoxes(key) + ask + (open.length ? '<ul class="tk-files tk-prog" aria-label="진행 중인 Event">' + open.map(function (a) { return '<li>' + row(a) + '</li>'; }).join('') + '</ul>' : '') +
+      (root.TaskEvents ? root.TaskEvents.listHtml(key, written, doneRows, open.length > 0) : '<div class="tk-source bad">Event를 불러오지 못했습니다. 새로 고쳐 주세요.</div>');
   }
-  function eventCount(key) { return root.TaskEvents ? root.TaskEvents.forTask(key).length : 0; }
   function defHtml() { return root.TaskEvents ? root.TaskEvents.DEF : ''; }
   function cardHtml(key) { return root.TaskCard ? root.TaskCard.html(key) : '<div class="tk-source bad">식별 카드를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
-  function typeOf(key) { return root.TaskCard ? root.TaskCard.get(key).type : '일반'; }
   /** 과제에 속한 메일·서류 — 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
   function filesHtml(key) {
     var L = links(), list = L ? L.forTask(key) : [];
     return (list.length ? '<ul class="tk-files">' + list.map(function (x) {
       var isDoc = x.item.indexOf('doc:') === 0;
       return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('sdraft:') === 0 ? '임시 메일' : '메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button><button type="button" class="tk-link" data-act="unlink" data-item="' + esc(x.item) + '">기타로 옮기기</button></li>';
-    }).join('') + '</ul>' : '<div class="tk-empty">이 과제에 속한 메일·서류가 없습니다. 메일 탭·서류 탭에서 “기타”를 눌러 이 과제로 옮기거나 아래에서 새로 만드세요.</div>') +
-      '<div class="tk-btns"><button type="button" class="btn btn-sm btn-outline" data-act="mail-new" data-key="' + esc(key) + '">이 과제의 메일 쓰기</button><button type="button" class="btn btn-sm btn-outline" data-act="doc-new" data-key="' + esc(key) + '">이 과제의 서류 작성</button></div>' +
+    }).join('') + '</ul>' : '<div class="tk-empty">이 과제에 속한 메일·서류가 없습니다. 새 메일·서류는 메일 탭·서류 탭에서 만들고 소속 과제로 이 과제를 고르세요. 이미 있는 것은 그 탭에서 “기타”를 눌러 옮깁니다.</div>') +
       '<div class="tk-sub" data-notice="task-links-local">소속 기록은 이 기기(브라우저)에만 저장됩니다.</div>';
   }
   function frame(r, tagsExtra, sub, actions, more, tabs, body, side) {
@@ -291,10 +330,11 @@
       body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. “일머리 SP와 이어 하기”에서 정할 수 있습니다.</div>');
     }
     var hold = r.stage === '보류' ? '<button type="button" class="btn btn-sm btn-outline" data-act="resume">다시 진행</button>' : isOver(r) ? '' : '<button type="button" class="btn btn-sm btn-outline" data-act="hold">보류</button>';
-    return frame(r, '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
+    var kind = field(p.text, '종류');   // 종류는 일머리 SP 가 계획서에 적는다(사용자가 고르지 않는다)
+    return frame(r, kind ? '<span class="tk-tag off">' + esc(kind) + '</span>' : '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
       '<button type="button" class="btn btn-sm btn-primary" data-act="talk">일머리 SP와 이어 하기</button>' + hold,
       '<button type="button" data-act="del">과제 삭제</button>', DTABS, body,
-      dueCard(r, today) + sideCard('과제(Task) 정보', '<dl><dt>식별 코드</dt><dd>' + esc(r.no) + '</dd><dt>Event</dt><dd>' + eventCount(r.key) + '건</dd><dt>유형</dt><dd>' + esc(typeOf(r.key)) + '</dd><dt>저장 위치</dt><dd>이 기기(브라우저·PDV)</dd></dl>'));
+      dueCard(r, today));
   }
   /** 기본 과제 '기타': 계획서·기한·성패 판정이 없고 지우거나 끝낼 수 없다. */
   function etcHtml() {
@@ -329,6 +369,9 @@
     var my = ++seq, failed = false;
     function step() { if (my !== seq) return; replies(); badge(); var el = box(); if (el && el.closest && el.closest('.tab-panel.active') === null) return; if (!typing()) paint(); }
     var a = loadCases().then(function (list) { cases = list || []; }).catch(function () { failed = true; }).then(loadNotes).then(function (n) { findings = n || []; step(); });
+    // 서류·초안의 진행 상태는 따로 읽는다(금고 연결이 늦어도 목록은 먼저 보인다).
+    var H = host();
+    if (H && H.work) Promise.resolve().then(function () { return H.work(); }).then(function (w) { work = w; }, function () { work = null; }).then(step);
     return a.then(function () {
       if (failed && my === seq) { var e = box(); if (e && !view.open) e.insertAdjacentHTML('beforeend', '<div class="tk-source bad" role="alert">업무 기록을 읽지 못했습니다. 목록에는 업무(맡은 일·맡긴 일)가 빠져 있습니다.</div>'); }
     });
@@ -344,7 +387,7 @@
   function refresh() { var el = box(); badge(); if (el && el.closest('.tab-panel.active') && !typing()) paint(); }
   /** 왼쪽 메뉴 "일머리"를 누르면 항상 목록부터 */
   function home() { view.open = null; view.select = false; view.sel = {}; }
-  function search(q) { view.q = q || ''; if (view.open && view.q) view.open = null; paint(); }
+  function search(q) { view.q = q || ''; if (view.open && q && (q.text || q.from || q.to)) view.open = null; paint(); }
   function rows() { useResolver(); return host() ? rowsNow() : []; }
   function titleOf(key) { if (key === 'etc') return '기타'; var r = rows().filter(function (x) { return x.key === key; })[0]; return r ? r.title : ''; }
   /** 지금 상세를 열어 둔 과제(새로 만든 메일·서류를 자동으로 연결할 때 쓴다) */
@@ -376,7 +419,7 @@
     else if (act === 'more') { view.more = !view.more; paint(); }
     else if (act === 'select') { view.select = !view.select; view.sel = {}; paint(); }
     else if (act === 'pick') { view.sel[t.getAttribute('data-key')] = t.checked; paint(); }
-    else if (act === 'pick-all') { filterRows(rowsNow(), view.role, view.stage, view.q).forEach(function (r) { if (r.source !== 'case') view.sel[r.key] = true; }); paint(); }
+    else if (act === 'pick-all') { filterRows(rowsNow(), view.role, view.stage, view.q, searchRec).forEach(function (r) { if (r.source !== 'case') view.sel[r.key] = true; }); paint(); }
     else if (act === 'del-sel') {
       var keys = selectedKeys(); if (!keys.length) return;
       Promise.resolve(H.confirm('선택한 과제 ' + keys.length + '개를 지울까요? 되돌릴 수 없습니다. 이 과제들의 메일·서류는 지우지 않고 기타로 옮깁니다.')).then(function (ok) { if (!ok) return; view.sel = {}; view.select = false; return removeKeys(keys).then(paint); });
@@ -426,7 +469,7 @@
     root.TaskReport.run(eventId).then(function () { var H = host(); if (H && H.changed) H.changed(); else { badge(); refresh(); } });
   }
   function onChange(ev) {
-    if (root.TaskCard && root.TaskCard.onType(ev.target)) { paint(); return; }
+    if (root.TaskCard && root.TaskCard.onKind(ev.target)) return;
     var s = ev.target.closest && ev.target.closest('select[data-sel]'); if (!s) return;
     view[s.getAttribute('data-sel')] = s.value; view.sel = {}; paint();
   }
@@ -440,9 +483,9 @@
 
   if (root.setTimeout && root.document) root.setTimeout(hist, 0);
 
-  var api = { render: render, refresh: refresh, replies: replies, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, eventsHtml: eventsHtml, onFileAct: onFileAct,
+  var api = { render: render, refresh: refresh, replies: replies, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, eventsHtml: eventsHtml, activities: activities, onFileAct: onFileAct,
     _pure: { taskNo: taskNo, todosOf: todosOf, logsOf: logsOf, addLog: addLog, toggleTodo: toggleTodo, buildRows: buildRows, todayItems: todayItems, filterRows: filterRows, setStatus: setStatus, dday: dday },
-    _reset: function () { view = freshView(); cases = []; findings = []; bound = false; histOn = null; } };
+    _reset: function () { view = freshView(); cases = []; findings = []; work = null; bound = false; histOn = null; } };
   root.TaskHome = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

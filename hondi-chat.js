@@ -9,7 +9,7 @@
  *  - 나비웹 앱이 window.parent.postMessage({ type: 'hondi:incoming' }, '*') 를 보내 주면(선택) 패널을 자동으로 열고 버튼에 표시한다.
  *  - iframe 으로 열리지 않는 환경(보안 헤더 등)이면 "새 창" 버튼으로 같은 페이지를 팝업으로 연다.
  *
- * 전역: window.HondiChat = { mount, open, close, toggle, isOpen, _pure }
+ * 전역: window.HondiChat = { mount, open, close, toggle, isOpen, setSp, setPage, current, _pure }
  */
 (function (root) {
   'use strict';
@@ -171,7 +171,9 @@
     S.els.panel.classList.toggle('open', S.open);
     S.els.fab.classList.toggle('badge', S.badge && !S.open);
     S.els.fab.setAttribute('aria-expanded', String(S.open));
-    S.els.fab.title = S.open ? '나비웹 대화 닫기' : '나비웹 대화';
+    var who = (current() && current().label) || '나비웹';
+    S.els.fab.title = S.open ? who + ' 대화 닫기' : who + ' 대화';
+    S.els.fab.setAttribute('aria-label', who + ' 대화'); S.els.panel.setAttribute('aria-label', who + ' 대화');
   }
   function setNote(id, real) {
     var n = S.els && S.els.panel.querySelector('#hchat-note'); if (!n) return;
@@ -190,13 +192,21 @@
     if (!t || t.indexOf('tid-') === 0 || !e || Date.now() > e - 30000) return false;
     return post({ type: 'hondi-embed-auth', token: t, exp: e });
   }
-  function announce() { post({ type: 'hondi-embed-host', v: 1, ai: S.spMsg ? 'self' : 'delegate', ack: 1 }); if (S.spMsg) post(S.spMsg); postAuth(); }
+  /** 대화창이 지금 부를 SP: 화면이 맡긴 것(setSp)과 페이지 도우미(setPage) 가운데 하나. 맡긴 화면을 벗어났으면(force) 페이지 도우미가 앞선다. */
+  function current() { return (S.pageForce && S.pageMsg) || S.spMsg || S.pageMsg || null; }
+  function announce() { var m = current(); post({ type: 'hondi-embed-host', v: 1, ai: m ? 'self' : 'delegate', ack: 1 }); if (m) post(m); postAuth(); }
+  function send() { var m = current(); post({ type: 'hondi-embed-host', v: 1, ai: m ? 'self' : 'delegate', ack: 1 }); post(m || { type: 'hondi-embed-sp', sp: null }); paint(); }
   /** 패널의 SP 를 바꾼다(각종 기관 선택). msg 가 null 이면 이 화면 기본 SP 위임으로 되돌린다. 페이지가 다시 로드돼도 announce() 가 다시 보낸다. */
   function setSp(msg) {
     S.spMsg = msg || null;
     if (S.mounted) ensureLoaded();   // 패널은 열지 않는다 — 대화는 메일 화면 안에서 보인다
-    post({ type: 'hondi-embed-host', v: 1, ai: S.spMsg ? 'self' : 'delegate', ack: 1 });
-    post(S.spMsg || { type: 'hondi-embed-sp', sp: null });
+    send();
+  }
+  /** 페이지 도우미를 정한다(page-helpers.js). 대화창을 미리 불러오지는 않는다 — 불러올 때 announce() 가 보낸다. */
+  function setPage(msg, force) {
+    var before = current(); S.pageMsg = msg || null; S.pageForce = !!force;
+    if (current() === before) return;
+    if (S.loaded) send(); else paint();
   }
   /** 대화창에 AI 말풍선 한 줄을 보여 준다(모델 호출 없음). 창이 아직 로드 중이면 로드된 뒤 보낸다. */
   function say(text) {
@@ -295,7 +305,7 @@
   }
 
   var API = {
-    mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, frameWindow: frameWindow, setSp: setSp, say: say, busy: busy, idle: idle,
+    mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, frameWindow: frameWindow, setSp: setSp, setPage: setPage, current: current, say: say, busy: busy, idle: idle,
     _pure: { clampGeo: clampGeo, resizeGeo: resizeGeo, panelBox: panelBox, isIncomingMessage: isIncomingMessage, originOf: originOf, testIdFromToken: testIdFromToken, panelUrl: panelUrl },
     _state: S,
   };

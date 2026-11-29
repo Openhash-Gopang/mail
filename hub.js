@@ -1,6 +1,6 @@
 /* ═════════════════════════════════════════════════
    hub.js — 일머리 화면의 공통 틀(2026-11-28)
-   - 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 상태·역할·유형은 거르기, 주소록·양식함은 머리글 단추, 설정은 ⋮.
+   - 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 상태·역할·유형은 거르기, 주소록은 메일 화면·양식함은 서류 화면의 머리글 단추, 설정은 ⋮.
    - 여기서 그리는 것: 머리글과 탭, "← 일머리" 줄, 새 과제 대화창, 과제 지정 대화창, 서류 탭 목록.
    - 의존(desktop.html 의 HubHost 로 주입). 과제 목록은 task-home.js, 소속 기록은 task-links.js.
    ═════════════════════════════════════════════════ */
@@ -12,28 +12,81 @@
   function T(s) { var H = host(); return H && H.t ? H.t(s) : s; }
   function doc() { return root.document; }
   function $(id) { return doc().getElementById(id); }
-  var query = { tasks: '', mail: '', docs: '' };
+
+  // ── 검색: 탭마다 하나. 항목을 고르고 기간을 정할 수 있다 ──
+  var FIELDS = {
+    tasks: [['all', '전체 항목'], ['title', '과제 이름'], ['no', '식별 코드(색인)'], ['next', '다음 할 일'], ['event', 'Event 내용']],
+    mail: [['all', '전체 항목'], ['subject', '제목'], ['from', '보낸 사람'], ['to', '받는 사람'], ['body', '내용'], ['label', '태그(라벨)'], ['task', '과제 이름·식별 코드']],
+    docs: [['all', '전체 항목'], ['title', '서류 이름'], ['agency', '기관'], ['state', '상태'], ['task', '과제 이름·식별 코드']]
+  };
+  var DATE_LABEL = { tasks: null, mail: '받은·보낸 날짜', docs: '갱신 날짜' };
+  var HINT = { mail: '받은·보낸 메일은 최근 200통 안에서 찾습니다. 캠페인은 제목과 날짜로 찾습니다.' };
+  function freshQuery() { return { text: '', field: 'all', from: '', to: '', basis: 'due' }; }
+  var query = { tasks: freshQuery(), mail: freshQuery(), docs: freshQuery() };
+  function active(q) { return !!(q && (String(q.text || '').trim() || q.from || q.to)); }
+  /** 메일 주소는 서버가 기호를 빼고 돌려주는 경우가 있어, 보낸 사람·받는 사람은 글자와 숫자만 맞춰 본다. */
+  function loose(s) { return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g, ''); }
+  /** 순수 함수 — rec = { fields: {항목: 글}, date: 'YYYY-MM-DD' 또는 dates: {기준: [날짜]} } 가 검색 조건에 맞는가 */
+  function match(q, rec) {
+    if (!active(q)) return true;
+    var f = (rec && rec.fields) || {}, needle = String(q.text || '').trim().toLowerCase();
+    if (needle) {
+      var keys = q.field && q.field !== 'all' ? [q.field] : Object.keys(f);
+      var hit = keys.some(function (k) {
+        var v = String(f[k] || '').toLowerCase();
+        if (v.indexOf(needle) >= 0) return true;
+        return (k === 'from' || k === 'to') && !!loose(needle) && loose(v).indexOf(loose(needle)) >= 0;
+      });
+      if (!hit) return false;
+    }
+    if (q.from || q.to) {
+      var list = rec.dates ? rec.dates[q.basis] || [] : [rec.date];
+      return list.some(function (d) { return !!d && (!q.from || d >= q.from) && (!q.to || d <= q.to); });
+    }
+    return true;
+  }
+  function searchHtml(tab) {
+    var q = query[tab], name = { tasks: '과제', mail: '메일', docs: '서류' }[tab];
+    var attr = function (k) { return ' data-hubq="' + tab + '" data-k="' + k + '"'; };
+    var options = function (list, cur) { return list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join(''); };
+    var date = function (k, label) { return '<input type="date"' + attr(k) + ' value="' + esc(q[k]) + '" aria-label="' + esc(T(label)) + '">'; };
+    return '<div class="hub-search" role="search" aria-label="' + esc(T(name + ' 검색')) + '">' +
+      '<select' + attr('field') + ' aria-label="' + esc(T('검색 항목')) + '">' + options(FIELDS[tab], q.field) + '</select>' +
+      '<input type="search" class="hub-q"' + attr('text') + ' placeholder="' + esc(T(name + ' 검색')) + '" aria-label="' + esc(T(name + ' 검색어')) + '" value="' + esc(q.text) + '">' +
+      '<span class="hub-range">' + (DATE_LABEL[tab] ? '<span>' + esc(T(DATE_LABEL[tab])) + '</span>' : '<select' + attr('basis') + ' aria-label="' + esc(T('날짜 기준')) + '">' + options([['due', '기한'], ['event', 'Event 날짜']], q.basis) + '</select>') +
+      date('from', '시작 날짜') + '<span aria-hidden="true">~</span>' + date('to', '끝 날짜') + '</span>' +
+      '<button type="button" class="tk-link" data-hubclear="' + tab + '">' + esc(T('지우기')) + '</button>' +
+      (HINT[tab] ? '<small class="hub-search-hint">' + esc(T(HINT[tab])) + '</small>' : '') + '</div>';
+  }
 
   // ── 머리글과 탭 ───────────────────────────────
-  function headerHtml(active) {
-    var ph = { tasks: '과제 검색', mail: '메일 검색', docs: '서류 검색' }[active];
-    return '<div class="hub-head"><h1>' + esc(T('일머리')) + '</h1><input type="search" class="hub-q" data-hubq="' + active + '" placeholder="' + esc(T(ph)) + '" aria-label="' + esc(T(ph)) + '" value="' + esc(query[active]) + '">' +
-      '<span class="hub-sp"></span><button type="button" class="btn btn-sm btn-outline" data-hub-act="contacts">' + esc(T('주소록')) + '</button><button type="button" class="btn btn-sm btn-outline" data-hub-act="forms">' + esc(T('양식함')) + '</button>' +
-      '<details class="tk-more"><summary aria-label="' + esc(T('설정')) + '">⋮</summary><div><button type="button" data-hub-act="notif">' + esc(T('알림 설정')) + '</button><button type="button" data-hub-act="sim">' + esc(T('예시 데이터로 보기')) + '</button></div></details>' +
-      '<details class="tk-more hub-new"><summary class="btn btn-sm btn-primary">＋ ' + esc(T('새로 만들기')) + '</summary><div><button type="button" data-hub-act="new-task">' + esc(T('새 과제')) + '</button><button type="button" data-hub-act="new-mail">' + esc(T('메일 쓰기')) + '</button><button type="button" data-hub-act="new-campaign">' + esc(T('메일 캠페인')) + '</button><button type="button" data-hub-act="new-doc">' + esc(T('서류 작성')) + '</button><button type="button" data-hub-act="othersite">' + esc(T('다른 사이트에 입력')) + '</button></div></details></div>' +
-      '<div class="cs-modes hub-tabs" role="tablist" aria-label="' + esc(T('일머리')) + '">' + TABS.map(function (x) {
-        return '<button type="button" role="tab" class="cs-mode' + (x[0] === active ? ' on' : '') + '" aria-selected="' + (x[0] === active) + '" data-hub-act="tab-' + x[0] + '">' + esc(T(x[1])) +
+  /** 만들기 단추: 과제 화면은 새 과제 하나, 메일·서류는 그 화면의 것만 */
+  var NEW = { mail: [['new-mail', '메일 쓰기'], ['new-campaign', '메일 캠페인']], docs: [['new-doc', '서류 작성'], ['othersite', '다른 사이트에 입력']] };
+  function newHtml(active) {
+    if (!NEW[active]) return '<button type="button" class="btn btn-sm btn-primary hub-new" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button>';
+    return '<details class="tk-more hub-new"><summary class="btn btn-sm btn-primary">＋ ' + esc(T('새로 만들기')) + '</summary><div>' + NEW[active].map(function (x) { return '<button type="button" data-hub-act="' + x[0] + '">' + esc(T(x[1])) + '</button>'; }).join('') + '</div></details>';
+  }
+  function headerHtml(tab) {
+    return '<div class="hub-head"><div class="cs-modes hub-tabs" role="tablist" aria-label="' + esc(T('일머리')) + '">' + TABS.map(function (x) {
+        return '<button type="button" role="tab" class="cs-mode' + (x[0] === tab ? ' on' : '') + '" aria-selected="' + (x[0] === tab) + '" data-hub-act="tab-' + x[0] + '">' + esc(T(x[1])) +
           (x[0] === 'mail' ? '<span class="unread-badge" data-for="inbox" hidden></span>' : '') + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div><span class="hub-sp"></span>' + (tab === 'mail' ? '<button type="button" class="btn btn-sm btn-outline" data-hub-act="contacts">' + esc(T('주소록')) + '</button>' : '') +
+      (tab === 'docs' ? '<button type="button" class="btn btn-sm btn-outline" data-hub-act="forms">' + esc(T('양식함')) + '</button>' : '') +
+      '<details class="tk-more"><summary aria-label="' + esc(T('설정')) + '">⋮</summary><div>' + (tab === 'tasks' ? '<button type="button" data-hub-act="notif">' + esc(T('알림 설정')) + '</button>' : '') + '<button type="button" data-hub-act="sim">' + esc(T('시뮬레이션')) + '</button></div></details>' +
+      newHtml(tab) + '</div>' + searchHtml(tab);
   }
   function fillHeaders() {
     var list = doc().querySelectorAll('[data-hub]');
     Array.prototype.forEach.call(list, function (el) { el.innerHTML = headerHtml(el.getAttribute('data-hub')); });
     var H = host(); if (H && H.unreadBadge) H.unreadBadge();
   }
-  /** "← 일머리" 줄: [data-back] 안을 채운다. note 가 있으면 소속 과제를 알리고 바꿀 수 있게 한다. */
-  function fillBack(el, title, note) {
-    el.innerHTML = '<button type="button" class="tk-link" data-hub-act="home">← ' + esc(T('일머리')) + '</button>' + (title ? '<b>' + esc(T(title)) + '</b>' : '') +
+  /** 돌아갈 곳 — 주소록은 메일, 양식함은 서류에 속한다 */
+  var BACK = { contacts: ['tab-mail', '메일'], mail: ['tab-mail', '메일'], myforms: ['tab-docs', '서류'], othersite: ['tab-docs', '서류'] };
+  var BACK_TO = { tasks: ['tab-tasks', '과제'], mail: ['tab-mail', '메일'], docs: ['tab-docs', '서류'] };
+  /** 돌아가는 줄: [data-back] 안을 채운다. note 가 있으면 소속 과제를 알리고 바꿀 수 있게 한다. */
+  function fillBack(el, title, note, parent, fromTask) {
+    var to = fromTask ? ['home', '과제'] : BACK_TO[parent] || BACK[el.getAttribute && el.getAttribute('data-back')] || ['home', '일머리'];
+    el.innerHTML = '<button type="button" class="tk-link" data-hub-act="' + to[0] + '">← ' + esc(T(to[1])) + '</button>' + (title ? '<b>' + esc(T(title)) + '</b>' : '') +
       (note ? '<span class="hub-ctx">' + esc(note) + ' <button type="button" class="tk-link" data-hub-act="ctx-pick">' + esc(T('바꾸기')) + '</button></span>' : '');
   }
 
@@ -66,16 +119,15 @@
     var ov = modal('새 과제',
       '<label class="hub-f">목표<textarea id="nt-goal" rows="2" maxlength="200" placeholder="예: 상표 출원, 대여금 청구 소송"></textarea></label>' +
       '<fieldset class="hub-f" id="nt-roles"><legend>역할</legend>' + radio('nt-role', 'solo', '자체 진행', true) + (caseOn ? radio('nt-role', 'provider', '맡은 일') + radio('nt-role', 'consumer', '맡긴 일') : '') + '</fieldset>' +
-      (caseOn ? '<label class="hub-f" id="nt-kind-row">종류<select id="nt-kind"><option value="case">사건·건</option><option value="transaction">거래</option><option value="event">행사</option></select></label>' : '') +
       '<div id="nt-peer" hidden><label class="hub-f">상대방 메일 주소 (초대권을 보낼 곳)<input id="nt-email" type="email" placeholder="client@example.com"></label><label class="hub-radio"><input type="checkbox" id="nt-send" checked> 만들면서 초대 메일을 바로 보내기 (내 K-Mail 주소로 발송, 사건 제목은 메일에 넣지 않음)</label></div>' +
       '<div class="hub-hint" id="nt-hint"></div><div class="hub-msg" id="nt-msg" role="alert"></div>' +
-      '<div class="hub-dlg-f"><button type="button" class="btn btn-sm btn-outline" id="nt-consult">나비와 상의해 만들기</button><button type="button" class="btn btn-sm btn-primary" id="nt-direct">바로 만들기</button></div>');
+      '<div class="hub-dlg-f"><button type="button" class="btn btn-sm btn-outline" id="nt-consult">일머리 SP와 상의해 만들기</button><button type="button" class="btn btn-sm btn-primary" id="nt-direct">바로 만들기</button></div>');
     var val = function (n) { var e = ov.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; };
     function sync() {
       var c = newTaskChoices(val('nt-role'), caseOn);
-      $('nt-peer').hidden = !c.email; if ($('nt-kind-row')) $('nt-kind-row').hidden = !c.direct;
+      $('nt-peer').hidden = !c.email;
       $('nt-consult').disabled = !c.consult; $('nt-direct').disabled = !c.direct;
-      $('nt-hint').textContent = c.consult ? '“나비와 상의해 만들기”는 계획서를, “바로 만들기”는 기록할 빈 업무를 만듭니다.' : '상대와 함께 하는 일은 “바로 만들기”로 만든 뒤 상대를 초대합니다.';
+      $('nt-hint').textContent = c.consult ? '“일머리 SP와 상의해 만들기”는 계획서를, “바로 만들기”는 기록할 빈 과제를 만듭니다.' : '상대와 함께 하는 일은 “바로 만들기”로 만든 뒤 상대를 초대합니다.';
     }
     ov.addEventListener('change', sync); sync();
     $('nt-consult').addEventListener('click', function () {
@@ -84,7 +136,7 @@
     });
     $('nt-direct').addEventListener('click', function () {
       var btn = this, role = val('nt-role'), name = role === 'provider' ? 'caseprov' : role === 'consumer' ? 'casecons' : 'casesolo'; btn.disabled = true;
-      Promise.resolve(H.createCase(name, { title: $('nt-goal').value, kind: $('nt-kind').value, email: $('nt-email').value, sendMail: $('nt-send').checked })).then(function (r) {
+      Promise.resolve(H.createCase(name, { title: $('nt-goal').value, email: $('nt-email').value, sendMail: $('nt-send').checked })).then(function (r) {
         if (r && r.ok) { closeModal(); H.openCase(name, r.id); return; }
         btn.disabled = false; if ($('nt-msg')) $('nt-msg').textContent = (r && r.error) || '만들지 못했습니다.';
       }).catch(function (e) { btn.disabled = false; if ($('nt-msg')) $('nt-msg').textContent = (e && e.message) || '만들지 못했습니다.'; });
@@ -134,6 +186,13 @@
   // ── 서류 탭 ───────────────────────────────────
   var CHIPS = [['all', '전체'], ['draft', '작성 중'], ['written', '작성 완료'], ['agent', '도우미 진행'], ['sent', '제출·접수·발급'], ['failed', '마치지 못함']];
   var GROUP = { draft: 'draft', written: 'written', running: 'agent', upload: 'agent', issued: 'sent', reported: 'sent', filed: 'sent', failed: 'failed' };
+  function kstDay(v) { var n = typeof v === 'number' ? v : Date.parse(String(v || '').replace(' ', 'T')); return n && !isNaN(n) ? new Date(n + 9 * 3600000).toISOString().slice(0, 10) : ''; }
+  /** 검색에 쓰는 과제의 글: 이름과 식별 코드 */
+  function taskText(key) {
+    if (!key || key === 'etc') return T('기타');
+    var H = root.TaskHome, r = H && H.rows ? H.rows().filter(function (x) { return x.key === key; })[0] : null;
+    return r ? r.title + ' ' + r.no : titleFor(key, null);
+  }
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   /** 서류 한 건에 한 줄: 작성 중(draft)·작성 완료(done) 서류에, 같은 이름의 작성·제출 이력(history)을 합친다.
       history = DocHistory.rows(...) 의 source 'history' 줄. 이름이 같은 서류가 여럿이면 가장 최근 것에 합친다. */
@@ -169,11 +228,11 @@
     return a;
   }
   var docView = { chip: 'all', task: 'all', agency: 'all' }, docData = null, docSeq = 0, docBound = null;
-  function filterDocs(rows, v, q, taskOf, agencyOf) {
-    var needle = norm(q);
+  function filterDocs(rows, v, q, taskOf, agencyOf, taskText) {
+    var cond = typeof q === 'string' ? { text: q, field: 'all' } : q;
     return rows.filter(function (r) {
       return (v.chip === 'all' || GROUP[r.state] === v.chip) && (v.task === 'all' || (taskOf(r) || 'etc') === v.task) &&
-        (v.agency === 'all' || agencyOf(r) === v.agency) && (!needle || norm(r.title + ' ' + agencyOf(r)).indexOf(needle) >= 0);
+        (v.agency === 'all' || agencyOf(r) === v.agency) && match(cond, { fields: { title: r.title, agency: agencyOf(r), state: r.label, task: taskText ? taskText(r) : '' }, date: kstDay(r.at) });
     });
   }
   function paintDocs() {
@@ -181,7 +240,7 @@
     var H = host(), L = root.TaskLinks;
     var taskOf = function (r) { return L ? L.taskOf('doc:' + r.id) : 'etc'; };
     var agencyOf = function (r) { return r.agency || (r.site ? H.siteLabel(r.site) : ''); };
-    var rows = docData.rows, shown = filterDocs(rows, docView, query.docs, taskOf, agencyOf);
+    var rows = docData.rows, shown = filterDocs(rows, docView, query.docs, taskOf, agencyOf, function (r) { return taskText(taskOf(r)); });
     var tasks = {}, agencies = {};
     rows.forEach(function (r) { var k = taskOf(r); if (k !== 'etc') tasks[k] = titleFor(k, L.get('doc:' + r.id)); if (agencyOf(r)) agencies[agencyOf(r)] = 1; });
     if (docView.task !== 'all' && docView.task !== 'etc' && !tasks[docView.task]) docView.task = 'all';
@@ -232,22 +291,33 @@
     Array.prototype.forEach.call(doc().querySelectorAll('details.tk-more[open]'), function (d) { if (!d.contains(t) || t.closest('details.tk-more > div button')) d.open = false; });
     var l = t.closest('[data-linkitem]');
     if (l) { ev.preventDefault(); ev.stopPropagation(); pick(l.getAttribute('data-linkitem'), { kind: l.getAttribute('data-kind'), label: l.getAttribute('data-label'), box: l.getAttribute('data-box') }); return; }
+    var c = t.closest('[data-hubclear]');
+    if (c) {
+      var tab = c.getAttribute('data-hubclear'); query[tab] = freshQuery();
+      var box = c.closest('[data-hub]'); if (box) box.innerHTML = headerHtml(tab);
+      if (host() && host().unreadBadge) host().unreadBadge();
+      searchChanged(tab); return;
+    }
     var b = t.closest('[data-hub-act]'); if (!b || !host()) return;
     var act = b.getAttribute('data-hub-act');
     if (act === 'new-task') openNewTask(); else host().act(act);
   }
+  function searchChanged(tab) {
+    if (tab === 'tasks') { if (root.TaskHome) root.TaskHome.search(query.tasks); }
+    else if (tab === 'docs') paintDocs();
+    else if (host()) host().searchMail();
+  }
   function onInput(ev) {
     var i = ev.target && ev.target.closest && ev.target.closest('[data-hubq]'); if (!i) return;
-    var tab = i.getAttribute('data-hubq'); query[tab] = i.value;
-    if (tab === 'tasks') { if (root.TaskHome) root.TaskHome.search(i.value); }
-    else if (tab === 'docs') paintDocs();
-    else if (host()) host().searchMail(i.value);
+    var tab = i.getAttribute('data-hubq'), k = i.getAttribute('data-k'); if (query[tab][k] === i.value) return;
+    query[tab][k] = i.value;
+    searchChanged(tab);
   }
   if (root.document && root.document.addEventListener) { root.document.addEventListener('click', onClick, true); root.document.addEventListener('input', onInput); }
 
-  var api = { fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
+  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
     query: function (tab) { return query[tab] || ''; },
-    _pure: { docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml } };
+    _pure: { match: match, FIELDS: FIELDS, docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml } };
   root.Hub = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

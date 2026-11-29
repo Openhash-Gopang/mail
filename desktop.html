@@ -115,14 +115,14 @@ window.addEventListener('load', () => {
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
 <script src="task-links.js?v=20261129c"></script>
-<script src="task-events.js?v=20261129s"></script>
-<script src="task-replies.js?v=20261129s"></script>
-<script src="task-report.js?v=20261129s"></script>
-<script src="task-card.js?v=20261129n"></script>
-<script src="mail-campaigns.js?v=20261129n"></script>
-<script src="case-ui.js?v=20261129s"></script>
-<script src="task-home.js?v=20261129s"></script>
-<script src="hub.js?v=20261129n"></script>
+<script src="task-events.js?v=20261129w"></script>
+<script src="task-replies.js?v=20261129t"></script>
+<script src="task-report.js?v=20261129t"></script>
+<script src="task-card.js?v=20261129w"></script>
+<script src="mail-campaigns.js?v=20261129w"></script>
+<script src="case-ui.js?v=20261129w"></script>
+<script src="task-home.js?v=20261129w"></script>
+<script src="hub.js?v=20261129w"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
 <script src="verdict-host.js?v=20261102"></script>
@@ -1191,16 +1191,22 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .content > #tab-tasks,.content > #tab-docs,.content > #tab-mail{width:100%;max-width:1160px;box-sizing:border-box}
 #tab-contacts > .card{width:100%;max-width:none;box-sizing:border-box}
 /* 과제 페이지 머리글과 탭(hub.js) — 탭 줄은 이 한 층뿐이다 */
-.hub-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.hub-head h1{font-size:24px;font-weight:800;margin:0}
-.hub-q{flex:0 1 280px;min-width:140px;border:1px solid var(--bdr);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;background:var(--sur);color:var(--txt)}
+.hub-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;border-bottom:1px solid var(--bdr);padding-bottom:6px}
+.hub-head .hub-tabs{margin:0 0 -7px;border-bottom:0}
+.hub-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:13.5px;color:var(--sub)}
+.hub-search select,.hub-search input[type=date]{border:1px solid var(--bdr);border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px;background:var(--sur);color:var(--txt);width:auto;max-width:100%}
+.hub-q{flex:1 1 220px;min-width:140px;border:1px solid var(--bdr);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;background:var(--sur);color:var(--txt)}
+.hub-range{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hub-search-hint{flex-basis:100%;font-size:12px;color:var(--hint)}
 .hub-sp{flex:1}
-.hub-tabs{margin:0 0 16px}.hub-tabs .unread-badge{margin-left:6px}
+.hub-tabs .unread-badge{margin-left:6px}
 #tab-tasks.tk-open > [data-hub],#tab-mail.writing > [data-hub]{display:none}
 .hub-back{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
 .hub-back b{font-size:16px}.hub-ctx{font-size:13px;color:var(--sub)}
 #tab-contacts > .hub-back,#tab-myforms > .hub-back,#tab-othersite > .hub-back,#tab-mail.writing > .hub-back{display:flex}
-#tab-compose[data-mode=doc] > .hub-back,#tab-compose[data-mode=campaign] > .hub-back,#tab-compose[data-mode=letter] > .hub-back{display:flex;order:0}
+#tab-compose[data-mode=doc] > .hub-back,#tab-compose[data-mode=campaign] > .hub-back,#tab-compose[data-mode=letter] > .hub-back,#tab-compose.guide-on > .hub-back{display:flex;order:0}
+/* 같은 것을 두 번 보이지 않는다: 머리글 ⋮ 에 시뮬레이션이 있는 화면의 단추, 돌아가는 줄에 이름이 있는 화면의 제목 */
+#tab-mail:not(.writing) #mail-sim{display:none}
+#tab-myforms > .card > .gl-head h2,#tab-contacts > .card:not(.ct-tool) > h2{display:none}
 /* ⋮ · ＋ 새로 만들기 */
 .tk-more{position:relative;display:inline-block}
 .tk-more>summary{list-style:none;cursor:pointer;user-select:none}
@@ -1233,14 +1239,14 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-cardmsg{min-height:1.4em;font-size:13px;color:#b3261e;margin-bottom:6px}
 .tk-bulk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13.5px}
 .tk-table,.hub-table{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r)}
-.tk-tr{display:grid;grid-template-columns:minmax(0,2.3fr) .8fr minmax(0,2fr) .8fr 1.1fr;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:11px 14px;font:inherit;font-size:13.5px;color:var(--txt);cursor:pointer}
-.tk-table.selecting .tk-tr{grid-template-columns:20px minmax(0,2.3fr) .8fr minmax(0,2fr) .8fr 1.1fr}
+.tk-tr{display:grid;grid-template-columns:minmax(0,2.1fr) .7fr minmax(0,1.9fr) .6fr minmax(0,1.7fr);gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:11px 14px;font:inherit;font-size:13.5px;color:var(--txt);cursor:pointer}
+.tk-table.selecting .tk-tr{grid-template-columns:20px minmax(0,2.1fr) .7fr minmax(0,1.9fr) .6fr minmax(0,1.7fr)}
 .tk-tr:hover{background:#F4F6FA}
 .tk-th{border-top:0;background:var(--bg);font-size:12.5px;font-weight:800;color:var(--hint);cursor:default}.tk-th:hover{background:var(--bg)}
 .tk-tr>span,.hub-tr>span{min-width:0;overflow-wrap:anywhere}
 .tk-tr small,.hub-tr small{display:block;font-size:12px;color:var(--hint);margin-top:2px}
 .tk-name b{font-size:14px}
-.tk-links{color:var(--sub);font-size:12.5px}
+.tk-links{color:var(--sub);font-size:12.5px;min-width:0}.tk-act{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.9}.tk-act .tk-tag{margin-right:6px}.tk-prog{margin-bottom:10px}.tk-actrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tk-actrow .tk-fname{flex:1;min-width:0}.tk-prog .tk-fname small,.tk-actrow .tk-fname small{display:inline;margin-left:10px;color:var(--hint)}
 .tk-tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;background:#EEF1F6;color:var(--sub);white-space:nowrap}
 .tk-tag.run{background:var(--pri-bg);color:var(--pri)}.tk-tag.done{background:var(--gbg);color:var(--grn)}.tk-tag.hold{background:var(--obg);color:var(--org)}
 .tk-need{color:var(--org)}
@@ -1341,12 +1347,12 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .ct-tool[hidden]{display:none}
 @media (max-width:960px){.tk-detail{grid-template-columns:minmax(0,1fr)}main.content{width:100%;box-sizing:border-box}}
 @media (max-width:760px){
-  .hub-q{order:5;flex:1 1 100%}
+  .hub-search .hub-q{flex:1 1 140px;min-width:0}.hub-search input[type=date]{flex:1 1 0;min-width:0;width:0}.hub-range{flex:1 1 100%;flex-wrap:nowrap}.hub-range>span:first-child:not([aria-hidden]),.hub-range>select{flex:none}
   .tk-th,.hub-th{display:none}
   .tk-tr,.hub-tr{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
   .tk-table.selecting .tk-tr{grid-template-columns:20px minmax(0,1fr) auto}
   .tk-tr>span.tk-name{grid-column:auto}
-  .tk-tr>span.tk-links{display:none}
+  .tk-tr>span.tk-links{grid-column:1/-1}
   .tk-table .tk-tr:first-child+.tk-tr,.hub-table .hub-th+.hub-tr{border-top:0}
   .hub-tr .tk-name{grid-column:1/-1}
   .hub-acts{grid-column:1/-1;justify-content:flex-start}
@@ -1490,7 +1496,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 @media(max-width:760px){.gd-panel{padding:12px}.gd-pn{width:36px;height:36px}.gd-cur{height:36px;padding-left:12px}.gd-cur-t{font-size:14px}}
 </style>
 <link rel="stylesheet" href="pdv-panel.css?v=20261121">
-<script src="pdv-panel.js?v=20261121" defer></script>
+<script src="pdv-panel.js?v=20261129w" defer></script>
 <style id="simbtn-css">/* 시뮬레이션 버튼(모든 화면 공통): 화면 제목 줄의 오른쪽 끝에 작게 놓는다 — 줄을 하나 더 쓰지 않아 레이아웃을 밀지 않는다 */
 .simbtn.simbtn{min-height:30px!important;height:30px;padding:0 12px!important;font-size:13px!important;line-height:1;border-radius:99px;white-space:nowrap;flex:0 0 auto;margin:0;cursor:pointer}
 .brand:has(> .simbtn){display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1994,7 +2000,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
        ══════════════════════════════════════════════════════════ -->
   <div id="tab-contacts" class="tab-panel">
     <div class="hub-back" data-back="contacts"></div>
-    <div class="ct-actions"><button type="button" class="btn btn-sm btn-outline" data-cttool="ai" aria-expanded="false" onclick="_ctTool('ai')">나비에게 정리 맡기기</button><button type="button" class="btn btn-sm btn-outline" data-cttool="csv" aria-expanded="false" onclick="_ctTool('csv')">파일 올리기</button><button type="button" class="btn btn-sm btn-primary" data-cttool="new" aria-expanded="false" onclick="_ctTool('new')">＋ 연락처</button></div>
+    <div class="ct-actions"><button type="button" class="btn btn-sm btn-outline" data-cttool="ai" aria-expanded="false" onclick="_ctTool('ai')">메일 도우미에게 정리 맡기기</button><button type="button" class="btn btn-sm btn-outline" data-cttool="csv" aria-expanded="false" onclick="_ctTool('csv')">파일 올리기</button><button type="button" class="btn btn-sm btn-primary" data-cttool="new" aria-expanded="false" onclick="_ctTool('new')">＋ 연락처</button></div>
     <div class="card ct-tool" id="ct-tool-ai" hidden>
       <h2>AI로 일괄 관리 (K-Address)</h2>
       <div class="sub" data-notice="addr-paste">명단을 붙여넣고 “등록해줘”라고 말하세요. 수정·병합·태그·삭제도 대화로 됩니다.</div>
@@ -2085,7 +2091,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
       <!-- 편지쓰기 -->
       <div id="mail-sub-compose" class="mail-sub active">
-      <div class="mail-ai"><span>무엇을 쓸지 말씀하시면 나비가 초안을 만듭니다.</span><button type="button" class="btn btn-sm btn-outline" onclick="_switchTab('letter')">나비에게 써 달라기</button></div>
+      <div class="mail-ai"><span>무엇을 쓸지 말씀하시면 메일 도우미가 초안을 만듭니다.</span><button type="button" class="btn btn-sm btn-outline" onclick="_switchTab('letter')">메일 도우미에게 써 달라기</button></div>
       <div id="mail-sent-card" class="sent-card" role="status" aria-live="polite" tabindex="-1" style="display:none"></div>
         <div id="mail-compose-editing-note" style="display:none;font-size:13px;color:var(--hint);margin-bottom:8px"></div>
         <div class="field"><label>받는 사람</label><div class="rcpt-wrap"><div class="rcpt-box" id="rcpt-box-mail-to" onclick="this.querySelector('input').focus()"><input type="text" id="mail-to" autocomplete="off" placeholder="이름·이메일로 주소록 검색 또는 주소 직접 입력" oninput="_rcptInput('mail-to')" onkeydown="_rcptKey(event,'mail-to')" onblur="_rcptBlur('mail-to')"></div><div class="rcpt-sug" id="rcpt-sug-mail-to" style="display:none"></div></div></div>
@@ -2119,14 +2125,14 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div id="mail-sub-drafts" class="mail-sub">
         <div class="sub" data-notice="mail-drafts">저장해 둔 편지입니다. 눌러서 이어 쓰거나 삭제합니다. 홈에서 쓰다 나가면 이 기기에 자동 저장됩니다.</div>
         <div id="mail-drafts-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
-        <div id="mail-drafts-empty" style="display:none;font-size:14px;color:var(--hint)">저장된 Draft가 없습니다.</div>
+        <div id="mail-drafts-empty" style="display:none;font-size:14px;color:var(--hint)">임시 보관한 메일이 없습니다.</div>
         <div id="mail-drafts-items"></div>
         <div id="mail-drafts-local"></div>
       </div>
 
       <!-- 보낸메일함 -->
       <div id="mail-sub-sent" class="mail-sub">
-        <div class="sub" data-notice="mail-sent">직접 보낸 메일만 표시됩니다. 메일 캠페인의 발송·회신은 캠페인 함에서 확인하세요.</div>
+        <div class="sub" data-notice="mail-sent">직접 보낸 메일만 표시됩니다. 메일 캠페인의 발송·회신은 “캠페인”에서 확인하세요.</div>
         <div id="mail-sent-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
         <div id="mail-sent-empty" style="display:none;font-size:14px;color:var(--hint)">보낸 메일이 없습니다.</div>
         <div id="mail-sent-items"></div>
@@ -2134,7 +2140,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 
       <!-- 받은메일함 -->
       <div id="mail-sub-inbox" class="mail-sub">
-        <div class="sub" data-notice="mail-inbox">제목을 누르면 열리고 읽음 처리됩니다. 라벨은 “태그별 보관함”에서 모아 봅니다.</div>
+        <div class="sub" data-notice="mail-inbox">제목을 누르면 열리고 읽음 처리됩니다. 라벨을 단 메일은 “태그별”에서 모아 봅니다.</div>
         <div class="tk-filters"><div role="group" aria-label="받은메일 거르기" id="mail-inbox-chips"></div><button type="button" class="btn btn-outline btn-sm" id="mail-inbox-markall" onclick="_mailMarkAllRead()">모두 읽음으로 표시</button></div>
         <div id="mail-inbox-nomatch" class="tk-empty" hidden>이 조건에 맞는 메일이 없습니다.</div>
         <div id="mail-inbox-loading" class="loading-row"><span class="spinner"></span>불러오는 중…</div>
@@ -4558,7 +4564,7 @@ function _submitGuideStart(title, blank, text, proceed) {
 function _submitGuideStartPlain(title, blank, text) {
   _submitFlow = null; _submitGuideOn = true;
   const greet = title + _koIga(title) + '. ' + (blank > 0 ? '빈 칸이 남아 있지만 제출 절차를 안내하겠습니다.' : '내용이 적절한지 검토하겠습니다. 잠시 기다려주십시오.');
-  HondiChat.setSp({ type: 'hondi-embed-sp', sp: 'inline:submit:' + Date.now(), spText: _submitGuideSp(title, blank, String(text || '').slice(0, 5000)), label: '서류 제출 안내', greeting: greet, autoAsk: '서류 내용을 검토하고 제출 기관을 알려 주세요.' });
+  HondiChat.setSp({ type: 'hondi-embed-sp', sp: 'inline:submit:' + Date.now(), spText: _submitGuideSp(title, blank, String(text || '').slice(0, 5000)), label: '서류 도우미', greeting: greet, autoAsk: '서류 내용을 검토하고 제출 기관을 알려 주세요.' });
   HondiChat.open();
 }
 /** 나비웹 대화창의 말이 제출 흐름에 걸리면 처리하고 답을 돌려준다(null 이면 걸리지 않음 → 서류 SP 가 일반 대화로 처리). */
@@ -4663,7 +4669,7 @@ window.addEventListener('message', (e) => {   // 대화창이 말을 못 받았�
   if (window.HondiChat) HondiChat.say(String(d.text).slice(0, 120));
 });
 function _docChatSp() {
-  return '너는 나비웹 "서류 작성" 화면의 서류 작성 도우미 AI다. 사용자는 지금 화면에서 서류를 작성하고 있고, 서류가 끝날 때까지 이 대화의 주도권은 너에게 있다. 너는 안내만 하는 AI가 아니라 일을 해 주는 AI다.\n' +
+  return '너는 나비웹 "서류 작성" 화면의 "서류 도우미"다. 사용자는 지금 화면에서 서류를 작성하고 있고, 서류가 끝날 때까지 이 대화의 주도권은 너에게 있다. 너는 안내만 하는 AI가 아니라 일을 해 주는 AI다.\n' +
     '[화면 정보] 사용자 말 앞에 붙는 "[현재 화면 …]" 블록이 서류 제목, 항목별 입력 상태, 첨부서류 목록과 상태, 나비웹 도우미(Chrome 확장) 연결 여부, 작성 완료 저장 여부다. 대화 기록보다 이 블록을 기준으로 답한다. 블록이 "연결 확인 중"이면 서류 내용을 추측하거나 지어내지 말고 확인 중이라고만 답한다.\n' +
     '[역할 분담] 사용자의 일은 로그인(공동인증서 포함)·본인인증·결제뿐이다. 나머지는 네가 이끈다. 첨부서류를 기관에서 받아 오라고 사용자에게 시키지 않는다 — "발급받아 오세요", "직접 신청하세요", "받아 주세요"라고 쓰지 않는다. 나비웹 도우미에게 맡긴다.\n' +
     '[행동 원칙] 나비웹 도우미는 별개의 존재가 아니라 너의 손이다 — "제가 도우미에게 맡겨 진행하겠습니다"처럼 한 몸으로 말한다. 사용자가 사이트를 열어 달라, 발급해 달라고 하면 "직접 열 수 없다"고 거절하지 말고 [AGENT_TASK]로 맡겨 진행한다(사용자는 로그인·결제만). 서류 이름은 [현재 화면]의 서류 제목을 그대로 말한다(둘로 쪼개지 않는다). 항목 칸(법인명·이름·주소 등)은 사용자가 화면에 직접 쓰는 값이므로 채팅으로 \"알려 주세요\"라고 캐묻지 않는다. 맡기려면 그 값이 필요할 때는 \"화면의 법인명 칸에 입력하시면 바로 맡기겠습니다\"라고 한 번만 안내하고, 같은 안내를 되풀이하지 않으며, 답변 끝에 [OPTIONS: 법인명 입력했어요 | 먼저 다른 항목부터]처럼 선택지를 준다. 화면에 "(비어 있음)"인 항목을 입력됐다고 하지 않고, "작성 완료"는 블록이 "작성 완료 저장: 함"일 때만 말한다. 화면에서 Draft 는 자동 저장되므로 저장 버튼을 누르라고 하지 않는다. 사용자가 고를 것이 있으면 답변 맨 끝에 [OPTIONS: 보기1 | 보기2] 로 선택지를 준다.\n' +
@@ -4694,7 +4700,7 @@ function _docChatEnsure(force) {
   if (_docChat.doneKey === key && (_docHost.title || '') === _docChat.doneTitle) return;   // 방금 마친 서류 — 주도권을 다시 가져가지 않는다(다른 서류를 열면 navi-doc-title 이 풀어 준다)
   if (!force && _docChat.on && _docChat.key === key) return;
   _docChat.on = true; _docChat.key = key; _docChat.hash = ''; _docChat.doneKey = ''; _docChat.doneTitle = '';
-  HondiChat.setSp({ type: 'hondi-embed-sp', sp: key, spText: _docChatSp(), label: '서류 작성', greeting: '서류 작성 도우미입니다. 서류와 첨부서류는 제가 이끌겠습니다 — 로그인과 결제만 직접 해 주시면 됩니다.' });
+  HondiChat.setSp({ type: 'hondi-embed-sp', sp: key, spText: _docChatSp(), label: '서류 도우미', greeting: '서류 도우미입니다. 서류와 첨부서류는 제가 이끌겠습니다 — 로그인과 결제만 직접 해 주시면 됩니다.' });
   clearInterval(_docChat.tm); _docChat.tm = setInterval(_docChatPush, 3000);
   setTimeout(_docChatPush, 400);
   _docHelperSync();
@@ -4828,7 +4834,7 @@ function _orgActivate(o, greeting) {
   { const dl = document.getElementById('cmp-doc-combo-label'); if (dl && o.foi) dl.textContent = o.label; }   // 정보 공개 청구는 '서류 작성' 메뉴 안에 있으니, 고르면 그 버튼에 이름이 뜬다
   if (ol) ol.textContent = grp === 'org' ? o.label : '인프라 AI'; if (el) el.textContent = grp === 'exp' ? o.label : '전문직 AI'; if (gl) gl.textContent = grp === 'gov' ? o.label : '정부 AI';
   const text = _org.sp ? greeting : _orgNotice(o.label);
-  if (window.HondiChat) { if (o.local) HondiChat.setSp(null); else HondiChat.setSp({ type: 'hondi-embed-sp', sp: _org.sp, label: o.label, greeting: text, role: o.expert ? 'expert' : '', context: o.context || '', spText: o.spText || undefined }); }
+  if (window.HondiChat) { if (o.local) HondiChat.setSp(null); else HondiChat.setSp({ type: 'hondi-embed-sp', sp: _org.sp, label: o.guide ? '과제도우미' : o.label, greeting: text, role: o.expert ? 'expert' : '', context: o.context || '', spText: o.spText || undefined }); }
   const tab = document.getElementById('tab-compose'), input = document.getElementById('cmp-input');
   if (input) input.disabled = !_org.sp;
   tab.classList.toggle('foi-on', !!o.foi); { const fb = document.getElementById('cmp-foi-btn'); if (fb) fb.setAttribute('aria-pressed', o.foi ? 'true' : 'false'); } if (!o.foi) _foiDocReset();
@@ -5004,6 +5010,7 @@ const _GUIDE_SP = `당신은 "일머리 SP"다. 나만의 AI 비서 나비가 �
 [계획서 출력 형식] 계획서를 만들거나 바꿀 때마다 답변 맨 끝에 다음 형식의 블록을 정확히 하나, 전체를 다시 쓴다(블록 밖에는 한두 문장의 안내만 쓴다). 사용자가 바꾼 체크와 기존 내용은 그대로 보존한다. "종료 기록" 절은 과제를 종료했을 때만 쓴다.
 ~~~plan
 # 과제: (과제 이름)
+종류: (당신이 계획 내용으로 판단해 짧게 적는다. 예: 장애 복구, 특허·상표, 소송, 행정·민원, 거래·계약, 행사. 사용자에게 묻거나 고르게 하지 않는다)
 목적: (한 문장)
 성공 기준: (확인 가능한 기준)
 마감: (YYYY-MM-DD 또는 미확인)
@@ -5430,7 +5437,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => { _guideNotifyCheck(); _guidePdvSync(); _guideServerSync(); if (window.TaskHome) TaskHome.sync(); }, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { _guidePdvSync(); _guideLoad(); _guideNotifyCheck(); } });
 });
-// ── 일머리 화면(2026-11-28, 메뉴 이름 2026-11-29): 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 주소록·양식함은 머리글 단추, 설정은 ⋮ ──
+// ── 일머리 화면(2026-11-28, 메뉴 이름 2026-11-29): 대상은 탭 셋(과제·메일·서류), 만드는 동작은 "＋ 새로 만들기" 하나, 주소록은 메일·양식함은 서류의 머리글 단추, 설정은 ⋮ ──
 // 화면 그리기는 task-home.js(과제)·hub.js(머리글·서류 탭·대화창), 과제와 메일·서류의 연결 기록은 task-links.js. 여기는 이 페이지의 기능을 이어 준다.
 const _HUB_SCREENS = ['tasks', 'mail', 'docs', 'contacts', 'myforms', 'othersite'];
 const _OLD_HASH = ['gprog', 'gdone', 'campaigns', 'camphist', 'quicksend', 'docdrafts', 'docdone', 'docbox', 'youtube', 'expert100k'];   // 없앤 화면의 옛 주소와 서류 탭의 주소(#docbox — #docs 는 알림 전용) — _switchTab 이 지금의 자리로 보낸다
@@ -5501,6 +5508,14 @@ window.TaskHomeHost = {
   // 확인한 답장 한 통의 요약 — 메일 번호만 보낸다. 서버가 본인의 받은 메일을 Claude Haiku 로 요약한다.
   summarize: (mailId) => kmailApi('/kmail/replies/summary', { method: 'POST', body: { message_id: mailId } }),
   askGuide: (planId, text) => { _guideOpen(planId); _hubPrefill(text); },
+  // 서류·메일 대화 초안이 작성 중인지 끝났는지 — 내 데이터 금고의 목록으로만 판단한다(본문은 읽지 않는다).
+  work: async () => {
+    const [done, draft] = await Promise.all([_drCall('list', { kind: 'doc', status: 'done' }), _drCall('list', { status: 'draft' })]);
+    const out = { docs: {}, letters: {} };
+    (draft.items || []).forEach(it => { if (it.kind === 'doc') out.docs[it.id] = { done: false, at: it.updated }; else if (it.kind === 'letter' || it.kind === 'campaign') out.letters[it.id] = { at: it.updated }; });
+    (done.items || []).forEach(it => { out.docs[it.id] = { done: true, at: it.updated }; });
+    return out;
+  },
   changed: () => _linksChanged(),
   plans: () => { _guideLoad(); return _guide.plans; },
   alerts: () => _guideAlerts(),
@@ -5649,12 +5664,12 @@ let _mailChip = 'all', _mailFocus = '';
 const _MAIL_CHIPS = [['all', '전체'], ['unread', '안 읽음'], ['doc', '기관 회신으로 추정'], ['etc', '기타']];
 function _mailChipHit(chip, m) { return chip === 'all' || (!!m && (chip === 'unread' ? _mailIsUnread(m) : chip === 'doc' ? _mailLooksLikeDocResult(m) : !window.TaskLinks || TaskLinks.taskOf('mail:' + m.id) === 'etc')); }
 function _mailApplyFilter() {
-  const q = (window.Hub ? Hub.query('mail') : '').trim().toLowerCase();
+  const q = window.Hub ? Hub.query('mail') : null;
   const inbox = _mailInboxCache || [], byId = new Map(inbox.map(m => [String(m.id), m]));
   let shown = 0, total = 0;
   document.querySelectorAll('#tab-mail .mail-sub:not(#mail-sub-compose) .list-item').forEach(el => {
     const inInbox = !!el.closest('#mail-inbox-items');
-    const ok = (!q || el.textContent.toLowerCase().indexOf(q) >= 0) && (!inInbox || _mailChipHit(_mailChip, byId.get(el.getAttribute('data-mid'))));
+    const ok = (!q || Hub.match(q, _mailSearchRec(el))) && (!inInbox || _mailChipHit(_mailChip, byId.get(el.getAttribute('data-mid'))));
     el.style.display = ok ? '' : 'none';
     if (inInbox) { total++; if (ok) shown++; }
   });
@@ -5662,6 +5677,21 @@ function _mailApplyFilter() {
   if (chips) chips.innerHTML = _MAIL_CHIPS.map(c => '<button type="button" class="tk-chip' + (c[0] === _mailChip ? ' on' : '') + '" aria-pressed="' + (c[0] === _mailChip) + '" onclick="_mailChipPick(\'' + c[0] + '\')">' + c[1] + (inbox.length ? ' ' + inbox.filter(m => _mailChipHit(c[0], m)).length : '') + '</button>').join('');
   const none = document.getElementById('mail-inbox-nomatch'); if (none) none.hidden = !(total && !shown);
 }
+/** 메일 한 줄의 검색 자료. 받은 메일의 상대는 보낸 사람, 보낸 메일·임시 메일의 상대는 받는 사람이다. */
+function _mailSearchRec(el) {
+  const draftId = el.getAttribute('data-did');
+  if (draftId) {
+    const d = (_mailDraftCache || []).find(x => String(x.id) === draftId) || {}, to = (Array.isArray(d.recipients) ? d.recipients : []).map(r => (r.name || '') + ' ' + (r.email || '')).join(' ');
+    return { fields: { subject: d.subject || '', from: '', to, body: d.body || d.content || '', label: '', task: window.TaskLinks ? Hub.taskText(TaskLinks.taskOf('sdraft:' + draftId)) : '' }, date: _mailDay(d.updated) };
+  }
+  const id = el.getAttribute('data-mid');
+  const m = [..._mailInboxCache || [], ..._mailSentCache || []].find(x => String(x.id) === id);
+  if (!m) return { fields: { subject: el.textContent }, date: '' };
+  const sent = m.direction === 'sent', labels = (_mailMessageStates && _mailMessageStates[m.id] || {}).labels || [];
+  return { fields: { subject: m.subject || '', from: sent ? '' : m.counterparty || '', to: sent ? m.counterparty || '' : '', body: m.body || '', label: labels.join(' '), task: window.TaskLinks ? Hub.taskText(TaskLinks.taskOf('mail:' + m.id)) : '' }, date: _mailDay(m.created) };
+}
+function _mailDay(v) { const n = typeof v === 'number' ? v : Date.parse(String(v || '').replace(' ', 'T')); return n && !isNaN(n) ? new Date(n + 9 * 3600000).toISOString().slice(0, 10) : ''; }
+let _mailDraftCache = [];
 function _mailChipPick(c) { _mailChip = c; _mailApplyFilter(); }
 /** 과제의 "메일·서류" 탭에서 누른 메일을 목록에서 펼쳐 보여 준다. */
 function _mailFocusShow() {
@@ -8855,11 +8885,12 @@ async function _mailLoadDrafts() {
     const items = data.items || [];
     if (!items.length) { emptyEl.style.display = ''; return; }
     items.forEach(_mailInheritDraft);
+    _mailDraftCache = items;
     itemsEl.innerHTML = items.map(d => {
       const recipients = Array.isArray(d.recipients) ? d.recipients : [];
       const to = recipients[0]?.email || '(받는 사람 미입력)';
       return `
-        <div class="list-item" onclick='_mailEditDraft(${JSON.stringify(d).replace(/'/g, "&#39;")})'>
+        <div class="list-item" data-did="${escHtml(String(d.id))}" onclick='_mailEditDraft(${JSON.stringify(d).replace(/'/g, "&#39;")})'>
           <div class="li-main">
             <div class="li-title">${escHtml(d.subject || '(제목 없음)')}</div>
             <div class="li-sub">받는 사람: ${escHtml(to)} · ${fmtDt(d.updated)} 저장됨</div>
@@ -9092,6 +9123,7 @@ async function _mailOpenTag(label) {
     const items = [..._mailInboxCache, ..._mailSentCache].filter(m => matchIds.has(m.id));
     if (!items.length) { emptyEl.style.display = ''; return; }
     itemsEl.innerHTML = items.map(m => _mailRenderMailItem(m, { showLabels: true })).join('');
+    _mailApplyFilter();
   } catch (e) {
     itemsEl.innerHTML = `<div class="errbox">불러오기 실패: ${escHtml(e.message)}</div>`;
   } finally { loadingEl.style.display = 'none'; }
@@ -9702,13 +9734,15 @@ function _topbarOwnText(el) { return Array.prototype.filter.call(el.childNodes, 
 // ── "← 일머리" 줄(2026-11-28): 과제 아래의 작성 화면·주소록·양식함에는 탭 줄 대신 돌아가는 줄 하나만 둔다 ──
 function _hubSync() {
   if (!window.Hub) return;
-  const compose = { letter: '메일 · 나비에게 맡기기', campaign: '메일 캠페인', doc: '서류 작성' };
+  const compose = { letter: '메일 도우미에게 맡기기', campaign: '메일 캠페인', doc: '서류 작성' };
   const titles = { mail: '메일 쓰기', contacts: '주소록', myforms: '양식함', othersite: '다른 사이트에 입력' };
   document.querySelectorAll('[data-back]').forEach(el => {
     const k = el.getAttribute('data-back'), title = k === 'compose' ? (compose[_cmpMode] || '') : titles[k];
     const task = k === 'compose' && _cmpMode === 'doc' ? _docTaskNow() : '';
     const note = !task ? '' : '소속 과제: ' + (task === 'etc' ? '기타' : (window.TaskHome && TaskHome.titleOf(task)) || (_hubCtx && _hubCtx.title) || '이름을 확인하지 못한 과제');
-    Hub.fillBack(el, title, note);
+    const guide = k === 'compose' && _cmpMode === 'org' && !!(_org && _org.guide);
+    const parent = k !== 'compose' ? '' : guide ? 'tasks' : _cmpMode === 'doc' ? 'docs' : 'mail';
+    Hub.fillBack(el, guide ? '일머리 SP' : title, note, parent, !!(_hubCtx && _hubCtx.task) && (k === 'mail' || k === 'compose'));
   });
   const a = document.activeElement;
   if (!(a && a.closest && a.closest('[data-hub]'))) Hub.fillHeaders();   // 검색 칸에 입력하는 동안은 머리글을 다시 그리지 않는다
@@ -11198,7 +11232,8 @@ function _agentEntryRefresh() {
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="hondi-chat.js?v=20261123a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="hondi-chat.js?v=20261129w"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */
 (function () {

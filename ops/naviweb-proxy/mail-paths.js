@@ -93,6 +93,7 @@ export const MAIL_FILES = new Set([
  "notice.js",
  "openhash.html",
  "orgtree.js",
+ "page-helpers.js",
  "pdv-panel.css",
  "pdv-panel.js",
  "plan-app.js",

@@ -62,12 +62,38 @@ test('새 과제: 역할에 따라 만들 수 있는 방법이 다르고, 과제
   assert.deepEqual([prov.consult, prov.direct, prov.email], [false, true, true]);
   assert.equal(H.newTaskChoices('solo', false).direct, false);
 });
-test('머리글: 탭은 과제·메일·서류 셋이고 만들기 단추는 하나다', () => {
-  const h = H.headerHtml('docs');
-  assert.equal((h.match(/role="tab"/g) || []).length, 3);
-  assert.match(h, /aria-selected="true" data-hub-act="tab-docs"/);
-  assert.equal((h.match(/hub-new/g) || []).length, 1);
-  for (const a of ['contacts', 'forms', 'notif', 'sim', 'new-task', 'new-mail', 'new-campaign', 'new-doc', 'othersite']) assert.ok(h.includes('data-hub-act="' + a + '"'), a);
+test('머리글: 탭 셋 아래에 탭별 검색창이 있고, 만들기·보관함 단추는 해당 탭에만 있다', () => {
+  const acts = (tab) => [...H.headerHtml(tab).matchAll(/data-hub-act="([^"]+)"/g)].map((m) => m[1]).filter((a) => !a.startsWith('tab-'));
+  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'new-task']);
+  assert.deepEqual(acts('mail'), ['contacts', 'sim', 'new-mail', 'new-campaign']);
+  assert.deepEqual(acts('docs'), ['forms', 'sim', 'new-doc', 'othersite']);
+  for (const tab of ['tasks', 'mail', 'docs']) {
+    const h = H.headerHtml(tab);
+    assert.equal((h.match(/role="tab"/g) || []).length, 3);
+    assert.ok(h.includes('aria-selected="true" data-hub-act="tab-' + tab + '"') && !h.includes('<h1'));
+    assert.ok(h.indexOf('hub-search') > h.lastIndexOf('role="tab"'), '검색창은 탭 아래');
+    for (const k of ['field', 'text', 'from', 'to']) assert.ok(h.includes('data-hubq="' + tab + '" data-k="' + k + '"'), tab + ' ' + k);
+    for (const f of H.FIELDS[tab]) assert.ok(h.includes('value="' + f[0] + '"'), f[0]);
+  }
+  assert.ok(H.headerHtml('tasks').includes('data-k="basis"') && !H.headerHtml('mail').includes('data-k="basis"'));
+});
+
+test('검색 조건: 항목·검색어·날짜 범위', () => {
+  const rec = { fields: { subject: 'Account Suspend', from: 'supportgithub.com', to: '' }, date: '2026-11-29' };
+  const q = (o) => H.match(Object.assign({ text: '', field: 'all', from: '', to: '', basis: 'due' }, o), rec);
+  assert.equal(q({}), true);
+  assert.equal(q({ text: 'suspend' }), true);
+  assert.equal(q({ text: 'suspend', field: 'from' }), false);
+  assert.equal(q({ text: 'support@github.com', field: 'from' }), true, '서버가 기호를 뺀 주소도 찾는다');
+  assert.equal(q({ text: 'github', field: 'to' }), false);
+  assert.equal(q({ text: '@', field: 'to' }), false);
+  assert.equal(q({ from: '2026-11-29', to: '2026-11-29' }), true);
+  assert.equal(q({ from: '2026-11-30' }), false);
+  assert.equal(q({ to: '2026-11-28' }), false);
+  const task = { fields: { title: '복구' }, dates: { due: ['2099-01-01'], event: ['2026-11-29', ''] } };
+  assert.equal(H.match({ text: '', from: '2026-11-01', to: '2026-11-30', basis: 'event' }, task), true);
+  assert.equal(H.match({ text: '', from: '2026-11-01', to: '2026-11-30', basis: 'due' }, task), false);
+  assert.equal(H.match({ text: '', from: '2000-01-01', basis: 'due' }, { fields: {}, dates: { due: [''] } }), false, '날짜가 없으면 기간 검색에서 빠진다');
 });
 
 test('서류 목록의 과제 걸러 보기: "기타"는 과제를 정하지 않은 서류만 보여 준다', () => {
