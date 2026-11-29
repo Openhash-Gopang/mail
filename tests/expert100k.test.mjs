@@ -4,13 +4,12 @@ import { readFileSync } from 'node:fs';
 import { MAIL_FILES } from '../ops/naviweb-proxy/mail-paths.js';
 const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test('10만 나비웹 전문가: 왼쪽 메뉴 항목이 소개 영상 아래에 있고 화면 전환 코드에 연결돼 있다', () => {
+test('10만 나비웹 전문가: 왼쪽 메뉴에는 없고 사용법의 탭으로 연결돼 있다', () => {
   const h = R('desktop.html');
-  const yt = h.indexOf('id="tab-btn-youtube"'), ex = h.indexOf('id="tab-btn-expert100k"');
-  assert.ok(yt > 0 && ex > yt, '메뉴 항목이 소개 영상 뒤에 있어야 한다');
-  assert.match(h, /<button id="tab-btn-expert100k" class="nav-btn" data-label="10만 나비웹 전문가" onclick="_switchTab\('expert100k'\)">/);
+  assert.ok(!h.includes('tab-btn-expert100k'));
+  assert.match(R('guide.js'), /\['experts', '10만 나비웹 전문가'\]/);
   assert.ok(h.includes('<div id="tab-expert100k" class="tab-panel">'));
-  assert.ok(h.includes("if (name === 'expert100k') _exSwitch("), '_switchTab 이 화면을 열 때 탭을 맞춘다');
+  assert.ok(R('guide.js').includes("if (S.mode === 'experts' && root._exSwitch)"), '탭을 열 때 문서를 맞춘다');
   assert.ok(!/#tab-expert100k iframe/.test(h), 'iframe 스타일을 더 쓰지 않는다');
 });
 

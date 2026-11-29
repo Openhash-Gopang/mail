@@ -8,7 +8,7 @@
   'use strict';
   var MAX_TURNS = 12;
   var ERR = {
-    sp_unavailable: '지금은 도우미를 쓸 수 없습니다. 아래 “질문·답변 탭에서 질의하기”로 관리자에게 물어보실 수 있습니다.',
+    sp_unavailable: '지금은 도우미를 쓸 수 없습니다. 아래 “질문과 답변 탭에서 질의하기”로 관리자에게 물어보실 수 있습니다.',
     sp_error: '도우미가 답을 만들지 못했습니다. 잠시 뒤 다시 보내 주세요.', limit: '오늘 보낼 수 있는 횟수를 넘었습니다. 내일 다시 이용해 주세요.',
     empty: '내용을 적어 주세요.', network: '서버에 연결할 수 없습니다. 잠시 뒤 다시 시도해 주세요.', cannot_escalate: '도우미의 답을 받은 뒤에 관리자에게 질의할 수 있습니다.', owner_required: '이 브라우저에서 식별 정보를 만들 수 없습니다(저장소 차단).'
   };
@@ -29,12 +29,12 @@
     h += '<div class="mc-log" role="log" aria-live="polite">' + (S.msgs.length ? S.msgs.map(bubbleHtml).join('') + (S.busy ? '<div class="mc-m mc-bot"><div class="mc-tx mc-dots">찾는 중…</div></div>' : '')
       : '<div class="mc-hint" data-notice="manual-chat-hint">사용법이 궁금하면 물어보세요. 예: “이 장에서 말하는 예시 줄이 뭐예요?”, “서류는 어디서 만들어요?”</div>') + '</div>';
     if (S.sent) {
-      h += '<div class="mc-ok">관리자에게 접수되었습니다. 답이 오면 <button type="button" class="mc-link" data-act="mode" data-m="qna">질문·답변 탭의 “내 질문”</button>에 표시됩니다.</div>';
+      h += '<div class="mc-ok">관리자에게 접수되었습니다. 답이 오면 <button type="button" class="mc-link" data-act="mode" data-m="qna">질문과 답변 탭의 “내 질문”</button>에 표시됩니다.</div>';
     } else {
       h += '<div class="mc-in"><textarea id="mc-q" rows="2" maxlength="1200" placeholder="궁금한 점을 적고 Enter(줄바꿈은 Shift+Enter)"' + (S.busy ? ' disabled' : '') + '></textarea><button type="button" class="mc-btn" data-act="mc-send"' + (S.busy ? ' disabled' : '') + '>보내기</button></div>';
       h += '<div class="mc-foot"><span>도우미는 사용법만 안내합니다.</span>';
       if (canEscalate(S.msgs)) h += '<button type="button" class="mc-link" data-act="mc-esc-open" aria-expanded="' + (S.note ? 'true' : 'false') + '">해결되지 않았어요 · 관리자에게 질의</button>';
-      else if (S.unavail) h += '<button type="button" class="mc-link" data-act="mode" data-m="qna">질문·답변 탭에서 질의하기</button>';
+      else if (S.unavail) h += '<button type="button" class="mc-link" data-act="mode" data-m="qna">질문과 답변 탭에서 질의하기</button>';
       h += '</div>';
       if (S.note && canEscalate(S.msgs)) h += '<div class="mc-esc"><p>지금까지의 대화가 관리자 대시보드의 “사용법 질의”로 전달됩니다. 해결되지 않은 점을 적어 주세요(선택).</p><textarea id="mc-note" rows="2" maxlength="600" placeholder="예: 3단계 버튼이 보이지 않아요"></textarea><div class="mc-acts"><button type="button" class="mc-btn" data-act="mc-esc-send">질의 보내기</button><button type="button" class="mc-link" data-act="mc-esc-cancel">취소</button></div></div>';
     }
