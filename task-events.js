@@ -60,11 +60,23 @@
   /** 한 Task 의 Event — 최근 것이 먼저 */
   function forTask(task) { return all().filter(function (e) { return taskOf(e) === task; }).sort(function (a, b) { return b.at - a.at; }); }
   function stamp(ms) { return new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' '); }
+  var opened = {};   // 펼쳐 둔 Event — 화면을 다시 그려도 그대로 펼친다
+  /** Event 의 메일 링크. 메일 번호를 아직 모르면 보낸메일함을 열게 한다(열 때 번호를 맞춘다). */
+  function mailLinkHtml(e) {
+    if (e.type !== 'mail.sent') return '';
+    var linked = String(e.item || '').indexOf('mail:') === 0;
+    return '<div class="tk-evlink"><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(linked ? e.item : 'mail:') + '" data-box="sent">' + (linked ? '메일 열기 →' : '보낸메일함에서 찾기 →') + '</button>' + (linked ? '' : '<span>아직 이 Event에 메일을 연결하지 못했습니다.</span>') + '</div>';
+  }
+  /** 목록에는 한 줄만 보이고, 누르면 상세 내용과 메일 링크가 펼쳐진다. */
   function itemHtml(e) {
     var rows = [['누가', e.who || '나'], ['누구에게', e.withWhom], ['언제', stamp(e.at) + ' (한국 시각)'], ['어디서', e.where], ['무엇을', e.what], ['어떻게', e.how], ['왜', e.why || '적지 않음']];
-    return '<li class="tk-ev"><time>' + stamp(e.at).slice(0, 10) + '</time><div><b>' + esc(TYPES[e.type] || e.type) + '</b> <span class="tk-tag off">자동 기록</span><dl>' +
-      rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div></li>';
+    return '<li class="tk-ev"><details data-evid="' + esc(e.id) + '"' + (opened[e.id] ? ' open' : '') + '><summary><time>' + stamp(e.at).slice(0, 10) + '</time><b>' + esc(TYPES[e.type] || e.type) + '</b><span class="tk-evline">' + esc((e.withWhom ? e.withWhom + ' · ' : '') + e.what) + '</span></summary>' +
+      '<div class="tk-evbody"><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' + mailLinkHtml(e) + '<span class="tk-tag off">자동 기록</span></div></details></li>';
   }
+  if (root.document && root.document.addEventListener) root.document.addEventListener('toggle', function (ev) {
+    var d = ev.target, id = d && d.getAttribute && d.getAttribute('data-evid');
+    if (id) { if (d.open) opened[id] = 1; else delete opened[id]; }
+  }, true);
   /** 자동 Event 와 계획서에 적힌 기록([{date, text}])을 날짜순으로 한 목록에. */
   function listHtml(task, written) {
     var rows = forTask(task).map(function (e) { return { date: stamp(e.at).slice(0, 10), at: e.at, html: itemHtml(e) }; })

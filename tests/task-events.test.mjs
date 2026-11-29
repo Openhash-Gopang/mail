@@ -54,3 +54,21 @@ test('보내기에 성공한 뒤에만 Event 를 남긴다', () => {
   assert.ok(post > 0 && rec > post);
   assert.ok(s.indexOf('src="task-events.js?v=') > s.indexOf('src="task-links.js?v='));
 });
+
+test('Event 는 한 줄로 보이고, 펼치면 상세와 메일 링크가 있다', () => {
+  mem.clear();
+  send({ item: 'mail:9', subject: '링크 <확인>' });
+  const h = E.listHtml('guide:g1');
+  assert.match(h, /<details data-evid="[^"]+"><summary>/);
+  assert.ok(h.includes('data-act="file-open" data-item="mail:9" data-box="sent">메일 열기'));
+  assert.ok(h.includes('a@example.com · 링크 &lt;확인&gt;'));
+  mem.clear();
+  send({ item: '' });
+  assert.ok(E.listHtml('guide:g1').includes('data-item="mail:" data-box="sent">보낸메일함에서 찾기'));
+});
+
+test('메일 번호를 받지 못하면 보낸 직후 보낸메일함을 읽어 연결한다', () => {
+  const s = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(s.includes('TaskLinks.pend(_mailTaskWant, subject); _mailResolvePending(); }'));
+  assert.ok(s.includes("TaskLinks.matchPending(await _mailFetchBox('sent'))"));
+});

@@ -115,7 +115,7 @@ window.addEventListener('load', () => {
 <script src="assistant-host.js?v=20261101e"></script>
 <script src="case-host.js?v=20261101d"></script>
 <script src="task-links.js?v=20261129c"></script>
-<script src="task-events.js?v=20261129n"></script>
+<script src="task-events.js?v=20261129e"></script>
 <script src="task-card.js?v=20261129n"></script>
 <script src="mail-campaigns.js?v=20261129n"></script>
 <script src="case-ui.js?v=20261129n"></script>
@@ -1261,7 +1261,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .nv-notice.ps-banner{display:flex;flex-wrap:wrap}.nv-notice.ps-banner>.nv-x{order:3;margin:0 0 0 auto;background:var(--sur)}.nv-notice.ps-banner>div{flex:1 1 220px;min-width:0}
 .nv-notice.nv-off{display:none!important}
 .nv-restore{text-align:right;margin:0 0 6px}.nv-restore:has(>button[hidden]){display:none}
-.tk-ev dl{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 8px;margin:4px 0 0;font-size:13.5px}.tk-ev dt{color:var(--hint)}.tk-ev dd{margin:0;overflow-wrap:anywhere}
+.tk-ev dl{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 8px;margin:4px 0 8px;font-size:13.5px}.tk-ev dt{color:var(--hint)}.tk-ev dd{margin:0;overflow-wrap:anywhere}.tk-tl li.tk-ev{display:block;padding:0}.tk-tl li.tk-ev summary{display:grid;grid-template-columns:14px 100px auto minmax(0,1fr);gap:0 10px;align-items:baseline;padding:10px 14px;cursor:pointer;list-style:none}.tk-ev summary::-webkit-details-marker{display:none}.tk-ev summary::before{content:'▸';color:var(--hint)}.tk-ev details[open]>summary::before{content:'▾'}.tk-evline{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--hint)}.tk-tl li.tk-ev .tk-evbody{white-space:normal;border-top:1px solid var(--bdr);padding:8px 14px 10px 38px}.tk-evlink{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:13.5px}@media(max-width:640px){.tk-tl li.tk-ev summary{grid-template-columns:14px auto 1fr}.tk-evline{grid-column:2/-1}.tk-tl li.tk-ev .tk-evbody{padding-left:14px}}
 .tk-dtabs{margin:0 0 12px;overflow-x:auto}.tk-dtabs .cs-mode{white-space:nowrap;flex-shrink:0}
 .tk-side{display:flex;flex-direction:column;gap:10px}
 .tk-side .cs-card{margin:0}
@@ -5593,7 +5593,17 @@ function _mailLinkSent(data, subject) {
   if (!window.TaskLinks) return;
   const id = data && (data.message_id || data.id);
   if (id) TaskLinks.set('mail:' + id, _mailTaskWant, _mailTaskInfo(subject, 'sent'));
-  else TaskLinks.pend(_mailTaskWant, subject);   // 번호를 받지 못하면 보낸메일함을 열 때 제목·시각으로 맞춘다
+  else { TaskLinks.pend(_mailTaskWant, subject); _mailResolvePending(); }   // 번호를 받지 못하면 곧바로 보낸메일함을 읽어 제목·시각으로 맞춘다
+}
+/** 보낸 직후 보낸메일함을 읽어 방금 보낸 메일을 과제와 Event 에 연결한다. 서버 기록이 늦으면 몇 초 뒤 한 번 더 읽는다. 그래도 못 찾으면 보낸메일함을 열 때 다시 맞춘다. */
+async function _mailResolvePending(waits) {
+  for (const ms of waits || [1000, 5000]) {
+    await new Promise(r => setTimeout(r, ms));
+    try {
+      if (TaskLinks.matchPending(await _mailFetchBox('sent'))) { _mailSentCache = null; _linksChanged(); return true; }
+    } catch (e) { console.warn('보낸 메일 연결 확인 실패', e); }
+  }
+  return false;
 }
 /** 서버가 만든 회신 초안은 원래 받은 메일(recipients 의 source_mail_id)의 과제를 따른다. */
 function _mailInheritDraft(d) {
