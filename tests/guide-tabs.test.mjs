@@ -21,9 +21,9 @@ test('과제 화면의 탭은 과제·메일·서류 한 층이다. 진행 상�
   for (const w of ['진행 중', '개시 전', '보류', '완료', '맡은 일', '맡긴 일', '자체 진행', '메일 캠페인']) assert.ok(th.includes(w), w);
 });
 
-test('사용법 위쪽 탭: 나비 사용자 매뉴얼 · 질문·답변 · Openhash · Navi Pro(강의 탭은 없다)', () => {
+test('사용법 위쪽 탭: 나비 사용자 매뉴얼 · 질문·답변 · 소개 영상 · 10만 나비웹 전문가(강의 탭은 없다)', () => {
   const g = R('guide.js');
-  const names = ['나비 사용자 매뉴얼', '질문·답변', 'Openhash', 'Navi Pro'].map((n) => g.indexOf("'" + n + "'"));
+  const names = ['나비 사용자 매뉴얼', '질문·답변', '소개 영상', '10만 나비웹 전문가'].map((n) => g.indexOf("'" + n + "'"));
   assert.ok(names[0] > 0 && names[0] < names[1] && names[1] < names[2] && names[2] < names[3], '탭 순서');
   assert.ok(!g.includes('사용법 강의') && !g.includes("'course'"), '강의 탭 삭제');
   assert.match(g, /fetch\('manual\/hondi_interactive_manual\.html', \{[^}]*cache: 'no-cache'/);
@@ -49,9 +49,30 @@ test('나비 지식 온도: 36.5에서 시작, 초급 60 · 중급 80 · 고급 
   assert.match(R('guide.js'), /data-act="cns"/);
 });
 
-test('Openhash·Navi Pro 탭은 준비 중 자리가 아니라 안내 화면이다', () => {
-  const g = R('guide.js');
-  assert.ok(!g.includes('renderSoon'));
-  assert.ok(g.includes('function renderOpenhash') && g.includes('function renderNaviPro'));
-  for (const d of ['law', 'ip', 'appraiser', 'doctor', 'tax', 'school']) assert.ok(g.includes("'" + d + "'"), d);
+test('사용법: Openhash·Navi Pro 탭은 없고, 소개 영상·전문가 탭은 왼쪽 메뉴의 같은 패널을 함께 보여 준다', async () => {
+  const g = R('guide.js'), h = R('desktop.html');
+  assert.ok(!/renderOpenhash|renderNaviPro|PRO_SITES|'openhash'|'navipro'/.test(g));
+  assert.match(g, /var EMBED = \{ videos: 'tab-youtube', experts: 'tab-expert100k' \};/);
+  for (const id of ['tab-youtube', 'tab-expert100k']) assert.equal(h.split('id="' + id + '"').length, 2, id + ' 는 하나뿐');
+  assert.ok(h.indexOf('id="tab-guide"') < h.indexOf('id="tab-expert100k"') && h.indexOf('id="tab-guide"') < h.indexOf('id="tab-youtube"'), '탭 줄이 내용 위');
+  assert.ok(h.includes("if (back.id === 'tab-guide' && window.GuideUI) GuideUI.show();"));
+  for (const label of ['소개 영상', '10만 나비웹 전문가']) assert.ok(h.includes('data-label="' + label + '"'), '왼쪽 메뉴에도 남아 있다: ' + label);
+  // 가짜 문서에서 탭을 오가며 켜지는 패널을 확인한다
+  const mk = (on) => { const set = new Set(on ? ['active'] : []); return { classList: { contains: (c) => set.has(c), toggle: (c, v) => (v ? set.add(c) : set.delete(c)) }, set, innerHTML: '', addEventListener(t, f) { this.click = f; }, appendChild() {} }; };
+  const els = { 'tab-guide': mk(true), 'tab-youtube': mk(false), 'tab-expert100k': mk(false) };
+  const calls = [];
+  const win = { _ytRender: () => calls.push('yt'), _exSwitch: (k) => calls.push('ex:' + k), _subGet: () => '' };
+  new Function('window', 'document', 'localStorage', 'module', 'fetch', g)(win, { getElementById: (i) => els[i] || null, createElement: () => ({ querySelector: () => null, addEventListener() {} }) }, { getItem: () => null }, undefined, () => new Promise(() => {}));
+  const S = win.GuideUI._state;
+  const on = () => ['tab-youtube', 'tab-expert100k'].filter((i) => els[i].set.has('active'));
+  const pick = (m) => els['tab-guide'].click({ target: { closest: () => ({ getAttribute: (a) => (a === 'data-act' ? 'mode' : m) }) } });
+  S.mode = 'videos'; win.GuideUI.show();
+  assert.deepEqual(on(), ['tab-youtube']);
+  pick('experts');
+  assert.deepEqual(on(), ['tab-expert100k']);
+  assert.ok(els['tab-guide'].set.has('gd-embed') && els['tab-guide'].innerHTML.includes('10만 나비웹 전문가'));
+  assert.deepEqual(calls, ['yt', 'ex:overview']);
+  pick('openhash');   // 없어진 탭 이름은 매뉴얼로
+  assert.equal(S.mode, 'manual');
+  assert.deepEqual(on(), []);   // 매뉴얼 탭에서는 함께 켠 패널이 꺼진다
 });

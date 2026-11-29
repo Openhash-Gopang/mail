@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+let JSDOM = null;
+try { ({ JSDOM } = require('jsdom')); } catch { /* jsdom 이 없으면 화면 동작 시험은 건너뛴다 */ }
 const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const TITLE = '오픈해시 + 개인 전용 LLM = 나비';
 
@@ -21,4 +25,30 @@ test('소개 패널: 오픈해시 탭이 openhash.html 을 연다', () => {
   assert.ok(h.includes('id="intro-tab-openhash"') && h.includes("openhash: 'openhash.html?embed=mail&v="));
   assert.ok(R('ops/naviweb-proxy/mail-paths.js').includes('"openhash.html"'));
   assert.ok(R('openhash.html').includes('OpenHash'));
+});
+
+test('?: 열어본 것만 숨기고, 제목을 다시 그려도 유지되며, 복원 버튼으로 돌아온다', { skip: !JSDOM }, async () => {
+  const title = /<div class="chat-landing-title">.*?<\/div>/.exec(R('desktop.html'))[0];
+  const dom = new JSDOM('<body>' + title + '<button data-notice-restore hidden>숨긴 안내 다시 보기</button></body>', { url: 'https://naviweb.kr/', runScripts: 'outside-only' });
+  const w = dom.window, $ = (s) => w.document.querySelector(s), tick = () => new Promise((r) => setTimeout(r, 5));
+  w.eval(R('notice.js')); await tick();
+  const off = (k) => $('.lt-q[data-panel="' + k + '"]').classList.contains('nv-off');
+  assert.ok(!off('openhash') && !off('llm'));
+  assert.equal(w.document.querySelectorAll('.nv-x').length, 0);
+  const t = $('.chat-landing-title'), original = t.innerHTML;
+  w.NaviNotice.hide('title-help-openhash');
+  assert.ok(off('openhash') && !off('llm'));
+  assert.equal($('[data-notice-restore]').hidden, false);
+  t.textContent = '다른 제목'; await tick(); t.innerHTML = original; await tick();
+  assert.ok(off('openhash') && !off('llm'));
+  assert.ok(JSON.parse(w.localStorage.getItem('navi_notices_hidden_v1'))['title-help-openhash']);
+  $('[data-notice-restore]').click();
+  assert.ok(!off('openhash') && !off('llm'));
+});
+
+test('?: 누르면 숨김을 호출하고, 좁은 화면에서도 소개 버튼을 숨기지 않는다', () => {
+  const h = R('desktop.html');
+  assert.ok(h.includes("NaviNotice.hide(q.getAttribute('data-hint'))"));
+  assert.ok(h.includes('.chat-landing-title .lt-q.nv-off{display:none}'));
+  assert.ok(!h.includes('.side-intro{display:none}') && h.includes('.side-nav:not(.sn-open) .side-intro{opacity:1;pointer-events:auto}}'));
 });

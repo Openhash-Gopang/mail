@@ -351,19 +351,19 @@ test('사용법 3장(왼쪽 메뉴): 옛 방식의 화면 이미지를 싣지 �
   assert.ok(!g.includes('ui-sidemenu'));
 });
 
-test('안내 영상: 왼쪽 메뉴 "나비 길잡이" 아래, YouTube 아이콘 이미지, 영상 3개(navi 01·02·003)를 번호 순으로, 카드에 설명', () => {
+test('소개 영상: 왼쪽 메뉴 "나비 길잡이" 아래, YouTube 아이콘 이미지, 영상 3개(navi 01·02·003)를 번호 순으로, 카드에 설명', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.ok(h.includes('id="tab-btn-youtube"') && h.includes('data-label="안내 영상"') && h.includes('assets/youtube-icon.png') && h.includes('id="tab-youtube"'));
+  assert.ok(h.includes('id="tab-btn-youtube"') && h.includes('data-label="소개 영상"') && h.includes('assets/youtube-icon.png') && h.includes('id="tab-youtube"'));
   assert.ok(h.indexOf('id="tab-btn-guidenav"') < h.indexOf('id="tab-btn-youtube"') && h.indexOf('id="tab-btn-youtube"') < h.indexOf('class="side-settings"'));
   const ids = ['PsqV8Rj445k', 'pFSTOKbYGAE', 'yv0THEXTF58'].map(x => h.indexOf("id: '" + x + "'"));
   assert.ok(ids.every(x => x > 0) && ids[0] < ids[1] && ids[1] < ids[2] && !h.includes("id: 'aLfvRkbX4mE'") && h.includes('navi 02 - 대략적 구성') && h.includes('class="yt-desc"'));
 });
 
-test('안내 영상 항목은 나비 길잡이보다 2cm 아래', () => {
+test('소개 영상 항목은 나비 길잡이보다 2cm 아래', () => {
   assert.match(readFileSync(new URL('../desktop.html', import.meta.url), 'utf8'), /#tab-btn-youtube\{margin-top:2cm\}/);
 });
 
-test('안내 영상: 재생목록(YouTube)을 자동으로 따라간다 — 동기화 스크립트·워크플로·JSON 읽기, 실패 시 기본 목록', async () => {
+test('소개 영상: 재생목록(YouTube)을 자동으로 따라간다 — 동기화 스크립트·워크플로·JSON 읽기, 실패 시 기본 목록', async () => {
   const { parseFeed, sortByNumber, merge } = await import('../scripts/guide-videos-sync.mjs');
   const xml = readFileSync(new URL('./fixtures/guide-feed.xml', import.meta.url), 'utf8');
   const f = parseFeed(xml);
@@ -379,9 +379,9 @@ test('안내 영상: 재생목록(YouTube)을 자동으로 따라간다 — 동�
   assert.ok(j.list === 'PLExMxaYxMDPE' && j.videos.length >= 3 && j.videos.every(v => /^[\w-]{11}$/.test(v.id)));
 });
 
-test('안내 영상 화면: 안내 영상 목록만 두고, 나비웹 사용법(초급·중급) 구역은 없다', () => {
+test('소개 영상 화면: 소개 영상 목록만 두고, 나비웹 사용법(초급·중급) 구역은 없다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.ok(h.includes('id="yt-grid"'), '안내 영상 목록');
+  assert.ok(h.includes('id="yt-grid"'), '소개 영상 목록');
   assert.ok(!h.includes('id="yt-howto"') && !h.includes('id="yt-howto-mid"') && !h.includes('_ytLevel'), '사용법 구역 없음');
   const j = JSON.parse(readFileSync(new URL('../guide-videos.json', import.meta.url), 'utf8'));
   assert.equal(j.videos.length, 10); assert.ok(j.videos.every((v, i) => new RegExp('^navi 0?' + (i + 1) + '\\b').test(v.t)), 'navi 01~10');
@@ -411,7 +411,7 @@ test('나비웹 사용법 영상: 제목 번호(사용법·매뉴얼·도우미 
   assert.ok(m.includes('howtoNum(x.t) === n') && m.includes('CHAPTERS.findIndex') && !m.includes('HOWTO_CHAPTERS'));
 });
 
-test('나비웹 사용법 중급: 중급 목록(PLaRjMKGRz50E → guide-howto-mid.json)을 따라가고, 매뉴얼 중급 장(01~09·12~23편) 맨 위에 해당 영상이 붙는다(안내 영상 화면에는 싣지 않는다)', () => {
+test('나비웹 사용법 중급: 중급 목록(PLaRjMKGRz50E → guide-howto-mid.json)을 따라가고, 매뉴얼 중급 장(01~09·12~23편) 맨 위에 해당 영상이 붙는다(소개 영상 화면에는 싣지 않는다)', () => {
   const wf = readFileSync(new URL('../.github/workflows/guide-videos.yml', import.meta.url), 'utf8');
   assert.ok(wf.includes('guide-videos-sync.mjs PLaRjMKGRz50E guide-howto-mid.json') && wf.includes('git add guide-videos.json guide-howto.json guide-howto-mid.json'));
   const j = JSON.parse(readFileSync(new URL('../guide-howto-mid.json', import.meta.url), 'utf8'));

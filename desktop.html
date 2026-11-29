@@ -99,7 +99,7 @@ window.addEventListener('load', () => {
      GitHub star)이자 가볍고 빠르다(주피터 지시: "가장 널리 쓰이고
      성능이 우수한 오픈소스로 적용"). 공식 CDN(jsdelivr) 안내를 그대로
      따름. -->
-<script src="notice.js?v=20261129n"></script>
+<script src="notice.js?v=20261129q"></script>
 <script src="orgtree.js?v=20261129n"></script>
 <link rel="stylesheet" href="devlog.css?v=20261117f">
 <script src="devlog.js?v=20261129n"></script>
@@ -134,7 +134,7 @@ window.addEventListener('load', () => {
 <script src="qna-ui.js?v=20261106b"></script>
 <script src="manual-chat.js?v=20261129n"></script>
 <script src="manual-videos.js?v=20261106b"></script>
-<script src="guide.js?v=20261115b"></script>
+<script src="guide.js?v=20261129a"></script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap">
@@ -830,6 +830,7 @@ body:has(#tab-myforms.active .mfb-root:not([hidden])) #hchat-fab,body:has(#tab-m
 @media (max-width:480px){.chat-landing-title .lt-term:last-child{display:block;margin-top:34px}}   /* 휴대폰: '= 나비'를 아랫줄에 두고, 나비가 앉을 자리를 비워 윗줄을 가리지 않는다 */
 .chat-landing-title .lt-q{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 2px 0 3px;padding:0;vertical-align:top;border:1.5px solid #1a73e8;border-radius:50%;background:transparent;color:#1a73e8;font:700 12px/1 Roboto,'Pretendard',sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
 .chat-landing-title .lt-q::before{content:'?'}
+.chat-landing-title .lt-q.nv-off{display:none}
 .chat-landing-title .lt-q::after{content:'';position:absolute;inset:-7px;border-radius:50%}
 .chat-landing-title .lt-q:hover{background:#1a73e8;color:#fff}
 .chat-landing-title .lt-q:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}
@@ -1397,6 +1398,8 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 <style>
 /* 사용법(나비 사용자 매뉴얼·질문·답변) — guide.js */
 .gd-panel{padding:20px 24px;max-width:860px}
+.gd-panel.gd-embed{padding-bottom:0}
+.gd-panel.gd-embed ~ .tab-panel.active{padding-top:0}
 .gd-top{position:sticky;top:var(--hd,54px);z-index:5;background:var(--bg,#f5f6f8);padding:10px 0 12px;margin-bottom:6px}
 .gd-row{display:flex;align-items:center;gap:8px}
 .gd-pn{width:40px;height:40px;border-radius:50%;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-size:22px;font-weight:800;line-height:1;cursor:pointer;flex:none;padding:0 0 3px}
@@ -1417,6 +1420,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .gd-mode{position:relative;z-index:31;transform:translateY(calc(-1 * (var(--ur,48px) / 2 + 39px)));background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 14px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer}
 .gd-mode:hover{color:var(--pri)}.gd-mode.on{color:var(--pri);border-bottom-color:var(--pri)}
 .gd-temp{margin-left:auto;align-self:center;font-size:13px;color:var(--sub);white-space:nowrap;padding-right:4px;position:relative;top:-8px}.gd-temp b{color:var(--pri)}
+@media(max-width:960px){.gd-modes{flex-wrap:wrap;row-gap:0}.gd-mode{flex:none;white-space:nowrap;transform:none;padding:10px 12px}.gd-temp{top:0}}   /* 좁은 화면: 탭 글자가 세로로 쪼개지지 않게 줄 바꿈(2026-11-29) */
 .gd-cns{margin-left:6px;border:0;background:#b45309;color:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer}
 .gd-manual{display:block;width:100%;border-radius:12px;background:#eef1f6}
 .gd-manual-wait{padding:48px 16px;text-align:center;color:#5b6472;font-size:14px}
@@ -1511,13 +1515,13 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 /* 나비 로고: 왼쪽 메뉴 맨 위(홈 단추 위). 아이콘 열(가운데 32px)에 맞춰 접힌 64px 레일에서도 같은 자리에 있다 */
 /* 소개(백서): 다른 화면처럼 본문에 나타난다. 위쪽 줄의 닫기 단추로 읽던 화면으로 돌아간다 */
 /* YouTube 재생목록: 카드를 재생목록 순서대로 */
-#tab-btn-youtube{margin-top:2cm}   /* 안내 영상: 바로 위 '나비 길잡이'보다 2cm 아래 */
+#tab-btn-youtube{margin-top:2cm}   /* 소개 영상: 바로 위 '나비 길잡이'보다 2cm 아래 */
 .side-nav .nav-btn .yt-ico{width:20px;height:auto;flex-shrink:0;display:block}
 .yt-sec{max-width:1100px;margin:0 auto 28px}
 .yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .yt-head h2{margin:0;font-size:1.5rem;font-weight:700;color:var(--txt,#1e293b)}
 .yt-all{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:.9rem;font-weight:700;color:var(--pri,#2563eb);text-decoration:none}.yt-all:hover{background:rgba(37,99,235,.1)}
-/* 안내 영상·나비웹 사용법: Material 3줄 목록 — 썸네일 · 제목/설명 · 재생 버튼 */
+/* 소개 영상·나비웹 사용법: Material 3줄 목록 — 썸네일 · 제목/설명 · 재생 버튼 */
 .yt-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--bdr,#e2e8f0)}
 /* 목록 압축(2026-11-22): 큰 화면에서는 2단으로, 줄 높이도 줄여 영상 20개가 한 화면에 들어오게 한다. 재생 중인 항목은 두 단을 합쳐 크게 보인다 */
 @media(min-width:900px){.yt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.yt-card.playing{grid-column:1/-1}}
@@ -1599,7 +1603,6 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 .side-brand .side-logo{width:auto;flex:none}
 .side-intro{margin-left:auto;margin-right:14px;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--pri,#2563eb);font:600 14px/1 inherit;cursor:pointer;padding:8px 6px;border-radius:8px}
 .side-intro:hover{background:var(--pri-bg,#e8f0fe)}.side-intro .tp-chev{transition:transform .35s cubic-bezier(.22,1,.36,1)}.side-intro[aria-expanded=true] .tp-chev{transform:rotate(180deg)}
-@media (max-width:960px){.side-intro{display:none}}   /* 창이 좁아도(브라우저 확대 포함) 왼쪽 메뉴를 펼치면 소개 ⌄ 가 보인다 — 예전에는 1280px 이하에서 숨겼다 */
 /* ── 상단 제목 막대 제거(2026-11-07) ─ 사용자·언어는 왼쪽 메뉴 맨 아래, 도우미 버튼·상태는 오른쪽 위에 필요할 때만 ── */
 :root{--hd:0px}
 header.topbar,#hd-pull{display:none!important}
@@ -1618,6 +1621,7 @@ body.hd-hidden .user-row{display:none}
 .side-intro{transition:opacity .2s ease}
 .side-nav:not(.sn-open) .side-intro{opacity:0;pointer-events:none}
 html[data-menu=open] .side-nav .side-intro{opacity:1!important;pointer-events:auto!important}
+@media (max-width:960px){.side-nav .side-intro,.side-nav:not(.sn-open) .side-intro{opacity:1;pointer-events:auto}}   /* 좁은 화면에는 마우스 올림이 없을 수 있어 소개 를 늘 보인다 */
 /* 사용자 표시: 사진·점 없이 아이디(이름)만 글자로 보인다(2026-11-07). 눌러서 메뉴가 열리고 ⋮ 는 설정으로 간다. */
 .user-row #hondi-user-badge .hub-chip{width:auto;height:auto;padding:6px 10px;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--sub,#334155)}
 .user-row #hondi-user-badge .hub-chip:hover{background:var(--pri-bg,#e8f0fe);box-shadow:none}
@@ -1808,8 +1812,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         홈</button>
       <button id="tab-btn-guidenav" class="nav-btn" data-label="일머리" onclick="_guideTabOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         과제<span class="unread-badge" data-for="guide" hidden></span></button>
-      <button id="tab-btn-youtube" class="nav-btn" data-label="안내 영상" onclick="_switchTab('youtube')"><img class="yt-ico" src="assets/youtube-icon.png" alt="" aria-hidden="true">안내 영상</button>
-      <button id="tab-btn-expert100k" class="nav-btn" data-label="10만 AI 전문가" onclick="_switchTab('expert100k')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-6 6.2-6s6.2 2.6 6.2 6"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.4 14.2c3 .2 4.8 2.4 4.8 5.3"/></svg>10만 AI 전문가</button>
+      <button id="tab-btn-youtube" class="nav-btn" data-label="소개 영상" onclick="_switchTab('youtube')"><img class="yt-ico" src="assets/youtube-icon.png" alt="" aria-hidden="true">소개 영상</button>
+      <button id="tab-btn-expert100k" class="nav-btn" data-label="10만 나비웹 전문가" onclick="_switchTab('expert100k')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-6 6.2-6s6.2 2.6 6.2 6"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.4 14.2c3 .2 4.8 2.4 4.8 5.3"/></svg>10만 나비웹 전문가</button>
     </div>
     <div class="side-group">
       <div class="side-label">도움말</div>
@@ -1848,7 +1852,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
   <div id="tab-compose" class="tab-panel active" data-mode="default">
     <div class="hub-back" data-back="compose"></div>
     <div class="chat-landing" id="cmp-landing">
-      <div class="chat-landing-title"><span class="lt-term">오픈해시<button type="button" class="lt-q" data-panel="openhash" aria-label="오픈해시 설명 보기" title="오픈해시 설명 보기"></button></span> + <span class="lt-term">개인 전용 LLM<button type="button" class="lt-q" data-panel="llm" aria-label="개인 전용 LLM 설명 보기" title="개인 전용 LLM 설명 보기"></button></span> <span class="lt-term">= <span class="lt-navi">나비</span></span></div>
+      <div class="chat-landing-title"><span class="lt-term">오픈해시<button type="button" class="lt-q" data-panel="openhash" data-hint="title-help-openhash" aria-label="오픈해시 설명 보기" title="오픈해시 설명 보기"></button></span> + <span class="lt-term">개인 전용 LLM<button type="button" class="lt-q" data-panel="llm" data-hint="title-help-llm" aria-label="개인 전용 LLM 설명 보기" title="개인 전용 LLM 설명 보기"></button></span> <span class="lt-term">= <span class="lt-navi">나비</span></span></div>
       <div class="chat-landing-sub" data-notice="mail-chat-sub">누구에게 무엇을 보낼지 말씀해 주세요. 발송 전에 반드시 확인받습니다.</div>
     </div>
 
@@ -2612,7 +2616,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
   <div id="tab-expert100k" class="tab-panel">
     <div class="gl-head" style="margin:0 0 4px"><span class="gl-sp"></span><button type="button" class="mfb-btn simbtn" id="cert-sim" aria-label="가상 데이터로 시뮬레이션" onclick="window._simOpen&&window._simOpen('cert','exam')">시뮬레이션</button></div>
     <!-- 위쪽 탭: 새 탭은 '개요' 오른쪽에 단추(id="ex-tab-<키>")를 더하고, 아래 스크립트의 _EX_KEYS 에 같은 키를 넣는다. 전환 코드는 .wp-tab 전체를 훑으므로 따로 고칠 곳이 없다. -->
-    <div class="wp-tabs" role="tablist" aria-label="10만 AI 전문가">
+    <div class="wp-tabs" role="tablist" aria-label="10만 나비웹 전문가">
       <button type="button" role="tab" class="wp-tab active" id="ex-tab-overview" aria-selected="true" onclick="_exSwitch('overview')">개요</button>
       <button type="button" role="tab" class="wp-tab" id="ex-tab-law" aria-selected="false" onclick="_exSwitch('law')">법률</button>
       <button type="button" role="tab" class="wp-tab" id="ex-tab-medical" aria-selected="false" onclick="_exSwitch('medical')">의료</button>
@@ -2633,7 +2637,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
   <div id="tab-intro" class="tab-panel"><div class="intro-bar"><div class="wp-tabs intro-tabs" role="tablist" aria-label="소개"><button type="button" role="tab" class="wp-tab active" id="intro-tab-manual" aria-selected="true" onclick="_panelOpen('manual')">개요</button><button type="button" role="tab" class="wp-tab" id="intro-tab-core" aria-selected="false" onclick="_panelOpen('core')">핵심 사상</button><button type="button" role="tab" class="wp-tab" id="intro-tab-wp" aria-selected="false" onclick="_panelOpen('wp')">Whitepaper</button><button type="button" role="tab" class="wp-tab" id="intro-tab-openhash" aria-selected="false" onclick="_panelOpen('openhash')">오픈해시</button><button type="button" role="tab" class="wp-tab" id="intro-tab-llm" aria-selected="false" onclick="_panelOpen('llm')">공용 LLM</button></div><button type="button" class="intro-close" id="intro-close" onclick="_introClose()" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>닫기</span></button></div><iframe id="intro-frame" title="나비와 나비웹 백서"></iframe></div>
   <div id="tab-youtube" class="tab-panel">
     <section class="yt-sec" aria-labelledby="yt-intro-h">
-      <div class="yt-head"><h2 id="yt-intro-h">안내 영상</h2><a class="yt-all" href="https://www.youtube.com/playlist?list=PLExMxaYxMDPE" target="_blank" rel="noopener">YouTube에서 전체 보기</a></div>
+      <div class="yt-head"><h2 id="yt-intro-h">소개 영상</h2><a class="yt-all" href="https://www.youtube.com/playlist?list=PLExMxaYxMDPE" target="_blank" rel="noopener">YouTube에서 전체 보기</a></div>
       <ol class="yt-list" id="yt-grid"></ol>
     </section>
   </div>
@@ -7242,7 +7246,7 @@ function _switchTab(name) {
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
-  if (name === 'expert100k') _exSwitch(_subGet('ex') || 'overview');   // 10만 AI 전문가 — 위쪽 탭(개요 …)의 문서를 연다
+  if (name === 'expert100k') _exSwitch(_subGet('ex') || 'overview');   // 10만 나비웹 전문가 — 위쪽 탭(개요 …)의 문서를 연다
   _infraChatSync(name); if (name === 'bank') _bankShow(); if (name === 'stock') _stockShow(); if (name === 'insure') _insureShow(); if (name === 'emg') _emgShow(); if (name === 'pol') _polShow(); if (name === 'med') _medShow(); if (name === 'tax') _taxShow(); if (name === 'mkt') _mktShow(); if (name === 'trf') _trfShow(); if (name === 'lgs') _lgsShow(); if (name === 'pub') _pubShow(); if (name === 'dem') _demShow(); if (name === 'sch') _schShow(); if (name === 'biz') _bizShow(); if (name === 'plan') _planShow(); if (name === 'wch') _wchShow(); if (name === 'job') _jobShow(); if (name === 'jit') _jitShow(); if (name === 'cty') _ctyShow(); if (name === 'mtg') _mtgShow(); if (name === 'learn') { _learnShow(); if (window.LearnHost) LearnHost.enter(); } else if (window.LearnHost) LearnHost.leave(); if (name === 'pricing') { const f = document.getElementById('pricing-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'pricing.html?embed=mail'); }   // 요금제 — 같은 저장소의 pricing.html(환율은 열 때마다 새로 불러온다)
   if (name === 'feedback') { const f = document.getElementById('feedback-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _HONDI_BASE + '/feedback.html?embed=mail'); }   // 제안 게시판은 hondi 의 한 페이지를 그대로 끼워 쓴다(두 곳을 따로 고치지 않는다)
   if (name === 'tasks') { _guidePdvSync(); if (window.TaskHome) TaskHome.render(); }
@@ -9458,7 +9462,7 @@ function _landingTitleSet(t, title) {
   if (!_landingHtml && t.querySelector('.lt-navi')) _landingHtml = t.innerHTML;
   if (title === _CMP_MODE_UI.default.title && _landingHtml) t.innerHTML = _landingHtml; else t.textContent = title;
 }
-document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.chat-landing-title .lt-q'); if (q) _panelOpen(q.getAttribute('data-panel')); });
+document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.chat-landing-title .lt-q'); if (!q) return; _panelOpen(q.getAttribute('data-panel')); if (window.NaviNotice) NaviNotice.hide(q.getAttribute('data-hint')); });
 // 칩·인사말·예시 문구·메일 아이콘·서류 드롭다운을 현재 모드에 맞춘다
 function _cmpSyncModeUi() {
   let ui = _CMP_MODE_UI[_cmpMode] || _CMP_MODE_UI.default;
@@ -9502,7 +9506,7 @@ function _panelSync() {
   if (l) l.setAttribute('aria-expanded', o && _panelKind === 'manual' ? 'true' : 'false');
   const si = document.getElementById('side-intro'); if (si) si.setAttribute('aria-expanded', o && _panelKind === 'manual' ? 'true' : 'false');
 }
-// ── 안내 영상(YouTube 재생목록 '나만의 AI 비서, 나비') — 목록을 번호 순으로. 항목을 누르면 그 자리에서 펼쳐 재생한다 ──
+// ── 소개 영상(YouTube 재생목록 '나만의 AI 비서, 나비') — 목록을 번호 순으로. 항목을 누르면 그 자리에서 펼쳐 재생한다 ──
 const _YT_LIST = [
   { id: 'PsqV8Rj445k', t: 'navi 01 - 나만의 AI 비서, 나비', len: '7:06', d: '5천만 한국인이 각자 AI 비서를 갖는 새로운 웹 구조를 소개하고, 법률 서류 작성·제출을 예로 보여 줍니다.' },
   { id: 'pFSTOKbYGAE', t: 'navi 02 - 대략적 구성', len: '5:52', d: '현재 Pre-alpha 단계인 나비와 나비웹의 대략적인 구성과 도우미(크롬 확장) 소개, 12월 v1.0 출시 계획.' },
@@ -9598,7 +9602,7 @@ window.addEventListener('message', (e) => {
   else if (e.data.type === 'xokorea-height' && e.data.h > 0) { f.style.height = e.data.h + 'px'; f.setAttribute('data-sized', '1'); if (_xkWantY && _xkWantY.k === f.getAttribute('data-k')) { const y = _xkWantY.y; _xkWantY = null; setTimeout(() => window.scrollTo(0, y), 50); } }   // 안쪽 문서 높이만큼 늘려 이중 스크롤을 없앤다
   else if (e.data.type === 'xokorea-scroll') window.scrollTo({ top: window.pageYOffset + f.getBoundingClientRect().top + e.data.y - 8, behavior: 'smooth' });
 });
-// 10만 AI 전문가 — 위쪽 탭과 각 탭이 여는 문서. 새 탭은 _EX_KEYS 에 키를 더하고 패널의 .wp-tabs 에 단추(id ex-tab-<키>)를 더한 뒤 expert100k-doc.js 의 F 에 내용을 더하면 된다.
+// 10만 나비웹 전문가 — 위쪽 탭과 각 탭이 여는 문서. 새 탭은 _EX_KEYS 에 키를 더하고 패널의 .wp-tabs 에 단추(id ex-tab-<키>)를 더한 뒤 expert100k-doc.js 의 F 에 내용을 더하면 된다.
 const _EX_V = String(Math.floor(Date.now() / 60000));   // 1분마다 바뀌는 값 — 캐시가 옛 문서를 붙들지 않게 한다
 const _EX_KEYS = ['overview', 'law', 'medical', 'edu', 'finance', 'market', 'legis', 'judicial', 'admin', 'transport', 'logistics', 'culture', 'living'];
 let _exScript = null;
@@ -9626,6 +9630,7 @@ function _introClose() {
   p.classList.remove('active');
   const pv = _introPrev || { panel: 'tab-compose', nav: ['tab-btn-home'] }, back = document.getElementById(pv.panel) || document.getElementById('tab-compose');
   back.classList.add('active'); pv.nav.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('active'); });
+  if (back.id === 'tab-guide' && window.GuideUI) GuideUI.show();   // 사용법의 소개 영상·전문가 탭은 패널 두 개가 함께 켜지므로 다시 맞춘다
   _introPrev = null; window.scrollTo(0, 0); _panelSync();
 }
 function _panelToggle(kind) { if (_introIsOpen() && _panelKind === kind) _introClose(); else _panelOpen(kind); }

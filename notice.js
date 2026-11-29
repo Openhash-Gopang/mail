@@ -2,6 +2,7 @@
  * notice.js — 안내 문구 배너와 '다시 보지 않기' (2026-11-29)
  * data-notice="고유키" 가 붙은 요소를 배너로 만들고 '다시 보지 않기 ×' 버튼을 단다. 화면이 다시 그려져도 다시 붙인다.
  * 숨김은 이 브라우저에만 저장하며, [data-notice-restore] 버튼으로 모두 되돌린다. 오류·상태 문구에는 data-notice 를 달지 않는다.
+ * data-hint="고유키" 요소(첫 화면의 ? 등)는 hide(키)로 숨기며, 같은 복원 버튼으로 되돌린다.
  */
 (function (root) {
   'use strict';
@@ -22,6 +23,11 @@
         var b = doc.createElement('button'); b.type = 'button'; b.className = 'nv-x'; b.textContent = LABEL;
         el.insertBefore(b, el.firstChild);
       }
+    }
+    var hints = doc.querySelectorAll('[data-hint]');   // 한 번 열어 보면 사라지는 도움 단추 — × 버튼은 달지 않는다
+    for (var k = 0; k < hints.length; k++) {
+      var gone = !!h[hints[k].getAttribute('data-hint')];
+      if (hints[k].classList.contains('nv-off') !== gone) hints[k].classList.toggle('nv-off', gone);
     }
     var any = Object.keys(h).length > 0, rs = doc.querySelectorAll('[data-notice-restore]');
     for (var j = 0; j < rs.length; j++) if (rs[j].hidden !== !any) rs[j].hidden = !any;

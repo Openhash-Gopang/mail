@@ -1,4 +1,4 @@
-/* 10만 AI 전문가 — 문서 그리기(iframe 없이 화면에 바로 넣는다). Material Design 3 기준의 카드·칩·목록.
+/* 10만 나비웹 전문가 — 문서 그리기(iframe 없이 화면에 바로 넣는다). Material Design 3 기준의 카드·칩·목록.
  * window.ExDoc.show(키, 요소)  — 키: 'overview' 이면 expert100k-overview.html 의 본문을, 그 밖의 키는 아래 F 의 분야 초안을 그린다.
  * 새 분야는 F 에 항목을 더하고 desktop.html 의 위쪽 탭·_EX_KEYS 에 같은 키를 더한다. */
 (function () {
@@ -154,7 +154,7 @@ function ul(a, sec) { return sec ? '<ol class="steps">' + a.map(function (x, i) 
 function field(K) {
   var D = F[K] || F.law;
   var lay = D.layers.map(function (r, i) { return '<div class="li"><em class="sn">2.' + (i + 1) + '</em><div><b>' + r[0] + '</b><span>' + r[1] + '</span></div></div>'; }).join('');
-  return '<h1><small>10만 AI 전문가 · ' + D.t + '</small>' + D.t + ' — ' + D.sub + '</h1>'
+  return '<h1><small>10만 나비웹 전문가 · ' + D.t + '</small>' + D.t + ' — ' + D.sub + '</h1>'
   + '<p class="lead">AI와 OpenHash 기반 재구성 초안</p><span class="meta">초안 v0.1 · 2026-11-22 · 전문가 검토 전 사고 실험이며 확정안이 아닙니다</span>'
   + '<div class="toc"><a href="#a0">요약</a><a href="#a1">현재의 문제</a><a href="#a2">재구성 구조</a><a href="#a3">일상의 흐름</a><a href="#a4">L3의 역할</a><a href="#a5">선결 과제</a><a href="#a6">개요와의 연결</a><a href="#a7">전문가에게 묻는 질문</a></div>'
   + '<section id="a0"><h2><span class="n">0</span>요약</h2><div class="callout"><p>' + D.def + '</p></div>'
