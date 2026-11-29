@@ -6,9 +6,9 @@ const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('소개 패널: "핵심 사상" 탭은 "개요" 바로 오른쪽이다', () => {
   assert.ok(R('desktop.html').includes(">개요</button>") && R('desktop.html').includes(">핵심 사상</button>"));
   const h = R('desktop.html');
-  const ids = ['manual', 'core', 'wp', 'llm'].map((k) => h.indexOf('id="intro-tab-' + k + '"'));
+  const ids = ['manual', 'core', 'wp', 'openhash', 'llm'].map((k) => h.indexOf('id="intro-tab-' + k + '"'));
   assert.ok(ids.every((x, i) => x > 0 && (!i || x > ids[i - 1])));
-  assert.ok(h.includes("core: 'navi-core.html?v=") && h.includes("['manual', 'core', 'wp', 'llm']"));
+  assert.ok(h.includes("core: 'navi-core.html?v=") && h.includes("['manual', 'core', 'wp', 'openhash', 'llm']"));
   assert.ok(R('ops/naviweb-proxy/mail-paths.js').includes('navi-core.html'));
 });
 
