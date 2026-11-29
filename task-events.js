@@ -3,13 +3,14 @@
    - 어느 한 과제가 곧 Task 이고, 어느 한 과제를 이행하는 일련의 행위가 Event 다.
    - Event 는 실제로 한 행위만 적는다(앞으로 할 것은 '할 일'). 모든 Event 는 Task 하나에만 속하며, 과제를 정하지 않은 행위는 '기타'에 속한다.
    - 메일·서류에서 나온 Event 는 그 자료의 소속(task-links.js)을 따른다. 자료를 다른 과제로 옮기면 Event 도 함께 옮겨진다.
-   - 자동으로 기록하는 행위는 지금은 '메일 보내기' 하나다. 서버가 발송 요청에 성공으로 답한 뒤에만 적는다(상대의 수신 확인이 아니다). AI 를 쓰지 않는다.
+   - 기록하는 행위는 '메일 보내기'와 '메일 받기'다. 보내기는 서버가 발송 요청에 성공으로 답한 뒤에만 적는다(상대의 수신 확인이 아니다).
+     받기는 사용자가 그 받은 메일의 과제를 정한 뒤에만 적는다(task-replies.js). AI 를 쓰지 않는다.
    - 보관: 이 브라우저(localStorage)에만. 서버로 보내지 않으며 다른 기기와 맞추지 않는다. 메일 본문은 저장하지 않는다.
    ═════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
   var KEY = 'navi_task_events_v1', MAX = 2000, ETC = 'etc';
-  var TYPES = { 'mail.sent': '메일 보내기' };
+  var TYPES = { 'mail.sent': '메일 보내기', 'mail.received': '메일 받기' };
   var mem = null;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function cut(s, n) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); }
@@ -41,6 +42,23 @@
     var saved = write(list.concat([ev]));
     return { event: ev, saved: saved };
   }
+  /** 메일 받기 Event. info = { task, item, subject, from, at(메일이 들어온 시각) }. 같은 메일은 한 번만 적는다. { event, saved } */
+  function mailReceived(info) {
+    var list = all(), item = info.item || '', at = info.at || Date.now();
+    var dup = list.filter(function (e) { return e.type === 'mail.received' && e.item === item; })[0];
+    if (dup) return { event: dup, saved: true };
+    var ev = { id: 'e' + at.toString(36) + '-r' + list.length, type: 'mail.received', task: info.task || ETC, item: item, at: at,
+      who: cut(info.from, 120) || '(보낸 사람 모름)', withWhom: '나', where: '나비웹 받은메일함',
+      what: cut(info.subject, 120) || '(제목 없음)', how: '받은 메일을 사용자가 이 Task에 붙임', why: '' };
+    var saved = write(list.concat([ev]));
+    return { event: ev, saved: saved };
+  }
+  /** '메일 받기' Event 에 일머리 SP 의 보고를 적는다(task-report.js). 보고는 따로 Event 가 아니다. */
+  function setReport(id, report) {
+    var list = all();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list[i] = Object.assign({}, list[i], { report: report }); return write(list); }
+    return false;
+  }
   /** 보낸 직후 메일 번호를 몰랐던 Event 에, 보낸메일함에서 찾은 번호를 붙인다. */
   function bindItem(subject, sentAt, item) {
     var list = all(), what = cut(subject, 120);
@@ -63,15 +81,21 @@
   var opened = {};   // 펼쳐 둔 Event — 화면을 다시 그려도 그대로 펼친다
   /** Event 의 메일 링크. 메일 번호를 아직 모르면 보낸메일함을 열게 한다(열 때 번호를 맞춘다). */
   function mailLinkHtml(e) {
+    if (e.type === 'mail.received') return '<div class="tk-evlink"><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(e.item) + '" data-box="inbox">메일 열기 →</button><span>보낸 사람 주소가 실제 그곳인지는 확인하지 않았습니다.</span></div>';
     if (e.type !== 'mail.sent') return '';
     var linked = String(e.item || '').indexOf('mail:') === 0;
     return '<div class="tk-evlink"><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(linked ? e.item : 'mail:') + '" data-box="sent">' + (linked ? '메일 열기 →' : '보낸메일함에서 찾기 →') + '</button>' + (linked ? '' : '<span>아직 이 Event에 메일을 연결하지 못했습니다.</span>') + '</div>';
   }
+  /** 받은 Event 의 상세에 두는 일머리 SP 보고. 다음 지시 단추는 위의 보고 칸과 "확인 필요"에만 둔다. */
+  function reportHtml(e) {
+    if (e.type !== 'mail.received' || !root.TaskReport) return '';
+    return '<div class="tk-rpbox"><b>일머리 SP 보고</b>' + root.TaskReport.html(e, taskOf(e), false) + '</div>';
+  }
   /** 목록에는 한 줄만 보이고, 누르면 상세 내용과 메일 링크가 펼쳐진다. */
   function itemHtml(e) {
     var rows = [['누가', e.who || '나'], ['누구에게', e.withWhom], ['언제', stamp(e.at) + ' (한국 시각)'], ['어디서', e.where], ['무엇을', e.what], ['어떻게', e.how], ['왜', e.why || '적지 않음']];
-    return '<li class="tk-ev"><details data-evid="' + esc(e.id) + '"' + (opened[e.id] ? ' open' : '') + '><summary><time>' + stamp(e.at).slice(0, 10) + '</time><b>' + esc(TYPES[e.type] || e.type) + '</b><span class="tk-evline">' + esc((e.withWhom ? e.withWhom + ' · ' : '') + e.what) + '</span></summary>' +
-      '<div class="tk-evbody"><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' + mailLinkHtml(e) + '<span class="tk-tag off">자동 기록</span></div></details></li>';
+    return '<li class="tk-ev"><details data-evid="' + esc(e.id) + '"' + (opened[e.id] ? ' open' : '') + '><summary><time>' + stamp(e.at).slice(0, 10) + '</time><b>' + esc(TYPES[e.type] || e.type) + '</b><span class="tk-evline">' + esc((e.type === 'mail.received' ? e.who + ' · ' : e.withWhom ? e.withWhom + ' · ' : '') + e.what) + '</span></summary>' +
+      '<div class="tk-evbody"><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' + mailLinkHtml(e) + reportHtml(e) + '<span class="tk-tag off">' + (e.type === 'mail.received' ? '확인 후 기록' : '자동 기록') + '</span></div></details></li>';
   }
   if (root.document && root.document.addEventListener) root.document.addEventListener('toggle', function (ev) {
     var d = ev.target, id = d && d.getAttribute && d.getAttribute('data-evid');
@@ -86,7 +110,7 @@
   }
   var DEF = '<div class="tk-def" data-notice="task-event-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
 
-  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, _KEY: KEY };
+  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, mailReceived: mailReceived, setReport: setReport, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, _KEY: KEY };
   root.TaskEvents = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

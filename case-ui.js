@@ -289,7 +289,7 @@
     var act = t.getAttribute('data-act'), s = getStore(), m = MODES[name], id = cur[name];
     if (act === 'dtab') { cur[name + ':dtab'] = t.getAttribute('data-v'); await openCase(name, id); }
     else if ((act === 'card-add' || act === 'card-del') && hub()) { if (root.TaskCard) root.TaskCard.onAct(t, function () { openCase(name, id); }); }
-    else if ((act === 'unlink' || act === 'file-open' || act === 'mail-new' || act === 'doc-new') && hub()) root.TaskHome.onFileAct(t, function () { openCase(name, id); });
+    else if ((act === 'unlink' || act === 'file-open' || act === 'mail-new' || act === 'doc-new' || act === 'reply-yes' || act === 'reply-no' || /^rp-/.test(act)) && hub()) root.TaskHome.onFileAct(t, function () { openCase(name, id); });
     else if (act === 'new') newForm(name);
     else if (act === 'cancel-new') $('cs-form-' + name).innerHTML = '';
     else if (act === 'create') await createFromForm(name);

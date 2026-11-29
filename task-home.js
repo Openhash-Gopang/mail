@@ -170,7 +170,35 @@
     return caseOn() && A && A.findings ? Promise.resolve(A.findings()).catch(function () { return []; }) : Promise.resolve([]);
   }
   function rowsNow() { return buildRows(host().plans(), cases, host().alerts()); }
-  function itemsNow(rows) { return todayItems(rows || rowsNow(), host().alerts(), host().today(), findings); }
+  /** 답장으로 보이는 받은 메일(task-replies.js)은 "확인 필요"의 맨 앞에 둔다. */
+  function replyItems() {
+    return (root.TaskReplies ? root.TaskReplies.candidates() : []).map(function (c) { return { key: c.task, sev: 3, tag: '답장 확인', title: c.taskTitle, text: replyText(c), msg: '「' + c.taskTitle + '」 ' + replyText(c), reply: c }; });
+  }
+  function replyText(c) { return '“' + c.subject + '” (' + c.from + ') — 이 Task의 답장인가요? 근거: ' + c.reasons.join(', ') + '. ' + (c.warn ? c.warn + ' ' : '') + '보낸 사람이 실제 그곳인지는 확인하지 않았습니다.' + (root.TaskReport ? ' ‘맞음’을 누르면 이 메일의 제목·본문을 Claude(Haiku)에 보내 요약합니다.' : ''); }
+  /** 다음 지시를 기다리는 일머리 SP 의 답장 보고(task-report.js). open = { 과제 key: 제목 } */
+  function reportBoxes(task) {
+    return (root.TaskReport ? root.TaskReport.pending(task) : []).map(function (e) { return '<div class="tk-reply tk-report"><span class="tk-tag run">일머리 SP 보고</span><p>“' + esc(e.what) + '”</p>' + root.TaskReport.html(e, task, true) + '</div>'; }).join('');
+  }
+  function reportItems(rows) {
+    if (!root.TaskReport) return [];
+    var title = {}; rows.forEach(function (r) { if (!isOver(r)) title[r.key] = r.title; });
+    return root.TaskReport.pending().map(function (e) {
+      var k = root.TaskEvents.taskOf(e);
+      return title[k] == null ? null : { key: k, sev: 3, tag: '일머리 SP 보고', title: title[k], text: '“' + e.what + '” 답장 보고', msg: '「' + title[k] + '」 “' + e.what + '” 답장 보고', html: root.TaskReport.html(e, k, true) };
+    }).filter(Boolean);
+  }
+  function replyButtons(c) {
+    var id = esc(c.mailId);
+    return '<div class="tk-btns"><button type="button" class="btn btn-sm btn-primary" data-act="reply-yes" data-mail="' + id + '">맞음, 붙이고 요약 받기</button><button type="button" class="btn btn-sm btn-outline" data-act="reply-no" data-mail="' + id + '">아니요</button><button type="button" class="tk-link" data-act="file-open" data-item="mail:' + id + '" data-box="inbox">메일 보기</button></div>';
+  }
+  function itemsNow(rows) { var all = rows || rowsNow(); return reportItems(all).concat(replyItems(), todayItems(all, host().alerts(), host().today(), findings)); }
+  /** 받은메일함이나 메일의 소속이 바뀌면 답장 후보와 '메일 받기' Event 를 다시 계산한다. 달라졌으면 true */
+  function replies() {
+    var H = host(), inbox = H && H.inbox ? H.inbox() : null; if (!root.TaskReplies || !inbox) return false;   // 받은메일함을 아직 읽지 못했으면 앞의 결과를 그대로 둔다
+    useResolver();
+    var open = {}; rowsNow().forEach(function (r) { if (!isOver(r)) open[r.key] = r.title; });
+    return root.TaskReplies.update(inbox, open);
+  }
   function badge() { var H = host(); if (H && H.badge) H.badge(itemsNow().length); }
   function chips(name, items, cur) {
     return items.map(function (x) { return '<button type="button" class="tk-chip' + (x[0] === cur ? ' on' : '') + '" aria-pressed="' + (x[0] === cur) + '" data-act="' + name + '" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
@@ -191,7 +219,7 @@
     var shown = view.more ? items : items.slice(0, 3);
     return '<section class="tk-sec tk-needbox" aria-label="확인 필요"><h3>확인 필요 <span class="tk-count">' + items.length + '</span></h3>' +
       (items.length ? '<ul class="tk-needs">' + shown.map(function (a) {
-        return '<li class="' + (a.sev >= 3 ? 's3' : '') + '"><span class="tk-needtag">' + esc(a.tag) + '</span><span class="tk-needmsg">' + esc(a.text) + '<small>' + esc(a.title) + '</small></span><button type="button" class="btn btn-sm btn-outline" data-act="open" data-key="' + esc(a.key) + '">과제 열기</button></li>';
+        return '<li class="' + (a.sev >= 3 ? 's3' : '') + '"><span class="tk-needtag">' + esc(a.tag) + '</span><div class="tk-needmsg">' + esc(a.text) + '<small>' + esc(a.title) + '</small>' + (a.reply ? replyButtons(a.reply) : '') + (a.html || '') + '</div><button type="button" class="btn btn-sm btn-outline" data-act="open" data-key="' + esc(a.key) + '">과제 열기</button></li>';
       }).join('') + '</ul>' + (items.length > 3 ? '<button type="button" class="tk-link" data-act="more">' + (view.more ? '접기' : '그 밖에 ' + (items.length - 3) + '건 더 보기') + '</button>' : '')
         : '<div class="tk-empty">기한이 임박하거나 지난 일이 없습니다.</div>') + '</section>';
   }
@@ -225,7 +253,10 @@
     return '<div class="cs-modes tk-dtabs" role="tablist">' + list.map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === view.tab ? ' on' : '') + '" aria-selected="' + (x[0] === view.tab) + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   var DTABS = [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
-  function eventsHtml(key, written) { return root.TaskEvents ? root.TaskEvents.listHtml(key, written) : '<div class="tk-source bad">Event를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
+  function eventsHtml(key, written) {
+    var ask = (root.TaskReplies ? root.TaskReplies.candidates(key) : []).map(function (c) { return '<div class="tk-reply"><span class="tk-tag hold">답장 확인</span><p>' + esc(replyText(c)) + '</p>' + replyButtons(c) + '</div>'; }).join('');
+    return reportBoxes(key) + ask + (root.TaskEvents ? root.TaskEvents.listHtml(key, written) : '<div class="tk-source bad">Event를 불러오지 못했습니다. 새로 고쳐 주세요.</div>');
+  }
   function eventCount(key) { return root.TaskEvents ? root.TaskEvents.forTask(key).length : 0; }
   function defHtml() { return root.TaskEvents ? root.TaskEvents.DEF : ''; }
   function cardHtml(key) { return root.TaskCard ? root.TaskCard.html(key) : '<div class="tk-source bad">식별 카드를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
@@ -296,7 +327,7 @@
   function sync(force) {
     if (!host()) return Promise.resolve();
     var my = ++seq, failed = false;
-    function step() { if (my !== seq) return; badge(); var el = box(); if (el && el.closest && el.closest('.tab-panel.active') === null) return; if (!typing()) paint(); }
+    function step() { if (my !== seq) return; replies(); badge(); var el = box(); if (el && el.closest && el.closest('.tab-panel.active') === null) return; if (!typing()) paint(); }
     var a = loadCases().then(function (list) { cases = list || []; }).catch(function () { failed = true; }).then(loadNotes).then(function (n) { findings = n || []; step(); });
     return a.then(function () {
       if (failed && my === seq) { var e = box(); if (e && !view.open) e.insertAdjacentHTML('beforeend', '<div class="tk-source bad" role="alert">업무 기록을 읽지 못했습니다. 목록에는 업무(맡은 일·맡긴 일)가 빠져 있습니다.</div>'); }
@@ -371,8 +402,28 @@
     else if (act === 'file-open') H.showItem(t.getAttribute('data-item'), t.getAttribute('data-box'));
     else if (act === 'mail-new') H.newMail(t.getAttribute('data-key'));
     else if (act === 'doc-new') H.newDoc(t.getAttribute('data-key'));
+    else if ((act === 'reply-yes' || act === 'reply-no') && root.TaskReplies) {
+      var id = t.getAttribute('data-mail');
+      if (act === 'reply-no') root.TaskReplies.reject(id);
+      else {
+        var done = root.TaskReplies.accept(id);
+        if (done && H.notify) H.notify(done.saved ? '「' + done.candidate.taskTitle + '」 Task에 ‘메일 받기’ Event를 붙였습니다.' : '이 브라우저에 저장하지 못했습니다.');
+        if (done && done.saved) report(done.eventId);
+      }
+      replies(); badge(); repaint();
+    }
+    else if (act.indexOf('rp-') === 0 && root.TaskReport) {
+      var ev = t.getAttribute('data-ev'), kind = act.slice(3);
+      if (kind === 'run') { report(ev); repaint(); }
+      else if (root.TaskReport.choose(ev, kind) && (kind === 'todo' || kind === 'wait')) { badge(); repaint(); }   // 초안·직접 말하기는 SP 대화로 옮겨 가므로 다시 그리지 않는다
+    }
     else return false;
     return true;
+  }
+  /** 요약을 맡기고, 끝나면 화면과 왼쪽 숫자를 고친다. */
+  function report(eventId) {
+    if (!root.TaskReport) return;
+    root.TaskReport.run(eventId).then(function () { var H = host(); if (H && H.changed) H.changed(); else { badge(); refresh(); } });
   }
   function onChange(ev) {
     if (root.TaskCard && root.TaskCard.onType(ev.target)) { paint(); return; }
@@ -389,7 +440,7 @@
 
   if (root.setTimeout && root.document) root.setTimeout(hist, 0);
 
-  var api = { render: render, refresh: refresh, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, eventsHtml: eventsHtml, onFileAct: onFileAct,
+  var api = { render: render, refresh: refresh, replies: replies, sync: sync, home: home, search: search, rows: rows, titleOf: titleOf, currentKey: currentKey, open: openKey, filesHtml: filesHtml, cardHtml: cardHtml, eventsHtml: eventsHtml, onFileAct: onFileAct,
     _pure: { taskNo: taskNo, todosOf: todosOf, logsOf: logsOf, addLog: addLog, toggleTodo: toggleTodo, buildRows: buildRows, todayItems: todayItems, filterRows: filterRows, setStatus: setStatus, dday: dday },
     _reset: function () { view = freshView(); cases = []; findings = []; bound = false; histOn = null; } };
   root.TaskHome = api;
