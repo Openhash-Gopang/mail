@@ -12,15 +12,16 @@
   var KEY = 'navi_task_events_v1', MAX = 2000, ETC = 'etc';
   var TYPES = { 'mail.sent': '메일 보내기', 'mail.received': '메일 받기' };
   var mem = null;
+  function disk() { return root.TaskAccount ? root.TaskAccount.store : root.localStorage; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function cut(s, n) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); }
   function all() {
     if (mem) return mem;   // 저장에 실패한 값이 있으면 이번 화면에서는 그것이 최신이다
-    try { var v = JSON.parse(root.localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    try { var v = JSON.parse(disk().getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   function write(list) {
     var l = list.slice(-MAX);
-    try { root.localStorage.setItem(KEY, JSON.stringify(l)); mem = null; return true; } catch (e) { mem = l; return false; }
+    try { disk().setItem(KEY, JSON.stringify(l)); mem = null; return true; } catch (e) { mem = l; return false; }
   }
   /** Event 의 소속 Task — 언제나 하나 */
   function taskOf(ev) {
