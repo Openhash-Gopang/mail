@@ -55,7 +55,7 @@ if (location.hostname === 'mail.hondi.net') {
 <script>
 window.K_AUTH_CONFIG = { serviceLabel: 'naviweb' };
 </script>
-<script src="https://naviweb.kr/auth/k-service-auth-client.js?v=20261123a"></script>
+<script src="https://naviweb.kr/auth/k-service-auth-client.js?v=20261130a"></script>
 <!-- 2026-09-10 신설 — 첨부파일(PDF·DOC·XLS) 텍스트 추출용. K-Mail이
      쓰는 deepseek-v4-flash는 텍스트 전용(이미지·문서 첨부 입력 자체를
      지원 안 함 — 실사용 중 "PDF를 못 읽는다" 문의로 확인됨)이라,
@@ -2305,9 +2305,9 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div id="gdc-content" style="display:none">
         <div class="gdc-grid2">
           <div class="set-row gdc-stat"><div class="set-lbl">GDC 잔액<button type="button" class="btn btn-primary btn-sm" id="gdc-topup" onclick="_gdcChargeOpen()">요금제·입금 안내</button></div><div class="gdc-val" id="gdc-balance">—<span class="gdc-unit">GDC</span></div></div>
-          <div class="set-row gdc-stat"><div class="set-lbl">지금까지 쓴 금액</div><div class="gdc-val" id="gdc-spent">—<span class="gdc-unit">원</span></div></div>
+          <div class="set-row gdc-stat"><div class="set-lbl">최근 90일 청구액</div><div class="gdc-val" id="gdc-spent">—<span class="gdc-unit">원</span></div></div>
         </div>
-        <div class="set-row" id="gdc-quota" style="display:none"><div class="set-lbl">가입 무료 한도 사용 현황</div>
+        <div class="set-row" id="gdc-quota" style="display:none"><div class="set-lbl">AI 플랜 포함 사용량</div>
           <div class="gdc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="gdc-bar"><div id="gdc-bar-fill" style="width:0%"></div></div>
           <div class="gdc-qtext" id="gdc-quota-text"></div><div class="set-hint" id="gdc-quota-est"></div></div>
         <div class="set-row" id="gdc-hist" style="display:none">
@@ -2329,17 +2329,18 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <div class="gdc-dialog" role="dialog" aria-modal="true" aria-labelledby="gdc-dlg-title">
           <h3 id="gdc-dlg-title">요금제와 입금 안내</h3>
           <div class="ps-banner" data-notice="pay-no-auto" style="margin-bottom:12px"><span>ℹ️</span><div><b>나비는 정기 자동결제를 쓰지 않습니다.</b> 사용자가 직접 은행 앱에서 계좌이체를 할 때만 적용됩니다. 이체 뒤 추가로 자동 청구되는 금액은 없습니다.</div></div>
-          <div class="gdc-kv"><span>무료</span><b>$0 · 전화번호 인증 후 24시간 넉넉히, 그 뒤에도 가볍게</b></div>
-          <div class="gdc-kv"><span>기본</span><b>$10 / 월</b></div>
-          <div class="gdc-kv"><span>서류</span><b>$100 / 월</b></div>
-          <div class="gdc-kv"><span>프로</span><b><span id="gdc-pl-pro">$200</span> / 월</b></div>
-          <div class="gdc-kv"><span>GDC 충전</span><b>원하는 금액 · 1원 = 1 GDC</b></div>
-          <div class="set-hint" style="margin:6px 0 0">AI 사용 원가(AI 모델 토큰 단가 기준)의 몇 배로 받는지: <b>플랜 2배</b>(부가세 별도), <b>GDC 충전 2.5배</b>.</div>
+          <div class="gdc-kv"><span>무료</span><b>메신저 무료 + 가입 축하 1,000 GDC(AI에도 사용 가능, 다 쓰면 충전)</b></div>
+          <div class="gdc-kv"><span>자유 충전</span><b>원하는 금액 · 1원 = 1 GDC · 할인 없음</b></div>
+          <div class="gdc-kv"><span>Openhash+저장</span><b>$1 / 1GB·월 · 준비 중</b></div>
+          <div class="gdc-kv"><span>기본</span><b>$47.50 / 월 <s>$50</s> 5% 할인</b></div>
+          <div class="gdc-kv"><span>서류</span><b>$90 / 월 <s>$100</s> 10% 할인</b></div>
+          <div class="gdc-kv"><span>프로</span><b>$160 / 월 <s>$200</s> 20% 할인</b></div>
+          <div class="set-hint" style="margin:6px 0 0">플랜 금액은 <b>부가세 별도</b>이며, AI 플랜의 포함 사용량은 정가의 절반(AI 사용 원가 기준)입니다. <b>자유 충전은 AI 사용 원가의 2.2배</b>(부가세 포함)를 AI를 쓸 때마다 차감합니다. 무료 대화에는 Openhash를 적용하지 않습니다.</div>
           <div class="set-hint" style="margin:12px 0 6px">입금 계좌 (지정 계좌 입금만 가능)</div>
           <div class="gdc-kv"><span>입금 은행</span><b id="gdc-ci-bank">중소기업은행</b></div>
           <div class="gdc-kv"><span>계좌번호</span><b><span id="gdc-ci-acct">415-092028-04-011</span> <button type="button" class="btn btn-outline btn-sm" id="gdc-ci-copy" onclick="_gdcCopyAcct()">복사</button></b></div>
           <div class="gdc-kv"><span>예금주</span><b id="gdc-ci-holder">에이아이시티주식회사</b></div>
-          <div class="set-hint" data-notice="gdc-deposit" style="margin-top:12px">입금액은 <b>요금제 화면</b>에서 플랜을 고르고 <b>확정</b>하면 그때의 환율로 정해집니다. 입금자명은 나비웹에 등록한 실명과 같게 하세요(실명을 입력하지 않으면 입금자를 확인할 수 없어 자동 처리되지 않습니다). 입금자 이름과 입금액이 맞으면(금액은 10원 미만 차이까지 인정, 띄어쓰기는 달라도 됨) 본인 입금으로 확인되어 플랜이 적용됩니다(보통 몇 분). 플랜 이용료는 GDC로 충전되지 않습니다. <b>GDC 충전</b>은 플랜과 별개로, 같은 계좌에 원하는 금액을 입금자명(등록한 실명)으로 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 늘어납니다. AI를 쓰면 AI 사용 원가의 2.5배가 GDC에서 차감됩니다.</div>
+          <div class="set-hint" data-notice="gdc-deposit" style="margin-top:12px">입금액은 <b>요금제 화면</b>에서 플랜을 고르고 <b>확정</b>하면 그때의 환율로 정해집니다. 입금자명은 나비웹에 등록한 실명과 같게 하세요(실명을 입력하지 않으면 입금자를 확인할 수 없어 자동 처리되지 않습니다). 입금자 이름과 입금액이 맞으면(금액은 10원 미만 차이까지 인정, 띄어쓰기는 달라도 됨) 본인 입금으로 확인되어 플랜이 적용됩니다(보통 몇 분). 플랜 이용료는 GDC로 충전되지 않습니다. <b>자유 충전</b>은 플랜과 별개로, 같은 계좌에 원하는 금액을 입금자명(등록한 실명)으로 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 늘어납니다. AI를 쓰면 AI 사용 원가의 2.2배(부가세 포함)가 GDC에서 차감됩니다.</div>
           <div class="set-actions" style="justify-content:flex-end"><button type="button" class="btn btn-outline" onclick="_gdcChargeClose()">닫기</button><button type="button" class="btn btn-primary" onclick="_gdcChargeClose();_switchTab('pricing')">요금제 열기</button></div>
         </div>
       </div>
@@ -7802,16 +7803,16 @@ async function _gdcLoad(force) {
     const bd = b.status === 'fulfilled' ? b.value : null, qd = qt.status === 'fulfilled' ? qt.value : null, ud = u.status === 'fulfilled' ? u.value : null;
     _gdcSet('gdc-balance', (bd && bd.ok && typeof bd.balance === 'number' ? _gdcFmt(bd.balance) : '0') + '<span class="gdc-unit">GDC</span>');
     const qc = document.getElementById('gdc-quota');
-    if (qd && qd.ok) {
-      _gdcSet('gdc-spent', _gdcFmt(qd.spent_krw) + '<span class="gdc-unit">원</span>');
+    _gdcSet('gdc-spent', _gdcFmt(ud && ud.ok ? ud.total_billed_krw : 0) + '<span class="gdc-unit">원</span>');
+    if (qd && qd.ok && qd.limit_krw > 0) {
       qc.style.display = '';
       const pct = Math.min(Math.round((qd.spent_krw / (qd.limit_krw || 1)) * 100), 100);
       document.getElementById('gdc-bar-fill').style.width = pct + '%'; const bar = document.getElementById('gdc-bar'); bar.classList.toggle('warn', pct >= 90); bar.setAttribute('aria-valuenow', String(pct));
-      document.getElementById('gdc-quota-text').textContent = `${_gdcFmt(qd.spent_krw)}원 / ${_gdcFmt(qd.limit_krw)}원 (가입 무료 한도)`;
+      document.getElementById('gdc-quota-text').textContent = `${_gdcFmt(qd.spent_krw)}원 / ${_gdcFmt(qd.limit_krw)}원 (이번 기간)`;
       let msg;
-      if (qd.estimated_monthly_krw > 0) { msg = `지금 쓰시는 속도라면 한 달에 대략 <b>${_gdcFmt(qd.estimated_monthly_krw)}원</b> 정도예요.`; if (qd.remaining_krw <= 0) msg += ' 가입 무료 한도를 모두 사용했어요.'; else if (qd.projected_days_to_limit != null && qd.projected_days_to_limit > 0) msg += ` 이 속도라면 약 <b>${_i18nEsc(qd.projected_days_to_limit)}일</b> 후 무료 한도를 다 쓰게 돼요.`; } else msg = '아직 대화를 시작하기 전이에요.';
+      if (qd.estimated_monthly_krw > 0) { msg = `지금 쓰시는 속도라면 한 달에 대략 <b>${_gdcFmt(qd.estimated_monthly_krw)}원</b> 정도예요.`; if (qd.remaining_krw <= 0) msg += ' 이번 기간의 포함 사용량을 모두 썼어요.'; else if (qd.projected_days_to_limit != null && qd.projected_days_to_limit > 0) msg += ` 이 속도라면 약 <b>${_i18nEsc(qd.projected_days_to_limit)}일</b> 후 포함 사용량을 다 쓰게 돼요.`; } else msg = '아직 대화를 시작하기 전이에요.';
       _gdcSet('gdc-quota-est', msg);
-    } else { _gdcSet('gdc-spent', '0<span class="gdc-unit">원</span>'); qc.style.display = 'none'; }
+    } else qc.style.display = 'none';
     _gdcDetail(ud); _gdcSeries = ud && ud.ok && ud.series ? ud.series : null; _gdcRender();
     st.style.display = 'none'; ct.style.display = ''; _gdcAt = Date.now();
     _gdcHistLoad();
@@ -7834,8 +7835,7 @@ function _gdcHistToggle() {
   b.setAttribute('aria-expanded', String(open)); p.hidden = !open; document.getElementById('gdc-hist-sub').textContent = open ? '최근 20건 · 눌러서 접기' : '최근 20건 · 눌러서 펼치기';
 }
 function _gdcChargeOpen() {
-  // 요금제(pricing.html)와 같은 값: 기본 $10 · 서류 $100 · 프로 $200 (2026-11-30 정가로 변경). 전화번호 매칭 코드는 쓰지 않는다(2026-11-07 폐지).
-  document.getElementById('gdc-pl-pro').textContent = '$200';
+  // 안내 창의 금액은 요금제(pricing.html)와 같아야 한다. 전화번호 매칭 코드는 쓰지 않는다(2026-11-07 폐지).
   document.getElementById('gdc-dialog').hidden = false;
 }
 function _gdcChargeClose() { document.getElementById('gdc-dialog').hidden = true; }

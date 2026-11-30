@@ -28,9 +28,9 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 .bt{margin-top:12px;border-left:3px solid var(--pri)}.bp{margin:0 0 10px;color:var(--ink)}
 .go{font-size:var(--fs-sm);font-weight:600;color:#fff;background:var(--pri);border:0;border-radius:4px;padding:6px 14px;cursor:pointer}.go:hover{background:#2F6CC7}
 .n{color:var(--sub);font-size:var(--fs-xs);margin:8px 0 0}
-.pl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .bn{background:var(--pri-bg);color:var(--pri-t);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:var(--fs-sm)}
-.pc{padding:16px 18px;display:flex;flex-direction:column;gap:6px}.pc.cur{outline:2px solid var(--pri)}.pc.pick{cursor:pointer}.pc.sel{outline:2px solid var(--pri)}.gamt{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:var(--fs-xs);color:var(--pri-t)}.gamt input{font:inherit;font-size:var(--fs-md);color:var(--ink);padding:8px 10px;border:1px solid var(--pri);border-radius:4px;background:#fff;width:100%}.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.seg button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;padding:6px 2px;cursor:pointer;font-size:var(--fs-xs);line-height:1.4}.seg button b{display:block;font-size:var(--fs-lg)}.seg button[aria-checked=true]{background:var(--pri);border-color:var(--pri);color:#fff}.seg button:focus-visible,.cf:focus-visible{outline:3px solid var(--pri-t);outline-offset:2px}.go.cf{display:block;width:100%;margin-top:12px;padding:11px 14px;font-size:var(--fs-md)}.go.cf[disabled]{opacity:.55;cursor:default}.done{margin-top:12px;border:2px solid var(--ok-t)}.done .ct{color:var(--ok-t);justify-content:flex-start}.pc.pick:hover{box-shadow:0 0 0 1px var(--pri),0 4px 14px rgba(33,37,41,.14)}.pc.pick:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.seg button:last-child{grid-column:1/-1}.pc .was{font-size:var(--fs-xs);color:var(--sub);min-height:20px}.pc{padding:16px 14px;display:flex;flex-direction:column;gap:6px}.pc.cur{outline:2px solid var(--pri)}.pc.pick{cursor:pointer}.pc.sel{outline:2px solid var(--pri)}.gamt{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:var(--fs-xs);color:var(--pri-t)}.gamt input{font:inherit;font-size:var(--fs-md);color:var(--ink);padding:8px 10px;border:1px solid var(--pri);border-radius:4px;background:#fff;width:100%}.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.seg button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;padding:6px 2px;cursor:pointer;font-size:var(--fs-xs);line-height:1.4}.seg button b{display:block;font-size:var(--fs-lg)}.seg button[aria-checked=true]{background:var(--pri);border-color:var(--pri);color:#fff}.seg button:focus-visible,.cf:focus-visible{outline:3px solid var(--pri-t);outline-offset:2px}.go.cf{display:block;width:100%;margin-top:12px;padding:11px 14px;font-size:var(--fs-md)}.go.cf[disabled]{opacity:.55;cursor:default}.done{margin-top:12px;border:2px solid var(--ok-t)}.done .ct{color:var(--ok-t);justify-content:flex-start}.pc.pick:hover{box-shadow:0 0 0 1px var(--pri),0 4px 14px rgba(33,37,41,.14)}.pc.pick:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .pc h2{font-size:var(--fs-lg);margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pc .pv{font-size:var(--fs-hero);font-weight:700;letter-spacing:-.03em;line-height:1.2}.pc .pv small{font-size:var(--fs-md);font-weight:500;color:var(--sub)}
 .pc .pv.old{color:var(--sub);font-weight:600}.pc .pv.old s{text-decoration-thickness:2px}
@@ -53,34 +53,43 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 .gs{list-style:none;padding:0;margin:8px 0;counter-reset:s}.gs li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.6}
 .gs li:before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:var(--fs-xs);font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
 @media (max-width:760px){.gu{grid-template-columns:1fr}}
-@media (max-width:980px){.pl{grid-template-columns:1fr 1fr}}
+@media (max-width:980px){.pl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.k .kp.hl{grid-column:1/-1}.k{grid-template-columns:1fr 1fr}.r,.pl{grid-template-columns:1fr}}
 
 </style></head><body>
 <main class="w">
 <div class="tb" role="tablist"><button type="button" role="tab" id="tb-plan" aria-selected="true" aria-controls="pn-plan">플랜</button><button type="button" role="tab" id="tb-gdc" aria-selected="false" aria-controls="pn-gdc">GDC</button></div>
 <div id="pn-plan" role="tabpanel">
-<div class="st3"><div><b><span class="nu">1</span>플랜 고르기</b>유료 플랜을 고르면 <b>원화 예상 금액</b>이 나옵니다. 미리 <b>설정 &gt; 프로필</b>에 실명을 등록해 두세요.</div><div><b><span class="nu">2</span>확정하기</b><b>확정</b>하면 입금액과 입금 계좌가 나옵니다. 입금액은 48시간 동안 유효합니다.</div><div><b><span class="nu">3</span>입금하기</b>안내 금액 그대로, 입금자명은 등록한 실명으로 입금하면 보통 몇 분 안에 자동으로 적용됩니다.</div></div>
+<div class="st3"><div><b><span class="nu">1</span>고르기</b>플랜이나 자유 충전을 고릅니다. 플랜은 <b>원화 예상 금액</b>이 나옵니다. 미리 <b>설정 &gt; 프로필</b>에 실명을 등록해 두세요.</div><div><b><span class="nu">2</span>확정하기</b><b>확정</b>하면 입금액과 입금 계좌가 나옵니다. 입금액은 48시간 동안 유효합니다.</div><div><b><span class="nu">3</span>입금하기</b>안내 금액 그대로, 입금자명은 등록한 실명으로 입금하면 보통 몇 분 안에 자동으로 적용됩니다.</div></div>
+<div class="bn" id="msg-free"><b>Openhash 안내.</b> <b>무료 대화에는 Openhash를 적용하지 않습니다.</b> AI 플랜 가입자는 1:1 대화를 정상으로 마치면 그 대화의 Openhash 해시가 기록돼, 나중에 내용이 바뀌었는지 확인할 수 있습니다(대화하는 두 사람 각자의 플랜을 기준으로 합니다).</div>
 <div class="pl">
-<section class="card pc" id="plan-free"><h2>무료 <span class="bd s" id="cur-free" hidden>현재 플랜</span></h2>
-<div class="pv">$0<small> / 월</small></div>
-<ul><li>둘러보기: 로그인 없이 화면과 사용법을 살펴볼 수 있습니다.</li><li>전화번호 본인 인증 후, AI 사용 원가 <b>1,000원어치</b>까지 무료입니다.</li><li>인증 후 <b>30일</b>이 지나거나 1,000원을 다 쓰면, 둘 중 먼저 오는 때에 무료 이용이 끝납니다.</li><li>끝난 뒤에는 유료 플랜을 고르거나 GDC를 충전해서 이어 쓸 수 있습니다.</li></ul>
+<section class="card pc" id="plan-msg" aria-label="무료"><h2>무료</h2>
+<div class="pv">$0<small> / 월</small></div><div class="was">메신저 무료 + 가입 축하 1,000 GDC</div>
+<ul><li><b>메신저는 무료</b>입니다. 메시지를 광고 없이 주고받고, 내 PDV(개인 데이터 보관함)를 만들고 갱신합니다.</li><li>새로 가입하면 <b>가입 축하 1,000 GDC</b>를 드립니다(AI에도 사용 가능, 다 쓰면 충전).</li><li>로그인 없이 화면과 사용법을 둘러볼 수 있습니다.</li></ul>
+<div class="inc">AI를 쓰면 AI 사용 원가의 2.2배(부가세 포함)를 GDC에서 차감합니다.</div></section>
+<section class="card pc pick" id="plan-gdc" data-tier="gdc" role="button" tabindex="0" aria-label="자유 충전 고르기"><h2>자유 충전 <span class="bd s" id="cur-free" hidden>이용 중</span></h2>
+<div class="pv">원하는 만큼</div><div class="was">월 이용료·할인 없음</div>
+<ul><li>원하는 금액을 충전합니다(1원 = 1 GDC).</li><li>간단한 질문, 메일을 포함해 <b>AI를 쓸 때마다</b> 차감합니다.</li><li>차감액은 AI 사용 원가의 <b>2.2배</b>(부가세 포함)입니다.</li></ul>
 <div class="st" id="free-st"></div></section>
-<section class="card pc pick" id="plan-p10" data-tier="p10" role="button" tabindex="0" aria-label="기본 플랜 고르기"><h2>기본</h2>
-<div class="pv">$10<small> / 월</small></div>
-<ul><li>간단한 질문과 답변</li><li>메시징</li><li>메일 서비스</li></ul>
-<div class="inc">월 포함 사용량: AI 사용 원가로 이용료(부가세 제외)의 절반<span data-inc="p10"></span></div></section>
+<section class="card pc" id="plan-p1" data-tier="p1" aria-label="Openhash+저장 플랜, 준비 중"><h2>Openhash+저장</h2>
+<div class="pv">$1<small> / 1GB·월</small></div><div class="was"><span class="d">준비 중</span>아직 신청을 받지 않습니다</div>
+<ul><li>1:1 대화의 Openhash 해시 기록</li><li>대용량 저장(1GB 단위)</li><li>가격은 부가세 별도</li></ul>
+<div class="inc">AI 이용료는 포함하지 않습니다.</div></section>
+<section class="card pc pick" id="plan-p50" data-tier="p50" role="button" tabindex="0" aria-label="기본 플랜 고르기"><h2>기본</h2>
+<div class="pv">$47.50<small> / 월</small></div><div class="was"><s>$50</s> <span class="d">5% 할인</span></div>
+<ul><li>간단한 질문과 답변</li><li>메시징</li><li>메일 서비스</li><li>1:1 대화의 Openhash 해시 기록</li></ul>
+<div class="inc">월 포함 사용량: AI 사용 원가로 정가(부가세 제외)의 절반<span data-inc="p50"></span></div></section>
 <section class="card pc pick" id="plan-p100" data-tier="p100" role="button" tabindex="0" aria-label="서류 플랜 고르기"><h2>서류</h2>
-<div class="pv">$100<small> / 월</small></div>
+<div class="pv">$90<small> / 월</small></div><div class="was"><s>$100</s> <span class="d">10% 할인</span></div>
 <ul><li>기본 플랜의 모든 기능</li><li>서류 작성을 주로 쓰는 분께 맞는 사용량</li></ul>
-<div class="inc">월 포함 사용량: AI 사용 원가로 이용료(부가세 제외)의 절반<span data-inc="p100"></span></div></section>
+<div class="inc">월 포함 사용량: AI 사용 원가로 정가(부가세 제외)의 절반<span data-inc="p100"></span></div></section>
 <section class="card pc pick" id="plan-p200" data-tier="p200" role="button" tabindex="0" aria-label="프로 플랜 고르기" style="background:var(--pri-bg)"><h2>프로</h2>
-<div class="pv">$200<small> / 월</small></div>
+<div class="pv">$160<small> / 월</small></div><div class="was"><s>$200</s> <span class="d">20% 할인</span></div>
 <ul><li>서류 플랜의 모든 기능</li><li>가상 판결 기능을 자주 쓰는 분께 맞는 사용량</li></ul>
-<div class="inc">월 포함 사용량: AI 사용 원가로 이용료(부가세 제외)의 절반<span data-inc="p200"></span></div></section>
+<div class="inc">월 포함 사용량: AI 사용 원가로 정가(부가세 제외)의 절반<span data-inc="p200"></span></div></section>
 </div>
 <section class="card cb" id="extra-sec" hidden style="margin-bottom:12px"><h2 class="ct">추가 사용량 <span class="bd s">종량제</span></h2>
-<p class="bp">플랜에 포함된 사용량을 다 쓰면, 켜 둔 경우에 한해 <b>직접 정한 월 한도</b>까지 GDC 잔액에서 사용한 만큼만(AI 사용 원가의 2.5배) 차감해 이어서 쓸 수 있습니다. 꺼 두면 포함 사용량이 다시 채워질 때까지 멈춥니다.</p>
+<p class="bp">플랜에 포함된 사용량을 다 쓰면, 켜 둔 경우에 한해 <b>직접 정한 월 한도</b>까지 GDC 잔액에서 사용한 만큼만(AI 사용 원가의 2.2배, 부가세 포함) 차감해 이어서 쓸 수 있습니다. 꺼 두면 포함 사용량이 다시 채워질 때까지 멈춥니다.</p>
 <div class="ar"><span>이번 기간 포함 사용량</span><b id="x-used">—</b></div>
 <div class="ar"><span>이번 기간 추가 사용분</span><b id="x-extra">—</b></div>
 <div class="ar"><span>사용량이 다시 채워지는 날</span><b id="x-ends">—</b></div>
@@ -90,13 +99,13 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <h2 class="sec" id="pay-sec">플랜·GDC 입금 안내</h2>
 <div class="k">
 <section class="card kp hl"><div class="l"><span id="fee-l">월 이용료</span></div><div class="v" id="fee-v">플랜 선택</div>
-<div class="seg" role="radiogroup" aria-labelledby="fee-l"><button type="button" role="radio" aria-checked="false" data-pick="p10">기본<b>$10</b></button><button type="button" role="radio" aria-checked="false" data-pick="p100">서류<b>$100</b></button><button type="button" role="radio" aria-checked="false" data-pick="p200">프로<b>$200</b></button><button type="button" role="radio" aria-checked="false" data-pick="gdc">GDC 충전<b>자유</b></button></div>
+<div class="seg" role="radiogroup" aria-labelledby="fee-l"><button type="button" role="radio" aria-checked="false" data-pick="p50">기본<b>$47.50</b></button><button type="button" role="radio" aria-checked="false" data-pick="p100">서류<b>$90</b></button><button type="button" role="radio" aria-checked="false" data-pick="p200">프로<b>$160</b></button><button type="button" role="radio" aria-checked="false" data-pick="gdc">자유 충전<b>원하는 금액</b></button></div>
 <div class="gamt" id="gdc-amt-row" hidden><label for="gdc-amt">충전할 금액(원)</label><input type="number" id="gdc-amt" min="1" step="1" inputmode="numeric" placeholder="예: 30000"></div></section>
 <section class="card kp"><div class="l"><span>오늘의 환율</span><span class="bd s" data-b="rdate">—</span></div><div class="v"><span data-b="rate">—</span></div><div class="m">원/USD · <span data-b="rsrc"></span></div></section>
 <section class="card kp"><div class="l"><span id="krw-l">예상 입금액</span><span class="bd">원화</span></div><div class="v" data-b="krw">—</div><div class="m" data-b="krwm">플랜을 고르면 계산합니다</div></section>
 </div>
 <div class="warn" id="chg-warn" hidden></div>
-<p class="n" id="price-note">가격 기준: <b>플랜은 AI 사용 원가의 2배</b>(부가세 별도), <b>GDC 충전은 원가의 2.5배</b>입니다. AI 사용 원가는 AI 모델의 토큰 단가로 계산한 금액입니다.</p>
+<p class="n" id="price-note">가격 기준: <b>AI 플랜의 포함 사용량은 정가(부가세 제외)의 절반</b>이며 AI 사용 원가로 계산합니다. 할인(5%·10%·20%)은 내는 금액에만 적용되고 포함 사용량은 줄지 않습니다. 플랜 금액은 부가세 별도입니다. <b>K-Mail 첨부 저장</b>은 1MB까지 무료이고, 초과분은 10MB 단위로 <b>1GB당 월 $1</b>(부가세 별도)의 비율로 GDC에서 차감합니다. <b>자유 충전은 할인 없이 AI 사용 원가의 2.2배</b>(부가세 포함)를 차감합니다. AI 사용 원가는 AI 모델의 토큰 단가와 검색 호출 비용으로 계산한 금액입니다.</p>
 <button type="button" class="go cf" id="pay-confirm">플랜을 먼저 골라 주세요</button>
 <p class="n" id="cf-note">확정하기 전에는 서버에 아무것도 보내지 않습니다.</p>
 <div class="warn" id="rate-warn" hidden></div>
@@ -107,7 +116,7 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <div id="acct"></div>
 <div class="ar"><span>입금 기한</span><b id="done-until"></b></div>
 <p class="n" id="done-note">지정 계좌로만 입금해 주세요. 입금이 확인되면 이 플랜이 적용되고 30일간 이용합니다. 다른 플랜을 골라 다시 확정하면 이 요청은 새 요청으로 바뀝니다. 플랜 이용료는 GDC로 충전되지 않습니다.</p></section>
-<section class="card cb" style="margin-top:12px"><h2 class="ct">입금 순서</h2><ol><li>플랜을 고른 뒤 <b>확정</b>하면 그때의 환율로 입금액이 정해집니다. 환율이 1,300원이면 기본 $10는 공급가액 13,000원에 부가세 1,300원을 더한 <b>14,300원</b>입니다(부가세 별도).</li><li>안내된 계좌로 <b>그 금액 그대로</b> 입금합니다. 입금자명은 나비웹에 등록한 <b>실명</b>과 같게 합니다(띄어쓰기는 달라도 됩니다). 실명을 입력하지 않았다면 입금자를 확인할 수 없어 자동으로 처리되지 않으니, 설정에서 먼저 실명을 입력해 주세요. 입금자 이름과 입금액이 맞으면(금액의 아주 작은 차이는 인정) 본인 입금으로 확인합니다.</li><li>입금이 확인되면 플랜이 자동으로 적용됩니다. 보통 몇 분 안에 끝납니다. 금액이 다르면 플랜이 적용되지 않고 GDC 충전으로 처리될 수 있습니다.</li></ol></section>
+<section class="card cb" style="margin-top:12px"><h2 class="ct">입금 순서</h2><ol><li>플랜을 고른 뒤 <b>확정</b>하면 그때의 환율로 입금액이 정해집니다. 환율이 1,300원이면 기본 $47.50는 공급가액 61,750원에 부가세 6,175원을 더한 <b>67,925원</b>입니다(부가세 별도).</li><li>안내된 계좌로 <b>그 금액 그대로</b> 입금합니다. 입금자명은 나비웹에 등록한 <b>실명</b>과 같게 합니다(띄어쓰기는 달라도 됩니다). 실명을 입력하지 않았다면 입금자를 확인할 수 없어 자동으로 처리되지 않으니, 설정에서 먼저 실명을 입력해 주세요. 입금자 이름과 입금액이 맞으면(금액의 아주 작은 차이는 인정) 본인 입금으로 확인합니다.</li><li>입금이 확인되면 플랜이 자동으로 적용됩니다. 보통 몇 분 안에 끝납니다. 금액이 다르면 플랜이 적용되지 않고 GDC 충전으로 처리될 수 있습니다.</li></ol></section>
 <section class="card cb bt"><h2 class="ct">베타 테스트 안내 <span class="bd s">GDC 보상</span></h2>
 <p class="bp">베타 테스트 기간에는 언제든지 다양한 시스템 오류가 발생할 수 있습니다. 기능 개선을 제안하거나 오류(버그)를 신고해 주시면 중요도에 따라 GDC로 보상합니다. 예를 들어 현저한 개선 아이디어에는 100,000 GDC를 지급합니다.</p>
 <button type="button" class="go" id="go-fb">기능 개선 제안·오류 신고하기</button></section>
@@ -116,8 +125,9 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <details><summary>입금자명은 무엇으로 해야 하나요?</summary><p>나비웹 <b>설정 &gt; 프로필</b>의 실명과 같게 입금해 주세요. 띄어쓰기는 달라도 됩니다. 실명을 적어 두지 않았다면 입금자를 확인할 수 없어 자동으로 처리되지 않습니다. 기관·사업자는 프로필에 등록한 명칭으로 입금합니다.</p></details>
 <details><summary>입금했는데 적용이 안 돼요</summary><p>아래를 순서대로 확인해 주세요.</p><ol><li>입금액이 안내 금액과 같은가요? (아주 작은 금액 차이는 무시합니다.)</li><li>입금자명이 프로필의 실명과 같은가요?</li><li>안내를 받은 지 48시간이 지나지 않았나요?</li><li>같은 이름의 가입자가 더 있으면 자동으로 처리되지 않고 운영자가 확인합니다.</li></ol><p>금액이 다르면 플랜이 아니라 일반 GDC 충전으로 처리될 수 있습니다. 그래도 해결되지 않으면 아래 「기능 개선 제안·오류 신고」로 입금 일시·금액·입금자명을 알려 주세요. 확인해 드립니다.</p></details>
 <details><summary>플랜은 얼마 동안 쓰고, 자동으로 갱신되나요?</summary><p>입금이 확인된 날부터 30일 동안 이용합니다. 계좌 입금 방식이라 자동으로 결제되지 않습니다. 기간이 끝나면 다시 입금해 주세요.</p></details>
-<details><summary>포함 사용량을 다 쓰면 어떻게 되나요?</summary><p>플랜에 포함된 사용량은 30일마다 다시 채워집니다. 다 쓴 뒤에도 이어서 쓰려면 위 「추가 사용량」을 켜고 월 한도를 정해 두세요. 한도 안에서 GDC 잔액이 사용한 만큼만(AI 사용 원가의 2.5배) 차감됩니다. 꺼 두면 다시 채워질 때까지 멈춥니다.</p></details>
-<details><summary>GDC는 어떻게 충전하나요?</summary><p>위의 「플랜·GDC 입금 안내」에서 「GDC 충전」을 고르거나 위쪽 「GDC」 탭을 열어 보세요. 플랜을 고르지 않아도 원하는 금액을 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 충전됩니다. 플랜 이용료는 GDC로 내지 않고 계좌 입금으로 냅니다.</p></details>
+<details><summary>포함 사용량을 다 쓰면 어떻게 되나요?</summary><p>플랜에 포함된 사용량은 30일마다 다시 채워집니다. 다 쓴 뒤에도 이어서 쓰려면 위 「추가 사용량」을 켜고 월 한도를 정해 두세요. 한도 안에서 GDC 잔액이 사용한 만큼만(AI 사용 원가의 2.2배, 부가세 포함) 차감됩니다. 꺼 두면 다시 채워질 때까지 멈춥니다.</p></details>
+<details><summary>GDC는 어떻게 충전하나요?</summary><p>위의 「플랜·GDC 입금 안내」에서 「자유 충전」을 고르거나 위쪽 「GDC」 탭을 열어 보세요. 플랜을 고르지 않아도 원하는 금액을 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 충전됩니다. 플랜 이용료는 GDC로 내지 않고 계좌 입금으로 냅니다.</p></details>
+<details><summary>무료로 쓸 수 있나요?</summary><p>화면과 사용법은 로그인 없이 둘러볼 수 있습니다. AI처럼 비용이 드는 기능은 <b>로그인해야</b> 쓸 수 있습니다. <b>메신저는 무료</b>이고, 새로 가입하면 가입 축하 1,000 GDC를 드립니다(AI에도 사용 가능, 다 쓰면 충전). AI를 쓴 만큼 AI 플랜의 포함 사용량이나 GDC 잔액에서 차감합니다.</p></details>
 <details><summary>이용 중에 다른 플랜으로 바꾸면요?</summary><p>다른 플랜의 입금이 확인되면 <b>그날부터 새 플랜으로 30일</b>이 시작되고, 이전 플랜의 남은 기간은 사라집니다. 차액은 자동으로 정산하지 않습니다. 같은 플랜을 다시 입금하면 만료일 뒤로 30일이 이어집니다.</p></details>
 <details><summary>카드 결제는 안 되나요?</summary><p>베타 테스트 기간에는 계좌 입금만 지원합니다.</p></details>
 <details><summary>부가세는 어떻게 되나요?</summary><p>안내하는 플랜 금액은 <b>부가세 별도</b>입니다. 입금액은 공급가액(달러 가격×환율, 원 미만 올림)에 부가세 10%를 더한 금액이며, 화면의 입금액 아래에 둘을 나누어 보여 드립니다.</p></details>
@@ -128,16 +138,16 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <div id="pn-gdc" role="tabpanel" hidden>
 <section class="card gx"><h2>GDC는 나비웹의 결제 통화입니다</h2>
 <p>GDC는 나비웹 안에서 쓰는 돈입니다. 이용료를 내는 데에도 쓰고, 나비웹에 입점한 사업자의 상품과 서비스를 사고 결제하는 데에도 씁니다.</p>
-<div class="gu"><div><b>나비웹 이용료</b><span>플랜에 포함된 사용량을 넘어 AI를 쓰면 GDC에서 차감됩니다.</span></div><div><b>입점 사업자 결제</b><span>나비웹에 입점한 사업자로부터 상품과 서비스를 구매할 때 GDC로 결제합니다.</span></div></div>
+<div class="gu"><div><b>나비웹 이용료</b><span>자유 충전으로 AI를 쓰거나, 플랜의 추가 사용량을 켜 두면 GDC에서 차감됩니다.</span></div><div><b>입점 사업자 결제</b><span>나비웹에 입점한 사업자로부터 상품과 서비스를 구매할 때 GDC로 결제합니다.</span></div></div>
 <p class="n">플랜 이용료는 GDC로 내지 않고 위 「플랜」 탭의 안내대로 계좌 입금으로 냅니다.</p></section>
-<section class="card gx"><h2>GDC 충전 방법 <span class="bd s">임의 금액</span></h2>
-<p>플랜을 고르지 않아도 됩니다. 원하는 금액을 입금하면 입금액만큼 GDC가 자동으로 충전됩니다(1원 = 1 GDC). AI를 쓰면 <b>AI 사용 원가의 2.5배</b>가 GDC에서 차감됩니다. 예를 들어 30,000 GDC는 AI 사용 원가 12,000원어치입니다. 48시간 안에 접수한 플랜 요청 금액과 같거나 10원 미만으로 다른 금액은 플랜 입금으로 처리됩니다.</p>
+<section class="card gx"><h2>자유 충전(GDC 충전) 방법 <span class="bd s">임의 금액</span></h2>
+<p>플랜을 고르지 않아도 됩니다. 원하는 금액을 입금하면 입금액만큼 GDC가 자동으로 충전됩니다(1원 = 1 GDC). AI를 쓰면 <b>AI 사용 원가의 2.2배</b>(부가세 포함)가 GDC에서 차감됩니다. 예를 들어 33,000 GDC는 AI 사용 원가 15,000원어치입니다. 48시간 안에 접수한 플랜 요청 금액과 같거나 10원 미만으로 다른 금액은 플랜 입금으로 처리됩니다.</p>
 <ol class="gs"><li><span>나비웹 <b>설정 &gt; 프로필</b>에 <b>실명</b>이 등록되어 있는지 확인합니다.</span></li><li><span>아래 계좌로 <b>원하는 금액</b>을 입금합니다. 입금자명은 등록한 실명과 같게 합니다(띄어쓰기는 달라도 됩니다).</span></li><li><span>입금이 확인되면 GDC가 자동으로 들어옵니다. 보통 몇 분 안에 끝나며, 결과는 <b>설정 &gt; GDC 지갑</b>에서 볼 수 있습니다.</span></li></ol>
 <div class="warn"><b>실명을 입력하지 않으면 입금자를 확인할 수 없어 충전되지 않습니다.</b> 같은 이름의 가입자가 둘 이상이면 자동으로 처리되지 않고 운영자가 확인합니다.</div></section>
 <section class="card gx"><h2>충전 조건과 유효기간</h2>
 <ul class="rf"><li><b>최소 충전액</b>은 1원(1 GDC)입니다. 그 이상 원하는 금액을 입금할 수 있습니다.</li><li><b>유효기간</b>은 충전한 날부터 최장 3년입니다.</li><li>사용은 <b>선입선출</b>입니다. 먼저 충전한 GDC부터 차감됩니다.</li></ul></section>
 <section class="card gx"><h2>플랜 입금과 GDC 충전, 무엇이 다른가요?</h2>
-<table class="cmp"><tr><th></th><th>플랜 입금</th><th>GDC 충전</th></tr><tr><th>입금액</th><td>플랜 탭이 알려 준 금액 그대로</td><td>원하는 금액 (제한 없음)</td></tr><tr><th>결과</th><td>선택한 플랜이 30일 동안 적용됨</td><td>입금액만큼 GDC 잔액이 늘어남 (1원 = 1 GDC)</td></tr><tr><th>AI 사용 가격</th><td>AI 사용 원가의 2배(부가세 별도)</td><td>AI 사용 원가의 2.5배</td></tr><tr><th>먼저 할 일</th><td>플랜 고르기 → 확정</td><td>없음 (바로 입금)</td></tr><tr><th>입금자명</th><td colspan="2">두 경우 모두 <b>프로필에 등록한 실명</b>과 같게 (띄어쓰기는 달라도 됩니다)</td></tr></table>
+<table class="cmp"><tr><th></th><th>플랜 입금</th><th>GDC 충전</th></tr><tr><th>입금액</th><td>플랜 탭이 알려 준 금액 그대로</td><td>원하는 금액 (제한 없음)</td></tr><tr><th>결과</th><td>선택한 플랜이 30일 동안 적용됨</td><td>입금액만큼 GDC 잔액이 늘어남 (1원 = 1 GDC)</td></tr><tr><th>AI 사용 가격</th><td>포함 사용량은 정가(부가세 제외)의 절반 원가까지, 결제 금액은 5~20% 할인 (부가세 별도).</td><td>할인 없이 AI 사용 원가의 2.2배(부가세 포함)</td></tr><tr><th>먼저 할 일</th><td>플랜 고르기 → 확정</td><td>없음 (바로 입금)</td></tr><tr><th>입금자명</th><td colspan="2">두 경우 모두 <b>프로필에 등록한 실명</b>과 같게 (띄어쓰기는 달라도 됩니다)</td></tr></table>
 <p class="n">예: 30,000원을 입금하면 30,000 GDC가 충전됩니다. 입금 확인에는 보통 몇 분이 걸립니다.</p></section>
 <section class="card gx"><h2>충전이 안 되나요?</h2>
 <ol class="gs"><li><span><b>실명 등록</b>을 확인하세요. 설정 &gt; 프로필에서 실명을 적어야 입금자를 확인할 수 있습니다.</span></li><li><span><b>입금자명</b>이 실명과 같은지 확인하세요. 다른 이름(가족·회사명 등)으로 입금하면 알아볼 수 없습니다.</span></li><li><span>몇 분 기다려도 안 들어오면 <b>설정 &gt; GDC 지갑</b>의 충전 내역을 새로고침해 보세요.</span></li><li><span>그래도 안 되면 「플랜」 탭 아래 <b>기능 개선 제안·오류 신고</b>로 입금 일시·금액·입금자명을 알려 주세요. 같은 이름의 가입자가 여럿이면 운영자가 직접 확인합니다.</span></li></ol></section>
@@ -168,7 +178,7 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <p class="n">발행 요건과 시기는 입금 확인 결과와 세무 검토에 따라 달라질 수 있습니다. 전화번호 인증을 마친 가입자만 신청할 수 있습니다.</p></form></section>
 </main>
 <script>
-var PRICE={p10:10,p100:100,p200:200},NAME={p10:'기본',p100:'서류',p200:'프로'};
+var PRICE={p50:47.5,p100:90,p200:160},LIST={p1:1,p50:50,p100:100,p200:200},NAME={p1:'Openhash+저장',p50:'기본',p100:'서류',p200:'프로',p10:'기본'};
 var PAY_ACCOUNT={bank:'중소기업은행',number:'415-092028-04-011',holder:'에이아이시티주식회사'};
 var RATE_SOURCES=[
  {name:'open.er-api.com',url:'https://open.er-api.com/v6/latest/USD',parse:function(j){if(j.result!=='success'||!j.rates||!j.rates.KRW)throw 0;return{rate:j.rates.KRW,at:j.time_last_update_utc}}},
@@ -195,16 +205,16 @@ var _sel=null,_done=null,_cur=null,_busy=false;
 function estimate(t){if(!window._rate)return null;var sup=Math.ceil(PRICE[t]*window._rate);return{sup:sup,vat:vatOf(sup),krw:sup+vatOf(sup)}}
 function showAmount(label,krw,sup,vat,extra){$('krw-l').textContent=label;bind('krw',nf.format(krw)+'원');bind('krwm','공급가액 '+nf.format(sup)+'원 + 부가세 '+nf.format(vat)+'원'+(extra||''))}
 var _shown='';   // 아래 안내 상자에 지금 보이는 것: 'plan' | 'gdc'
-function renderInc(){Object.keys(PRICE).forEach(function(t){var el=document.querySelector('[data-inc="'+t+'"]'),e=estimate(t);if(el)el.textContent=e?' · 지금 환율로 약 '+nf.format(Math.floor(e.sup/2))+'원어치':''})}
+function renderInc(){Object.keys(PRICE).forEach(function(t){var el=document.querySelector('[data-inc="'+t+'"]'),e=estimate(t);if(el)el.textContent=e?' · 지금 환율로 약 '+nf.format(Math.floor(Math.ceil(LIST[t]*window._rate)/2))+'원어치':''})}
 function gdcAmt(){var v=Number($('gdc-amt').value);return Number.isInteger(v)&&v>0?v:0}
 // 접수해 둔 플랜 요청과 10원 미만으로 다른 금액은 서버가 플랜 입금으로 본다
 function gdcClash(a){return !!(a&&_done&&Date.parse(_done.expires_at)>Date.now()&&Math.abs(a-_done.krw)<10)}
 function renderGdc(){var a=gdcAmt(),clash=gdcClash(a),same=_shown==='gdc'&&a>0&&Number($('confirmed').getAttribute('data-gdc'))===a;
- $('fee-l').textContent='GDC 충전';$('fee-v').textContent='원하는 금액';$('krw-l').textContent='입금할 금액';bind('krw',a?nf.format(a)+'원':'—');
- bind('krwm',a?nf.format(a)+' GDC · AI 사용 원가 약 '+nf.format(Math.floor(a/2.5))+'원어치':'충전할 금액을 적어 주세요');
+ $('fee-l').textContent='자유 충전';$('fee-v').textContent='원하는 금액';$('krw-l').textContent='입금할 금액';bind('krw',a?nf.format(a)+'원':'—');
+ bind('krwm',a?nf.format(a)+' GDC · AI 사용 원가 약 '+nf.format(Math.floor(a/2.2))+'원어치':'충전할 금액을 적어 주세요');
  var b=$('pay-confirm');b.disabled=_busy||same||clash||!a;
- b.textContent=_busy?'확인하는 중입니다…':!a?'충전할 금액을 적어 주세요':same?'GDC 충전 안내를 확정했습니다':'GDC '+nf.format(a)+'원 충전 확정';
- $('cf-note').textContent=same?'아래 안내대로 입금해 주세요.':'GDC 충전은 입금자 실명으로 확인하므로 서버에 입금 요청을 만들지 않습니다.';
+ b.textContent=_busy?'확인하는 중입니다…':!a?'충전할 금액을 적어 주세요':same?'자유 충전 안내를 확정했습니다':nf.format(a)+'원 자유 충전 확정';
+ $('cf-note').textContent=same?'아래 안내대로 입금해 주세요.':'자유 충전은 입금자 실명으로 확인하므로 서버에 입금 요청을 만들지 않습니다.';
  var w=$('chg-warn');w.hidden=!clash;if(clash)w.textContent='접수해 둔 '+NAME[_done.tier]+' 플랜의 입금액('+nf.format(_done.krw)+'원)과 같거나 아주 비슷해 플랜 입금으로 처리됩니다. 다른 금액을 적어 주세요.'}
 function renderPick(){var t=_sel,e=t&&t!=='gdc'?estimate(t):null,same=!!(t&&_done&&_done.tier===t&&_shown==='plan');renderInc();
  $('gdc-amt-row').hidden=t!=='gdc';
@@ -228,21 +238,14 @@ var PROXY='https://hondi-proxy.tensor-city.workers.dev';
 function ck(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
 function post(path,body){return fetch(PROXY+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{s:r.status,d:d||{}}})})}
 function hm(iso){try{return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso))}catch(e){return''}}
-function showExtra(d){var sec=$('extra-sec');if(!d||!d.tier){sec.hidden=true;return}
+function showCur(d){['p1','p50','p100','p200'].forEach(function(t){$('plan-'+t).classList.toggle('cur',!!d&&d.tier===t)});var g=!!d&&d.phase==='payg';$('plan-gdc').classList.toggle('cur',g);$('cur-free').hidden=!g}
+function showExtra(d){showCur(d);var sec=$('extra-sec');if(!d||!d.tier||d.tier==='p1'){sec.hidden=true;return}
  sec.hidden=false;$('x-used').textContent=nf.format(d.used_krw)+' / '+nf.format(d.included_krw)+'원';
  $('x-extra').textContent=nf.format(d.extra_used_krw)+' / '+nf.format(d.extra_limit_krw)+'원';
  $('x-ends').textContent=hm(d.period_ends_at).replace(/\s?\d\d:\d\d$/,'');$('x-on').checked=!!d.extra_on;
- if(document.activeElement!==$('x-lim'))$('x-lim').value=d.extra_limit_krw||'';
- ['p10','p100','p200'].forEach(function(t){$('plan-'+t).classList.toggle('cur',d.tier===t)})}
-function showPlan(d){showExtra(d);_cur=d&&d.tier&&Date.parse(d.paid_until)>Date.now()?{tier:d.tier,until:d.paid_until}:null;renderPick();var free=d&&d.plan==='free',paid=d&&d.phase!=='trial'&&!free&&d.status==='blocked';
- $('plan-free').classList.toggle('cur',!!free);$('cur-free').hidden=!free;
-
- var st=$('free-st');
- if(free&&d.status==='waiting')st.textContent='지금은 잠시 쉬는 중입니다. '+hm(d.wait_until)+' 이후에 다시 쓸 수 있습니다.';
- else if(d&&d.phase==='trial'&&d.free_ends_at)st.textContent=hm(d.free_ends_at)+'까지 무료 이용 기간입니다.';
- else if(free)st.textContent='무료 플랜으로 이용 중입니다.';
- else st.textContent='';}
-function loadPlan(){var t=ck('hondi_pvt');if(!t){$('free-st').textContent='전화번호 인증 후 사용할 수 있습니다.';return}
+ if(document.activeElement!==$('x-lim'))$('x-lim').value=d.extra_limit_krw||'';}
+function showPlan(d){showExtra(d);_cur=d&&d.tier&&Date.parse(d.paid_until)>Date.now()?{tier:d.tier,until:d.paid_until}:null;renderPick();$('free-st').textContent=''}
+function loadPlan(){var t=ck('hondi_pvt');if(!t){$('free-st').textContent='로그인하면 이용할 수 있습니다.';return}
  post('/auth/test-quota',{phone_verify_token:t}).then(function(x){if(x.d&&x.d.ok&&!x.d.test)showPlan(x.d);else if(x.d&&x.d.test)$('free-st').textContent='테스트 아이디는 정식 아이디로 전환한 뒤 플랜을 고를 수 있습니다.'},function(){})}
 var _poll=null;
 function stopPoll(){if(_poll){clearInterval(_poll);_poll=null}}
@@ -254,6 +257,9 @@ document.querySelectorAll('.pc.pick').forEach(function(card){function go(){pick(
  card.onclick=go;card.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
 // ── 확정: 플랜은 여기서만 입금 요청을 만든다(사용자당 하나, 48시간). GDC 는 등록한 실명을 확인해 안내만 보여 준다 ──
 function say(t){$('pay-msg').hidden=false;$('pay-msg').textContent=t}
+// 둘러보기는 로그인 없이, 서버를 부르는 단추는 로그인 요청 팝업(공용 모듈)을 띄운다. 끼워 넣은 화면이면 바깥 화면의 팝업을 쓴다
+function authWin(){try{if(parent!==window&&parent.NaviLoginPopup)return parent}catch(x){}return window}
+function needLogin(){say('로그인한 뒤 이용할 수 있습니다.');var w=authWin();if(w.NaviLoginPopup)w.NaviLoginPopup('LOGIN_REQUIRED')}
 function showBox(){var c=$('confirmed');c.hidden=false;if(c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function confirmGdc(t){var a=gdcAmt();if(!a||gdcClash(a)){renderPick();return}
  _busy=true;$('pay-msg').hidden=true;$('pay-ok').hidden=true;renderPick();
@@ -262,15 +268,15 @@ function confirmGdc(t){var a=gdcAmt();if(!a||gdcClash(a)){renderPick();return}
   var rn=String(d.real_name||'').trim();
   if(rn.length<2){renderPick();say('실명이 등록되어 있지 않아 입금자를 확인할 수 없습니다. 설정 > 프로필에서 실명을 먼저 입력해 주세요.');return}
   _shown='gdc';$('confirmed').setAttribute('data-gdc',a);
-  $('done-title').textContent='GDC 충전 입금 안내';
+  $('done-title').textContent='자유 충전 입금 안내';
   $('done-krw').textContent=nf.format(a)+'원 → '+nf.format(a)+' GDC';
   $('done-name').textContent=rn+' (등록한 실명)';
   $('done-until').textContent='기한 없음';
-  $('done-note').textContent='지정 계좌로만 입금해 주세요. 입금이 확인되면 실제 입금액만큼 GDC가 충전됩니다(1원 = 1 GDC). AI를 쓰면 AI 사용 원가의 2.5배가 차감됩니다.';
+  $('done-note').textContent='지정 계좌로만 입금해 주세요. 입금이 확인되면 실제 입금액만큼 GDC가 충전됩니다(1원 = 1 GDC). AI를 쓰면 AI 사용 원가의 2.2배(부가세 포함)가 차감됩니다.';
   renderPick();showBox()},function(){_busy=false;renderPick();say('연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.')})}
 $('gdc-amt').oninput=function(){$('pay-msg').hidden=true;renderPick()};
 $('pay-confirm').onclick=function(){var tier=_sel,t=ck('hondi_pvt');if(!tier||_busy)return;
- if(!t){say('전화번호 인증 후 이용할 수 있습니다.');try{if(parent!==window&&parent.KAuth&&parent.KAuth.login)parent.KAuth.login()}catch(x){}return}
+ if(!t){needLogin();return}
  if(tier==='gdc'){confirmGdc(t);return}
  _busy=true;$('pay-msg').hidden=true;$('pay-ok').hidden=true;renderPick();
  post('/biz/plan-request',{phone_verify_token:t,tier:tier}).then(function(x){var d=x.d;_busy=false;
@@ -284,7 +290,7 @@ $('pay-confirm').onclick=function(){var tier=_sel,t=ck('hondi_pvt');if(!tier||_b
   if(d.rate)bind('rate',nf.format(Math.round(d.rate*100)/100));
   renderPick();showBox();
   startPoll(d.grant)},function(){_busy=false;renderPick();say('연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.')})};
-$('x-save').onclick=function(){var t=ck('hondi_pvt');if(!t)return;var lim=Number($('x-lim').value||0),on=$('x-on').checked;
+$('x-save').onclick=function(){var t=ck('hondi_pvt');if(!t){needLogin();return}var lim=Number($('x-lim').value||0),on=$('x-on').checked;
  if(on&&!(lim>0)){$('x-msg').textContent='추가 사용량을 켜려면 월 한도를 정해 주세요.';return}
  $('x-save').disabled=true;$('x-msg').textContent='저장 중…';
  post('/auth/extra-usage',{phone_verify_token:t,enabled:on,limit_krw:lim}).then(function(x){$('x-save').disabled=false;
@@ -294,7 +300,7 @@ $('go-fb').onclick=function(){try{if(parent!==window&&parent._switchTab)parent._
 function rcKind(){var k=$('rc-kind').value;$('rc-l-phone').hidden=k!=='cash_personal';$('rc-l-biz').hidden=k==='cash_personal';$('rc-l-co').hidden=k!=='tax_invoice';$('rc-l-rep').hidden=k!=='tax_invoice'}
 $('rc-kind').onchange=rcKind;rcKind();
 $('rc-open').onclick=function(){$('rc-form').hidden=!$('rc-form').hidden};
-$('rc-send').onclick=function(){var t=ck('hondi_pvt'),m=$('rc-msg');if(!t){m.textContent='전화번호 인증 후 신청할 수 있습니다.';return}
+$('rc-send').onclick=function(){var t=ck('hondi_pvt'),m=$('rc-msg');if(!t){m.textContent='로그인한 뒤 신청할 수 있습니다.';needLogin();return}
  var b={phone_verify_token:t,kind:$('rc-kind').value,target:$('rc-target').value,amount_krw:Number($('rc-amt').value),deposited_on:$('rc-date').value,phone:$('rc-phone').value,biz_no:$('rc-biz').value,company:$('rc-co').value,rep:$('rc-rep').value,email:$('rc-mail').value,consent:$('rc-ok').checked};
  m.textContent='보내는 중…';$('rc-send').disabled=true;
  post('/biz/receipt-request',b).then(function(x){$('rc-send').disabled=false;m.textContent=(x.d&&x.d.ok)?'접수했습니다. 발행되면 이메일로 알려 드립니다.':((x.d&&x.d.message)||'접수하지 못했습니다.')},function(){$('rc-send').disabled=false;m.textContent='연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'})};
@@ -302,5 +308,5 @@ function tab(n){['plan','gdc'].forEach(function(k){var b=$('tb-'+k),p=$('pn-'+k)
 $('tb-plan').onclick=function(){tab('plan')};$('tb-gdc').onclick=function(){tab('gdc')};
 if(location.hash==='#gdc'||new URLSearchParams(location.search).get('tab')==='gdc')tab('gdc');
 if(new URLSearchParams(location.search).get('embed'))document.body.style.background='transparent';
-</script><script src="https://naviweb.kr/navi-home.js" defer></script>
+</script><script src="https://naviweb.kr/auth/k-service-auth-client.js?v=20261130a" defer></script><script src="https://naviweb.kr/navi-home.js" defer></script>
 </body></html>
