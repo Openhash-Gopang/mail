@@ -3,7 +3,7 @@
  * 모양은 bank.css(.bnk 범위). 전역은 NaviBank 하나만 쓴다.
  *
  * 무엇이 실제 자료이고 무엇이 아닌가(화면에도 그대로 적는다):
- *  - 실제 자료(읽기 전용, hondi-proxy, guid 쿼리): 잔액 /biz/balance · 가입 무료 한도 /free-quota-status · 사용 내역 /usage-log · 충전 내역 /biz/charge-status
+ *  - 실제 자료(읽기 전용, hondi-proxy, guid 쿼리): 잔액 /biz/balance · AI 플랜 사용량 /free-quota-status · 사용 내역 /usage-log · 충전 내역 /biz/charge-status
  *  - 이 화면은 돈을 옮기지 않는다. 송금·결제는 입력을 확인해 주기만 하고, 실제 결제는 폰의 나비웹 앱(코드로 결제)에서 사용자가 직접 한다.
  *  - 예금·대출·신용·채권은 설계 단계다. 계산기는 사용자가 넣은 이율로 계산만 하며 실제 상품이 아니다. 실제 자금은 오가지 않는다. */
 (function () {
@@ -56,7 +56,7 @@ function load(force) {
     if (S.bal !== null && window.NaviLedger) NaviLedger.saveWallet(S.bal);   // 세무·증권 화면이 "나"의 현금 계정을 은행 잔고와 같게 쓰도록 남겨 둔다
     S.quota = ok(r[1]); S.usage = ok(r[2]); S.series = S.usage && S.usage.series && S.usage.series.daily ? S.usage.series : null;
     S.charges = ok(r[3]) && Array.isArray(r[3].v.requests) ? r[3].v.requests.slice(0, 20) : [];
-    S.errs = r.map(function (x, i) { return ok(x) ? '' : ['잔액', '무료 한도', '사용 내역', '충전 내역'][i]; }).filter(Boolean);
+    S.errs = r.map(function (x, i) { return ok(x) ? '' : ['잔액', '플랜 사용량', '사용 내역', '충전 내역'][i]; }).filter(Boolean);
     S.st = r.every(function (x) { return !ok(x); }) ? 'err' : 'ok'; S.at = Date.now(); render();
   });
 }
@@ -161,15 +161,15 @@ function viewWallet() {
     low ? h('div', { class:'sub', text:'잔액이 ' + won(LOW) + ' GDC 이하입니다. 충전을 권해 드려요.' }) : null,
     h('div', { class:'rowf', style:'margin-top:6px' }, [btn('충전하기', 'white', function () { go('topup'); }), btn('송금·결제', 'ghost', function () { go('pay'); }), btn('은행 AI에게 묻기', 'ghost', function () { ask('내 GDC 잔액과 사용 현황을 설명해 주세요'); })])]);
   kids.push(hero);
-  var q = S.quota, tiles = [h('div', { class:'tile' }, [h('div', { class:'k', text:'지금까지 쓴 금액' }), h('div', { class:'v num', text:q ? won(q.spent_krw) + '원' : '—' })])];
+  var q = S.quota, tiles = [h('div', { class:'tile' }, [h('div', { class:'k', text:'이번 기간 플랜 사용량' }), h('div', { class:'v num', text:q && q.limit_krw > 0 ? won(q.spent_krw) + '원' : '—' })])];
   var mb = monthBill(); tiles.push(h('div', { class:'tile' }, [h('div', { class:'k', text:'이번 달 청구액' }), h('div', { class:'v num', text:mb ? won(mb.krw) + '원' : '—' })]));
   var r7 = rowsOf('7'); tiles.push(h('div', { class:'tile' }, [h('div', { class:'k', text:'최근 7일 API 요청' }), h('div', { class:'v num', text:r7 ? won(sum(r7.rows, 'req')) : '—' })]));
   kids.push(h('div', { class:'g4 cmp', style:'margin-top:8px' }, tiles)); kids.push(stmtCard()); var pair = [];
-  if (q) {
+  if (q && q.limit_krw > 0) {
     var pct = Math.min(Math.round(q.spent_krw / (q.limit_krw || 1) * 100), 100), msg = '';
-    if (q.estimated_monthly_krw > 0) { msg = '지금 쓰시는 속도라면 한 달에 대략 ' + won(q.estimated_monthly_krw) + '원 정도예요.'; if (q.remaining_krw <= 0) msg += ' 가입 무료 한도를 모두 사용했어요.'; else if (q.projected_days_to_limit != null && q.projected_days_to_limit > 0) msg += ' 이 속도라면 약 ' + q.projected_days_to_limit + '일 후 무료 한도를 다 쓰게 돼요.'; }
+    if (q.estimated_monthly_krw > 0) { msg = '지금 쓰시는 속도라면 한 달에 대략 ' + won(q.estimated_monthly_krw) + '원 정도예요.'; if (q.remaining_krw <= 0) msg += ' 이번 기간의 포함 사용량을 모두 썼어요.'; else if (q.projected_days_to_limit != null && q.projected_days_to_limit > 0) msg += ' 이 속도라면 약 ' + q.projected_days_to_limit + '일 후 포함 사용량을 다 쓰게 돼요.'; }
     else msg = '아직 대화를 시작하기 전이에요.';
-    pair.push(h('div', { class:'card col cmp' }, [h('b', { text:'가입 무료 한도 사용 현황' }),
+    pair.push(h('div', { class:'card col cmp' }, [h('b', { text:'AI 플랜 포함 사용량' }),
       h('div', { class:'meter8 ' + (pct >= 90 ? 'bad' : ''), role:'progressbar', 'aria-valuemin':'0', 'aria-valuemax':'100', 'aria-valuenow':String(pct) }, [h('i', { style:'width:' + pct + '%' })]),
       h('div', { text:won(q.spent_krw) + '원 / ' + won(q.limit_krw) + '원 (' + pct + '%)' }), h('div', { class:'sub', text:msg })]));
   }
