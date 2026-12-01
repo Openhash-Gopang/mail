@@ -34,7 +34,7 @@ const type = (p, id, v) => { const i = p.doc.getElementById(id); i.value = v; i.
 test('내 지갑: 잔액·플랜 사용량·이번 달 청구액을 서버 값으로 보여 준다', { skip }, async () => {
   const p = page(); await p.until(/5,200/);
   assert.match(p.doc.getElementById('bnk-bal').textContent, /5,200GDC/);
-  assert.match(p.txt(), /3,000원 \/ 10,000원 \(30%\)/); assert.match(p.txt(), /20일 후 포함 사용량/); assert.doesNotMatch(p.txt(), /무료 한도/);
+  assert.match(p.txt(), /3,000원 \/ 10,000원 \(30%\)/); assert.match(p.txt(), /20일 후 플랜 사용량/); assert.doesNotMatch(p.txt(), /무료 한도/);
   assert.match(p.txt(), /이번 달 청구액/); assert.match(p.doc.querySelector('.brand').textContent, /인프라 AI · 은행/);
   assert.equal(p.doc.querySelectorAll('.tab').length, 6);
   assert.ok(p.urls.some((u) => /\/biz\/balance\?guid=g1/.test(u)) && p.urls.some((u) => /usage-log\?days=90&guid=g1/.test(u)));
