@@ -161,15 +161,15 @@ function viewWallet() {
     low ? h('div', { class:'sub', text:'잔액이 ' + won(LOW) + ' GDC 이하입니다. 충전을 권해 드려요.' }) : null,
     h('div', { class:'rowf', style:'margin-top:6px' }, [btn('충전하기', 'white', function () { go('topup'); }), btn('송금·결제', 'ghost', function () { go('pay'); }), btn('은행 AI에게 묻기', 'ghost', function () { ask('내 GDC 잔액과 사용 현황을 설명해 주세요'); })])]);
   kids.push(hero);
-  var q = S.quota, tiles = [h('div', { class:'tile' }, [h('div', { class:'k', text:'이번 기간 플랜 사용량' }), h('div', { class:'v num', text:q && q.limit_krw > 0 ? won(q.spent_krw) + '원' : '—' })])];
+  var q = S.quota, tiles = [h('div', { class:'tile' }, [h('div', { class:'k', text:'플랜 사용량(마지막 입금 뒤)' }), h('div', { class:'v num', text:q && q.limit_krw > 0 ? won(q.spent_krw) + '원' : '—' })])];
   var mb = monthBill(); tiles.push(h('div', { class:'tile' }, [h('div', { class:'k', text:'이번 달 청구액' }), h('div', { class:'v num', text:mb ? won(mb.krw) + '원' : '—' })]));
   var r7 = rowsOf('7'); tiles.push(h('div', { class:'tile' }, [h('div', { class:'k', text:'최근 7일 API 요청' }), h('div', { class:'v num', text:r7 ? won(sum(r7.rows, 'req')) : '—' })]));
   kids.push(h('div', { class:'g4 cmp', style:'margin-top:8px' }, tiles)); kids.push(stmtCard()); var pair = [];
   if (q && q.limit_krw > 0) {
     var pct = Math.min(Math.round(q.spent_krw / (q.limit_krw || 1) * 100), 100), msg = '';
-    if (q.estimated_monthly_krw > 0) { msg = '지금 쓰시는 속도라면 한 달에 대략 ' + won(q.estimated_monthly_krw) + '원 정도예요.'; if (q.remaining_krw <= 0) msg += ' 이번 기간의 포함 사용량을 모두 썼어요.'; else if (q.projected_days_to_limit != null && q.projected_days_to_limit > 0) msg += ' 이 속도라면 약 ' + q.projected_days_to_limit + '일 후 포함 사용량을 다 쓰게 돼요.'; }
+    if (q.estimated_monthly_krw > 0) { msg = '지금 쓰시는 속도라면 한 달에 대략 ' + won(q.estimated_monthly_krw) + '원 정도예요.'; if (q.remaining_krw <= 0) msg += ' 플랜 사용량을 모두 써서 지금은 GDC에서 차감해요.'; else if (q.projected_days_to_limit != null && q.projected_days_to_limit > 0) msg += ' 이 속도라면 약 ' + q.projected_days_to_limit + '일 후 플랜 사용량을 다 쓰고 GDC에서 차감하게 돼요.'; }
     else msg = '아직 대화를 시작하기 전이에요.';
-    pair.push(h('div', { class:'card col cmp' }, [h('b', { text:'AI 플랜 포함 사용량' }),
+    pair.push(h('div', { class:'card col cmp' }, [h('b', { text:'AI 플랜 사용량' }),
       h('div', { class:'meter8 ' + (pct >= 90 ? 'bad' : ''), role:'progressbar', 'aria-valuemin':'0', 'aria-valuemax':'100', 'aria-valuenow':String(pct) }, [h('i', { style:'width:' + pct + '%' })]),
       h('div', { text:won(q.spent_krw) + '원 / ' + won(q.limit_krw) + '원 (' + pct + '%)' }), h('div', { class:'sub', text:msg })]));
   }

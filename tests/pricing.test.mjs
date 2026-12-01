@@ -53,9 +53,9 @@ test('플랜 — 메신저는 무료, Openhash+저장은 준비 중이라 고를
   assert.doesNotMatch(p, /메신저 플랜|메신저<b>\$1/);
   assert.doesNotMatch(free + note + soon, /위변조(를)? (불가|차단|방지)/, '구현보다 크게 말하지 않는다');
 });
-test('플랜 — 추가 사용량(종량제): 켜기·월 한도 입력, 서버 /auth/extra-usage', () => {
-  assert.match(p, /id="extra-sec"/); assert.match(p, /id="x-on"/); assert.match(p, /id="x-lim"/);
-  assert.match(p, /\/auth\/extra-usage/); assert.match(p, /월 한도/);
+test('플랜 — 남은 사용량은 이월, 다 쓰면 GDC 에서 바로 차감: 잔액 상자를 보여 주고 추가 사용량 설정은 없다', () => {
+  assert.match(p, /id="bal-sec"/); assert.match(p, /id="x-left"/); assert.match(p, /만료 없이 이월/); assert.match(p, /GDC에서 바로 차감/);
+  assert.doesNotMatch(p, /추가 사용량|extra-usage|extra-sec|id="x-on"|id="x-lim"|showExtra|다시 채워/);
 });
 
 test('부가세 별도·환불·유효기간·사업자 정보·발행 요청 양식이 안내된다', async () => {

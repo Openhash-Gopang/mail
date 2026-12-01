@@ -6,6 +6,7 @@
 <head>
 <script src="https://naviweb.kr/assets/material-dialog.js"></script>
 <meta charset="UTF-8">
+<script src="https://naviweb.kr/store-mode.js?v=2026120103"></script><!-- 안드로이드 앱에서는 이 화면 대신 앱 홈으로 보낸다 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="assets/i18n.js?v=20261129a"></script>
 <script>
@@ -2307,7 +2308,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="set-row gdc-stat"><div class="set-lbl">GDC 잔액<button type="button" class="btn btn-primary btn-sm" id="gdc-topup" onclick="_gdcChargeOpen()">요금제·입금 안내</button></div><div class="gdc-val" id="gdc-balance">—<span class="gdc-unit">GDC</span></div></div>
           <div class="set-row gdc-stat"><div class="set-lbl">최근 90일 청구액</div><div class="gdc-val" id="gdc-spent">—<span class="gdc-unit">원</span></div></div>
         </div>
-        <div class="set-row" id="gdc-quota" style="display:none"><div class="set-lbl">AI 플랜 포함 사용량</div>
+        <div class="set-row" id="gdc-quota" style="display:none"><div class="set-lbl">AI 플랜 사용량(마지막 입금 기준)</div>
           <div class="gdc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="gdc-bar"><div id="gdc-bar-fill" style="width:0%"></div></div>
           <div class="gdc-qtext" id="gdc-quota-text"></div><div class="set-hint" id="gdc-quota-est"></div></div>
         <div class="set-row" id="gdc-hist" style="display:none">
@@ -2335,7 +2336,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
           <div class="gdc-kv"><span>기본</span><b>$47.50 / 월 <s>$50</s> 5% 할인</b></div>
           <div class="gdc-kv"><span>서류</span><b>$90 / 월 <s>$100</s> 10% 할인</b></div>
           <div class="gdc-kv"><span>프로</span><b>$160 / 월 <s>$200</s> 20% 할인</b></div>
-          <div class="set-hint" style="margin:6px 0 0">플랜 금액은 <b>부가세 별도</b>이며, AI 플랜의 포함 사용량은 정가의 절반(AI 사용 원가 기준)입니다. <b>자유 충전은 AI 사용 원가의 2.2배</b>(부가세 포함)를 AI를 쓸 때마다 차감합니다. 무료 대화에는 Openhash를 적용하지 않습니다.</div>
+          <div class="set-hint" style="margin:6px 0 0">플랜 금액은 <b>부가세 별도</b>이며, AI 플랜에 입금하면 정가의 절반(AI 사용 원가 기준)만큼 사용량이 더해지며, 남으면 이월되고 다 쓰면 GDC에서 바로 차감합니다. <b>자유 충전은 AI 사용 원가의 2.2배</b>(부가세 포함)를 AI를 쓸 때마다 차감합니다. 무료 대화에는 Openhash를 적용하지 않습니다.</div>
           <div class="set-hint" style="margin:12px 0 6px">입금 계좌 (지정 계좌 입금만 가능)</div>
           <div class="gdc-kv"><span>입금 은행</span><b id="gdc-ci-bank">중소기업은행</b></div>
           <div class="gdc-kv"><span>계좌번호</span><b><span id="gdc-ci-acct">415-092028-04-011</span> <button type="button" class="btn btn-outline btn-sm" id="gdc-ci-copy" onclick="_gdcCopyAcct()">복사</button></b></div>
@@ -3914,7 +3915,7 @@ function _ledgerLoad(cb) {
 }
 // 나비웹 은행(2026-11-23): 인프라 AI → 은행을 고르면 은행 화면을 이 문서 안에 직접 그려 연다(iframe 없음 — bank.css·bank-app.js, Material 3).
 // 읽기 전용(잔액·무료 한도·사용·충전 내역). 돈은 옮기지 않으며 송금·결제는 폰 앱으로 안내한다. 안쪽 '은행 AI에게 묻기'는 기존 은행 대화창으로 말을 채워 준다(보내지는 않는다).
-const _BANK_V = '20261125eb'; let _bankChat = false;
+const _BANK_V = '2026120101'; let _bankChat = false;
 function _bankLoad(cb) { _ledgerLoad(() => _bankLoad2(cb)); }
 function _bankLoad2(cb) {
   if (window.NaviBank) { cb(); return; }
@@ -7808,9 +7809,9 @@ async function _gdcLoad(force) {
       qc.style.display = '';
       const pct = Math.min(Math.round((qd.spent_krw / (qd.limit_krw || 1)) * 100), 100);
       document.getElementById('gdc-bar-fill').style.width = pct + '%'; const bar = document.getElementById('gdc-bar'); bar.classList.toggle('warn', pct >= 90); bar.setAttribute('aria-valuenow', String(pct));
-      document.getElementById('gdc-quota-text').textContent = `${_gdcFmt(qd.spent_krw)}원 / ${_gdcFmt(qd.limit_krw)}원 (이번 기간)`;
+      document.getElementById('gdc-quota-text').textContent = `${_gdcFmt(qd.spent_krw)}원 / ${_gdcFmt(qd.limit_krw)}원`;
       let msg;
-      if (qd.estimated_monthly_krw > 0) { msg = `지금 쓰시는 속도라면 한 달에 대략 <b>${_gdcFmt(qd.estimated_monthly_krw)}원</b> 정도예요.`; if (qd.remaining_krw <= 0) msg += ' 이번 기간의 포함 사용량을 모두 썼어요.'; else if (qd.projected_days_to_limit != null && qd.projected_days_to_limit > 0) msg += ` 이 속도라면 약 <b>${_i18nEsc(qd.projected_days_to_limit)}일</b> 후 포함 사용량을 다 쓰게 돼요.`; } else msg = '아직 대화를 시작하기 전이에요.';
+      if (qd.estimated_monthly_krw > 0) { msg = `지금 쓰시는 속도라면 한 달에 대략 <b>${_gdcFmt(qd.estimated_monthly_krw)}원</b> 정도예요.`; if (qd.remaining_krw <= 0) msg += ' 플랜 사용량을 모두 써서 지금은 GDC에서 차감해요.'; else if (qd.projected_days_to_limit != null && qd.projected_days_to_limit > 0) msg += ` 이 속도라면 약 <b>${_i18nEsc(qd.projected_days_to_limit)}일</b> 후 플랜 사용량을 다 쓰고 GDC에서 차감하게 돼요.`; } else msg = '아직 대화를 시작하기 전이에요.';
       _gdcSet('gdc-quota-est', msg);
     } else qc.style.display = 'none';
     _gdcDetail(ud); _gdcSeries = ud && ud.ok && ud.series ? ud.series : null; _gdcRender();
