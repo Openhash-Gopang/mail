@@ -36,6 +36,10 @@ th{background:var(--card);color:var(--txt)}td b{color:var(--txt)}
 .note b{color:inherit}
 pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;overflow:auto;font-size:14px;line-height:1.6;color:var(--txt);margin:10px 0 14px}
 .tw-wrap{overflow-x:auto}
+.btnrow{margin:16px 0 4px}
+.btn{display:inline-block;background:var(--pri);color:var(--bg);border-radius:999px;padding:8px 20px;font-size:15px;font-weight:700;text-decoration:none}
+.btn:hover{background:var(--pri2)}
+.btn small{font-weight:500;opacity:.85;margin-left:6px}
 /* svg classes */
 .s-box{fill:var(--bg);stroke:var(--bd);stroke-width:1.5}
 .s-pri{fill:var(--pri-bg);stroke:var(--pri);stroke-width:1.5}
@@ -55,8 +59,9 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 <div class="wrap">
 
 <h1><small>OPENHASH WHITEPAPER</small>두 사람이 서명하고, 서버가 확인합니다</h1>
-<p class="lead"><b>OpenHash</b>는 블록체인과 같은 <b>분산 원장</b>이며, 두 사람의 거래를 확인해 주는 일종의 <b>공증 시스템</b>입니다. 서버는 두 당사자의 거래와 서명을 확인한 뒤 <b>확인서</b>를 발급하고, 당사자는 그 확인서를 <b>자기 장부</b>에 해시 체인으로 이어 기록합니다.</p>
-<div class="note"><b>2026년 11월 30일 전면 갱신.</b> 1~8장은 새로 확정한 <b>규약(설계)</b>입니다. <b>아직 서비스에 적용되지 않았습니다.</b> 지금 서비스가 실제로 하는 일은 <b>9장</b>, 개인정보에 관해 알아 둘 것은 <b>10장</b>에 있습니다.</div>
+<p class="lead"><b>OpenHash</b>는 블록체인과 같은 <b>분산 원장</b>이며, 두 사람의 거래를 확인해 주는 일종의 <b>공증 시스템</b>입니다. 서버는 두 당사자의 거래와 서명을 확인한 뒤 <b>확인서</b>를 발급하고, 당사자는 그 확인서를 <b>자기 장부</b>에 해시 체인으로 이어 기록합니다. 거래 대금은 <b>즉시 지불</b>하고, 거래의 <b>확정</b>은 그 뒤에 합니다.</p>
+<div class="btnrow"><a class="btn" href="openhash-v3.html" target="_blank" rel="noopener">나비웹 OpenHash v3 규약 보기<small>전문 · 새 창</small></a></div>
+<div class="note"><b>2026년 12월 2일 갱신.</b> 1~8장은 <b>OpenHash v3 규약(설계)</b>의 요약입니다. 11월 30일 규약에서 지불 방식(선 지불, 후 확정), 잔액 모델(UTXO), 확정 서버, 국세청 보고 시점이 바뀌었습니다. <b>아직 서비스에 적용되지 않았고, 정하지 못한 항목이 남아 있습니다.</b> 자세한 내용과 미정 사항은 위 <b>v3 규약</b> 전문에 있습니다. 지금 서비스가 실제로 하는 일은 <b>9장</b>, 개인정보에 관해 알아 둘 것은 <b>10장</b>에 있습니다.</div>
 
 <div class="key">
   <div><b>① 두 사람의 서명</b>보내는 쪽과 받는 쪽이 같은 거래 내용에 모두 서명해야 거래가 성립합니다.</div>
@@ -65,7 +70,7 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 </div>
 
 <div class="toc">
-  <a href="#what">1 오픈해시란</a><a href="#ledger">2 장부</a><a href="#tx">3 거래의 순서</a><a href="#chain">4 해시 체인 연동</a><a href="#tiers">5 L1~L5</a><a href="#plsm">6 서명 계층</a><a href="#merkle">7 계층 간 검증</a><a href="#tax">8 국세청 보고</a><a href="#status">9 지금의 구현</a><a href="#privacy">10 개인정보</a>
+  <a href="#what">1 오픈해시란</a><a href="#ledger">2 장부</a><a href="#tx">3 지불과 확정</a><a href="#chain">4 해시 체인 연동</a><a href="#tiers">5 L1~L5</a><a href="#confirm">6 확정 서버</a><a href="#merkle">7 계층 간 검증</a><a href="#tax">8 국세청 보고</a><a href="#status">9 지금의 구현</a><a href="#privacy">10 개인정보</a>
 </div>
 
 <section id="what">
@@ -81,8 +86,9 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 <h2><span class="n">2</span>장부 — 내 장부는 내 단말기에</h2>
 <ul>
   <li><b>사용자 장부:</b> 사용자마다 <b>하나</b>이며 <b>단말기 한 대</b>에 저장합니다. 거래의 확인서를 순서대로 이어 붙인 해시 체인입니다.</li>
+  <li><b>잔액은 UTXO:</b> 모든 잔액은 <b>UTXO</b>(아직 쓰지 않은 거래 출력)입니다. 거래는 쓰는 UTXO(입력)와 새로 생기는 UTXO(출력)를 가리키며, 서명에 순번을 넣지 않습니다. GDC의 최소 단위는 1이고 소수점 이하가 없습니다. L1~L5 서버도 나비웹 사용자이며 서버의 잔고도 그 서버 자신의 UTXO입니다.</li>
   <li><b>백업과 동기화:</b> 원하면 클라우드에 백업할 수 있고, 그 백업으로 여러 단말기를 동기화할 수 있습니다. 둘 다 선택입니다.</li>
-  <li><b>원문:</b> 계약서·내역 같은 원문은 당사자가 보관합니다. 서버에는 거래에 필요한 값(당사자, 금액, 순번 등)과 원문의 약속값(해시)이 갑니다. 국세청 보고 내용은 8장처럼 암호문으로 갑니다.</li>
+  <li><b>원문:</b> 계약서·내역 같은 원문은 당사자가 보관합니다. 서버에는 거래에 필요한 값(당사자, 쓰는 UTXO와 새 UTXO, 금액 등)과 원문의 약속값(해시)이 갑니다. 국세청 보고 내용은 8장처럼 암호문으로 갑니다.</li>
   <li><b>서명 열쇠:</b> 단말기의 <code>Ed25519</code> 열쇠로 서명합니다. 돈을 보내는 쪽은 패스키로 본인 확인을 한 번 더 합니다.</li>
   <li><b>신원·열쇠 등록부:</b> 가입, 기기 추가·해지, 열쇠 복구는 거래가 아니므로 본적지 L1의 <b>등록부</b>에서 따로 관리합니다. 서명을 확인하는 기준이 바뀌지 않았음을 보일 수 있도록 등록부의 해시를 상위 계층 제출에 포함합니다.</li>
 </ul>
@@ -92,31 +98,39 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 </section>
 
 <section id="tx">
-<h2><span class="n">3</span>거래의 순서</h2>
-<p>돈을 보내는 거래, 물건을 사고파는 거래처럼 <b>두 당사자가 있는 일</b>은 같은 형식을 씁니다. 통화의 발행과 회수도 발행 기관과 사용자의 두 당사자 거래입니다.</p>
+<h2><span class="n">3</span>지불과 확정 — 먼저 지불하고, 나중에 확정합니다</h2>
+<p>돈을 보내는 거래, 물건을 사고파는 거래처럼 <b>두 당사자가 있는 일</b>은 같은 형식을 씁니다. 통화의 발행과 회수도 발행 기관과 사용자의 두 당사자 거래입니다. 아래에서 <b>A는 돈을 내는 쪽</b>, <b>B는 받는 쪽</b>이고, A의 L1과 B의 L1은 각자의 <b>본적지 L1</b>입니다.</p>
 <figure class="fig">
-<svg viewBox="0 0 760 246" role="img" aria-label="거래 처리 순서"><rect class="s-pri" x="10" y="16" width="134" height="86" rx="10"/><text class="t" x="77" y="47" text-anchor="middle">① 작성</text><text class="t3" x="77" y="65" text-anchor="middle">한쪽이 초안</text><text class="t3" x="77" y="81" text-anchor="middle">상대에게 전달</text><path class="ln" d="M146 59H151"/><path class="ar" d="M150 54l9 5-9 5z"/><rect class="s-pri" x="161" y="16" width="134" height="86" rx="10"/><text class="t" x="228" y="47" text-anchor="middle">② 상대 서명</text><text class="t3" x="228" y="65" text-anchor="middle">자기 칸을</text><text class="t3" x="228" y="81" text-anchor="middle">채우고 서명</text><path class="ln" d="M297 59H302"/><path class="ar" d="M301 54l9 5-9 5z"/><rect class="s-pri" x="312" y="16" width="134" height="86" rx="10"/><text class="t" x="379" y="47" text-anchor="middle">③ 내 서명</text><text class="t3" x="379" y="65" text-anchor="middle">확인 후 서명</text><text class="t3" x="379" y="81" text-anchor="middle">제출</text><path class="ln" d="M448 59H453"/><path class="ar" d="M452 54l9 5-9 5z"/><rect class="s-blue" x="463" y="16" width="134" height="86" rx="10"/><text class="t" x="530" y="47" text-anchor="middle">④ 상태 확인</text><text class="t3" x="530" y="65" text-anchor="middle">각자의 L1</text><text class="t3" x="530" y="81" text-anchor="middle">순번·잔액 묶기</text><path class="ln" d="M599 59H604"/><path class="ar" d="M603 54l9 5-9 5z"/><rect class="s-blue" x="614" y="16" width="134" height="86" rx="10"/><text class="t" x="681" y="47" text-anchor="middle">⑤ 계층 선택</text><text class="t3" x="681" y="65" text-anchor="middle">PLSM</text><text class="t3" x="681" y="81" text-anchor="middle">검증 가능 난수</text><path class="ln" d="M681 102V120H77V136"/><path class="ar" d="M72 135h10l-5 9z"/><rect class="s-blue" x="10" y="146" width="134" height="86" rx="10"/><text class="t" x="77" y="177" text-anchor="middle">⑥ 확인서</text><text class="t3" x="77" y="195" text-anchor="middle">선택된 서버가</text><text class="t3" x="77" y="211" text-anchor="middle">두 서명 검증·발급</text><path class="ln" d="M146 189H151"/><path class="ar" d="M150 184l9 5-9 5z"/><rect class="s-pri" x="161" y="146" width="134" height="86" rx="10"/><text class="t" x="228" y="177" text-anchor="middle">⑦ 장부 기록</text><text class="t3" x="228" y="195" text-anchor="middle">A와 B가</text><text class="t3" x="228" y="211" text-anchor="middle">각자 장부에</text><path class="ln" d="M297 189H302"/><path class="ar" d="M301 184l9 5-9 5z"/><rect class="s-blue" x="312" y="146" width="134" height="86" rx="10"/><text class="t" x="379" y="177" text-anchor="middle">⑧ 국세청 보고</text><text class="t3" x="379" y="195" text-anchor="middle">암호문 전달</text><text class="t3" x="379" y="211" text-anchor="middle">접수 응답 기록</text><text class="t2" x="478" y="186" text-anchor="start">거래는 ⑥ 확인서가 발급된 때에 성립합니다.</text></svg>
-<figcaption>그림 3. 작성에서 보고까지</figcaption></figure>
+<svg viewBox="0 0 760 176" role="img" aria-label="지불에서 확정까지의 순서"><rect class="s-pri" x="2" y="14" width="132" height="90" rx="10"/><text class="t" x="68" y="44" text-anchor="middle">① 서명</text><text class="t3" x="68" y="63" text-anchor="middle">A와 B가</text><text class="t3" x="68" y="79" text-anchor="middle">같은 본문에 서명</text><path class="ln" d="M136 59H148"/><path class="ar" d="M147 54l9 5-9 5z"/><rect class="s-pri" x="158" y="14" width="132" height="90" rx="10"/><text class="t" x="224" y="44" text-anchor="middle">② 자격 확인</text><text class="t3" x="224" y="63" text-anchor="middle">B의 L1이</text><text class="t3" x="224" y="79" text-anchor="middle">B의 자격을 확인</text><path class="ln" d="M292 59H304"/><path class="ar" d="M303 54l9 5-9 5z"/><rect class="s-solid" x="314" y="14" width="132" height="90" rx="10"/><text class="tw" x="380" y="44" text-anchor="middle">③ 접수</text><text class="tw" x="380" y="63" text-anchor="middle" style="font-weight:500;font-size:13px">A의 L1이 검사하고</text><text class="tw" x="380" y="79" text-anchor="middle" style="font-weight:500;font-size:13px">입력 UTXO를 보류</text><path class="ln" d="M448 59H460"/><path class="ar" d="M459 54l9 5-9 5z"/><rect class="s-pri" x="470" y="14" width="132" height="90" rx="10"/><text class="t" x="536" y="44" text-anchor="middle">④ 입금</text><text class="t3" x="536" y="63" text-anchor="middle">B의 L1이 B의</text><text class="t3" x="536" y="79" text-anchor="middle">새 UTXO를 추가</text><path class="ln" d="M604 59H616"/><path class="ar" d="M615 54l9 5-9 5z"/><rect class="s-blue" x="626" y="14" width="132" height="90" rx="10"/><text class="t" x="692" y="44" text-anchor="middle">⑤ 확정</text><text class="t3" x="692" y="63" text-anchor="middle">상위 연동·확정 증명</text><text class="t3" x="692" y="79" text-anchor="middle">국세청 보고</text><text class="t3" x="380" y="134" text-anchor="middle">지불은 ③에서 끝나고, B는 ④ 뒤에 바로 쓸 수 있습니다.</text><text class="t3" x="380" y="154" text-anchor="middle">⑤ 확정은 B가 입금을 기록한 뒤에 이어지며, B는 확정 완료를 기다리지 않습니다.</text></svg>
+<figcaption>그림 3. 지불은 A의 L1이 접수하면 끝나고, 확정은 입금 뒤에 이어집니다</figcaption></figure>
 <h3>왜 받는 사람의 서명도 필요한가</h3>
-<p>모든 거래는 <b>관련 국가의 국세청에 보고</b>되기 때문입니다. 그래서 보내는 쪽의 서명만으로는 거래가 성립하지 않습니다. 상대의 단말기가 응답하지 않으면 거래는 성립하지 않습니다.</p>
-<h3>한쪽만 반영되지 않도록</h3>
-<p>두 당사자의 L1은 각자 자기 사용자의 열쇠·순번·잔액을 확인하고, 그 순번과 금액을 잠시 묶습니다. 확인서가 발급되면 두 쪽을 함께 확정합니다. 확인서 없이 끝낼 때는 서명 계층 서버의 <b>취소 확인</b>이 있어야 묶은 것을 풉니다.</p>
+<p>모든 거래는 <b>관련 국가의 국세청에 보고</b>되기 때문입니다. 그래서 보내는 쪽의 서명만으로는 거래가 성립하지 않습니다. 받는 쪽이 서명하지 않으면(상대의 단말기가 응답하지 않는 경우 포함) 거래는 없습니다.</p>
+<h3>지불은 A의 L1이 접수하면 끝납니다</h3>
+<ul>
+  <li><b>B의 자격 확인:</b> 접수 전에 B의 L1이 B의 신원·기기 열쇠·서명을 확인합니다. B의 L1이 응답하지 않으면 A는 B에게 지불할 수 없습니다.</li>
+  <li><b>접수:</b> A의 L1이 A의 열쇠·서명·패스키를 확인하고, 쓰려는 UTXO가 A의 것이며 아직 쓰지 않았는지 검사합니다. 통과하면 그 UTXO를 <b>보류</b>로 바꾸고 지불 확인서를 발급합니다. 이때 지불이 끝납니다.</li>
+  <li><b>입금:</b> A의 L1이 지불 확인서를 B의 L1에 성공할 때까지 전달하고, B의 L1이 B의 새 UTXO를 추가(입금)하면 A의 보류 UTXO는 <b>사용</b>으로 바뀝니다. 같은 거래는 한 번만 입금합니다.</li>
+  <li><b>입금 기한:</b> A가 기한을 정해 본문에 넣고 두 사람이 서명합니다. 기한 동안 A는 보류한 UTXO를 다시 쓸 수 없습니다.</li>
+  <li><b>롤백:</b> B의 L1이 입금하지 못하거나 거부하면, 기한이 지난 뒤(거부 응답을 확인했다면 기한 전에도) A와 A의 L1이 <b>롤백 항목</b>을 새로 덧붙여 이전 상태로 되돌립니다. 이전 기록은 지우지 않습니다. 입금이 기록된 뒤에는 롤백이 없습니다.</li>
+</ul>
+<h3>AI 사용료는 모아서 정산합니다</h3>
+<p>AI 사용료는 요청마다 거래를 만들지 않습니다. 미정산 금액이 기준 금액에 이르거나 하루가 지나면(먼저 오는 쪽) 한 건으로 정산하므로 거래 처리 속도에 영향을 주지 않습니다. 이 규칙은 v3의 것이며, 지금 운영 중인 차감 방식은 바뀌지 않았습니다.</p>
 </section>
 
 <section id="chain">
 <h2><span class="n">4</span>해시 체인 연동 — 두 장부와 서버 장부가 맞물립니다</h2>
-<p>거래 내용에는 두 당사자 각자의 <b>장부 순번과 직전 머리값</b>이 들어갑니다. 서버 장부의 한 항목(잎)은 그 거래와 확인 내용을 담고, 두 당사자의 새 머리값은 그 잎을 담습니다.</p>
-<pre>당사자 장부의 새 머리값 = H( 사용자 · 순번 · 직전 머리값 · 거래 번호 · 서버 장부의 잎 )</pre>
+<p>거래 내용은 쓰는 UTXO와 새 UTXO를 가리키며, 장부의 순번은 서명에 넣지 않습니다. 서버 장부의 한 항목(잎)은 그 거래와 확인 내용을 담고, 두 당사자의 새 머리값은 그 잎을 담습니다.</p>
+<pre>당사자 장부의 새 머리값 = H( 직전 머리값 · 거래 번호 · 서버 장부의 잎 )   (개념식. 정확한 형식은 구현 전에 정함)</pre>
 <figure class="fig">
-<svg viewBox="0 0 760 300" role="img" aria-label="두 당사자 장부와 서버 장부의 해시 체인 연동"><text class="t" x="14" y="52" text-anchor="start">A의 장부</text><rect class="s-pri" x="150" y="14" width="170" height="62" rx="10"/><text class="t" x="235" y="42" text-anchor="middle">A #n-1</text><text class="t3" x="235" y="60" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M322 45H350"/><path class="ar" d="M349 40l9 5-9 5z"/><rect class="s-pri" x="360" y="14" width="170" height="62" rx="10"/><text class="t" x="445" y="42" text-anchor="middle">A #n</text><text class="t3" x="445" y="60" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M532 45H560"/><path class="ar" d="M559 40l9 5-9 5z"/><rect class="s-pri" x="570" y="14" width="170" height="62" rx="10"/><text class="t" x="655" y="42" text-anchor="middle">A #n+1</text><text class="t3" x="655" y="60" text-anchor="middle">직전 머리값을 포함</text><text class="t" x="14" y="266" text-anchor="start">B의 장부</text><rect class="s-pri" x="150" y="228" width="170" height="62" rx="10"/><text class="t" x="235" y="256" text-anchor="middle">B #n-1</text><text class="t3" x="235" y="274" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M322 259H350"/><path class="ar" d="M349 254l9 5-9 5z"/><rect class="s-pri" x="360" y="228" width="170" height="62" rx="10"/><text class="t" x="445" y="256" text-anchor="middle">B #n</text><text class="t3" x="445" y="274" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M532 259H560"/><path class="ar" d="M559 254l9 5-9 5z"/><rect class="s-pri" x="570" y="228" width="170" height="62" rx="10"/><text class="t" x="655" y="256" text-anchor="middle">B #n+1</text><text class="t3" x="655" y="274" text-anchor="middle">직전 머리값을 포함</text><text class="t" x="14" y="150" text-anchor="start">서버 장부</text><rect class="s-blue" x="150" y="122" width="170" height="62" rx="10"/><text class="t" x="235" y="150" text-anchor="middle">잎 k-1</text><text class="t3" x="235" y="168" text-anchor="middle">Merkle tree</text><rect class="s-blue" x="360" y="122" width="170" height="62" rx="10"/><text class="t" x="445" y="150" text-anchor="middle">잎 k (이번 거래)</text><text class="t3" x="445" y="168" text-anchor="middle">Merkle tree</text><rect class="s-blue" x="570" y="122" width="170" height="62" rx="10"/><text class="t" x="655" y="150" text-anchor="middle">잎 k+1</text><text class="t3" x="655" y="168" text-anchor="middle">Merkle tree</text><path class="ln" d="M322 153H350"/><path class="ar" d="M349 148l9 5-9 5z"/><path class="ln" d="M532 153H560"/><path class="ar" d="M559 148l9 5-9 5z"/><path class="ln" d="M414 76V114"/><path class="ar" d="M409 113h10l-5 9z"/><path class="ln" d="M456 122V84"/><path class="ar" d="M451 85h10l-5-9z"/><path class="ln" d="M414 228V192"/><path class="ar" d="M409 193h10l-5-9z"/><path class="ln" d="M456 184V220"/><path class="ar" d="M451 219h10l-5 9z"/><text class="t3" x="404" y="104" text-anchor="end">순번·머리값</text><text class="t3" x="466" y="104" text-anchor="start">확인서</text><text class="t3" x="404" y="212" text-anchor="end">순번·머리값</text><text class="t3" x="466" y="212" text-anchor="start">확인서</text></svg>
+<svg viewBox="0 0 760 300" role="img" aria-label="두 당사자 장부와 서버 장부의 해시 체인 연동"><text class="t" x="14" y="52" text-anchor="start">A의 장부</text><rect class="s-pri" x="150" y="14" width="170" height="62" rx="10"/><text class="t" x="235" y="42" text-anchor="middle">A #n-1</text><text class="t3" x="235" y="60" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M322 45H350"/><path class="ar" d="M349 40l9 5-9 5z"/><rect class="s-pri" x="360" y="14" width="170" height="62" rx="10"/><text class="t" x="445" y="42" text-anchor="middle">A #n</text><text class="t3" x="445" y="60" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M532 45H560"/><path class="ar" d="M559 40l9 5-9 5z"/><rect class="s-pri" x="570" y="14" width="170" height="62" rx="10"/><text class="t" x="655" y="42" text-anchor="middle">A #n+1</text><text class="t3" x="655" y="60" text-anchor="middle">직전 머리값을 포함</text><text class="t" x="14" y="266" text-anchor="start">B의 장부</text><rect class="s-pri" x="150" y="228" width="170" height="62" rx="10"/><text class="t" x="235" y="256" text-anchor="middle">B #n-1</text><text class="t3" x="235" y="274" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M322 259H350"/><path class="ar" d="M349 254l9 5-9 5z"/><rect class="s-pri" x="360" y="228" width="170" height="62" rx="10"/><text class="t" x="445" y="256" text-anchor="middle">B #n</text><text class="t3" x="445" y="274" text-anchor="middle">직전 머리값을 포함</text><path class="ln" d="M532 259H560"/><path class="ar" d="M559 254l9 5-9 5z"/><rect class="s-pri" x="570" y="228" width="170" height="62" rx="10"/><text class="t" x="655" y="256" text-anchor="middle">B #n+1</text><text class="t3" x="655" y="274" text-anchor="middle">직전 머리값을 포함</text><text class="t" x="14" y="150" text-anchor="start">서버 장부</text><rect class="s-blue" x="150" y="122" width="170" height="62" rx="10"/><text class="t" x="235" y="150" text-anchor="middle">잎 k-1</text><text class="t3" x="235" y="168" text-anchor="middle">Merkle tree</text><rect class="s-blue" x="360" y="122" width="170" height="62" rx="10"/><text class="t" x="445" y="150" text-anchor="middle">잎 k (이번 거래)</text><text class="t3" x="445" y="168" text-anchor="middle">Merkle tree</text><rect class="s-blue" x="570" y="122" width="170" height="62" rx="10"/><text class="t" x="655" y="150" text-anchor="middle">잎 k+1</text><text class="t3" x="655" y="168" text-anchor="middle">Merkle tree</text><path class="ln" d="M322 153H350"/><path class="ar" d="M349 148l9 5-9 5z"/><path class="ln" d="M532 153H560"/><path class="ar" d="M559 148l9 5-9 5z"/><path class="ln" d="M414 76V114"/><path class="ar" d="M409 113h10l-5 9z"/><path class="ln" d="M456 122V84"/><path class="ar" d="M451 85h10l-5-9z"/><path class="ln" d="M414 228V192"/><path class="ar" d="M409 193h10l-5-9z"/><path class="ln" d="M456 184V220"/><path class="ar" d="M451 219h10l-5 9z"/><text class="t3" x="404" y="104" text-anchor="end">머리값</text><text class="t3" x="466" y="104" text-anchor="start">확인서</text><text class="t3" x="404" y="212" text-anchor="end">머리값</text><text class="t3" x="466" y="212" text-anchor="start">확인서</text></svg>
 <figcaption>그림 4. 당사자 → 서버, 서버 → 당사자로 해시값이 오갑니다</figcaption></figure>
 <h3>확인서를 받지 못했거나 기록하지 않았다면</h3>
 <div class="tw-wrap"><table>
   <tr><th>상황</th><th>처리</th></tr>
-  <tr><td><b>응답이 끊김</b></td><td>이미 확인서가 발급됐다면 거래는 성립한 것입니다. 같은 거래를 다시 내면 새 거래를 만들지 않고 같은 확인서를 돌려줍니다.</td></tr>
+  <tr><td><b>응답이 끊김</b></td><td>A의 L1이 접수했다면 지불은 끝난 것입니다. 같은 거래를 다시 내면 새 거래를 만들지 않고 같은 확인서를 돌려줍니다.</td></tr>
   <tr><td><b>한쪽만 받음</b></td><td>받지 못한 쪽은 자기 본적지 L1에서 다시 받거나 상대에게 전달받아 서명을 확인합니다.</td></tr>
-  <tr><td><b>기록하지 않고 다음 거래를 시도</b></td><td>직전 머리값이 맞지 않아 거절됩니다. 빠진 확인서를 순서대로 기록해야 다음 거래를 할 수 있습니다.</td></tr>
-  <tr><td><b>동기화가 늦은 단말기</b></td><td>옛 머리값으로 만든 거래는 거절되므로 장부가 두 갈래로 확정되지 않습니다.</td></tr>
+  <tr><td><b>기록하지 않고 다음 거래를 시도</b></td><td>기기는 지출을 장부에 기록하지 않으면 다음 지출을 하지 않습니다. 빠진 확인서를 먼저 기록해야 합니다.</td></tr>
+  <tr><td><b>같은 UTXO를 다시 쓰려는 서명</b></td><td>기기는 이미 쓴 UTXO 번호에 두 번째 서명을 하지 않고, A의 L1도 먼저 접수한 거래만 통과시킵니다. 백업을 되살린 기기는 첫 지출 전에 본적지 L1에서 UTXO의 현재 상태를 받습니다.</td></tr>
   <tr><td><b>단말기 분실</b></td><td>백업을 되살리고 이후 확인서를 서버에서 받습니다. 백업하지 않은 원문은 확인서만으로 되살릴 수 없습니다.</td></tr>
 </table></div>
 <p>확인서를 다시 받으려면 당사자 열쇠의 서명으로 본인임을 확인해야 합니다.</p>
@@ -124,7 +138,7 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 
 <section id="tiers">
 <h2><span class="n">5</span>L1~L5 — 읍면동에서 글로벌까지</h2>
-<p>거래 정보는 지역 또는 이동통신망 구성에 따라 <b>읍면동 → 시군구 → 광역시도 → 국가 → 글로벌</b>로 넓어집니다. 유무선 통신망의 구성이 이미 이런 계층이므로, 그 위에서 당사자와 L1~L5의 해시 체인이 서로 맞물립니다.</p>
+<p>거래 정보는 지역 또는 이동통신망 구성에 따라 <b>읍면동 → 시군구 → 광역시도 → 국가 → 글로벌</b>로 넓어집니다. 유무선 통신망의 구성이 이미 이런 계층이므로, 그 위에서 당사자와 L1~L5의 해시 체인이 서로 맞물립니다. 이동통신망, 유선망, 인터넷 가운데 하나라도 살아 있으면 L1~L5는 동작하며, 우회하면 지연 시간이 늘어납니다.</p>
 <figure class="fig">
 <svg viewBox="0 0 760 296" role="img" aria-label="L1에서 L5까지의 계층과 본적지"><rect x="210" y="12" width="180" height="42" rx="8" style="fill:#9A5FB0"/><text class="tw" x="300" y="38" text-anchor="middle">L5 글로벌</text><rect x="160" y="62" width="280" height="42" rx="8" style="fill:#C69026"/><text class="tw" x="300" y="88" text-anchor="middle">L4 국가</text><rect x="110" y="112" width="380" height="42" rx="8" style="fill:var(--blue)"/><text class="tw" x="300" y="138" text-anchor="middle">L3 광역시도</text><rect x="60" y="162" width="480" height="42" rx="8" style="fill:var(--pri2)"/><text class="tw" x="300" y="188" text-anchor="middle">L2 시·군·구</text><rect x="10" y="212" width="580" height="42" rx="8" style="fill:var(--pri)"/><text class="tw" x="300" y="238" text-anchor="middle">L1 읍·면·동</text><rect class="s-box" x="614" y="200" width="132" height="62" rx="10"/><text class="t" x="680" y="219" text-anchor="middle">내 본적지 L1</text><text class="t3" x="680" y="237" text-anchor="middle">가입한 지역</text><text class="t3" x="680" y="253" text-anchor="middle">최신 현재 위치</text><path class="ln" d="M612 231H600"/><path class="ar" d="M601 226l-9 5 9 5z"/><text class="t2" x="300" y="286" text-anchor="middle">당사자의 L1은 현재 위치와 관계없이 본적지(가입한 지역) 읍·면·동 서버입니다.</text></svg>
 <figcaption>그림 5. 다섯 계층과 본적지 L1</figcaption></figure>
@@ -132,53 +146,55 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 <p>중앙 위치 추적 서버가 대화 상대를 찾을 수 있도록, 사용자의 현재 위치는 <b>본적지 L1</b>에 기록합니다. 통신망 부하가 늘어나는 것을 감수하는 선택입니다. 현재 위치는 거래가 아니므로 장부에 넣지 않고 <b>최신 값만</b> 보관합니다. 갱신은 본인 단말기의 서명으로만, 조회는 인증된 위치 추적 서버만 할 수 있게 합니다.</p>
 </section>
 
-<section id="plsm">
-<h2><span class="n">6</span>PLSM — 어느 계층이 서명하는가</h2>
-<p><b>PLSM(확률적 계층 선택)</b>은 확인서에 서명할 계층을 확률로 정합니다. 두 당사자의 위치만으로 서버가 정해지면, 평생 한 읍면동 안에서만 거래한 두 사람의 기록은 <b>그 읍면동 서버 하나를 장악하는 것</b>으로 고쳐질 수 있기 때문입니다.</p>
-<p>두 당사자의 본적지가 함께 속하는 가장 낮은 계층이 <b>하한</b>이고, 그 계층 이상에서 확률로 고릅니다. 예를 들어 두 사람의 L1이 다르고 L2가 같으면 L2부터 L5 가운데 하나가 서명합니다.</p>
+<section id="confirm">
+<h2><span class="n">6</span>확정 서버 — 누가 확정하는가</h2>
+<p><b>확정</b>이란 두 당사자의 해시 체인, 그리고 두 당사자의 L1부터 확정 서버까지 모든 서버의 해시 체인이 서로 연동하는 것입니다. v3는 확정 서버를 확률로 뽑지 않고 <b>두 당사자의 공통 상위 서버</b>로 정합니다. 11월 30일 규약의 <b>PLSM(확률적 계층 선택)</b>과 검증 가능한 난수(VRF), 중요도 점수는 쓰지 않습니다.</p>
+<div class="tw-wrap"><table>
+  <tr><th>두 당사자의 관계</th><th>확정 서버</th></tr>
+  <tr><td><b>L1이 같음, 또는 시군구가 같음</b></td><td>L2</td></tr>
+  <tr><td><b>광역시도까지 같음</b></td><td>L3</td></tr>
+  <tr><td><b>국가까지 같음</b></td><td>L4</td></tr>
+  <tr><td><b>국가가 다름</b></td><td>L5</td></tr>
+</table></div>
 <figure class="fig">
-<svg viewBox="0 0 760 260" role="img" aria-label="일반 거래의 서명 계층 확률 분포"><text class="t" x="14" y="22" text-anchor="start">일반 거래의 서명 계층 확률</text><text class="t2" x="14" y="56" text-anchor="start">L1이 같음</text><rect class="bar1" x="200" y="38" width="270" height="26"/><text class="tw" x="335" y="56" text-anchor="middle">L1 50%</text><rect class="bar2" x="470" y="38" width="162" height="26"/><text class="tw" x="551" y="56" text-anchor="middle">L2 30%</text><rect class="bar3" x="632" y="38" width="65" height="26"/><text class="tw" x="664" y="56" text-anchor="middle">L3 12%</text><rect class="bar4" x="697" y="38" width="32" height="26"/><rect class="bar5" x="729" y="38" width="11" height="26"/><text class="t2" x="14" y="94" text-anchor="start">L1이 다르고 L2는 같음</text><rect class="bar2" x="200" y="76" width="297" height="26"/><text class="tw" x="348" y="94" text-anchor="middle">L2 55%</text><rect class="bar3" x="497" y="76" width="146" height="26"/><text class="tw" x="570" y="94" text-anchor="middle">L3 27%</text><rect class="bar4" x="643" y="76" width="70" height="26"/><text class="tw" x="678" y="94" text-anchor="middle">L4 13%</text><rect class="bar5" x="713" y="76" width="27" height="26"/><text class="t2" x="14" y="132" text-anchor="start">L2가 다르고 L3는 같음</text><rect class="bar3" x="200" y="114" width="324" height="26"/><text class="tw" x="362" y="132" text-anchor="middle">L3 60%</text><rect class="bar4" x="524" y="114" width="162" height="26"/><text class="tw" x="605" y="132" text-anchor="middle">L4 30%</text><rect class="bar5" x="686" y="114" width="54" height="26"/><text class="tw" x="713" y="132" text-anchor="middle">L5 10%</text><text class="t2" x="14" y="170" text-anchor="start">L3가 다르고 L4는 같음</text><rect class="bar4" x="200" y="152" width="378" height="26"/><text class="tw" x="389" y="170" text-anchor="middle">L4 70%</text><rect class="bar5" x="578" y="152" width="162" height="26"/><text class="tw" x="659" y="170" text-anchor="middle">L5 30%</text><text class="t2" x="14" y="208" text-anchor="start">L4도 다름</text><rect class="bar5" x="200" y="190" width="540" height="26"/><text class="tw" x="470" y="208" text-anchor="middle">L5 100%</text><rect class="bar1" x="200" y="236" width="12" height="12"/><text class="t3" x="218" y="247" text-anchor="start">L1</text><rect class="bar2" x="260" y="236" width="12" height="12"/><text class="t3" x="278" y="247" text-anchor="start">L2</text><rect class="bar3" x="320" y="236" width="12" height="12"/><text class="t3" x="338" y="247" text-anchor="start">L3</text><rect class="bar4" x="380" y="236" width="12" height="12"/><text class="t3" x="398" y="247" text-anchor="start">L4</text><rect class="bar5" x="440" y="236" width="12" height="12"/><text class="t3" x="458" y="247" text-anchor="start">L5</text></svg>
-<figcaption>그림 6. 일반 거래(중요도 25점 미만)</figcaption></figure>
-<h3>일반 거래 (중요도 25점 미만)</h3>
+<svg viewBox="0 0 760 130" role="img" aria-label="두 당사자와 확정 서버의 경로"><text class="t2" x="372" y="26" text-anchor="middle">확정 서버 (예: A의 본적지가 제주, B의 본적지가 부산이면 공통 상위는 L4)</text><rect class="s-pri" x="4" y="46" width="72" height="50" rx="8"/><text class="t" x="40" y="77" text-anchor="middle" style="font-size:13px">A</text><rect class="s-pri" x="87" y="46" width="72" height="50" rx="8"/><text class="t" x="123" y="77" text-anchor="middle" style="font-size:13px">A의 L1</text><rect class="s-box" x="170" y="46" width="72" height="50" rx="8"/><text class="t" x="206" y="77" text-anchor="middle" style="font-size:13px">L2</text><rect class="s-box" x="253" y="46" width="72" height="50" rx="8"/><text class="t" x="289" y="77" text-anchor="middle" style="font-size:13px">L3</text><rect class="s-solid" x="336" y="46" width="72" height="50" rx="8"/><text class="tw" x="372" y="77" text-anchor="middle">L4</text><rect class="s-box" x="419" y="46" width="72" height="50" rx="8"/><text class="t" x="455" y="77" text-anchor="middle" style="font-size:13px">L3</text><rect class="s-box" x="502" y="46" width="72" height="50" rx="8"/><text class="t" x="538" y="77" text-anchor="middle" style="font-size:13px">L2</text><rect class="s-pri" x="585" y="46" width="72" height="50" rx="8"/><text class="t" x="621" y="77" text-anchor="middle" style="font-size:13px">B의 L1</text><rect class="s-pri" x="668" y="46" width="72" height="50" rx="8"/><text class="t" x="704" y="77" text-anchor="middle" style="font-size:13px">B</text><text class="t3" x="372" y="118" text-anchor="middle">이 경로의 모든 서버와 두 당사자의 해시 체인이 서로 연동되면 확정입니다</text></svg>
+<figcaption>그림 6. 두 당사자의 공통 상위 서버가 확정 서버입니다</figcaption></figure>
+<h3>금액이 클수록 접수 전에 더 높은 계층이 검사합니다</h3>
 <div class="tw-wrap"><table>
-  <tr><th>두 당사자의 관계</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th></tr>
-  <tr><td><b>L1이 같음</b></td><td>50%</td><td>30%</td><td>12%</td><td>6%</td><td>2%</td></tr>
-  <tr><td><b>L1이 다르고 L2는 같음</b></td><td>–</td><td>55%</td><td>27%</td><td>13%</td><td>5%</td></tr>
-  <tr><td><b>L2가 다르고 L3는 같음</b></td><td>–</td><td>–</td><td>60%</td><td>30%</td><td>10%</td></tr>
-  <tr><td><b>L3가 다르고 L4는 같음</b></td><td>–</td><td>–</td><td>–</td><td>70%</td><td>30%</td></tr>
-  <tr><td><b>L4도 다름</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>100%</td></tr>
+  <tr><th>구간</th><th>접수 전 사전 검사</th></tr>
+  <tr><td><b>소액</b></td><td>없음. 지불 먼저, 확정은 나중에 합니다.</td></tr>
+  <tr><td><b>중액</b></td><td>A 쪽 L2가 쓰려는 UTXO 번호를 확인하고 통과 서명을 해야 A의 L1이 접수합니다.</td></tr>
+  <tr><td><b>고액</b></td><td>확정 서버의 통과와 <b>국세청의 사전 승인</b>이 있어야 지불합니다. 먼저 지불하는 원칙의 예외입니다.</td></tr>
 </table></div>
-<h3>중요 거래 (25점 이상)</h3>
-<div class="tw-wrap"><table>
-  <tr><th>두 당사자의 관계</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th></tr>
-  <tr><td><b>L1이 같음</b></td><td>15%</td><td>20%</td><td>30%</td><td>25%</td><td>10%</td></tr>
-  <tr><td><b>L1이 다르고 L2는 같음</b></td><td>–</td><td>20%</td><td>35%</td><td>30%</td><td>15%</td></tr>
-  <tr><td><b>L2가 다르고 L3는 같음</b></td><td>–</td><td>–</td><td>25%</td><td>45%</td><td>30%</td></tr>
-  <tr><td><b>L3가 다르고 L4는 같음</b></td><td>–</td><td>–</td><td>–</td><td>40%</td><td>60%</td></tr>
-  <tr><td><b>L4도 다름</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>100%</td></tr>
-</table></div>
-<pre>중요도 점수 = 0.5 × 금액 + 0.3 × 자산유형 + 0.2 × 계약유형
-금액 = min(금액 / 100,000 GDC, 1) × 100
-자산유형: 안정자산 1.0 · 실물 0.8 · 포인트 0.3
-계약유형: 에스크로 1.0 · 조건부 0.8 · 즉시 0.5</pre>
-<p>식을 그대로 계산하면 점수는 최대 50.5점이고, 자산·계약 유형이 더하는 값은 합쳐도 0.5점 이하입니다. 따라서 25점을 넘는지는 사실상 금액으로 정해집니다.</p>
-<h3>추첨은 누구도 고를 수 없어야 합니다</h3>
-<p>당사자나 서버가 원하는 계층이 나오도록 값을 고를 수 있다면 확률적 선택의 의미가 없습니다. 그래서 두 서명이 끝나고 각자의 순번이 묶인 뒤, 상위 서버가 <b>(당사자, 순번)마다 한 번만</b> 내는 <b>검증 가능한 난수(VRF, RFC 9381)</b>로 추첨합니다. 누구나 그 결과를 다시 확인할 수 있습니다. 같은 읍면동 거래도 추첨을 위해 L2에 짧은 요청을 한 번 보냅니다. 난수를 내는 상위 서버까지 장악된 경우는 이 방법만으로 막지 못합니다.</p>
+<p>구간의 기준은 오픈해시를 적용하는 국가의 사회 통념과 사용자 프로필을 반영해 정합니다. 같은 100만 원이 고소득자에게는 소액이고 초중등학생에게는 고액일 수 있기 때문입니다. 구간의 구체 금액은 아직 정하지 않았습니다.</p>
+<h3>이중 사용은 층으로 막습니다</h3>
+<ul>
+  <li><b>A의 기기:</b> 이미 쓴 UTXO에 두 번째 서명을 하지 않습니다.</li>
+  <li><b>A의 L1:</b> 접수할 때 UTXO가 A의 것이고 미사용인지 검사합니다.</li>
+  <li><b>A 쪽 L2:</b> A가 서명한 지출 표 {입력 UTXO 번호들, 거래 번호}를 검사해 통과 서명을 합니다.</li>
+  <li><b>확정 서버:</b> L2의 통과 서명이 있어야 확정 증명에 서명합니다.</li>
+  <li><b>국세청:</b> 보고에 입력 UTXO 번호가 들어 있어 같은 UTXO가 두 번 쓰였는지 찾습니다.</li>
+</ul>
+<p>발행자는 GDC를 발행할 때만 서명하며, 지불마다 승인하지 않습니다. 분산 원장의 원칙에 맞지 않기 때문입니다.</p>
 </section>
 
 <section id="merkle">
 <h2><span class="n">7</span>계층 간 검증 — 주기적인 Merkle 제출</h2>
-<p>거래마다 L1의 해시값을 L5까지 차례로 올리면 상위 서버의 부하가 폭증합니다. 그래서 하위 서버가 <b>주기적으로 Merkle tree를 바로 위 서버에 보내</b> 연동합니다. 구체적으로는 지난번 뒤에 늘어난 잎 해시, 서명한 뿌리, 직전 뿌리와의 일관성 증명을 보냅니다. 제출 주기는 아직 정하지 않았습니다.</p>
+<p>거래마다 L1의 해시값을 L5까지 차례로 올리면 상위 서버의 부하가 폭증합니다. 그래서 하위 서버가 <b>주기적으로 Merkle tree를 바로 위 서버에 보내</b> 연동합니다. 구체적으로는 지난번 뒤에 늘어난 잎 해시, 서명한 뿌리, 직전 뿌리와의 일관성 증명을 보냅니다. 제출 주기는 아직 정하지 않았습니다. 이와 별도로 거래 메시지가 지나는 통신 경로의 각 노드가 앞 노드의 머리값과 거래 해시를 자기 기록에 잇고 서명한 새 머리값을 실어 보내므로(<b>수반 연동</b>), 별도의 왕복 없이 경로의 해시 체인이 순서대로 이어집니다.</p>
 <figure class="fig">
 <svg viewBox="0 0 760 188" role="img" aria-label="계층 간 주기적 Merkle 제출"><rect class="s-pri" x="10" y="50" width="122" height="74" rx="10"/><text class="t" x="71" y="75" text-anchor="middle">L1 tree</text><text class="t3" x="71" y="93" text-anchor="middle">거래 잎</text><text class="t3" x="71" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="162" y="50" width="122" height="74" rx="10"/><text class="t" x="223" y="75" text-anchor="middle">L2 tree</text><text class="t3" x="223" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="223" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="314" y="50" width="122" height="74" rx="10"/><text class="t" x="375" y="75" text-anchor="middle">L3 tree</text><text class="t3" x="375" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="375" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="466" y="50" width="122" height="74" rx="10"/><text class="t" x="527" y="75" text-anchor="middle">L4 tree</text><text class="t3" x="527" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="527" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="618" y="50" width="122" height="74" rx="10"/><text class="t" x="679" y="75" text-anchor="middle">L5 tree</text><text class="t3" x="679" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="679" y="109" text-anchor="middle">최상위</text><path class="ln" d="M134 76H152"/><path class="ar" d="M151 71l9 5-9 5z"/><path class="ln" d="M160 100H142"/><path class="ar" d="M143 95l-9 5 9 5z"/><path class="ln" d="M286 76H304"/><path class="ar" d="M303 71l9 5-9 5z"/><path class="ln" d="M312 100H294"/><path class="ar" d="M295 95l-9 5 9 5z"/><path class="ln" d="M438 76H456"/><path class="ar" d="M455 71l9 5-9 5z"/><path class="ln" d="M464 100H446"/><path class="ar" d="M447 95l-9 5 9 5z"/><path class="ln" d="M590 76H608"/><path class="ar" d="M607 71l9 5-9 5z"/><path class="ln" d="M616 100H598"/><path class="ar" d="M599 95l-9 5 9 5z"/><text class="t2" x="380" y="28" text-anchor="middle">→ 새 잎 해시 · 서명한 뿌리 · 일관성 증명</text><text class="t2" x="380" y="152" text-anchor="middle">← 검증 후 연서</text><text class="t3" x="380" y="178" text-anchor="middle">상위는 하위의 뿌리를 자기 tree의 잎 하나로 기록합니다.</text></svg>
 <figcaption>그림 7. 하위의 뿌리가 상위의 장부에 들어갑니다</figcaption></figure>
 <p>상위 서버는 받은 잎 해시로 뿌리를 다시 계산하고, 기록이 <b>덧붙기만</b> 했는지, 순서·시각·가치 합계가 맞는지 확인합니다. 이것이 <b>ILMV(계층 간 상호 검증)</b>의 역할입니다. 각 L1의 잔액 합은 <b>발행 − 회수 + 유입 − 유출 = 보유</b>가 되어야 하며, 돈이 몰래 생기거나 사라지지 않는지 보는 원칙(<b>BIVM</b>)을 잇습니다.</p>
+<h3>총량은 L5까지 이어집니다</h3>
+<p>L1 총액은 소속 계정 잔액의 합이고, L2는 L1의 합, L3는 L2의 합, L4는 L3의 합, L5는 L4의 합입니다. <b>L5 총액이 곧 GDC 발행량</b>이며, 발행량은 발행과 소각으로만 바뀝니다. A의 L1이 접수했고 B의 L1이 아직 입금하지 않은 이동 중 금액도 총액에 포함합니다. 거래 수수료는 이용자의 UTXO에서 수수료 계정의 UTXO로 옮겨 갈 뿐 발행량을 바꾸지 않습니다.</p>
 <h3>막는 것과 남는 것</h3>
 <ul>
   <li><b>두 서명:</b> 열쇠 등록부가 바뀌지 않았다면, 서버 혼자서는 거래 내용을 만들거나 바꿀 수 없습니다.</li>
   <li><b>대조:</b> 상위에 제출한 뒤에 하위의 과거를 바꾸면 일관성 검사에서 어긋납니다. 두 당사자가 가진 확인서도 대조의 근거가 됩니다.</li>
-  <li><b>남는 위험:</b> 장악된 서버는 기록을 빼거나 되돌리려 할 수 있고, 당사자와 공모하면 이중 지출을 시도할 수 있습니다. L1이 서명한 거래는 다음 상위 제출 전까지 L1과 당사자의 장부에만 근거가 있습니다.</li>
-  <li><b>한계:</b> 상위 서버는 잔액과 순번을 본적지 L1의 확인에 의존합니다. 잎 해시만으로는 업무 규칙 위반을 알 수 없어 별도의 감사가 필요합니다. 해시 체인은 기록이 바뀌었는지를 대조할 수단이며, 기록 내용이 <b>사실</b>임을 보증하지 않습니다.</li>
+  <li><b>서버 장악:</b> L1~L5 서버도 사용자이므로, 서버가 장악되어도 잃는 것은 그 서버 자신의 UTXO뿐입니다. 다른 사용자의 UTXO는 그 사용자의 서명 없이 쓸 수 없습니다.</li>
+  <li><b>남는 위험:</b> A와 A의 L1이 공모해 같은 UTXO를 두 곳에 쓰는 경우는 UTXO만으로는 접수 전에 막지 못합니다. 6장의 층으로 줄이며, 금액이 클수록 사전 검사를 높입니다. L1이 서명한 거래는 다음 상위 제출 전까지 L1과 당사자의 장부에만 근거가 있습니다.</li>
+  <li><b>손실 부담:</b> 확정 단계에서 부정이 드러났을 때의 손실은 OpenHash Network 운영 주체가 부담하고, 사용자의 거래 수수료로 충당합니다. 수수료율은 위험도에 비례해 정하며 상세는 정하지 않았습니다.</li>
+  <li><b>한계:</b> 상위 서버는 UTXO의 상태를 본적지 L1의 확인에 의존합니다. 잎 해시만으로는 업무 규칙 위반을 알 수 없어 별도의 감사가 필요합니다. 해시 체인은 기록이 바뀌었는지를 대조할 수단이며, 기록 내용이 <b>사실</b>임을 보증하지 않습니다.</li>
 </ul>
 <p>원 설계의 비상 합의(<b>LPBFT</b>)와 중요도에 따른 강화 검증(zk-SNARKs·TEE 등)은 <b>이번 규약에서 다루지 않습니다.</b></p>
 </section>
@@ -191,7 +207,8 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
 <figcaption>그림 8. 서버는 전달하고, 내용은 국세청이 엽니다</figcaption></figure>
 <ul>
   <li><b>대상:</b> 두 당사자의 본적지 국가를 기본으로 합니다.</li>
-  <li><b>시점:</b> 확인서가 발급되면 바로 전달합니다.</li>
+  <li><b>시점:</b> B의 L1이 입금을 기록한 뒤 시작합니다. 전달은 지불을 기다리게 하지 않고 대기열에서 재시도합니다.</li>
+  <li><b>중복 사용 관찰:</b> 보고 내용에 쓰는 UTXO 번호를 넣어, 국세청도 같은 UTXO가 두 번 쓰였는지 찾습니다. 소액·중액 지불에서 국세청은 사후 관찰자이고, 고액은 국세청의 사전 승인이 필수입니다. 국세청이 응답하지 못하면 고액 지불은 보류됩니다.</li>
   <li><b>항목:</b> 거래 종류, 금액, 시각, 당사자의 세무 식별 정보, 품목 요약 등을 예정합니다. 계약 원문 전체는 보내지 않습니다.</li>
   <li><b>한계:</b> 서버는 암호문을 열 수 없어 내용이 맞는지 확인하지 못합니다.</li>
 </ul>
@@ -207,14 +224,15 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
   <tr><td><b>확인서와 두 당사자 장부</b></td><td>확인서를 각자의 장부에 연결</td><td><b>미적용.</b> 결제 응답은 있으나 위 방식의 확인서와 장부 연동은 없습니다.</td></tr>
   <tr><td><b>장부에 올라가는 기록</b></td><td>두 당사자의 거래만</td><td>가입, AI 대화 세션 같은 <b>한 사람의 기록도</b> 기기의 해시 체인에 넣어 보냅니다. 사용자 간 대화는 AI 플랜·저장 플랜 가입자에게만 적용합니다.</td></tr>
   <tr><td><b>기록 서명</b></td><td>두 당사자의 서명</td><td>기기 열쇠의 서명이 기록의 해시와 번호에 묶입니다. 계층 장부 전송 창구는 검증되는 서명이 하나도 없으면 받지 않습니다. 그 열쇠가 어느 회원의 것인지는 이 검사만으로 확인되지 않습니다.</td></tr>
-  <tr><td><b>서명 계층(PLSM)</b></td><td>당사자 관계를 하한으로, VRF 추첨</td><td>앱의 기록 호출은 거리별 표가 아닌 <b>하나의 기본 분포</b>(L1 60 · L2 20 · L3 10 · L4 6 · L5 4%)로 정해집니다. VRF는 미적용입니다.</td></tr>
+  <tr><td><b>확정 서버</b></td><td>두 당사자의 공통 상위 서버</td><td>앱의 기록 호출은 거리별 표가 아닌 <b>하나의 기본 분포</b>(L1 60 · L2 20 · L3 10 · L4 6 · L5 4%)로 정해집니다. VRF는 미적용입니다.</td></tr>
   <tr><td><b>계층 간 제출</b></td><td>주기 제출, 일관성 검증, 연서</td><td>기기의 1시간 Merkle 묶음은 대표값 계산까지만 합니다. 서버에는 대표값을 상위로 보내는 별도 코드가 있으나, 새 규약의 검증·연서 방식은 아닙니다.</td></tr>
   <tr><td><b>L1~L5 운영</b></td><td>계층별 서버</td><td>전국 규모는 설계 단계입니다. 서버의 현재 가동 상태는 확인하지 않았습니다.</td></tr>
   <tr><td><b>BIVM · ILMV · LPBFT</b></td><td>7장 참조</td><td>서버에는 결제 응답의 금액이 서로 맞는지 보는 검사가 있습니다. BIVM·ILMV·LPBFT 모듈 자체를 불러 쓰는 서비스 코드는 확인하지 못했습니다.</td></tr>
   <tr><td><b>국세청 보고</b></td><td>암호화해 서버가 전달</td><td><b>미구현</b></td></tr>
+  <tr><td><b>잔액과 지불</b></td><td>UTXO, 선 지불·후 확정</td><td><b>미적용.</b> AI 사용료 정산 규칙도 v3의 것이며 지금 운영 중인 차감 방식은 그대로입니다.</td></tr>
 </table></div>
 <h3>새 규약의 시험 코드</h3>
-<p>별도의 <code>openhash-v2</code> 시험 코드에는 형식 검사, Merkle 장부, 디스크 저장, 검사기가 있습니다. 다만 <b>이번에 확정한 규약보다 앞선 형식</b>이어서 다시 고쳐야 하며, 서비스에 배포하거나 연결하지 않았습니다.</p>
+<p>별도의 <code>openhash-v2</code> 시험 코드에는 형식 검사, Merkle 장부, 디스크 저장, 검사기가 있습니다. 다만 <b>v3 규약보다 앞선 형식</b>(계정 잔액, 순번)이어서 다시 고쳐야 하며, 서비스에 배포하거나 연결하지 않았습니다.</p>
 </section>
 
 <section id="privacy">
