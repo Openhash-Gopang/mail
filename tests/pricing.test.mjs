@@ -54,7 +54,8 @@ test('플랜 — 메신저는 무료, Openhash+저장은 준비 중이라 고를
   assert.doesNotMatch(free + note + soon, /위변조(를)? (불가|차단|방지)/, '구현보다 크게 말하지 않는다');
 });
 test('플랜 — 남은 사용량은 이월, 다 쓰면 GDC 에서 바로 차감: 잔액 상자를 보여 주고 추가 사용량 설정은 없다', () => {
-  assert.match(p, /id="bal-sec"/); assert.match(p, /id="x-left"/); assert.match(p, /만료 없이 이월/); assert.match(p, /GDC에서 바로 차감/);
+  assert.match(p, /id="bal-sec"/); assert.match(p, /id="x-left"/); assert.match(p, /최장 3년<\/b>까지 이월/); assert.doesNotMatch(p, /만료 없이|일할/);
+  assert.match(p, /이월된 이전 입금분을 포함해/); assert.match(p, /id="x-refund"/); assert.match(p, /id="x-exp"/); assert.match(p, /요금 ÷ 2\.2/); assert.match(p, /GDC에서 바로 차감/);
   assert.doesNotMatch(p, /추가 사용량|extra-usage|extra-sec|id="x-on"|id="x-lim"|showExtra|다시 채워/);
 });
 

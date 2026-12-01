@@ -90,10 +90,12 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <div class="inc">입금할 때 더해지는 사용량: AI 사용 원가로 정가(부가세 제외)의 절반 · 남으면 이월<span data-inc="p200"></span></div></section>
 </div>
 <section class="card cb" id="bal-sec" hidden style="margin-bottom:12px"><h2 class="ct">플랜 사용량 잔액 <span class="bd s">이월</span></h2>
-<p class="bp">입금할 때마다 사용량이 잔액에 더해지며, 남은 잔액은 <b>만료 없이 이월</b>됩니다. 잔액을 다 쓰면 <b>GDC에서 바로 차감</b>합니다(AI 사용은 AI 사용 원가의 2.2배, 부가세 포함). 금액은 AI 사용 원가 기준입니다.</p>
+<p class="bp">입금할 때마다 사용량이 잔액에 더해지며, 남은 잔액은 입금일부터 <b>최장 3년</b>까지 이월되며, 먼저 입금한 것부터 씁니다(선입선출). 잔액을 다 쓰면 <b>GDC에서 바로 차감</b>합니다(AI 사용은 AI 사용 원가의 2.2배, 부가세 포함). 금액은 AI 사용 원가 기준입니다.</p>
 <div class="ar"><span>남은 잔액</span><b id="x-left">—</b></div>
 <div class="ar"><span>마지막 입금 뒤 사용 / 입금 직후 잔액</span><b id="x-used">—</b></div>
-<div class="ar"><span>플랜 이용 기간</span><b id="x-ends">—</b></div></section>
+<div class="ar"><span>플랜 이용 기간</span><b id="x-ends">—</b></div>
+<div class="ar"><span>가장 먼저 만료되는 잔액의 유효기간</span><b id="x-exp">—</b></div>
+<div class="ar"><span>환불 예상액(<a href="#rf-sec">환불 규칙</a>)</span><b id="x-refund">—</b></div></section>
 <h2 class="sec" id="pay-sec">플랜·GDC 입금 안내</h2>
 <div class="k">
 <section class="card kp hl"><div class="l"><span id="fee-l">월 이용료</span></div><div class="v" id="fee-v">플랜 선택</div>
@@ -103,7 +105,7 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <section class="card kp"><div class="l"><span id="krw-l">예상 입금액</span><span class="bd">원화</span></div><div class="v" data-b="krw">—</div><div class="m" data-b="krwm">플랜을 고르면 계산합니다</div></section>
 </div>
 <div class="warn" id="chg-warn" hidden></div>
-<p class="n" id="price-note">가격 기준: <b>AI 플랜에 입금하면 정가(부가세 제외)의 절반</b>만큼 사용량이 잔액에 더해지며, AI 사용 원가로 계산합니다. 남은 사용량은 만료 없이 이월되고, 다 쓰면 GDC에서 바로 차감합니다. 할인(5%·10%·20%)은 내는 금액에만 적용되고 더해지는 사용량은 줄지 않습니다. 플랜 금액은 부가세 별도입니다. <b>K-Mail 첨부 저장</b>은 1MB까지 무료이고, 초과분은 10MB 단위로 <b>1GB당 월 $1</b>(부가세 별도)의 비율로 GDC에서 차감합니다. <b>자유 충전은 할인 없이 AI 사용 원가의 2.2배</b>(부가세 포함)를 차감합니다. AI 사용 원가는 AI 모델의 토큰 단가와 검색 호출 비용으로 계산한 금액입니다.</p>
+<p class="n" id="price-note">가격 기준: <b>AI 플랜에 입금하면 정가(부가세 제외)의 절반</b>만큼 사용량이 잔액에 더해지며, AI 사용 원가로 계산합니다. 남은 사용량은 입금일부터 최장 3년까지 이월되고(선입선출), 다 쓰면 GDC에서 바로 차감합니다. 할인(5%·10%·20%)은 내는 금액에만 적용되고 더해지는 사용량은 줄지 않습니다. 플랜 금액은 부가세 별도입니다. <b>K-Mail 첨부 저장</b>은 1MB까지 무료이고, 초과분은 10MB 단위로 <b>1GB당 월 $1</b>(부가세 별도)의 비율로 GDC에서 차감합니다. <b>자유 충전은 할인 없이 AI 사용 원가의 2.2배</b>(부가세 포함)를 차감합니다. AI 사용 원가는 AI 모델의 토큰 단가와 검색 호출 비용으로 계산한 금액입니다.</p>
 <button type="button" class="go cf" id="pay-confirm">플랜을 먼저 골라 주세요</button>
 <p class="n" id="cf-note">확정하기 전에는 서버에 아무것도 보내지 않습니다.</p>
 <div class="warn" id="rate-warn" hidden></div>
@@ -122,8 +124,8 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <details><summary>환율은 언제 적용되나요?</summary><p>플랜을 확정한 때의 환율로 입금액이 정해지고, 그 금액은 48시간 동안 유효합니다. 확정 전에 보이는 금액은 예상값입니다. 48시간이 지나면 다시 확정해 새 금액을 확인해 주세요.</p></details>
 <details><summary>입금자명은 무엇으로 해야 하나요?</summary><p>나비웹 <b>설정 &gt; 프로필</b>의 실명과 같게 입금해 주세요. 띄어쓰기는 달라도 됩니다. 실명을 적어 두지 않았다면 입금자를 확인할 수 없어 자동으로 처리되지 않습니다. 기관·사업자는 프로필에 등록한 명칭으로 입금합니다.</p></details>
 <details><summary>입금했는데 적용이 안 돼요</summary><p>아래를 순서대로 확인해 주세요.</p><ol><li>입금액이 안내 금액과 같은가요? (아주 작은 금액 차이는 무시합니다.)</li><li>입금자명이 프로필의 실명과 같은가요?</li><li>안내를 받은 지 48시간이 지나지 않았나요?</li><li>같은 이름의 가입자가 더 있으면 자동으로 처리되지 않고 운영자가 확인합니다.</li></ol><p>금액이 다르면 플랜이 아니라 일반 GDC 충전으로 처리될 수 있습니다. 그래도 해결되지 않으면 아래 「기능 개선 제안·오류 신고」로 입금 일시·금액·입금자명을 알려 주세요. 확인해 드립니다.</p></details>
-<details><summary>플랜은 얼마 동안 쓰고, 자동으로 갱신되나요?</summary><p>플랜 이용 기간은 입금이 확인된 날부터 30일입니다. 계좌 입금 방식이라 자동으로 결제되지 않으므로, 이어서 이용하려면 다시 입금해 주세요. 입금으로 받은 사용량은 기간이 끝나도 남아 있으면 계속 쓸 수 있습니다.</p></details>
-<details><summary>플랜 사용량을 다 쓰면 어떻게 되나요?</summary><p>멈추지 않고 <b>GDC 잔액에서 바로 차감</b>합니다(AI 사용은 AI 사용 원가의 2.2배, 부가세 포함). 한 번의 사용이 남은 잔액보다 크면 모자라는 부분만 GDC에서 차감합니다. 가상 판결처럼 요금이 정해진 항목은 잔액이 요금 전액 이상일 때만 잔액에서 처리하고, 모자라면 요금 전액을 GDC에서 차감합니다. 다 쓰기 전에 남은 사용량은 이월됩니다.</p></details>
+<details><summary>플랜은 얼마 동안 쓰고, 자동으로 갱신되나요?</summary><p>플랜 이용 기간은 입금이 확인된 날부터 30일입니다. 계좌 입금 방식이라 자동으로 결제되지 않으므로, 이어서 이용하려면 다시 입금해 주세요. 입금으로 받은 사용량은 30일 기간이 끝나도 남아 있으면 입금일부터 최장 3년까지 쓸 수 있습니다.</p></details>
+<details><summary>플랜 사용량을 다 쓰면 어떻게 되나요?</summary><p>멈추지 않고 <b>GDC 잔액에서 바로 차감</b>합니다(AI 사용은 AI 사용 원가의 2.2배, 부가세 포함). 한 번의 사용이 남은 잔액보다 크면 모자라는 부분만 GDC에서 차감합니다. 가상 판결처럼 요금이 정해진 항목은 GDC로 낼 때와 같은 기준으로, <b>요금 ÷ 2.2</b>만큼의 사용량을 잔액에서 뺍니다(예: 요금 22,000원 → 잔액 10,000원). 잔액이 그보다 적으면 요금 전액을 GDC에서 차감합니다. 남은 사용량은 입금일부터 <b>최장 3년</b>까지 이월되며, 먼저 입금한 것부터 씁니다(선입선출).</p></details>
 <details><summary>GDC는 어떻게 충전하나요?</summary><p>위의 「플랜·GDC 입금 안내」에서 「자유 충전」을 고르거나 위쪽 「GDC」 탭을 열어 보세요. 플랜을 고르지 않아도 원하는 금액을 입금하면 입금액만큼(1원 = 1 GDC) 자동으로 충전됩니다. 플랜 이용료는 GDC로 내지 않고 계좌 입금으로 냅니다.</p></details>
 <details><summary>무료로 쓸 수 있나요?</summary><p>화면과 사용법은 로그인 없이 둘러볼 수 있습니다. AI처럼 비용이 드는 기능은 <b>로그인해야</b> 쓸 수 있습니다. <b>메신저는 무료</b>이고, 새로 가입하면 가입 축하 1,000 GDC를 드립니다(AI에도 사용 가능, 다 쓰면 충전). AI를 쓴 만큼 AI 플랜의 사용량 잔액에서 먼저 차감하고, 없거나 모자라면 GDC 잔액에서 차감합니다.</p></details>
 <details><summary>이용 중에 다른 플랜으로 바꾸면요?</summary><p>다른 플랜의 입금이 확인되면 <b>그날부터 새 플랜으로 30일</b>이 시작되고, 이전 플랜의 남은 기간은 사라집니다. <b>남은 사용량은 사라지지 않고</b> 새로 받는 사용량과 합쳐집니다. 차액은 자동으로 정산하지 않습니다. 같은 플랜을 다시 입금하면 만료일 뒤로 30일이 이어집니다.</p></details>
@@ -152,9 +154,9 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <section class="card cb"><h2 class="ct">입금 계좌 <span class="bd s">계좌 입금만 가능</span></h2><div id="acct2"></div><p class="n">위 계좌로만 입금해 주세요. 계좌와 입금자명이 다르면 확인이 늦어지거나 자동 처리되지 않을 수 있습니다.</p></section>
 </div>
 <section class="card gx" id="rf-sec"><h2>환불 규칙</h2>
-<p><b>플랜</b>은 구독 해지와 같은 기준입니다.</p>
-<ul class="rf"><li>입금일부터 7일 이내이고 포함 사용량을 쓰지 않았다면 <b>전액 환불</b>합니다.</li><li>그 밖의 경우에는 사용한 AI 사용 원가와 이용한 기간(일할)을 뺀 금액을 환불합니다.</li><li>환불은 입금하신 계좌로 보내 드립니다. 송금 수수료는 환불 신청자가 부담합니다.</li></ul>
-<p><b>GDC</b>는 쓰지 않은 잔액에 한해 같은 기준으로 환불을 신청할 수 있습니다. 이미 사용했거나 나비웹 입점 사업자에게 결제한 GDC는 환불되지 않습니다.</p>
+<p><b>플랜</b>은 <b>이월된 이전 입금분을 포함해</b>, 유효기간(<b>최장 3년</b>)이 남은 사용량을 환불합니다.</p>
+<ul class="rf"><li>입금분마다 <b>낸 금액(부가세 포함) × 남은 사용량 ÷ 그 입금으로 받은 사용량</b>을 환불합니다(원 미만 버림). 사용량을 쓰지 않은 입금분은 <b>전액</b>입니다. 이용한 기간은 빼지 않습니다.</li><li>사용은 <b>선입선출</b>이므로 먼저 입금한 것부터 줄어듭니다.</li><li>환불은 입금하신 계좌로 보내 드립니다. 송금 수수료는 환불 신청자가 부담합니다.</li></ul>
+<p><b>GDC</b>는 쓰지 않은 잔액에 한해 환불을 신청할 수 있습니다. 이미 사용했거나 나비웹 입점 사업자에게 결제한 GDC는 환불되지 않습니다.</p>
 <p class="n">이 안내는 일반적인 기준이며, 법률·세무 검토에 따라 달라질 수 있습니다. 환불 신청은 「기능 개선 제안·오류 신고」로 입금 일시·금액·입금자명을 적어 주세요.</p></section>
 <section class="card gx" id="bz-sec"><h2>사업자 정보</h2>
 <table class="bz"><tr><th>서비스</th><td>나비웹 (운영: AI City Inc.)</td></tr><tr><th>상호</th><td>에이아이시티주식회사 (AI City Inc.)</td></tr><tr><th>대표자</th><td>도영민</td></tr><tr><th>사업자등록번호</th><td>368-88-02993 · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=3688802993" target="_blank" rel="noopener">공정위 사업자정보 확인</a></td></tr><tr><th>주소</th><td>제주특별자치도 제주시 한경면 판포중1길 20-1</td></tr><tr><th>이메일</th><td>ceo@naviweb.kr</td></tr></table></section>
@@ -240,7 +242,10 @@ function showCur(d){['p1','p50','p100','p200'].forEach(function(t){$('plan-'+t).
 function showBalance(d){showCur(d);var sec=$('bal-sec'),left=Number(d&&d.credit_krw)||0;if(!d||d.tier==='p1'||!(d.tier||left>0)){sec.hidden=true;return}
  sec.hidden=false;$('x-left').textContent=nf.format(Math.floor(left))+'원';
  $('x-used').textContent=nf.format(Math.ceil(Number(d.used_krw)||0))+' / '+nf.format(Math.floor(Number(d.included_krw)||0))+'원';
- $('x-ends').textContent=d.tier&&d.paid_until?hm(d.paid_until).replace(/\s?\d\d:\d\d$/,'')+'까지':'끝남 (남은 잔액은 계속 사용)';}
+ $('x-ends').textContent=d.tier&&d.paid_until?hm(d.paid_until).replace(/\s?\d\d:\d\d$/,'')+'까지':'끝남 (남은 잔액은 계속 사용)';
+ $('x-exp').textContent=d.credit_expires_at?ymd(d.credit_expires_at)+'까지':'—';
+ $('x-refund').textContent=d.refund_needs_check?'입금 내역 확인 후 안내':nf.format(Number(d.refund_krw)||0)+'원';}
+function ymd(iso){try{return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(new Date(iso))}catch(e){return''}}
 function showPlan(d){showBalance(d);_cur=d&&d.tier&&Date.parse(d.paid_until)>Date.now()?{tier:d.tier,until:d.paid_until}:null;renderPick();$('free-st').textContent=''}
 function loadPlan(){var t=ck('hondi_pvt');if(!t){$('free-st').textContent='로그인하면 이용할 수 있습니다.';return}
  post('/auth/test-quota',{phone_verify_token:t}).then(function(x){if(x.d&&x.d.ok&&!x.d.test)showPlan(x.d);else if(x.d&&x.d.test)$('free-st').textContent='테스트 아이디는 정식 아이디로 전환한 뒤 플랜을 고를 수 있습니다.'},function(){})}
