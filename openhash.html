@@ -110,8 +110,8 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
   <li><b>B의 자격 확인:</b> 접수 전에 B의 L1이 B의 신원·기기 열쇠·서명을 확인합니다. B의 L1이 응답하지 않으면 A는 B에게 지불할 수 없습니다.</li>
   <li><b>접수:</b> A의 L1이 A의 열쇠·서명·패스키를 확인하고, 쓰려는 UTXO가 A의 것이며 아직 쓰지 않았는지 검사합니다. 통과하면 그 UTXO를 <b>보류</b>로 바꾸고 지불 확인서를 발급합니다. 이때 지불이 끝납니다.</li>
   <li><b>입금:</b> A의 L1이 지불 확인서를 B의 L1에 성공할 때까지 전달하고, B의 L1이 B의 새 UTXO를 추가(입금)하면 A의 보류 UTXO는 <b>사용</b>으로 바뀝니다. 같은 거래는 한 번만 입금합니다.</li>
-  <li><b>입금 기한:</b> A가 기한을 정해 본문에 넣고 두 사람이 서명합니다. 기한 동안 A는 보류한 UTXO를 다시 쓸 수 없습니다.</li>
-  <li><b>롤백:</b> B의 L1이 입금하지 못하거나 거부하면, 기한이 지난 뒤(거부 응답을 확인했다면 기한 전에도) A와 A의 L1이 <b>롤백 항목</b>을 새로 덧붙여 이전 상태로 되돌립니다. 이전 기록은 지우지 않습니다. 입금이 기록된 뒤에는 롤백이 없습니다.</li>
+  <li><b>입금 기한:</b> A가 기한을 정해 본문에 넣고 두 사람이 서명합니다. 최소 5분, 최대 24시간이며 기본값은 1시간입니다. 기한은 연장하지 않고, 필요하면 새 거래를 만듭니다. 기한 동안 A는 보류한 UTXO를 다시 쓸 수 없습니다.</li>
+  <li><b>롤백:</b> B의 L1이 입금하지 못하거나 거부하면, 기한이 지나고 시계 오차 여유 5분이 더 지난 뒤(거부 응답을 확인했다면 기한 전에도) A와 A의 L1이 <b>롤백 항목</b>을 새로 덧붙여 이전 상태로 되돌립니다. 이전 기록은 지우지 않습니다. 입금이 기록된 뒤에는 롤백이 없습니다. B의 화면에는 롤백이 기록될 때까지 "입금 전"으로, 기록된 뒤에는 "취소됨(입금 기한 경과)"로 표시합니다.</li>
 </ul>
 <h3>AI 사용료는 모아서 정산합니다</h3>
 <p>AI 사용료는 요청마다 거래를 만들지 않습니다. 미정산 금액이 기준 금액에 이르거나 하루가 지나면(먼저 오는 쪽) 한 건으로 정산하므로 거래 처리 속도에 영향을 주지 않습니다. 이 규칙은 v3의 것이며, 지금 운영 중인 차감 방식은 바뀌지 않았습니다.</p>
@@ -166,7 +166,7 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
   <tr><td><b>중액</b></td><td>A 쪽 L2가 쓰려는 UTXO 번호를 확인하고 통과 서명을 해야 A의 L1이 접수합니다.</td></tr>
   <tr><td><b>고액</b></td><td>확정 서버의 통과와 <b>국세청의 사전 승인</b>이 있어야 지불합니다. 먼저 지불하는 원칙의 예외입니다.</td></tr>
 </table></div>
-<p>구간의 기준은 오픈해시를 적용하는 국가의 사회 통념과 사용자 프로필을 반영해 정합니다. 같은 100만 원이 고소득자에게는 소액이고 초중등학생에게는 고액일 수 있기 때문입니다. 구간의 구체 금액은 아직 정하지 않았습니다.</p>
+<p>구간의 기준은 오픈해시를 적용하는 국가의 사회 통념과 사용자 프로필을 반영해 정합니다. 같은 100만 원이 고소득자에게는 소액이고 초중등학생에게는 고액일 수 있기 때문입니다. 국가별 월 중위소득의 비율로 만든 공개 표와 사용자 등급(학생, 일반, 고소득)으로 구간을 정하며, 등급은 국세청이 산정해 서명하고 등록부에는 등급만 기록합니다. 예시값은 소액 1% 미만, 중액 20% 미만이며 실제 값은 국가별 표로 정합니다(미정).</p>
 <h3>이중 사용은 층으로 막습니다</h3>
 <ul>
   <li><b>A의 기기:</b> 이미 쓴 UTXO에 두 번째 서명을 하지 않습니다.</li>
@@ -175,12 +175,14 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding
   <li><b>확정 서버:</b> L2의 통과 서명이 있어야 확정 증명에 서명합니다.</li>
   <li><b>국세청:</b> 보고에 입력 UTXO 번호가 들어 있어 같은 UTXO가 두 번 쓰였는지 찾습니다.</li>
 </ul>
+<h3>L1끼리 옆으로도 연동합니다</h3>
+<p>L1 하나, 또는 L1과 L2가 함께 장악되는 것을 막기 위해, L1은 거래마다 <b>임의로 고른 다른 L1</b>과 해시 체인을 서로 연동합니다. 예를 들어 서울 제기동 L1이 부산 사직동 L1과 연동한 뒤, 다음에는 부산 영주동 L1이 제기동 L1의 사슬과 이전 연동 상대들의 기록을 검증합니다. 어떤 L1이 과거를 고치면 다른 L1이 가진 옛 머리값과 어긋나 다음 연동 때 드러납니다. 상대는 장악된 L1이 고를 수 없게 정하고, 지불은 연동을 기다리지 않습니다. 다만 이것은 <b>사후 발각</b>이어서 접수 자체를 막지는 못하므로 위의 사전 검사와 함께 씁니다. 연동 상대 수 등은 아직 정하지 않았습니다.</p>
 <p>발행자는 GDC를 발행할 때만 서명하며, 지불마다 승인하지 않습니다. 분산 원장의 원칙에 맞지 않기 때문입니다.</p>
 </section>
 
 <section id="merkle">
 <h2><span class="n">7</span>계층 간 검증 — 주기적인 Merkle 제출</h2>
-<p>거래마다 L1의 해시값을 L5까지 차례로 올리면 상위 서버의 부하가 폭증합니다. 그래서 하위 서버가 <b>주기적으로 Merkle tree를 바로 위 서버에 보내</b> 연동합니다. 구체적으로는 지난번 뒤에 늘어난 잎 해시, 서명한 뿌리, 직전 뿌리와의 일관성 증명을 보냅니다. 제출 주기는 아직 정하지 않았습니다. 이와 별도로 거래 메시지가 지나는 통신 경로의 각 노드가 앞 노드의 머리값과 거래 해시를 자기 기록에 잇고 서명한 새 머리값을 실어 보내므로(<b>수반 연동</b>), 별도의 왕복 없이 경로의 해시 체인이 순서대로 이어집니다.</p>
+<p>거래마다 L1의 해시값을 L5까지 차례로 올리면 상위 서버의 부하가 폭증합니다. 그래서 하위 서버가 <b>주기적으로 Merkle tree를 바로 위 서버에 보내</b> 연동합니다. 구체적으로는 지난번 뒤에 늘어난 잎 해시, 서명한 뿌리, 직전 뿌리와의 일관성 증명을 보냅니다. 제출 주기는 L1→L2 1분, L2→L3 5분, L3→L4 15분, L4→L5 1시간으로 정했으며 부하를 재어 본 뒤 조정합니다. 이와 별도로 거래 메시지가 지나는 통신 경로의 각 노드가 앞 노드의 머리값과 거래 해시를 자기 기록에 잇고 서명한 새 머리값을 실어 보내므로(<b>수반 연동</b>), 별도의 왕복 없이 경로의 해시 체인이 순서대로 이어집니다.</p>
 <figure class="fig">
 <svg viewBox="0 0 760 188" role="img" aria-label="계층 간 주기적 Merkle 제출"><rect class="s-pri" x="10" y="50" width="122" height="74" rx="10"/><text class="t" x="71" y="75" text-anchor="middle">L1 tree</text><text class="t3" x="71" y="93" text-anchor="middle">거래 잎</text><text class="t3" x="71" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="162" y="50" width="122" height="74" rx="10"/><text class="t" x="223" y="75" text-anchor="middle">L2 tree</text><text class="t3" x="223" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="223" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="314" y="50" width="122" height="74" rx="10"/><text class="t" x="375" y="75" text-anchor="middle">L3 tree</text><text class="t3" x="375" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="375" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="466" y="50" width="122" height="74" rx="10"/><text class="t" x="527" y="75" text-anchor="middle">L4 tree</text><text class="t3" x="527" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="527" y="109" text-anchor="middle">주기마다 제출</text><rect class="s-blue" x="618" y="50" width="122" height="74" rx="10"/><text class="t" x="679" y="75" text-anchor="middle">L5 tree</text><text class="t3" x="679" y="93" text-anchor="middle">하위 뿌리 잎</text><text class="t3" x="679" y="109" text-anchor="middle">최상위</text><path class="ln" d="M134 76H152"/><path class="ar" d="M151 71l9 5-9 5z"/><path class="ln" d="M160 100H142"/><path class="ar" d="M143 95l-9 5 9 5z"/><path class="ln" d="M286 76H304"/><path class="ar" d="M303 71l9 5-9 5z"/><path class="ln" d="M312 100H294"/><path class="ar" d="M295 95l-9 5 9 5z"/><path class="ln" d="M438 76H456"/><path class="ar" d="M455 71l9 5-9 5z"/><path class="ln" d="M464 100H446"/><path class="ar" d="M447 95l-9 5 9 5z"/><path class="ln" d="M590 76H608"/><path class="ar" d="M607 71l9 5-9 5z"/><path class="ln" d="M616 100H598"/><path class="ar" d="M599 95l-9 5 9 5z"/><text class="t2" x="380" y="28" text-anchor="middle">→ 새 잎 해시 · 서명한 뿌리 · 일관성 증명</text><text class="t2" x="380" y="152" text-anchor="middle">← 검증 후 연서</text><text class="t3" x="380" y="178" text-anchor="middle">상위는 하위의 뿌리를 자기 tree의 잎 하나로 기록합니다.</text></svg>
 <figcaption>그림 7. 하위의 뿌리가 상위의 장부에 들어갑니다</figcaption></figure>
