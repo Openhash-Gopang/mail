@@ -1,0 +1,79 @@
+/* 왼쪽 레일을 Play Console 구조로: 맨 위(홈·내 계정) → 앱 카드 → 주 메뉴 → 접히는 묶음 카드.
+   기존 단추(id·onclick)는 그대로 옮겨 담기만 하므로 화면 전환·강조 동작은 달라지지 않는다. */
+(function () {
+  'use strict';
+  var P = {   // 24px 채움 아이콘(Material Symbols 계열, Apache-2.0)
+    home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+    person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+    swap: 'M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+    dash: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+    bars: 'M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z',
+    pub: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h6v-2H5V5h14v6h2V5c0-1.1-.9-2-2-2zM7 9h10V7H7v2zm0 4h6v-2H7v2zm10 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm1.5 4.5-2 0V16h1v1.5h1z',
+    shield: 'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z',
+    money: 'M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z',
+    heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+    bank: 'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zM11.5 1 2 6v2h19V6l-9.5-5z',
+    help: 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z',
+    chev: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
+    panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z'
+  };
+  function ic(k) { return '<svg class="nw-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + P[k] + '"/></svg>'; }
+  var GROUPS = [
+    { id: 'fin', k: 'money', t: '금융과 경제', ids: ['infra', 'bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
+    { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'] },
+    { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'] },
+    { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'whitepaper', 'xokorea', 'feedback', 'pricing'] }
+  ];
+  function build() {
+    var nav = document.querySelector('.side-nav'); if (!nav || document.getElementById('nw-rail-body')) return;
+    var byId = function (n) { return document.getElementById('tab-btn-' + n); };
+    // 글자만 있는 단추도 같은 모양이 되도록 글자를 .nl 로 감싼다
+    nav.querySelectorAll('.nav-btn').forEach(function (b) {
+      Array.prototype.slice.call(b.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && n.nodeValue.trim()) { var s = document.createElement('span'); s.className = 'nl'; s.textContent = n.nodeValue.trim(); b.replaceChild(s, n); }
+      });
+    });
+    var mk = function (id, label, icon, go) {
+      var b = document.createElement('button'); b.id = 'tab-btn-' + id; b.className = 'nav-btn'; b.setAttribute('data-label', label); b.setAttribute('onclick', go);
+      b.innerHTML = ic(icon) + '<span class="nl">' + label + '</span>'; return b;
+    };
+    var setIcon = function (b, icon, text) { if (!b) return; var s = b.querySelector('svg'); var n = document.createElement('span'); n.innerHTML = ic(icon); if (s) b.replaceChild(n.firstChild, s); else b.insertBefore(n.firstChild, b.firstChild); if (text) { var l = b.querySelector('.nl'); if (l) l.textContent = text; } };
+    var body = document.createElement('div'); body.id = 'nw-rail-body';
+    var top = document.createElement('div'); top.className = 'nw-sec';
+    var home = byId('home'), acct = byId('settings');
+    setIcon(home, 'home'); setIcon(acct, 'person', '내 계정·설정');
+    if (home) top.appendChild(home); if (acct) top.appendChild(acct);
+    var card = document.createElement('button'); card.type = 'button'; card.className = 'nw-app'; card.setAttribute('onclick', "_switchTab('home')");
+    card.innerHTML = '<span class="nw-app-ic"><img src="icons/navi-icon-96.png" alt="" width="28" height="28"></span><span class="nl nw-app-tx"><b>나비웹</b><i>나만의 AI 비서</i></span><span class="nl">' + ic('swap') + '</span>';
+    var main = document.createElement('div'); main.className = 'nw-sec';
+    var g = byId('guidenav'); setIcon(g, 'dash', '일머리'); if (g) main.appendChild(g);
+    main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
+    var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
+    main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
+    body.appendChild(top); body.appendChild(card); body.appendChild(main);
+    GROUPS.forEach(function (gr) {
+      var box = document.createElement('div'); box.className = 'nw-grp'; box.id = 'nw-grp-' + gr.id;
+      var h = document.createElement('button'); h.type = 'button'; h.className = 'nw-grp-h'; h.setAttribute('aria-expanded', 'false');
+      h.innerHTML = ic(gr.k) + '<span class="nl nw-grp-t">' + gr.t + '</span><span class="nl nw-chev">' + ic('chev') + '</span>';
+      var list = document.createElement('div'); list.className = 'nw-grp-list';
+      gr.ids.forEach(function (n) { var b = byId(n); if (b) list.appendChild(b); });
+      h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+      box.appendChild(h); box.appendChild(list); body.appendChild(box);
+    });
+    // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
+    nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
+    var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
+    // 접기·펼치기 단추 — "항상 펼침"(설정 > 화면 > 메뉴)과 같은 값을 쓴다
+    if (brand) {
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'nw-pin'; t.setAttribute('aria-label', '메뉴 고정/접기'); t.innerHTML = ic('panel');
+      t.onclick = function () { try { _skinSet('menu', document.documentElement.getAttribute('data-menu') === 'open' ? 'rail' : 'open'); } catch (e) {} };
+      brand.appendChild(t);
+    }
+    // 처음 보는 사람에게는 메뉴를 펼쳐 둔다(저장된 선택이 없을 때만)
+    try { var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (!sk.menu && window.innerWidth > 960 && _skinSet) { _skinSet('menu', 'open'); } } catch (e) {}
+    // 선택된 화면의 묶음은 펼친다
+    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; var gb = a.closest('.nw-grp'); if (gb && !gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } };
+    new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
