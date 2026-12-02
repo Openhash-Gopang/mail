@@ -46,7 +46,8 @@
     var card = document.createElement('button'); card.type = 'button'; card.className = 'nw-app'; card.setAttribute('onclick', "_switchTab('home')");
     card.innerHTML = '<span class="nw-app-ic"><img src="icons/navi-icon-96.png" alt="" width="28" height="28"></span><span class="nl nw-app-tx"><b>나비웹</b><i>나만의 AI 비서</i></span><span class="nl">' + ic('swap') + '</span>';
     var main = document.createElement('div'); main.className = 'nw-sec';
-    var g = byId('guidenav'); setIcon(g, 'dash', '일머리'); if (g) main.appendChild(g);
+    var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
+    if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
