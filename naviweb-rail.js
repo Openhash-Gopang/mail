@@ -41,16 +41,13 @@
     var setIcon = function (b, icon, text) { if (!b) return; var s = b.querySelector('svg'); var n = document.createElement('span'); n.innerHTML = ic(icon); if (s) b.replaceChild(n.firstChild, s); else b.insertBefore(n.firstChild, b.firstChild); if (text) { var l = b.querySelector('.nl'); if (l) l.textContent = text; } };
     var body = document.createElement('div'); body.id = 'nw-rail-body';
     var top = document.createElement('div'); top.className = 'nw-sec';
-    var home = byId('home');
-    setIcon(home, 'home');
-    if (home) top.appendChild(home);
     var main = document.createElement('div'); main.className = 'nw-sec';
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
-    body.appendChild(top); body.appendChild(main);
+    body.appendChild(main);
     GROUPS.forEach(function (gr) {
       var box = document.createElement('div'); box.className = 'nw-grp'; box.id = 'nw-grp-' + gr.id;
       var h = document.createElement('button'); h.type = 'button'; h.className = 'nw-grp-h'; h.setAttribute('aria-expanded', 'false');
@@ -66,11 +63,18 @@
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); body.appendChild(box);
     });
-    // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업), 인프라(홈 입력창 아래 메뉴)
-    var hid = document.createElement('div'); hid.hidden = true; ['feedback', 'settings', 'whitepaper', 'pricing', 'infra'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
+    // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 홈(맨 위 로고 — 올리면 홈 아이콘), 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업), 인프라(홈 입력창 아래 메뉴)
+    var hid = document.createElement('div'); hid.hidden = true; ['home', 'feedback', 'settings', 'whitepaper', 'pricing', 'infra'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
     nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
     var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
+    // 맨 위 나비 로고: 마우스를 올리면 홈 아이콘으로 바뀌고, 누르면 홈(지금처럼 메인 페이지)으로 간다. 홈 화면에 있을 때는 로고 뒤에 선택 표시.
+    var lg = document.getElementById('side-logo-home');
+    if (lg && !lg.querySelector('.nw-logo-home')) {
+      var hs = document.createElement('span'); hs.className = 'nw-logo-home'; hs.innerHTML = ic('home'); lg.appendChild(hs);
+      var hb = byId('home'), mark = function () { lg.classList.toggle('nw-home-on', !!(hb && hb.classList.contains('active'))); };
+      if (hb) { new MutationObserver(mark).observe(hb, { attributes: true, attributeFilter: ['class'] }); mark(); }
+    }
     // 기본은 아이콘만 보이는 레일(마우스를 올리면 펼침). 먼저 "항상 펼침"으로 저장되었던 값은 한 번만 되돌린다.
     try { if (!localStorage.getItem('nw_rail_v2')) { localStorage.setItem('nw_rail_v2', '1'); var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (sk.menu === 'open') { _skinSet('menu', 'rail'); } } } catch (e) {}
     // 선택된 화면의 묶음은 펼친다

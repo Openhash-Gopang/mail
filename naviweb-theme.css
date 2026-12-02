@@ -154,3 +154,12 @@ body #nw-rail-body .nav-btn .nw-navi{width:24px;height:24px;flex:none;object-fit
 body .side-nav .side-brand .side-intro,.nw-pin{display:none!important}
 body .side-nav .side-brand{padding-right:0}
 body .side-nav .nav-btn.active{box-shadow:none}
+/* 맨 위 로고 = 홈: 올리면 홈 아이콘 */
+body .side-nav .side-logo{position:relative;display:grid;place-items:center;width:48px;height:48px;margin:0 0 4px;padding:0;border-radius:50%}
+body .side-nav .side-logo img{grid-area:1/1;transition:opacity .15s}
+body .side-nav .side-logo .nw-logo-home{grid-area:1/1;opacity:0;transition:opacity .15s;color:var(--nw-on-select);line-height:0}
+body .side-nav .side-logo .nw-logo-home .nw-i{width:28px;height:28px;fill:currentColor}
+body .side-nav .side-logo:hover,body .side-nav .side-logo:focus-visible{background:var(--nw-select)}
+body .side-nav .side-logo:hover img,body .side-nav .side-logo:focus-visible img{opacity:0}
+body .side-nav .side-logo:hover .nw-logo-home,body .side-nav .side-logo:focus-visible .nw-logo-home{opacity:1}
+body .side-nav .side-logo.nw-home-on{background:var(--nw-select)}
