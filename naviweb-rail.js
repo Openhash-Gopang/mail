@@ -20,7 +20,7 @@
   };
   function ic(k) { return '<svg class="nw-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + P[k] + '"/></svg>'; }
   var GROUPS = [
-    { id: 'fin', k: 'money', t: '금융과 경제', ids: ['infra', 'bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
+    { id: 'fin', k: 'money', t: '금융과 경제', ids: ['bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
     { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'] },
     { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'] },
     { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'xokorea'] }
@@ -66,8 +66,8 @@
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); body.appendChild(box);
     });
-    // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업)
-    var hid = document.createElement('div'); hid.hidden = true; ['feedback', 'settings', 'whitepaper', 'pricing'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
+    // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업), 인프라(홈 입력창 아래 메뉴)
+    var hid = document.createElement('div'); hid.hidden = true; ['feedback', 'settings', 'whitepaper', 'pricing', 'infra'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
     nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
     var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
