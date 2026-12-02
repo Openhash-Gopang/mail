@@ -39,6 +39,7 @@ export const MAIL_FILES = new Set([
  "devlog.json",
  "doc-helper.js",
  "doc-history.js",
+ "doc-personal.js",
  "draft-sync.js",
  "emergency-app.js",
  "emergency.css",
