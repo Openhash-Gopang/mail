@@ -9777,7 +9777,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _introIs
       const out = [].find.call(menu.querySelectorAll('button.hub-text'), b => /로그아웃/.test(b.textContent)); if (!out) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'hub-btn hub-text hub-plan'; b.textContent = '플랜 업그레이드';
       b.addEventListener('click', () => { try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.body.click(); } catch (e) {} _switchTab('pricing'); });
-      menu.insertBefore(b, extra.parentNode === menu ? extra : out);
+      const st = document.createElement('button'); st.type = 'button'; st.className = 'hub-btn hub-text hub-set'; st.textContent = '계정·설정';   // 2026-12-02: 왼쪽 메뉴의 '내 계정·설정'을 이 팝업으로 합쳤다
+      st.addEventListener('click', () => { try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.body.click(); } catch (e) {} _switchTab('settings'); });
+      menu.insertBefore(st, out); menu.insertBefore(b, extra.parentNode === menu ? extra : out);
     });
   }
   new MutationObserver(addPlan).observe(root, { childList: true, subtree: true }); addPlan();
@@ -11323,7 +11325,7 @@ window._agentEntryRefresh = _agentEntryRefresh;
 <script src="naviweb-pagetitle.js?v=20261202b" defer></script>
 <script src="naviweb-notify.js?v=20261202c" defer></script>
 <script src="naviweb-sections.js?v=20261202d" defer></script>
-<script src="naviweb-rail.js?v=20261202i" defer></script>
+<script src="naviweb-rail.js?v=20261202j" defer></script>
 <script src="naviweb-stats.js?v=20261202f" defer></script>
 </body>
 </html>
