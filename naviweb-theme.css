@@ -1,0 +1,52 @@
+/* 나비웹 공통 테마 (2026-12-02)
+   Google Play Console 의 화면에서 색과 치수를 직접 재서 정한 토큰이다.
+   (배경 #F8FAFD, 선택 알약 #C2E7FF, 묶음 카드 #F0F4F9, 구분선 #C4C7C5, 제목 #1F1F1F, 본문 #444746)
+   로고·글꼴·일러스트는 쓰지 않는다. 어두운 모드는 따로 정한다. */
+:root{
+  --nw-bg:#F8FAFD;          /* 앱 바탕, 왼쪽 레일·서랍 */
+  --nw-surface:#FFFFFF;     /* 본문 카드 */
+  --nw-group:#F0F4F9;       /* 메뉴 묶음 카드, 입력 바탕 */
+  --nw-hover:#E5EBF6;       /* 마우스를 올린 항목 */
+  --nw-select:#C2E7FF;      /* 선택된 항목(알약) */
+  --nw-on-select:#001D35;   /* 선택된 항목의 글자 */
+  --nw-chip:#ECF2FC;        /* 보조 단추(칩) */
+  --nw-line:#C4C7C5;        /* 구분선 */
+  --nw-title:#1F1F1F;       /* 제목 */
+  --nw-text:#444746;        /* 본문·메뉴 글자 */
+  --nw-primary:#0B57D0;     /* 강조 단추 */
+  --nw-rail:56px;           /* 접힌 레일 폭 */
+  --nw-drawer:256px;        /* 펼친 서랍 폭 */
+  --nw-pill-h:48px;         /* 메뉴 알약 높이 */
+  --nw-radius:24px;         /* 알약 모서리 */
+  --nw-card-radius:16px;    /* 카드 모서리 */
+}
+/* 왼쪽 레일·서랍 — 평소에는 아이콘만, 올리면 펼쳐지는 지금의 동작은 그대로 두고 모양만 바꾼다 */
+body .side-nav{background:var(--nw-bg);border-right:none;padding-top:8px;padding-bottom:16px;font-family:inherit}
+body .side-nav .side-label{color:var(--nw-text);font-weight:600;font-size:12px;letter-spacing:.02em;padding:12px 16px 4px}
+body .side-nav .side-group{margin-bottom:8px}
+body .side-nav .nav-btn{min-height:var(--nw-pill-h);border-radius:var(--nw-radius);padding:0 16px;color:var(--nw-text);font-weight:500;font-size:14px;margin:0 0 4px}
+body .side-nav .nav-btn svg{width:24px;height:24px;color:var(--nw-text);stroke-width:1.8}
+body .side-nav .nav-btn:hover{background:var(--nw-hover)}
+body .side-nav .nav-btn.active{background:var(--nw-select);color:var(--nw-on-select);font-weight:700}
+body .side-nav .nav-btn.active svg{color:var(--nw-on-select)}
+body .side-nav .side-settings{border-top:none}
+body .side-nav .side-foot{border-top:1px solid var(--nw-line);color:var(--nw-text)}
+@media (min-width:961px){
+  body .side-nav{width:var(--nw-rail);padding-left:8px;padding-right:8px}
+  body .side-nav.sn-open{max-width:var(--nw-drawer);box-shadow:none}
+  body .side-nav .nav-btn{padding-left:8px;padding-right:8px}
+}
+/* 본문 — 레일 바탕 위에 흰 카드로 올린다 */
+body .app-body{background:var(--nw-bg)}
+body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card-radius) 0 0 0;min-height:calc(100vh - var(--hd,54px))}
+
+/* ── 페이지 제목: 크게 시작해 스크롤하면 작아져 위에 붙는다 (Play Console 방식) ── */
+#nw-pt{position:sticky;top:var(--hd,0px);z-index:8;margin:0 -36px 8px;padding:0 36px;background:#fff;
+  display:flex;align-items:flex-end;height:96px;box-sizing:border-box;transition:height .22s ease,box-shadow .22s ease}
+#nw-pt .nw-pt-t{margin:0;padding:0 0 14px;font:400 32px/1.2 Pretendard,system-ui,sans-serif;color:var(--nw-title);
+  letter-spacing:-.01em;transition:font-size .22s ease,padding .22s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nw-pt.nw-small{height:56px;box-shadow:0 2px 4px rgba(60,64,67,.18)}
+#nw-pt.nw-small .nw-pt-t{font-size:18px;padding-bottom:16px}
+#nw-pt[hidden]{display:none}
+@media (max-width:960px){#nw-pt{margin:0 -14px 8px;padding:0 14px;height:80px}#nw-pt .nw-pt-t{font-size:26px}}
+@media (prefers-reduced-motion:reduce){#nw-pt,#nw-pt .nw-pt-t{transition:none}}
