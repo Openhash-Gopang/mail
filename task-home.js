@@ -216,7 +216,15 @@ function guideRow(p) {
     var H = host(), inbox = H && H.inbox ? H.inbox() : null; if (!root.TaskReplies || !inbox) return false;   // 받은메일함을 아직 읽지 못했으면 앞의 결과를 그대로 둔다
     useResolver();
     var open = {}; rowsNow().forEach(function (r) { if (!isOver(r)) open[r.key] = r.title; });
-    return root.TaskReplies.update(inbox, open);
+    // 새로 온 메일은 먼저 일머리 SP 가 과제에 맞춰 옮긴다(task-mailroute.js). 옮긴 메일은 아래 답장 후보에서 빠진다.
+    var moved = 0;
+    if (root.TaskMailRoute && root.TaskCard) {
+      var tasks = rowsNow().filter(function (r) { return !isOver(r); }).map(function (r) { return { key: r.key, title: r.title, items: root.TaskCard.get(r.key).items }; });
+      moved = root.TaskMailRoute.route(inbox, tasks);
+    }
+    var upd = root.TaskReplies.update(inbox, open);
+    if (moved && root.NaviwebNotify) root.NaviwebNotify.refresh();
+    return upd || moved > 0;
   }
   function badge() { var H = host(); if (H && H.badge) H.badge(itemsNow().length); }
   function chips(name, items, cur) {
