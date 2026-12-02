@@ -203,7 +203,7 @@
     var ds = c.deadlines || [];
     return '<div class="cs-card"><b>기한</b> <span class="cs-sub">비서가 7일 전·1일 전·당일에 알려 드립니다(이 기기에서만)</span>' +
       (ds.length ? ds.map(function (d, i) { return '<div class="cs-dl"><span>' + esc(d.label) + ' · ' + esc(String(d.due).slice(0, 10)) + '</span><button class="cs-link" data-act="del-deadline" data-i="' + i + '">삭제</button></div>'; }).join('') : '') +
-      '<div class="cs-grid"><input id="cs-dl-label" maxlength="24" placeholder="무엇의 기한(예: 답변서 제출)"><input id="cs-dl-due" type="date"></div><button class="cs-btn" data-act="add-deadline">기한 추가</button></div>';
+      '<div class="cs-grid"><input id="cs-dl-label" maxlength="24" placeholder="무엇의 기한(예: 답변서 제출)"><input id="cs-dl-due" type="date"></div><button class="cs-btn" data-act="add-deadline">기한 추가</button><div id="cs-dl-msg" class="cs-msg" role="alert"></div></div>';
   }
   async function openCase(name, id) {
     var s = getStore(), c = await s.getCase(id), m = MODES[name], p = $('tab-' + name);
@@ -231,10 +231,11 @@
     }
     var pending = (await getStore().flushAnchors(0)).pending;
     cur[name + ':st'] = c.state;
-    var parts = {
+    var kd = hub() && root.TaskHome.kindOf ? root.TaskHome.kindOf('case:' + id) : null;
+var parts = {
       logTabs: '<div class="cs-tabs"><button class="cs-tab' + (tab === 'all' ? ' on' : '') + '" data-act="tab" data-t="all">진행 기록</button>' +
         '<button class="cs-tab' + (tab === 'comm' ? ' on' : '') + '" data-act="tab" data-t="comm">소통 이력</button></div>',
-      forms: c.state !== 'archived' ? formsHtml(m) : '',
+      forms: c.state !== 'archived' ? formsHtml(m, kd) : '',
       timeline: '<div class="cs-tl">' + (shown.length ? shown.map(function (e) { return entryHtml(e, m); }).join('') : '<div class="cs-empty">기록이 없습니다.</div>') + '</div>',
       integrity: '<span class="' + (v.ok ? 'cs-ok' : 'cs-bad') + '">' + (v.ok ? '기록 무결성 확인됨 (' + v.length + '건)' : '⚠ 기록 변조 의심 (#' + v.brokenAt + ')') + '</span>'
     };
@@ -245,13 +246,13 @@
       ' · 이 기기의 해시 전송 대기 ' + pending + '건</div></div><div class="cs-actions">' + acts + '</div></div>' +
       (!m.solo ? connHtml(c, ki, h) : '') + deadlinesHtml(c) + parts.logTabs + parts.forms + parts.timeline;
   }
-  function formsHtml(m) {
+  function formsHtml(m, kd) {
     return '<div class="cs-card"><div class="cs-two">' +
         '<div><label>메모<textarea id="cs-note" rows="2" placeholder="진행 상황을 기록"></textarea></label>' +
         (m.solo ? '' : '<label class="cs-inl"><input type="checkbox" id="cs-note-shared"> 상대에게 공유</label>') +
         '<button class="cs-btn cs-pri" data-act="add-note">기록 추가</button></div>' +
         '<div><b>소통 기록</b> <span class="cs-sub">누가·누구와·언제·어디서·어떻게·무엇을·왜</span>' +
-        '<div class="cs-grid"><input id="cs-c-who" placeholder="누가" value="' + esc(cfg().userName || '나') + '"><input id="cs-c-with" placeholder="누구와">' +
+        '<div class="cs-grid"><input id="cs-c-who" placeholder="누가" value="' + esc(cfg().userName || '나') + '"><input id="cs-c-with" placeholder="' + esc(kd && kd.profile.who || '누구와') + '">' +
         '<input id="cs-c-at" type="datetime-local"><select id="cs-c-ch">' + Object.keys(CHANNEL).map(function (k) { return '<option value="' + k + '">' + CHANNEL[k] + '</option>'; }).join('') + '</select>' +
         '<input id="cs-c-place" placeholder="어디서(대면은 필수)"><select id="cs-c-pu">' + Object.keys(PURPOSE).map(function (k) { return '<option value="' + k + '">' + PURPOSE[k] + '</option>'; }).join('') + '</select></div>' +
         '<textarea id="cs-c-sum" rows="2" placeholder="무엇을(내용 요약)"></textarea>' +
@@ -269,26 +270,29 @@
     else if (dtab === 'card') body = T.cardHtml(key);
     else if (dtab === 'plan') {
       var changes = h.filter(function (e) { return e.type.indexOf('state_') === 0; }).reverse();
-      body = '<div class="tk-sub" data-notice="case-noplan">업무에는 계획서가 따로 없습니다. 상태가 바뀐 기록과 결과를 보여 줍니다.</div>' + (changes.length ? '<div class="cs-tl">' + changes.map(function (e) { return entryHtml(e, m); }).join('') + '</div>' : '<div class="tk-empty">상태가 바뀐 기록이 없습니다.</div>');
+      body = T.kindInfoHtml(key) + '<div class="tk-sub" data-notice="case-noplan">업무에는 계획서가 따로 없습니다. 상태가 바뀐 기록과 결과를 보여 줍니다.</div>' + (changes.length ? '<div class="cs-tl">' + changes.map(function (e) { return entryHtml(e, m); }).join('') + '</div>' : '<div class="tk-empty">상태가 바뀐 기록이 없습니다.</div>');
     } else {
       var A = assist(), notes = []; if (A && A.findings) { try { notes = (await A.findings()).filter(function (f) { return f.case_id === c.case_id; }); } catch (_) {} }
       var need = { proposed: '합의 확인이 필요합니다', agreed: '진행 시작 전입니다', closing: '종료 협의 중입니다' }[c.state] || '';
       var ds = (c.deadlines || []).slice().sort(function (a, b) { return String(a.due).localeCompare(String(b.due)); });
       body = (need ? '<div class="tk-source bad">' + esc(need) + '. 위쪽 단추로 처리하세요.</div>' : '') +
         notes.map(function (f) { return '<div class="tk-source' + (f.severity >= 3 ? ' bad' : '') + '">나비 비서 알림 · ' + esc(f.text) + '</div>'; }).join('') +
-        (!over && ds.length ? '<ul class="tk-todos">' + ds.map(function (d) { return '<li><span>' + esc(d.label) + '</span><small class="tk-due">' + esc(String(d.due).slice(0, 10)) + '</small></li>'; }).join('') + '</ul>' : '<div class="tk-empty">' + (over ? '끝난 업무입니다.' : '정해진 기한이 없습니다. 오른쪽 “기한”에서 추가하세요.') + '</div>');
+        (!over && ds.length ? '<ul class="tk-todos">' + ds.map(function (d) { return '<li><span>' + esc(d.label) + '</span><small class="tk-due">' + esc(String(d.due).slice(0, 10)) + '</small></li>'; }).join('') + '</ul>' : '<div class="tk-empty">' + (over ? '끝난 업무입니다.' : '정해진 기한이 없습니다. 위쪽 “기한” 단추나 “＋ 새 기한”에서 추가하세요.') + '</div>');
     }
-    var side = (over ? '' : deadlinesHtml(c)) + (!m.solo ? connHtml(c, ki, h) : '') +
-      '<section class="tk-card2"><h4>과제 정보</h4><dl><dt>무결성</dt><dd>' + parts.integrity + '</dd><dt>저장 위치</dt><dd>이 기기(해시 전송 대기 ' + pending + '건)</dd></dl><div class="tk-sub">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div></section>';
-    return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
-      '<div class="tk-dhead"><div class="tk-chips"><span class="tk-tag ' + cls + '">' + stage + '</span><span class="tk-tag off">' + esc(m.solo ? '자체 진행' : m.label) + '</span><span class="tk-tag off">' + esc(STATE[c.state] || c.state) + '</span></div><h2>' + esc(c.title) + '</h2><div class="tk-sub">식별 코드 ' + esc(no) + '</div><div class="cs-actions tk-actions">' + acts + '</div></div>' +
-      '<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="tk-body">' + body + '</div></div><aside class="tk-side">' + side + '</aside></div>';
+    var kd = T.kindOf(key), dls = (c.deadlines || []).slice().sort(function (a, b) { return String(a.due).localeCompare(String(b.due)); });
+var dueBtn = over ? '' : T.dueMenuHtml(dls[0] ? P.dday(String(dls[0].due).slice(0, 10), root.TaskHomeHost.today()).text : '', deadlinesHtml(c));
+var info = '<section class="tk-card2 tk-info"><h4>과제 정보</h4><div class="tk-infogrid"><div><span class="tk-k">무결성</span>' + parts.integrity + '</div><div><span class="tk-k">저장 위치</span>이 기기(해시 전송 대기 ' + pending + '건)</div></div><div class="tk-sub">기록은 이 기기에만 저장되며, 네트워크에는 해시만 기록됩니다.</div></section>';
+return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
+'<div class="tk-dhead">' + T.hdrToolsHtml(key, dueBtn) + '<div class="tk-chips"><span class="tk-tag ' + cls + '">' + stage + '</span><span class="tk-tag off">' + esc(m.solo ? '자체 진행' : m.label) + '</span><span class="tk-tag off">' + esc(STATE[c.state] || c.state) + '</span>' + (kd.label !== '일반' ? '<span class="tk-tag off">' + esc(kd.label) + '</span>' : '') + '</div><h2>' + esc(c.title) + '</h2><div class="tk-sub">식별 코드 ' + esc(no) + '</div><div class="cs-actions tk-actions">' + acts + '</div></div>' +
+(!m.solo ? connHtml(c, ki, h) : '') +
+'<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + T.subbarHtml(key, dtab, over ? 'done' : 'case') + '<div class="tk-body">' + body + '</div>' + info + '</div></div>';
   }
 
   async function onClick(name, ev) {
     var t = ev.target.closest('[data-act]'); if (!t) return;
     var act = t.getAttribute('data-act'), s = getStore(), m = MODES[name], id = cur[name];
     if (act === 'dtab') { cur[name + ':dtab'] = t.getAttribute('data-v'); await openCase(name, id); }
+else if (hub() && root.TaskHome.onSubAct && root.TaskHome.onSubAct(t)) { /* todo-new · log-new · card-new · dl-open: 입력칸으로 옮겨 간다 */ }
     else if ((act === 'card-add' || act === 'card-del') && hub()) { if (root.TaskCard) root.TaskCard.onAct(t, function () { openCase(name, id); }); }
     else if ((act === 'unlink' || act === 'file-open' || act === 'mail-new' || act === 'doc-new' || act === 'reply-yes' || act === 'reply-no' || /^rp-/.test(act)) && hub()) root.TaskHome.onFileAct(t, function () { openCase(name, id); });
     else if (act === 'new') newForm(name);
@@ -352,7 +356,7 @@
     } else if (act === 'fp') {
       await s.patchCase(id, { peer_fp_verified: true, peer_fp_verified_at: new Date().toISOString() }); await openCase(name, id);
     } else if (act === 'add-deadline') {
-      var dl = ($('cs-dl-label').value || '').trim(), dd = $('cs-dl-due').value; if (!dl || !dd) { var me = $('cs-c-msg') || $('cs-sync-msg'); if (me) me.textContent = '기한의 이름과 날짜를 모두 입력하세요.'; return; }
+      var dl = ($('cs-dl-label').value || '').trim(), dd = $('cs-dl-due').value; if (!dl || !dd) { var me = $('cs-dl-msg') || $('cs-c-msg') || $('cs-sync-msg'); if (me) me.textContent = '기한의 이름과 날짜를 모두 입력하세요.'; return; }
       var cd = await s.getCase(id), due = new Date(dd + 'T23:59:59+09:00').toISOString();
       await s.patchCase(id, { deadlines: (cd.deadlines || []).concat([{ label: dl.slice(0, 24), due: due }]).sort(function (a, b) { return a.due.localeCompare(b.due); }) }); await openCase(name, id);
     } else if (act === 'del-deadline') {
@@ -380,7 +384,7 @@
   function show(name) {
     if (!MODES[name]) return;
     var p = $('tab-' + name); if (!p) return;
-    if (!p.__csBound) { p.__csBound = true; p.addEventListener('click', function (ev) { onClick(name, ev); }); p.addEventListener('change', function (ev) { if (root.TaskCard) root.TaskCard.onKind(ev.target); }); }
+    if (!p.__csBound) { p.__csBound = true; p.addEventListener('click', function (ev) { onClick(name, ev); }); p.addEventListener('change', function (ev) { if (root.TaskCard) root.TaskCard.onKind(ev.target, function () { if (cur[name]) openCase(name, cur[name]); }); }); }
     var go = function () { return cur[name] ? openCase(name, cur[name]) : renderList(name); };
     var H = host();
     if (!H) return go();

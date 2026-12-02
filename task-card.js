@@ -10,7 +10,7 @@
   'use strict';
   var CKEY = 'navi_task_cards_v1', MAX_ITEMS = 50, MAX_LEN = 120;
   function disk() { return root.TaskAccount ? root.TaskAccount.store : root.localStorage; }
-  var TYPES = ['일반', '특허·상표', '소송', '행정·민원', '거래·계약'];
+  var TYPES = root.TaskKinds ? root.TaskKinds.TYPES.slice() : ['일반', '특허·상표', '소송', '행정·민원', '거래·계약', '세무·회계'];
   /** 값 칸의 예시 — 항목을 고르기 전에는 특정 분야의 예를 보이지 않는다 */
   var HINTS = { appno: '예: 10-2026-0012345', caseno: '예: 2026가단12345', rcptno: '접수증에 적힌 번호', party: '예: ○○시청, ○○ 주식회사', addr: '예: name@example.go.kr' };
   var KINDS = [['appno', '출원번호'], ['caseno', '사건번호'], ['rcptno', '접수번호'], ['party', '기관·상대 이름'], ['addr', '확인한 메일 주소']];
@@ -91,8 +91,19 @@
   // ── 화면 ─────────────────────────────────────
   function opts(list, cur) { return list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); }
   function day(ms) { return ms ? new Date(ms + 9 * 3600000).toISOString().slice(0, 10) : ''; }
+  /** 식별 값 항목: 과제 종류에 맞는 항목(이름·입력 예 포함)만 고르게 한다. 이미 적은 값은 어느 종류에서도 그대로 보인다. */
+  function kindOpts(kd) {
+    var ids = kd && kd.profile && kd.profile.ids ? kd.profile.ids : KINDS.map(function (k) { return [k[0], k[1], HINTS[k[0]] || '']; });
+    return '<option value="">항목 선택</option>' + ids.map(function (x) { return '<option value="' + x[0] + '" data-hint="' + esc(x[2] || HINTS[x[0]] || '') + '">' + esc(x[1]) + '</option>'; }).join('');
+  }
+  /** 과제 종류 고르기. 고르지 않았으면(일반) 제목 등으로 추정한 종류를 쓴다. */
+  function typeRow(card, kd) {
+    var auto = !!(kd && kd.auto && card.type === TYPES[0]);
+    return '<div class="tk-kindrow"><label>과제 종류 <select data-cardf="type" aria-label="과제 종류">' + TYPES.map(function (t) { return '<option value="' + esc(t) + '"' + (t === card.type ? ' selected' : '') + '>' + esc(t === TYPES[0] && auto ? '자동(제목으로 추정: ' + kd.label + ')' : t) + '</option>'; }).join('') + '</select></label>' +
+      '<span class="tk-sub">종류에 따라 식별 값 항목, 추천 할 일·서류, 진행 단계가 달라집니다.</span></div>';
+  }
   function html(key) {
-    var card = get(key), all = allCards();
+    var card = get(key), all = allCards(), kd = root.TaskHome && root.TaskHome.kindOf ? root.TaskHome.kindOf(key) : null;
     var title = function (k) { return (root.TaskHome && root.TaskHome.titleOf(k)) || '다른 과제'; };
     var rows = card.items.map(function (x) {
       var same = sharedWith(all, key, x), names = same.map(function (k) { return '「' + title(k) + '」'; }).join(', ');
@@ -100,9 +111,9 @@
       return '<li><span class="tk-tag off">' + labelOf(KINDS, x.kind) + '</span><span class="tk-fname">' + esc(x.value) + '<small>' + labelOf(SOURCES, x.source) + (x.at ? ' · ' + day(x.at) + '에 적음' : '') + '</small>' + (warn ? '<small class="tk-cardwarn">' + esc(warn) + '</small>' : '') + '</span>' +
         '<button type="button" class="tk-link" data-act="card-del" data-kind="' + x.kind + '" data-value="' + esc(x.value) + '">지우기</button></li>';
     }).join('');
-    return '<div class="tk-card-edit" data-card="' + esc(key) + '">' +
+    return '<div class="tk-card-edit" data-card="' + esc(key) + '">' + typeRow(card, kd) +
       (rows ? '<ul class="tk-files">' + rows + '</ul>' : '<div class="tk-empty">아직 적은 값이 없습니다. 접수증이나 통지서에 있는 번호, 상대 기관과 확인한 메일 주소를 적어 두세요.</div>') +
-      '<div class="tk-cardadd"><select data-cardf="kind" aria-label="항목">' + opts([['', '항목 선택']].concat(KINDS), '') + '</select><input data-cardf="value" maxlength="' + MAX_LEN + '" aria-label="값" placeholder="값">' +
+      '<div class="tk-cardadd"><select data-cardf="kind" aria-label="항목">' + kindOpts(kd) + '</select><input data-cardf="value" maxlength="' + MAX_LEN + '" aria-label="값" placeholder="값">' +
       '<select data-cardf="source" aria-label="확인한 곳"><option value="">확인한 곳 선택</option>' + opts(SOURCES, '') + '</select><button type="button" class="btn btn-sm btn-primary" data-act="card-add">추가</button></div>' +
       '<div class="tk-cardmsg" data-cardf="msg" role="alert"></div>' +
       '<div class="tk-sub" data-notice="task-card-input">직접 입력한 값만 저장하며, 자동으로 채우지 않습니다. 이 값으로 받은 메일의 과제를 자동으로 판정하는 기능은 아직 없습니다. 주민등록번호·계좌번호는 적지 마세요.<br>' +
@@ -124,10 +135,18 @@
     return true;
   }
   /** 항목을 고르면 값 칸의 예시만 바꾼다(다시 그리지 않는다). 처리했으면 true */
-  function onKind(el) {
-    if (!el || !el.getAttribute || el.getAttribute('data-cardf') !== 'kind') return false;
-    var wrap = el.closest('[data-card]'), v = wrap && wrap.querySelector('[data-cardf="value"]');
-    if (v) v.placeholder = HINTS[el.value] || '값';
+  function onKind(el, repaint) {
+    if (!el || !el.getAttribute) return false;
+    var f = el.getAttribute('data-cardf'), wrap = el.closest && el.closest('[data-card]');
+    if (f === 'type') {
+      var k = wrap && wrap.getAttribute('data-card');
+      if (k && TYPES.indexOf(el.value) >= 0) { var c = get(k); c.type = el.value; put(k, c); }
+      if (repaint) repaint();
+      return true;
+    }
+    if (f !== 'kind') return false;
+    var v = wrap && wrap.querySelector('[data-cardf="value"]'), o = el.options && el.options[el.selectedIndex];
+    if (v) v.placeholder = (o && o.getAttribute('data-hint')) || HINTS[el.value] || '값';
     return true;
   }
   /** 입력 중인지(주기적인 다시 그리기가 적던 값을 지우지 않게) */
