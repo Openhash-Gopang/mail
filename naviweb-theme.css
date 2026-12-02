@@ -149,3 +149,4 @@ body .side-nav .side-brand{display:flex;align-items:center;padding-right:4px}
 .nw-st-empty{color:var(--nw-text);padding:12px}
 @media (max-width:960px){.nw-st-tiles{grid-template-columns:1fr}}
 body .nw-grp-list .nav-btn .nl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body #nw-rail-body .nav-btn .nw-navi{width:24px;height:24px;flex:none;object-fit:contain}
