@@ -1,0 +1,48 @@
+/**
+ * tests/doc-personal.test.mjs — 서류 종류별 전문가 페르소나 호출·PDV 개인정보 기입 (2026-12-02)
+ * 실행: node --test tests/doc-personal.test.mjs
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const D = require('../doc-personal.js');
+const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+
+test('서류 종류 → 전문가: 특허 변리사, 법률 변호사, 세무·회계 회계사, 감정평가 감정평가사', () => {
+  assert.equal(D.expertFor('ip').name, '변리사');
+  assert.equal(D.expertFor('patent-attorney-spec').name, '변리사');
+  assert.equal(D.expertFor('law').name, '변호사');
+  assert.equal(D.expertFor('lawyer-complaint').name, '변호사');
+  assert.equal(D.expertFor('judicial-scrivener').name, '법무사');
+  assert.equal(D.expertFor('tax').name, '회계사');
+  assert.equal(D.expertFor('appraiser').name, '감정평가사');
+  assert.equal(D.expertFor('tax').sp, 'SP_accountant');
+  assert.equal(D.expertFor('school-docs'), null);
+  assert.equal(D.expertFor(''), null);
+});
+
+test('페르소나 머리말은 가상값 금지·PDV 기입·주민번호 금지를 담는다', () => {
+  const t = D.personaPreface(D.expertFor('ip'), '특허 명세서');
+  assert.match(t, /변리사/); assert.match(t, /만들어 넣지 않는다/); assert.match(t, /PDV/); assert.match(t, /주민등록번호/);
+  assert.equal(D.personaPreface(null, 'x'), '');
+});
+
+test('PDV 값은 허용 키만, 주민번호·카드번호 모양은 버린다', () => {
+  const v = D.pdvValues({ name: ' 홍 길동 ', address: '제주시 한림읍', phone: '010-1111-2222', email: 'a@b.c', rrn: '900101-1234567', x: 'y' });
+  assert.deepEqual(Object.keys(v), ['name', 'address', 'phone', 'email']);
+  assert.equal(v.name, '홍 길동');
+  assert.deepEqual(D.pdvValues({ name: '900101-1234567', phone: '1234-5678-9012-3456' }), {});
+  assert.equal(D.pdvDoneText([]), '');
+  assert.match(D.pdvDoneText(['이름', '주소']), /나만의 AI 비서/);
+});
+
+test('desktop.html: 전문가 알림·PDV 요청을 처리하고 대화창 SP 를 전문가로 부른다', () => {
+  assert.match(html, /doc-personal\.js/);
+  assert.match(html, /d\.type === 'navi-doc-expert'/);
+  assert.match(html, /d\.type === 'navi-doc-pdv-request'/);
+  assert.match(html, /type: 'navi-doc-pdv', values: vals/);
+  assert.match(html, /d\.type === 'navi-doc-pdv-done'/);
+  assert.match(html, /DocPersonal\.personaPreface\(_ex, _docHost\.title\)/);
+});
