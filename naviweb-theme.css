@@ -153,3 +153,4 @@ body #nw-rail-body .nav-btn .nw-navi{width:24px;height:24px;flex:none;object-fit
 /* 최상단은 나비 로고만 */
 body .side-nav .side-brand .side-intro,.nw-pin{display:none!important}
 body .side-nav .side-brand{padding-right:0}
+body .side-nav .nav-btn.active{box-shadow:none}
