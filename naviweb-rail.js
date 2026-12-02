@@ -71,8 +71,8 @@
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
     nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
     var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
-    // 처음 보는 사람에게는 메뉴를 펼쳐 둔다(저장된 선택이 없을 때만)
-    try { var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (!sk.menu && window.innerWidth > 960 && _skinSet) { _skinSet('menu', 'open'); } } catch (e) {}
+    // 기본은 아이콘만 보이는 레일(마우스를 올리면 펼침). 먼저 "항상 펼침"으로 저장되었던 값은 한 번만 되돌린다.
+    try { if (!localStorage.getItem('nw_rail_v2')) { localStorage.setItem('nw_rail_v2', '1'); var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (sk.menu === 'open') { _skinSet('menu', 'rail'); } } } catch (e) {}
     // 선택된 화면의 묶음은 펼친다
     var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; var gb = a.closest('.nw-grp'); if (gb && !gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } };
     new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
