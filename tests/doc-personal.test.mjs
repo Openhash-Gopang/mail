@@ -46,3 +46,7 @@ test('desktop.html: 전문가 알림·PDV 요청을 처리하고 대화창 SP �
   assert.match(html, /d\.type === 'navi-doc-pdv-done'/);
   assert.match(html, /DocPersonal\.personaPreface\(_ex, _docHost\.title\)/);
 });
+
+test('desktop.html: 전문가가 정해지면 대화창 SP 키가 전문가별로 달라진다', () => {
+  assert.match(html, /const key = 'inline:doc:' \+ _docHost\.id \+ \(_docHost\.expert \? ':' \+ _docHost\.expert\.sp : ''\)/);
+});
