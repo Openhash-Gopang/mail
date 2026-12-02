@@ -95,3 +95,57 @@ body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card
 /* ── 하나의 팔레트: 기관마다 달랐던 기본 색을 Play Console 기준 한 벌로 통일(사용자가 고른 강조색 html[data-color]는 그대로 우선) ── */
 :root{--gov:#0842A0;--nav:#0B57D0;--pri:#0B57D0;--pri-lt:#4C8DF6;--pri-bg:#D3E3FD;--pri-bd:#A8C7FA;--teal:#0B57D0;--teal-bg:#D3E3FD;
   --bg:#F8FAFD;--pri-d:#0842A0;--act-bg:#C2E7FF;--hov-bg:#E5EBF6;--ring:rgba(11,87,208,.2)}
+
+/* ── 레일 구조(Play Console 방식): 홈·계정 / 앱 카드 / 주 메뉴 / 접히는 묶음 카드 ── */
+#nw-rail-body{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+#nw-rail-body .nw-sec{display:flex;flex-direction:column;gap:2px}
+body #nw-rail-body .nav-btn{display:flex!important;align-items:center;gap:16px;margin:0}
+body #nw-rail-body .nav-btn .nw-i{width:24px;height:24px;flex:none;stroke:none;fill:currentColor}
+.nw-app{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:8px 16px 8px 8px;border:0;border-radius:var(--nw-card-radius);background:var(--nw-group);cursor:pointer;text-align:left;color:var(--nw-title);font-family:inherit}
+.nw-app:hover{background:var(--nw-hover)}
+.nw-app-ic{flex:none;width:40px;height:40px;border-radius:12px;background:#E3E3E3;display:grid;place-items:center}
+.nw-app-tx{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.3}.nw-app-tx b{font-size:15px;font-weight:600}.nw-app-tx i{font-style:normal;font-size:12px;color:var(--nw-text)}
+.nw-app .nw-i{width:22px;height:22px;fill:var(--nw-text)}
+.nw-grp{background:var(--nw-group);border-radius:var(--nw-card-radius);margin:4px 0;overflow:hidden}
+.nw-grp-h{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:0 16px 0 16px;border:0;background:none;cursor:pointer;color:var(--nw-title);font:600 14px/1 Pretendard,system-ui,sans-serif;text-align:left}
+.nw-grp-h:hover{background:var(--nw-hover)}
+.nw-grp-h .nw-i{width:24px;height:24px;flex:none;fill:currentColor}
+.nw-grp-t{flex:1;white-space:nowrap}
+.nw-chev .nw-i{width:20px;height:20px;transition:transform .2s}
+.nw-grp.open .nw-chev .nw-i{transform:rotate(180deg)}
+.nw-grp-list{display:none;padding:0 8px 8px}
+.nw-grp.open .nw-grp-list{display:block}
+body .nw-grp-list .nav-btn{min-height:40px;padding-left:48px;border-radius:20px;font-weight:400}
+/* 접힌 레일에서는 묶음의 하위 메뉴·앱 카드 글자를 숨긴다(아이콘만) */
+@media (min-width:961px){
+  .side-nav:not(.sn-open) .nw-grp-list,.side-nav:not(.sn-open) .nw-chev{display:none}
+  html[data-menu=open] .side-nav .nw-grp.open .nw-grp-list{display:block}
+  html[data-menu=open] .side-nav .nw-chev{display:block}
+  .side-nav:not(.sn-open) .nw-app{padding:8px;background:none;justify-content:center}
+  html[data-menu=open] .side-nav .nw-app{padding:8px 16px 8px 8px;background:var(--nw-group);justify-content:flex-start}
+  html[data-menu=open] .side-nav{width:var(--nw-drawer)!important;max-width:var(--nw-drawer)!important;padding-left:12px;padding-right:12px}
+  html[data-menu=open] body .side-nav .nav-btn,html[data-menu=open] .side-nav .nav-btn{padding-left:16px;padding-right:16px}
+  html[data-menu=open] .nw-grp-list .nav-btn{padding-left:48px!important}
+}
+.nw-pin{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--nw-text);display:grid;place-items:center;cursor:pointer}
+.nw-pin:hover{background:var(--nw-hover)}.nw-pin .nw-i{width:24px;height:24px;fill:currentColor}
+.side-nav:not(.sn-open) .nw-pin{display:none}
+html[data-menu=open] .side-nav .nw-pin{display:grid}
+body .side-nav .side-brand{display:flex;align-items:center;padding-right:4px}
+
+/* ── 통계 화면 ── */
+#stats-root{max-width:880px;display:flex;flex-direction:column;gap:16px;padding-bottom:40px}
+.nw-st-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.nw-st-tile{background:var(--nw-group);border-radius:var(--nw-card-radius);padding:16px 20px;display:flex;flex-direction:column;gap:4px}
+.nw-st-tile span{font-size:13px;color:var(--nw-text)}.nw-st-tile b{font-size:26px;font-weight:400;color:var(--nw-title)}.nw-st-tile i{font-style:normal;font-size:12.5px;color:var(--nw-text)}
+.nw-st-card{border:1px solid var(--nw-line);border-radius:var(--nw-card-radius);padding:16px 20px}
+.nw-st-card h3{margin:0 0 8px;font:500 16px Pretendard,system-ui,sans-serif;color:var(--nw-title)}
+.nw-st-card svg{width:100%;height:auto;display:block}
+.nw-st-tb{width:100%;border-collapse:collapse;font-size:14px}.nw-st-tb th,.nw-st-tb td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--nw-line)}.nw-st-tb th{color:var(--nw-text);font-weight:500}
+.nw-st-note,.nw-st-open{background:var(--nw-group);border-radius:var(--nw-card-radius);padding:20px 24px;line-height:1.7;color:var(--nw-text)}
+.nw-st-note b{color:var(--nw-title)}.nw-st-open{border:0}
+.nw-st-btn{height:40px;padding:0 20px;border:1px solid var(--nw-line);border-radius:20px;background:#fff;color:var(--nw-primary);font:500 14px Pretendard,system-ui,sans-serif;cursor:pointer}.nw-st-btn:hover{background:var(--nw-chip)}
+.nw-st-demo{background:#FFF8E1;border-radius:12px;padding:10px 16px;font-size:13px;color:#7A5900}
+.nw-st-empty{color:var(--nw-text);padding:12px}
+@media (max-width:960px){.nw-st-tiles{grid-template-columns:1fr}}
+body .nw-grp-list .nav-btn .nl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
