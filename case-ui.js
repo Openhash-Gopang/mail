@@ -259,14 +259,14 @@ var parts = {
         (m.solo ? '' : '<label class="cs-inl"><input type="checkbox" id="cs-c-shared"> 상대에게 공유</label>') +
         '<button class="cs-btn" data-act="add-comm">소통 기록 추가</button><div id="cs-c-msg" class="cs-msg"></div></div></div></div>';
   }
-  // 과제 상세와 같은 틀(2026-11-28): 위 = 상태·역할·제목·상태 단추, 탭 = 할 일·기록·메일·서류·계획·결과, 오른쪽 = 기한·상대방·과제 정보
+  // 과제 상세와 같은 틀(2026-11-28): 위 = 상태·역할·제목·상태 단추, 탭 = 할 일·Event·메일·서류·식별 카드·계획·결과, 오른쪽 = 기한·상대방·과제 정보
   async function hubDetailHtml(name, c, h, ki, H, acts, pending, parts) {
     var m = MODES[name], T = root.TaskHome, P = T._pure, key = 'case:' + c.case_id, dtab = cur[name + ':dtab'] || 'todo', over = isDone(c) || c.state === 'declined' || c.state === 'expired';
     var stage = { proposed: '개시 전', agreed: '개시 전', active: '진행 중', closing: '진행 중', on_hold: '보류', closed: '완료', archived: '완료', declined: '성립 안 됨', expired: '성립 안 됨' }[c.state] || '진행 중';
     var cls = { '진행 중': 'run', '개시 전': 'pre', '완료': 'done', '보류': 'hold' }[stage] || 'off';
     var no = P.taskNo(c.case_id, Date.parse(c.created_at) || 0), body = '';
     if (dtab === 'log') body = (T.eventsHtml && root.TaskEvents && root.TaskEvents.forTask(key).length ? T.eventsHtml(key, []) + '<h4>업무의 진행 기록</h4>' : '') + parts.logTabs + parts.forms + parts.timeline;
-    else if (dtab === 'files') body = T.filesHtml(key);
+    else if (dtab === 'mail' || dtab === 'docs') body = T.filesHtml(key, dtab);
     else if (dtab === 'card') body = T.cardHtml(key);
     else if (dtab === 'plan') {
       var changes = h.filter(function (e) { return e.type.indexOf('state_') === 0; }).reverse();
@@ -285,7 +285,7 @@ var info = '<section class="tk-card2 tk-info"><h4>과제 정보</h4><div class="
 return '<button type="button" class="tk-link" data-act="back">← 과제 목록</button>' +
 '<div class="tk-dhead">' + T.hdrToolsHtml(key, dueBtn) + '<div class="tk-chips"><span class="tk-tag ' + cls + '">' + stage + '</span><span class="tk-tag off">' + esc(m.solo ? '자체 진행' : m.label) + '</span><span class="tk-tag off">' + esc(STATE[c.state] || c.state) + '</span>' + (kd.label !== '일반' ? '<span class="tk-tag off">' + esc(kd.label) + '</span>' : '') + '</div><h2>' + esc(c.title) + '</h2><div class="tk-sub">식별 코드 ' + esc(no) + '</div><div class="cs-actions tk-actions">' + acts + '</div></div>' +
 (!m.solo ? connHtml(c, ki, h) : '') +
-'<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + T.subbarHtml(key, dtab, over ? 'done' : 'case') + '<div class="tk-body">' + body + '</div>' + info + '</div></div>';
+'<div class="tk-detail"><div class="tk-main"><div class="cs-modes tk-dtabs" role="tablist">' + [['todo', '할 일'], ['log', 'Event'], ['mail', '메일'], ['docs', '서류'], ['card', '식별 카드'], ['plan', '계획·결과']].map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === dtab ? ' on' : '') + '" aria-selected="' + (x[0] === dtab) + '" data-act="dtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + T.subbarHtml(key, dtab, over ? 'done' : 'case') + '<div class="tk-body">' + body + '</div>' + info + '</div></div>';
   }
 
   async function onClick(name, ev) {

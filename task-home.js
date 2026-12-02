@@ -306,7 +306,7 @@ function guideRow(p) {
   function tabsHtml(list) {
     return '<div class="cs-modes tk-dtabs" role="tablist">' + list.map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === view.tab ? ' on' : '') + '" aria-selected="' + (x[0] === view.tab) + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
-  var DTABS = [['todo', '할 일'], ['log', 'Event'], ['files', '메일·서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
+  var DTABS = [['todo', '할 일'], ['log', 'Event'], ['mail', '메일'], ['docs', '서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
   function eventsHtml(key, written) {
     var ask = (root.TaskReplies ? root.TaskReplies.candidates(key) : []).map(function (c) { return '<div class="tk-reply"><span class="tk-tag hold">답장 확인</span><p>' + esc(replyText(c)) + '</p>' + replyButtons(c) + '</div>'; }).join('');
     // 진행 중(과 상태를 모르는) 작성은 위에, 완료한 서류·보낸 메일은 날짜순 목록에 넣는다.
@@ -321,13 +321,13 @@ function guideRow(p) {
   }
   function defHtml() { return root.TaskEvents ? root.TaskEvents.DEF : ''; }
   function cardHtml(key) { return root.TaskCard ? root.TaskCard.html(key) : '<div class="tk-source bad">식별 카드를 불러오지 못했습니다. 새로 고쳐 주세요.</div>'; }
-  /** 과제에 속한 메일·서류 — 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
-  function filesHtml(key) {
-    var L = links(), list = L ? L.forTask(key) : [];
+  /** 과제에 속한 메일 또는 서류 — 메일 탭·서류 탭이 따로 쓴다(which = 'mail' | 'docs', 없으면 둘 다). 업무(Case) 상세(case-ui.js)도 같은 것을 쓴다. */
+  function filesHtml(key, which) {
+    var L = links(), list = (L ? L.forTask(key) : []).filter(function (x) { var d = x.item.indexOf('doc:') === 0; return which === 'docs' ? d : which === 'mail' ? !d : true; });
     return (list.length ? '<ul class="tk-files">' + list.map(function (x) {
       var isDoc = x.item.indexOf('doc:') === 0;
       return '<li><span class="tk-tag off">' + (isDoc ? '서류' : x.item.indexOf('sdraft:') === 0 ? '임시 메일' : '메일') + '</span><span class="tk-fname">' + esc(x.label || '(제목 없음)') + '</span><button type="button" class="tk-link" data-act="file-open" data-item="' + esc(x.item) + '" data-box="' + esc(x.box || '') + '">목록에서 보기</button><button type="button" class="tk-link" data-act="unlink" data-item="' + esc(x.item) + '">기타로 옮기기</button></li>';
-    }).join('') + '</ul>' : '<div class="tk-empty">이 과제에 속한 메일·서류가 없습니다. 새 메일·서류는 메일 탭·서류 탭에서 만들고 소속 과제로 이 과제를 고르세요. 이미 있는 것은 그 탭에서 “기타”를 눌러 옮깁니다.</div>') +
+    }).join('') + '</ul>' : '<div class="tk-empty">' + (which === 'docs' ? '이 과제에 속한 서류가 없습니다. 위 “＋ 새 서류”로 만들면 이 과제에 속합니다. 이미 있는 서류는 서류 탭에서 “기타”를 눌러 옮깁니다.' : which === 'mail' ? '이 과제에 속한 메일이 없습니다. 위 “＋ 새 메일”로 쓰면 이 과제에 속합니다. 이미 있는 메일은 메일 탭에서 “기타”를 눌러 옮깁니다.' : '이 과제에 속한 메일·서류가 없습니다. 새 메일·서류는 위 단추로 만들면 이 과제에 속합니다. 이미 있는 것은 메일 탭·서류 탭에서 “기타”를 눌러 옮깁니다.') + '</div>') +
       '<div class="tk-sub" data-notice="task-links-local">소속 기록은 이 기기(브라우저)에만 저장됩니다.</div>';
   }
   function todoForm(kd) { return '<div class="tk-add tk-todoadd"><input id="tk-todo" maxlength="120" aria-label="새 할 일" placeholder="새 할 일(예: ' + esc(kd.profile.todos[0] || '보정서 초안 작성') + ')"><input id="tk-todo-due" type="date" aria-label="기한(선택)"><button type="button" class="btn btn-sm btn-primary" data-act="add-todo">＋ 할 일 추가</button></div>'; }
@@ -347,7 +347,7 @@ function chipRow(title, list, attrs) {
 return list.length ? '<div class="tk-hints"><span class="tk-k">' + esc(title) + '</span>' + list.map(function (v) { return '<button type="button" class="tk-hint-chip" ' + attrs(v) + '>' + esc(v) + '</button>'; }).join('') + '</div>' : '';
 }
 /** 새로 만들기 하위 메뉴 — 모든 탭 아래에 둔다. 새 메일·새 서류는 이 과제에 자동으로 속하고(H.newMail·H.newDoc 가 과제 키를 받는다), 나머지는 탭에 맞는 새 항목이다.
-그 아래 추천 줄은 과제 종류(kindOf)에 맞는 내용이다: 할 일 탭 = 추천 할 일, Event 탭 = 흔한 Event, 메일·서류 탭 = 흔히 쓰는 서류.
+그 아래 추천 줄은 과제 종류(kindOf)에 맞는 내용이다: 할 일 탭 = 추천 할 일, Event 탭 = 흔한 Event, 서류 탭 = 흔히 쓰는 서류. 메일 탭에는 새 메일만, 서류 탭에는 새 서류만 두고 나머지 탭에는 둘 다 둔다.
 kind: 'guide'(계획서 과제) · 'case'(업무) · 'done'(끝난 과제 — 새 할 일·새 기한은 없다). 업무 상세(case-ui.js)도 쓴다. */
 function subbarHtml(key, tab, kind) {
 var P = kindOf(key).profile, k = esc(key);
@@ -355,9 +355,9 @@ var b = function (act, label) { return '<button type="button" class="tk-sub-btn"
 var own = tab === 'todo' ? (kind === 'done' ? '' : kind === 'case' ? b('dl-open', '새 기한') : b('todo-new', '새 할 일')) : tab === 'log' ? b('log-new', '직접 한 일 적기') : tab === 'card' ? b('card-new', '식별 값') : '';
 var hints = tab === 'todo' && kind !== 'done' ? chipRow('추천 할 일', P.todos, function (v) { return 'data-act="tpl" data-target="todo" data-v="' + esc(v) + '"'; })
 : tab === 'log' ? chipRow('이 종류에서 흔한 Event', P.events, function (v) { return 'data-act="tpl" data-target="log" data-v="' + esc(v) + '"'; })
-: tab === 'files' ? chipRow('흔히 쓰는 서류', P.docs, function (v) { return 'data-act="doc-new" data-key="' + k + '" data-name="' + esc(v) + '"'; }) : '';
-return '<div class="tk-subbar" role="toolbar" aria-label="이 과제에 새로 만들기">' + own + b('mail-new', '새 메일') + b('doc-new', '새 서류') + '</div>' + hints +
-'<div class="tk-sub" data-notice="task-new-auto">여기서 만든 메일·서류는 이 과제에 자동으로 속합니다.</div>';
+: tab === 'docs' ? chipRow('흔히 쓰는 서류', P.docs, function (v) { return 'data-act="doc-new" data-key="' + k + '" data-name="' + esc(v) + '"'; }) : '';
+return '<div class="tk-subbar" role="toolbar" aria-label="이 과제에 새로 만들기">' + own + (tab === 'docs' ? '' : b('mail-new', '새 메일')) + (tab === 'mail' ? '' : b('doc-new', '새 서류')) + '</div>' + hints +
+'<div class="tk-sub" data-notice="task-new-auto">여기서 만든 ' + (tab === 'mail' ? '메일은' : tab === 'docs' ? '서류는' : '메일·서류는') + ' 이 과제에 자동으로 속합니다.</div>';
 }
 /** 하위 메뉴의 "새 항목" 단추: 해당 입력칸으로 옮겨 간다(기한은 드롭다운을 연다). 처리했으면 true */
 function onSubAct(t) {
@@ -403,7 +403,7 @@ return '<button type="button" class="tk-link" data-act="back">← 과제 목록<
     if (view.tab === 'log') {
       body = eventsHtml(r.key, logsOf(p.text)) +
         '<h4>직접 한 일 적기</h4>' +'<div class="tk-add"><input id="tk-log" maxlength="300" aria-label="기록 내용" placeholder="예: ' + esc(kd.profile.events[0] || '보정서 초안을 작성함') + '"><button type="button" class="btn btn-sm btn-primary" data-act="add-log">＋ 오늘 날짜로 기록</button></div>';
-    } else if (view.tab === 'files') body = filesHtml(r.key);
+    } else if (view.tab === 'mail' || view.tab === 'docs') body = filesHtml(r.key, view.tab);
     else if (view.tab === 'card') body = cardHtml(r.key);
     else if (view.tab === 'plan') body = kindInfoHtml(r.key) + (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + '<h4>계획서 원문</h4><pre class="tk-plan">' + esc(p.text) + '</pre>';
     else {
