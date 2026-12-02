@@ -56,6 +56,7 @@ export const MAIL_FILES = new Set([
  "icons/navi-apple-touch-180.png",
  "icons/navi-butterfly.png",
  "icons/navi-icon-96.png",
+ "icons/navi-icon-blue-96.png",
  "icons/naviweb-logo.png",
  "icons/nb-body.png",
  "icons/nb-wing-back.png",
