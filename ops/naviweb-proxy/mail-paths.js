@@ -128,6 +128,7 @@ export const MAIL_FILES = new Set([
  "task-kinds.html",
  "task-kinds.js",
  "task-links.js",
+ "task-mailroute.js",
  "task-replies.js",
  "task-report.js",
  "task-sync.js",
