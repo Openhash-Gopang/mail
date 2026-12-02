@@ -23,7 +23,7 @@
     { id: 'fin', k: 'money', t: '금융과 경제', ids: ['infra', 'bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
     { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'] },
     { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'] },
-    { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'whitepaper', 'xokorea', 'pricing'] }
+    { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'xokorea'] }
   ];
   function build() {
     var nav = document.querySelector('.side-nav'); if (!nav || document.getElementById('nw-rail-body')) return;
@@ -41,9 +41,9 @@
     var setIcon = function (b, icon, text) { if (!b) return; var s = b.querySelector('svg'); var n = document.createElement('span'); n.innerHTML = ic(icon); if (s) b.replaceChild(n.firstChild, s); else b.insertBefore(n.firstChild, b.firstChild); if (text) { var l = b.querySelector('.nl'); if (l) l.textContent = text; } };
     var body = document.createElement('div'); body.id = 'nw-rail-body';
     var top = document.createElement('div'); top.className = 'nw-sec';
-    var home = byId('home'), acct = byId('settings');
-    setIcon(home, 'home'); setIcon(acct, 'person', '내 계정·설정');
-    if (home) top.appendChild(home); if (acct) top.appendChild(acct);
+    var home = byId('home');
+    setIcon(home, 'home');
+    if (home) top.appendChild(home);
     var main = document.createElement('div'); main.className = 'nw-sec';
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
@@ -66,7 +66,8 @@
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); body.appendChild(box);
     });
-    var fbBtn = byId('feedback'); if (fbBtn) { var hid = document.createElement('div'); hid.hidden = true; hid.appendChild(fbBtn); nav.appendChild(hid); }
+    // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업)
+    var hid = document.createElement('div'); hid.hidden = true; ['feedback', 'settings', 'whitepaper', 'pricing'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
     nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
     var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
