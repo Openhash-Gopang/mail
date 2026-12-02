@@ -38,7 +38,7 @@ test('과제 상세: 특허 출원에는 특허 항목이, 소송에는 소송 �
   assert.ok(sub.includes('명세서·청구범위 초안 작성') && !sub.includes('변론기일 확인'));
   assert.ok(sub.includes('data-act="todo-new"') && sub.includes('data-act="mail-new"') && sub.includes('data-act="doc-new"'));
   assert.ok(T.subbarHtml('guide:x', 'log', 'guide').includes('출원서를 제출함'));
-  assert.ok(T.subbarHtml('guide:x', 'files', 'guide').includes('data-name="특허출원서"'));
+  assert.ok(T.subbarHtml('guide:x', 'docs', 'guide').includes('data-name="특허출원서"'));
   assert.ok(!T.subbarHtml('guide:x', 'todo', 'done').includes('tpl') && !T.subbarHtml('guide:x', 'todo', 'done').includes('todo-new'), '끝난 과제에는 새 할 일이 없다');
   const card = C.html('guide:x');
   assert.ok(card.includes('출원번호') && !card.includes('사건번호'));
@@ -92,4 +92,13 @@ test('과제 종류 단추와 슬라이드 패널: 종류마다 추가 일시와
   assert.ok(R('ops/naviweb-proxy/mail-paths.js').includes('"task-kinds.html"'));
   assert.ok(R('task-kinds.js').includes('href="/task-kinds.html"'));
   assert.ok(R('case-ui.js').includes('T.hdrToolsHtml(key, dueBtn)'));
+});
+
+test('메일과 서류는 별도 탭이다: 탭 둘, 탭마다 자기 목록·새로 만들기·안내', () => {
+  assert.ok(R('task-home.js').includes("['mail', '메일'], ['docs', '서류']") && !R('task-home.js').includes("'메일·서류'], ['card'"));
+  assert.ok(R('case-ui.js').includes("['mail', '메일'], ['docs', '서류']") && R('case-ui.js').includes("dtab === 'mail' || dtab === 'docs'"));
+  const mail = T.subbarHtml('guide:x', 'mail', 'guide'), docs = T.subbarHtml('guide:x', 'docs', 'guide'), todo = T.subbarHtml('guide:x', 'todo', 'guide');
+  assert.ok(mail.includes('data-act="mail-new"') && !mail.includes('data-act="doc-new"') && mail.includes('만든 메일은'));
+  assert.ok(docs.includes('data-act="doc-new"') && !docs.includes('data-act="mail-new"') && docs.includes('만든 서류는') && docs.includes('tk-hint-chip'));
+  assert.ok(todo.includes('data-act="mail-new"') && todo.includes('data-act="doc-new"'));
 });
