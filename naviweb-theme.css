@@ -150,3 +150,6 @@ body .side-nav .side-brand{display:flex;align-items:center;padding-right:4px}
 @media (max-width:960px){.nw-st-tiles{grid-template-columns:1fr}}
 body .nw-grp-list .nav-btn .nl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 body #nw-rail-body .nav-btn .nw-navi{width:24px;height:24px;flex:none;object-fit:contain}
+/* 최상단은 나비 로고만 */
+body .side-nav .side-brand .side-intro,.nw-pin{display:none!important}
+body .side-nav .side-brand{padding-right:0}
