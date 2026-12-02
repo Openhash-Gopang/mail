@@ -6,10 +6,12 @@
   function rd() { try { return JSON.parse(localStorage.getItem(RK) || '{}') || {}; } catch (e) { return {}; } }
   function wr(m) { try { var k = Object.keys(m); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete m[x]; }); localStorage.setItem(RK, JSON.stringify(m)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function stampOf(ms, d) { var x = new Date(ms || d.getTime()); return (x.getMonth() + 1) + '/' + x.getDate(); }
   function collect() {
     var out = [], d = new Date(), today = (d.getMonth() + 1) + '/' + d.getDate();
     try { var n = typeof _mailUnreadCount === 'function' ? _mailUnreadCount() : 0;
       if (n > 0) out.push({ key: 'mail|' + n, go: 'mail', who: '받은메일함', msg: '안 읽은 메일이 ' + n + '통 있습니다.', date: today, sev: 2 }); } catch (e) {}
+    try { if (window.TaskMailRoute) window.TaskMailRoute.notices().slice(0, 20).forEach(function (a) { out.push({ key: a.key, go: a.go, who: '일머리 SP · 메일', msg: a.msg, date: stampOf(a.at, d), sev: 2 }); }); } catch (e) {}
     try { if (typeof _guideAlerts === 'function') _guideAlerts().forEach(function (a) { out.push({ key: a.key, go: a.go, who: '일머리', msg: a.msg, date: today, sev: a.sev }); }); } catch (e) {}
     return out;
   }
@@ -48,6 +50,7 @@
     };
     document.addEventListener('click', function () { if (!pop.hidden) open(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } });
+    window.NaviwebNotify = { refresh: function () { paintBar(); if (!pop.hidden) paintPop(); } };
     paintBar(); setInterval(paintBar, 20000); setTimeout(paintBar, 3000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
