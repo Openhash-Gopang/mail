@@ -50,7 +50,7 @@
     if (dup) return { event: dup, saved: true };
     var ev = { id: 'e' + at.toString(36) + '-r' + list.length, type: 'mail.received', task: info.task || ETC, item: item, at: at,
       who: cut(info.from, 120) || '(보낸 사람 모름)', withWhom: '나', where: '나비웹 받은메일함',
-      what: cut(info.subject, 120) || '(제목 없음)', how: '받은 메일을 사용자가 이 Task에 붙임', why: '' };
+      what: cut(info.subject, 120) || '(제목 없음)', how: cut(info.how, 160) || '받은 메일을 사용자가 이 Task에 붙임', why: '' };
     var saved = write(list.concat([ev]));
     return { event: ev, saved: saved };
   }

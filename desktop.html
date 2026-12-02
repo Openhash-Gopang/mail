@@ -121,6 +121,7 @@ window.addEventListener('load', () => {
 <script src="task-sync.js?v=20261130a"></script>
 <script src="draft-sync.js?v=20261130a"></script>
 <script src="task-replies.js?v=20261130a"></script>
+<script src="task-mailroute.js?v=20261202b"></script>
 <script src="task-report.js?v=20261129t"></script>
 <script src="task-kinds.js?v=20261202a"></script>
 <script src="task-card.js?v=20261202a"></script>
@@ -5379,6 +5380,7 @@ function _notifyGo(go) {
   go = String(go || '');
   if (go.indexOf('guide:') === 0) { _guideOpen(go.slice(6)); return; }
   if (go === 'guide-prog') { _guideTabOpen(); return; }
+  if (go.indexOf('task:') === 0) { try { _switchTab('tasks'); TaskHome.open(go.slice(5)); } catch (e) { _guideTabOpen(); } return; }
   if (go === 'mail' || go === 'docs') { try { _navMailSub('inbox'); } catch (e) { _switchTab('mail'); } }
 }
 /** 알림 전달: 탭이 보이면 화면 구석 카드, 가려져 있으면 브라우저 알림(켠 경우). 둘 다 못 하면 false(쌓아 두었다가 보일 때 다시). */
@@ -5419,7 +5421,7 @@ function _mailNotifyCheck() {
     if (!st || !Array.isArray(st.ids)) { save(new Set(inbox.map(m => m.id))); return; }
     const seen = new Set(st.ids), fresh = inbox.filter(m => !seen.has(m.id) && _mailIsUnread(m));
     if (!fresh.length) { inbox.forEach(m => seen.add(m.id)); save(seen); return; }
-    const items = fresh.map(m => { const doc = _mailLooksLikeDocResult(m); return { key: 'mail|' + m.id, sev: doc ? 3 : 2, go: doc ? 'docs' : 'mail', msg: (doc ? '서류 처리 결과로 보이는 메일 · ' : '새 메일 · ') + String(m.counterparty || '').replace(/[<>]/g, '').trim().slice(0, 30) + ' · ' + String(m.subject || '(제목 없음)').slice(0, 60) }; });
+    const items = fresh.map(m => { const rt = window.TaskMailRoute && TaskMailRoute.noticeOf(m.id); if (rt) return { key: 'mail|' + m.id, sev: 2, go: rt.go, msg: rt.msg }; const doc = _mailLooksLikeDocResult(m); return { key: 'mail|' + m.id, sev: doc ? 3 : 2, go: doc ? 'docs' : 'mail', msg: (doc ? '서류 처리 결과로 보이는 메일 · ' : '새 메일 · ') + String(m.counterparty || '').replace(/[<>]/g, '').trim().slice(0, 30) + ' · ' + String(m.subject || '(제목 없음)').slice(0, 60) }; });
     const list = items.length > 3 ? items.filter(i => i.go === 'docs').slice(0, 2).concat([{ key: 'mail|many|' + fresh[0].id, sev: 2, go: 'mail', msg: '새 메일 ' + fresh.length + '통이 도착했습니다.' }]) : items;
     if (_notifyDeliver(list)) { inbox.forEach(m => seen.add(m.id)); save(seen); }
   } catch (e) {}
@@ -9113,8 +9115,8 @@ async function _mailRefreshUnread() {
     const [, inbox] = await Promise.all([_mailLoadMessageStates(), _mailFetchBox('inbox')]);
     _mailInboxCache = inbox;
     _mailRenderUnreadBadge();
+    _mailReplies();   // 일머리 SP 가 새 메일을 과제에 맞춰 옮긴다 — 알림 문구가 이 결과를 쓰므로 알림보다 먼저
     _mailNotifyCheck();
-    _mailReplies();
     // 받은메일함을 보고 있는데 새 메일이 왔으면 목록도 새로 그린다(펼쳐 둔 메일이 접히지 않도록 개수가 달라졌을 때만)
     const onInbox = document.getElementById('mail-sub-inbox') && document.getElementById('mail-sub-inbox').classList.contains('active')
       && document.getElementById('tab-mail') && document.getElementById('tab-mail').classList.contains('active');
