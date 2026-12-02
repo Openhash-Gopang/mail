@@ -23,7 +23,7 @@
     { id: 'fin', k: 'money', t: '금융과 경제', ids: ['infra', 'bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
     { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'] },
     { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'] },
-    { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'whitepaper', 'xokorea', 'feedback', 'pricing'] }
+    { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'whitepaper', 'xokorea', 'pricing'] }
   ];
   function build() {
     var nav = document.querySelector('.side-nav'); if (!nav || document.getElementById('nw-rail-body')) return;
@@ -44,15 +44,13 @@
     var home = byId('home'), acct = byId('settings');
     setIcon(home, 'home'); setIcon(acct, 'person', '내 계정·설정');
     if (home) top.appendChild(home); if (acct) top.appendChild(acct);
-    var card = document.createElement('button'); card.type = 'button'; card.className = 'nw-app'; card.setAttribute('onclick', "_switchTab('home')");
-    card.innerHTML = '<span class="nw-app-ic"><img src="icons/navi-icon-96.png" alt="" width="28" height="28"></span><span class="nl nw-app-tx"><b>나비웹</b><i>나만의 AI 비서</i></span><span class="nl">' + ic('swap') + '</span>';
     var main = document.createElement('div'); main.className = 'nw-sec';
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
-    body.appendChild(top); body.appendChild(card); body.appendChild(main);
+    body.appendChild(top); body.appendChild(main);
     GROUPS.forEach(function (gr) {
       var box = document.createElement('div'); box.className = 'nw-grp'; box.id = 'nw-grp-' + gr.id;
       var h = document.createElement('button'); h.type = 'button'; h.className = 'nw-grp-h'; h.setAttribute('aria-expanded', 'false');
@@ -68,6 +66,7 @@
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); body.appendChild(box);
     });
+    var fbBtn = byId('feedback'); if (fbBtn) { var hid = document.createElement('div'); hid.hidden = true; hid.appendChild(fbBtn); nav.appendChild(hid); }
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
     nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
     var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
