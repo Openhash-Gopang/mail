@@ -14,6 +14,7 @@
     heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
     bank: 'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zM11.5 1 2 6v2h19V6l-9.5-5z',
     help: 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z',
+    info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
     chev: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
     panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z'
   };
@@ -57,6 +58,12 @@
       var h = document.createElement('button'); h.type = 'button'; h.className = 'nw-grp-h'; h.setAttribute('aria-expanded', 'false');
       h.innerHTML = ic(gr.k) + '<span class="nl nw-grp-t">' + gr.t + '</span><span class="nl nw-chev">' + ic('chev') + '</span>';
       var list = document.createElement('div'); list.className = 'nw-grp-list';
+      if (gr.id === 'help') {   // 맨 위의 "소개"는 여기로 옮긴다(id·aria 는 그대로 — 화면 쪽 코드가 쓴다)
+        var oi = document.getElementById('side-intro'); if (oi) oi.remove();
+        var ib = document.createElement('button'); ib.type = 'button'; ib.id = 'side-intro'; ib.className = 'nav-btn nw-intro';
+        ib.setAttribute('aria-haspopup', 'true'); ib.setAttribute('aria-expanded', 'false'); ib.setAttribute('aria-controls', 'tab-intro'); ib.title = '나비와 나비웹 소개'; ib.setAttribute('onclick', "_panelToggle('manual')");
+        ib.innerHTML = ic('info') + '<span class="nl">소개</span>'; list.appendChild(ib);
+      }
       gr.ids.forEach(function (n) { var b = byId(n); if (b) list.appendChild(b); });
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); body.appendChild(box);
@@ -64,12 +71,6 @@
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
     nav.querySelectorAll('.side-group, .side-settings').forEach(function (e) { e.remove(); });
     var brand = nav.querySelector('.side-brand'); nav.insertBefore(body, brand ? brand.nextSibling : nav.firstChild);
-    // 접기·펼치기 단추 — "항상 펼침"(설정 > 화면 > 메뉴)과 같은 값을 쓴다
-    if (brand) {
-      var t = document.createElement('button'); t.type = 'button'; t.className = 'nw-pin'; t.setAttribute('aria-label', '메뉴 고정/접기'); t.innerHTML = ic('panel');
-      t.onclick = function () { try { _skinSet('menu', document.documentElement.getAttribute('data-menu') === 'open' ? 'rail' : 'open'); } catch (e) {} };
-      brand.appendChild(t);
-    }
     // 처음 보는 사람에게는 메뉴를 펼쳐 둔다(저장된 선택이 없을 때만)
     try { var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (!sk.menu && window.innerWidth > 960 && _skinSet) { _skinSet('menu', 'open'); } } catch (e) {}
     // 선택된 화면의 묶음은 펼친다
