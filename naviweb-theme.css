@@ -91,3 +91,7 @@ body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card
 #nw-secs .nw-link b{display:block;color:var(--nw-primary);font-weight:500}
 #nw-secs .nw-link i{display:block;font-style:normal;font-size:13px}
 @media (max-width:960px){#nw-secs .nw-sec{flex-direction:column;gap:12px}}
+
+/* ── 하나의 팔레트: 기관마다 달랐던 기본 색을 Play Console 기준 한 벌로 통일(사용자가 고른 강조색 html[data-color]는 그대로 우선) ── */
+:root{--gov:#0842A0;--nav:#0B57D0;--pri:#0B57D0;--pri-lt:#4C8DF6;--pri-bg:#D3E3FD;--pri-bd:#A8C7FA;--teal:#0B57D0;--teal-bg:#D3E3FD;
+  --bg:#F8FAFD;--pri-d:#0842A0;--act-bg:#C2E7FF;--hov-bg:#E5EBF6;--ring:rgba(11,87,208,.2)}
