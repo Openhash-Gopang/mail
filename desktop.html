@@ -10189,10 +10189,43 @@ function _navIntentCard(route) {
   const q = document.createElement('div'); q.className = 'nav-ask-q'; q.textContent = KSeries.cardTitle(route);
   const opts = document.createElement('div'); opts.className = 'nav-ask-opts';
   const go = document.createElement('button'); go.type = 'button'; go.textContent = route.stage === 'compose' ? '이 계획으로 진행' : '맞습니다';
-  go.onclick = async () => { box.remove(); await _navAssistTurn(KSeries.approveText(route)); };
+  go.onclick = async () => { box.remove(); if (KSeries.hasSteps(route)) await _navKStep(route.steps, 0); else await _navAssistTurn(KSeries.approveText(route)); };
   const fix = document.createElement('button'); fix.type = 'button'; fix.textContent = '고치기';
   fix.onclick = () => { box.remove(); _navRoute.intentGoal = ''; const input = document.getElementById('cmp-input'); if (input) input.focus(); };
   opts.appendChild(go); opts.appendChild(fix); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
+}
+// 승인된 K-Compose 계획을 단계별로 실행한다 — 단계의 exec_mode 대로 서버가 도우미(agent) 또는 CALL_GOVSYS(미연결 안내)로 보낸다(2026-12-04).
+async function _navKStep(steps, index) {
+  const loading = document.getElementById('cmp-loading'); if (loading) loading.style.display = 'flex';
+  try {
+    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kexecute: { steps, index } }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.message || data.detail || ('HTTP ' + res.status));
+    const route = data.route || {};
+    if (loading) loading.style.display = 'none';
+    if (data.reply) { _navRoute.msgs.push({ role: 'assistant', content: data.reply }); _cmpAppendBubble('assistant', { md: data.reply, badge: null }); }
+    if (route.type === 'agent') {
+      const known = window.NaviAgent && NaviAgent.isIssueTask(route.slot) ? NaviAgent.slotPlan(route.slot) : null;
+      if (known || !window.TaskFlow || (window.NaviAgent && NaviAgent.isIssueTask(route.slot))) await _homeAgentRun(route.slot, Object.assign({ detail: route.goal || '' }, known || { playbook: '', url: '', goal: (route.goal || '') + ' 대상: ' }), route.goal || '');
+      else await _homePlanAndRun(route.slot, route.goal || '', route.goal || '');
+    }
+    const ks = route.kstep || (route.type === 'kstep' ? route : null);
+    if (ks && ks.next) _navKStepNextCard(steps, ks);
+  } catch (e) {
+    if (loading) loading.style.display = 'none';
+    _cmpAppendBubble('assistant', { md: '단계 실행에 실패했습니다: ' + ((e && e.message) || e), badge: null });
+  }
+}
+function _navKStepNextCard(steps, ks) {
+  const thread = document.getElementById('cmp-thread'); if (!thread) return;
+  const box = document.createElement('div'); box.className = 'nav-ask';
+  const q = document.createElement('div'); q.className = 'nav-ask-q'; q.textContent = KSeries.nextCardTitle(ks);
+  const opts = document.createElement('div'); opts.className = 'nav-ask-opts';
+  const go = document.createElement('button'); go.type = 'button'; go.textContent = '다음 단계';
+  go.onclick = async () => { box.remove(); await _navKStep(steps, ks.index + 1); };
+  const stop = document.createElement('button'); stop.type = 'button'; stop.textContent = '여기까지';
+  stop.onclick = () => box.remove();
+  opts.appendChild(go); opts.appendChild(stop); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
 }
 async function _navAssistTurn(text, opt) {
   document.querySelectorAll('#cmp-thread .nav-ask:not(.nav-agent-q)').forEach(x => x.remove());   // 답하지 않고 새로 입력하면 이전 되묻기는 접는다

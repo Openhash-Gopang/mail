@@ -4,7 +4,7 @@
  * 서버(/kmail/assist)가 K-Intent·K-Compose 를 부르고 route { type:'intent', stage:'intent'|'compose', goal } 를 돌려준다.
  * 화면은 목표·계획 카드를 보여 주고 사용자의 승인을 받는다(K-Execute 는 승인 뒤에만). 같은 목표는 K-Intent 를 다시 거치지 않는다(R7, intent_done).
  * 이 파일은 DOM 이 없는 판정·문장 생성만 맡는다.
- * 전역: window.KSeries = { isIntentRoute, cardTitle, approveText, consultPrefill, GOAL_MAX }
+ * 전역: window.KSeries = { isIntentRoute, cardTitle, approveText, consultPrefill, hasSteps, nextCardTitle, GOAL_MAX }
  */
 (function (root) {
   'use strict';
@@ -27,7 +27,14 @@
     if (!g) return '';
     return r ? g + '\n\n[목표 정리 결과]\n' + r : g;
   }
-  var API = { isIntentRoute: isIntentRoute, cardTitle: cardTitle, approveText: approveText, consultPrefill: consultPrefill, GOAL_MAX: GOAL_MAX };
+  /** K-Compose 가 단계(exec_mode 포함)를 정해 보낸 계획인가 — 그러면 승인 뒤 K-Execute 가 단계별로 도우미·CALL_GOVSYS 를 부른다. */
+  function hasSteps(route) { return isIntentRoute(route) && route.stage === 'compose' && Array.isArray(route.steps) && route.steps.length > 0; }
+  /** 한 단계를 보낸 뒤 다음 단계로 넘어가는 카드의 제목. 도우미 작업은 사용자가 끝난 것을 확인한 뒤 넘긴다. */
+  function nextCardTitle(kstep) {
+    if (!kstep || !kstep.next) return '';
+    return (kstep.index + 1) + '/' + kstep.total + ' 단계를 보냈습니다. ' + (kstep.mode === 'helper' ? '도우미 작업이 끝났으면 다음 단계로 넘어갈까요?' : '다음 단계로 넘어갈까요?');
+  }
+  var API = { isIntentRoute: isIntentRoute, cardTitle: cardTitle, approveText: approveText, consultPrefill: consultPrefill, hasSteps: hasSteps, nextCardTitle: nextCardTitle, GOAL_MAX: GOAL_MAX };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.KSeries = API;
 })(typeof window !== 'undefined' ? window : globalThis);
