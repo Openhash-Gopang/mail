@@ -46,6 +46,20 @@ test('단계 계획: hasSteps·nextCardTitle, 화면은 승인 시 _navKStep 으
   assert.ok(!K.hasSteps({ type: 'intent', stage: 'intent', steps: [{}] }));
   assert.match(K.nextCardTitle({ index: 0, total: 3, mode: 'helper', next: true }), /1\/3.*도우미 작업이 끝났으면/);
   assert.equal(K.nextCardTitle({ index: 2, total: 3, next: false }), '');
-  assert.match(html, /KSeries\.hasSteps\(route\)\) await _navKStep\(route\.steps, 0\)/);
   assert.match(html, /messages: \[\{ role: 'user', content: '승인한 계획의 .*kexecute: \{ steps, index \}/);
+});
+test('승인한 계획은 Task 로 등록되고 단계 실행·단일 업무는 Event 로 남는다', () => {
+  assert.match(html, /function _navKPlanTask\(route\)/);
+  assert.match(html, /KSeries\.hasSteps\(route\)\) \{ const tk = _navKPlanTask\(route\); await _navKStep\(route\.steps, 0, tk\); \}/);
+  assert.match(html, /TaskEvents\.stepRun\(\{ task: task \|\| 'etc', seq: route\.kstep\.index \+ 1/);
+  assert.match(html, /TaskEvents\.stepRun\(\{ task: 'etc', what: route\.goal \|\| route\.slot/);
+});
+test('TaskEvents.stepRun: 같은 Task 의 같은 단계는 한 번만, 완료로 적지 않는다', () => {
+  const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+  const E = require('../task-events.js');
+  const a = E.stepRun({ task: 'guide:g1', seq: 1, total: 2, what: '폐업신고', slot: '폐업신고서' });
+  const b = E.stepRun({ task: 'guide:g1', seq: 1, total: 2, what: '폐업신고', slot: '폐업신고서' });
+  assert.equal(a.event.id, b.event.id); assert.equal(E.forTask('guide:g1').length, 1);
+  assert.match(a.event.how, /1단계|2단계 중 1단계/); assert.ok(!/완료했/.test(a.event.how));
+  E.stepRun({ what: '단일 업무' }); assert.equal(E.forTask('etc').length, 1);
 });

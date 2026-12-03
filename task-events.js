@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var KEY = 'navi_task_events_v1', MAX = 2000, ETC = 'etc';
-  var TYPES = { 'mail.sent': '메일 보내기', 'mail.received': '메일 받기' };
+  var TYPES = { 'mail.sent': '메일 보내기', 'mail.received': '메일 받기', 'step.run': '업무 실행' };
   var mem = null;
   function disk() { return root.TaskAccount ? root.TaskAccount.store : root.localStorage; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -51,6 +51,17 @@
     var ev = { id: 'e' + at.toString(36) + '-r' + list.length, type: 'mail.received', task: info.task || ETC, item: item, at: at,
       who: cut(info.from, 120) || '(보낸 사람 모름)', withWhom: '나', where: '나비웹 받은메일함',
       what: cut(info.subject, 120) || '(제목 없음)', how: cut(info.how, 160) || '받은 메일을 사용자가 이 Task에 붙임', why: '' };
+    var saved = write(list.concat([ev]));
+    return { event: ev, saved: saved };
+  }
+  /** 업무 실행 Event — 나비웹 도우미에 일을 맡긴 행위(K-Execute 단계 또는 AC 의 직접 호출). 맡긴 것까지만 적고 끝났다고 적지 않는다.
+   *  info = { task, seq, total, what, mode('helper'), slot, who, why }. 같은 Task 의 같은 단계는 한 번만 적는다. { event, saved } */
+  function stepRun(info) {
+    var list = all(), at = info.at || Date.now(), task = info.task || ETC, seq = info.seq || 0;
+    if (seq) { var dup = list.filter(function (e) { return e.type === 'step.run' && e.task === task && e.seq === seq; })[0]; if (dup) return { event: dup, saved: true }; }
+    var ev = { id: 'e' + at.toString(36) + '-s' + list.length, type: 'step.run', task: task, item: '', seq: seq, at: at,
+      who: cut(info.who, 120) || '나만의 AI 비서', withWhom: '나비웹 도우미' + (info.slot ? ' (' + cut(info.slot, 60) + ')' : ''), where: '나비웹 도우미(Chrome 확장)',
+      what: cut(info.what, 160) || '(내용 없음)', how: (seq && info.total ? info.total + '단계 중 ' + seq + '단계 · ' : '') + '사용자 승인 뒤 도우미에 맡김(완료 여부는 도우미 작업 화면에서 확인)', why: cut(info.why, 200) };
     var saved = write(list.concat([ev]));
     return { event: ev, saved: saved };
   }
@@ -115,7 +126,7 @@
   }
   var DEF = '<div class="tk-def" data-notice="task-event-def"><p><b>Task</b> 어느 한 과제가 곧 Task입니다.</p><p><b>Event</b> 어느 한 과제를 이행하는 일련의 행위입니다. 한 행위를 시간 순서로 남기며, 앞으로 할 것은 ‘할 일’입니다.</p></div>';
 
-  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, mailReceived: mailReceived, setReport: setReport, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, replaceAll: replaceAll, _KEY: KEY };
+  var api = { TYPES: TYPES, DEF: DEF, mailSent: mailSent, mailReceived: mailReceived, stepRun: stepRun, setReport: setReport, bindItem: bindItem, dropTask: dropTask, forTask: forTask, taskOf: taskOf, listHtml: listHtml, all: all, replaceAll: replaceAll, _KEY: KEY };
   root.TaskEvents = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

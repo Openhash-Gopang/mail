@@ -117,7 +117,7 @@ window.addEventListener('load', () => {
 <script src="case-host.js?v=20261101d"></script>
 <script src="task-account.js?v=20261130a"></script>
 <script src="task-links.js?v=20261130a"></script>
-<script src="task-events.js?v=20261130a"></script>
+<script src="task-events.js?v=20261204a"></script>
 <script src="task-sync.js?v=20261130a"></script>
 <script src="draft-sync.js?v=20261130a"></script>
 <script src="task-replies.js?v=20261130a"></script>
@@ -10189,13 +10189,24 @@ function _navIntentCard(route) {
   const q = document.createElement('div'); q.className = 'nav-ask-q'; q.textContent = KSeries.cardTitle(route);
   const opts = document.createElement('div'); opts.className = 'nav-ask-opts';
   const go = document.createElement('button'); go.type = 'button'; go.textContent = route.stage === 'compose' ? '이 계획으로 진행' : '맞습니다';
-  go.onclick = async () => { box.remove(); if (KSeries.hasSteps(route)) await _navKStep(route.steps, 0); else await _navAssistTurn(KSeries.approveText(route)); };
+  go.onclick = async () => { box.remove(); if (KSeries.hasSteps(route)) { const tk = _navKPlanTask(route); await _navKStep(route.steps, 0, tk); } else await _navAssistTurn(KSeries.approveText(route)); };
   const fix = document.createElement('button'); fix.type = 'button'; fix.textContent = '고치기';
   fix.onclick = () => { box.remove(); _navRoute.intentGoal = ''; const input = document.getElementById('cmp-input'); if (input) input.focus(); };
   opts.appendChild(go); opts.appendChild(fix); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
 }
 // 승인된 K-Compose 계획을 단계별로 실행한다 — 단계의 exec_mode 대로 서버가 도우미(agent) 또는 CALL_GOVSYS(미연결 안내)로 보낸다(2026-12-04).
-async function _navKStep(steps, index) {
+// 승인한 K-Compose 계획을 일머리 Task(과제 계획서)로 만든다. 모든 일은 과제 하나에 속한다(2026-12-04).
+function _navKPlanTask(route) {
+  _guideLoad();
+  const id = 'g' + Date.now(), goal = String(route.goal || '').replace(/\s+/g, ' ').trim().slice(0, 120) || '복합 업무';
+  const todo = route.steps.map(st => '- [ ] ' + (st.sub_goal || '').replace(/[\r\n|]+/g, ' ').slice(0, 160) + (st.exec_mode === 'helper' ? ' (도우미)' : st.exec_mode === 'api' ? ' (정부 시스템 연동)' : ''));
+  const day = _guideToday();
+  const text = '# 과제: ' + goal + '\n종류: 복합 업무\n목적: ' + goal + '\n성공 기준: 아래 할 일을 모두 마침\n마감: 미확인\n상태: 준비\n\n## 수단\n- K-Compose 계획 — 진행 · 기준일 ' + day + ' · 사용자가 승인한 단계별 계획\n\n## 할 일\n' + todo.join('\n') + '\n\n## 위험\n- 정부 시스템 연동 단계는 이 화면에서 아직 실행되지 않음\n\n## 기록\n- ' + day + ' 사용자가 K-Compose 계획을 승인해 과제로 만듦\n';
+  _guide.plans[id] = { id, title: goal, text, updated: Date.now() }; _guideStore();
+  _cmpAppendBubble('assistant', { md: '일머리에 「' + goal + '」 과제로 등록했습니다. 단계별로 진행하며 실행한 일은 이 과제의 Event로 남깁니다.', badge: null });
+  return 'guide:' + id;
+}
+async function _navKStep(steps, index, task) {
   const loading = document.getElementById('cmp-loading'); if (loading) loading.style.display = 'flex';
   try {
     const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: '승인한 계획의 ' + (index + 1) + '단계를 실행해 주세요.' }], kexecute: { steps, index } }) });
@@ -10205,24 +10216,25 @@ async function _navKStep(steps, index) {
     if (loading) loading.style.display = 'none';
     if (data.reply) { _navRoute.msgs.push({ role: 'assistant', content: data.reply }); _cmpAppendBubble('assistant', { md: data.reply, badge: null }); }
     if (route.type === 'agent') {
+      if (window.TaskEvents && route.kstep) TaskEvents.stepRun({ task: task || 'etc', seq: route.kstep.index + 1, total: route.kstep.total, what: route.goal, slot: route.slot, why: '승인한 계획의 단계' });
       const known = window.NaviAgent && NaviAgent.isIssueTask(route.slot) ? NaviAgent.slotPlan(route.slot) : null;
       if (known || !window.TaskFlow || (window.NaviAgent && NaviAgent.isIssueTask(route.slot))) await _homeAgentRun(route.slot, Object.assign({ detail: route.goal || '' }, known || { playbook: '', url: '', goal: (route.goal || '') + ' 대상: ' }), route.goal || '');
       else await _homePlanAndRun(route.slot, route.goal || '', route.goal || '');
     }
     const ks = route.kstep || (route.type === 'kstep' ? route : null);
-    if (ks && ks.next) _navKStepNextCard(steps, ks);
+    if (ks && ks.next) _navKStepNextCard(steps, ks, task);
   } catch (e) {
     if (loading) loading.style.display = 'none';
     _cmpAppendBubble('assistant', { md: '단계 실행에 실패했습니다: ' + ((e && e.message) || e), badge: null });
   }
 }
-function _navKStepNextCard(steps, ks) {
+function _navKStepNextCard(steps, ks, task) {
   const thread = document.getElementById('cmp-thread'); if (!thread) return;
   const box = document.createElement('div'); box.className = 'nav-ask';
   const q = document.createElement('div'); q.className = 'nav-ask-q'; q.textContent = KSeries.nextCardTitle(ks);
   const opts = document.createElement('div'); opts.className = 'nav-ask-opts';
   const go = document.createElement('button'); go.type = 'button'; go.textContent = '다음 단계';
-  go.onclick = async () => { box.remove(); await _navKStep(steps, ks.index + 1); };
+  go.onclick = async () => { box.remove(); await _navKStep(steps, ks.index + 1, task); };
   const stop = document.createElement('button'); stop.type = 'button'; stop.textContent = '여기까지';
   stop.onclick = () => box.remove();
   opts.appendChild(go); opts.appendChild(stop); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
@@ -10255,6 +10267,7 @@ async function _navAssistTurn(text, opt) {
     } else if (route.type === 'agent') {
       loading.style.display = 'none';
       _navRoute.cur = { type: 'assistant' };
+      if (window.TaskEvents) TaskEvents.stepRun({ task: 'etc', what: route.goal || route.slot, slot: route.slot, why: '사용자가 요청한 단일 업무' });   // 단일 업무도 Event 로 남긴다(과제를 정하지 않았으니 '기타')
       // AI 가 함께 보낸 설명·질문을 버리지 않는다(2026-11-26)
       if (data.reply) { _navRoute.msgs.push({ role: 'assistant', content: data.reply }); _cmpAppendBubble('assistant', { md: data.reply, badge: null }); }
       // 발급 서류는 카탈로그의 절차로, 신고·신청 같은 업무는 표준 절차(저장된 것 → 새로 수립)로 진행한다
