@@ -40,3 +40,12 @@ test('desktop.html: intent 경로 카드, intent_done 전송, 상의는 force_in
   assert.ok(!/createCase[^\n]*force_intent/.test(html));
   assert.match(hub, /H\.createCase\(name, \{ title: \$\('nt-goal'\)\.value/);   // 바로 만들기: 변경 없음(K-Intent 제외)
 });
+test('단계 계획: hasSteps·nextCardTitle, 화면은 승인 시 _navKStep 으로 kexecute 를 보낸다', () => {
+  assert.ok(K.hasSteps({ type: 'intent', stage: 'compose', steps: [{ seq: 1 }] }));
+  assert.ok(!K.hasSteps({ type: 'intent', stage: 'compose', steps: [] }));
+  assert.ok(!K.hasSteps({ type: 'intent', stage: 'intent', steps: [{}] }));
+  assert.match(K.nextCardTitle({ index: 0, total: 3, mode: 'helper', next: true }), /1\/3.*도우미 작업이 끝났으면/);
+  assert.equal(K.nextCardTitle({ index: 2, total: 3, next: false }), '');
+  assert.match(html, /KSeries\.hasSteps\(route\)\) await _navKStep\(route\.steps, 0\)/);
+  assert.match(html, /kexecute: \{ steps, index \}/);
+});
