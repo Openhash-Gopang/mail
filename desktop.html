@@ -10198,7 +10198,7 @@ function _navIntentCard(route) {
 async function _navKStep(steps, index) {
   const loading = document.getElementById('cmp-loading'); if (loading) loading.style.display = 'flex';
   try {
-    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kexecute: { steps, index } }) });
+    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: '승인한 계획의 ' + (index + 1) + '단계를 실행해 주세요.' }], kexecute: { steps, index } }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.ok === false) throw new Error(data.message || data.detail || ('HTTP ' + res.status));
     const route = data.route || {};

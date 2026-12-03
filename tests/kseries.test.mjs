@@ -47,5 +47,5 @@ test('단계 계획: hasSteps·nextCardTitle, 화면은 승인 시 _navKStep 으
   assert.match(K.nextCardTitle({ index: 0, total: 3, mode: 'helper', next: true }), /1\/3.*도우미 작업이 끝났으면/);
   assert.equal(K.nextCardTitle({ index: 2, total: 3, next: false }), '');
   assert.match(html, /KSeries\.hasSteps\(route\)\) await _navKStep\(route\.steps, 0\)/);
-  assert.match(html, /kexecute: \{ steps, index \}/);
+  assert.match(html, /messages: \[\{ role: 'user', content: '승인한 계획의 .*kexecute: \{ steps, index \}/);
 });
