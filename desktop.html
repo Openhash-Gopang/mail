@@ -140,6 +140,7 @@ window.addEventListener('load', () => {
 <script src="task-flow.js?v=20261127b"></script>
 <script src="doc-helper.js?v=20261107"></script>
 <script src="doc-personal.js?v=20261202"></script>
+<script src="kseries.js?v=20261204"></script>
 <script src="qna-ui.js?v=20261106b"></script>
 <script src="manual-chat.js?v=20261129r"></script>
 <script src="manual-videos.js?v=20261106b"></script>
@@ -5637,7 +5638,7 @@ window.HubHost = {
   caseOn: () => !!(window.CaseUI && CaseUI.enabled()),
   createCase: (name, o) => CaseUI.create(name, o),
   openCase: (name, id) => CaseUI.openNew(name, id),
-  startGuide: (goal) => { _guideOpen(null); _hubPrefill(goal); },
+  startGuide: (goal) => { _guideOpen(null); _hubPrefill(goal); _guideKSeries(goal); },   // 새 과제 "일머리 SP와 상의해 만들기" — K-Intent 부터(바로 만들기는 거치지 않는다, 2026-12-04)
   startCampaign: (goal) => { _switchTab('compose'); _hubPrefill(goal); },
   act: (act) => {
     if (act === 'tab-tasks') _guideTabOpen();
@@ -5781,6 +5782,18 @@ function _ctTool(which) {
 }
 
 /** 과제 목록에서 과제를 열거나(id), 새 과제를 시작한다(null). */
+/** 새 과제 상의: 목표를 K-Intent → K-Compose 로 정리해 대화에 보이고, 입력창에는 목표 + 정리 결과를 채운다. 실패하면 목표만 남는다(기존 동작). */
+async function _guideKSeries(goal) {
+  const g = String(goal || '').trim(); if (!g || !window.KSeries) return;
+  try {
+    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: g.slice(0, KSeries.GOAL_MAX) }], force_intent: true, user_instructions: _aiSpPayload() }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false || !KSeries.isIntentRoute(data.route) || !data.reply) return;
+    if (!_org || _org.key !== 'kguide') return;   // 그 사이 다른 화면으로 옮겼으면 끼워 넣지 않는다
+    _cmpAppendBubble('assistant', { md: data.reply, badge: null });
+    { const inp = document.getElementById('cmp-input'); if (inp && inp.value.trim() === g) _hubPrefill(KSeries.consultPrefill(g, data.reply)); }   // 그 사이 사용자가 고쳐 쓰고 있으면 덮어쓰지 않는다
+  } catch (e) { /* 정리 실패 — 목표만 입력창에 남는다 */ }
+}
 function _guideOpen(id) { _guideLoad(); _guide.cur = id && _guide.plans[id] ? id : null; _guideStore(); _switchTab('home'); _cmpGuidePick(); }
 /** 종료한 과제인가: 판정이 있거나 상태가 종료. */
 function _guideIsDone(p) { return !!_guideField(p.text, '판정') || _guideField(p.text, '상태') === '종료'; }
@@ -10070,7 +10083,7 @@ const NAVI_ASSIST_URL = PROXY + '/kmail/assist';
 const NAVI_HONDI_ORIGIN = 'https://hondi.net';
 const _NAV_EXPERT_LABEL = { physician: '의사', lawyer: '변호사', 'tax-accounting': '세무사', accountant: '세무사' };
 // asked: 한 요청에서 되묻은 횟수(서버가 2회 상한을 강제), stay: "그냥 대화로 계속"을 고른 뒤에는 규칙 분류를 건너뛴다(noQuick)
-const _navRoute = { cur: null, msgs: [], frame: null, ready: false, queue: [], asked: 0, stay: false };
+const _navRoute = { cur: null, msgs: [], frame: null, ready: false, queue: [], asked: 0, stay: false, intentGoal: '' };
 function _navRouteReset() { _navRoute.cur = null; _navRoute.msgs = []; _navRoute.frame = null; _navRoute.ready = false; _navRoute.queue = []; _navRoute.asked = 0; _navRoute.stay = false; }
 function _navBegin() {
   _cmpClearApprove();
@@ -10133,7 +10146,7 @@ function _navToDoc(site, text) {
 }
 // 라우팅이 확정됨 — 질의 상태를 비우고 해당 화면으로 연다. text 는 사용자가 처음 보낸 문장.
 async function _navApplyRoute(route, text) {
-  _navRoute.asked = 0; _navRoute.stay = false;
+  _navRoute.asked = 0; _navRoute.stay = false; _navRoute.intentGoal = '';
   if (route.type === 'kmail') {
     _navRoute.cur = { type: 'kmail' }; _navRoute.msgs = [];
     _navDropLastUserBubble();
@@ -10169,6 +10182,18 @@ function _navShowAsk(route, text) {
   });
   box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
 }
+// 목표·계획 카드: 진행 = 같은 목표로 AC 에 승인 말을 보낸다(intent_done 이라 K-Intent 를 다시 부르지 않는다). 고치기 = 목표를 다시 말하게 한다(다시 K-Intent 부터).
+function _navIntentCard(route) {
+  const thread = document.getElementById('cmp-thread'); if (!thread) return;
+  const box = document.createElement('div'); box.className = 'nav-ask';
+  const q = document.createElement('div'); q.className = 'nav-ask-q'; q.textContent = KSeries.cardTitle(route);
+  const opts = document.createElement('div'); opts.className = 'nav-ask-opts';
+  const go = document.createElement('button'); go.type = 'button'; go.textContent = route.stage === 'compose' ? '이 계획으로 진행' : '맞습니다';
+  go.onclick = async () => { box.remove(); await _navAssistTurn(KSeries.approveText(route)); };
+  const fix = document.createElement('button'); fix.type = 'button'; fix.textContent = '고치기';
+  fix.onclick = () => { box.remove(); _navRoute.intentGoal = ''; const input = document.getElementById('cmp-input'); if (input) input.focus(); };
+  opts.appendChild(go); opts.appendChild(fix); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
+}
 async function _navAssistTurn(text, opt) {
   document.querySelectorAll('#cmp-thread .nav-ask:not(.nav-agent-q)').forEach(x => x.remove());   // 답하지 않고 새로 입력하면 이전 되묻기는 접는다
   const again = !!(opt && opt.again);       // 되묻기에서 "그냥 대화"를 고른 재호출 — 사용자 말풍선·이력은 이미 있다
@@ -10179,7 +10204,7 @@ async function _navAssistTurn(text, opt) {
   if (lbl) lbl.textContent = '확인하고 있습니다…';
   document.getElementById('cmp-send-btn').disabled = true; loading.style.display = 'flex';
   try {
-    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: _navRoute.msgs, asked: _navRoute.asked, noQuick: _navRoute.stay, helper: !!_agentInfo, user_instructions: _aiSpPayload(), assist_lines: (window.CaseAssist ? await CaseAssist.lines() : []) }) });
+    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: _navRoute.msgs, asked: _navRoute.asked, noQuick: _navRoute.stay, intent_done: !!_navRoute.intentGoal, helper: !!_agentInfo, user_instructions: _aiSpPayload(), assist_lines: (window.CaseAssist ? await CaseAssist.lines() : []) }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.ok === false) throw new Error(data.message || data.detail || ('HTTP ' + res.status));
     const route = data.route || { type: 'assistant' };
@@ -10189,6 +10214,11 @@ async function _navAssistTurn(text, opt) {
     } else if (route.type === 'kmail' || route.type === 'doc' || route.type === 'expert') {
       loading.style.display = 'none';
       await _navApplyRoute(route, text);
+    } else if (window.KSeries && KSeries.isIntentRoute(route)) {   // K-Intent → K-Compose 를 거친 요청 — 목표·계획 카드를 보이고 승인을 받는다(K-Execute 는 승인 뒤, 2026-12-04)
+      loading.style.display = 'none';
+      _navRoute.cur = { type: 'assistant' }; _navRoute.intentGoal = route.goal || text;
+      if (data.reply) { _navRoute.msgs.push({ role: 'assistant', content: data.reply }); _cmpAppendBubble('assistant', { md: data.reply, badge: null }); }
+      _navIntentCard(route);
     } else if (route.type === 'agent') {
       loading.style.display = 'none';
       _navRoute.cur = { type: 'assistant' };
