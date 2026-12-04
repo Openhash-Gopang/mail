@@ -64,7 +64,7 @@ test('새 과제: 역할에 따라 만들 수 있는 방법이 다르고, 과제
 });
 test('머리글: 탭 셋 아래에 탭별 검색창이 있고, 만들기·보관함 단추는 해당 탭에만 있다', () => {
   const acts = (tab) => [...H.headerHtml(tab).matchAll(/data-hub-act="([^"]+)"/g)].map((m) => m[1]).filter((a) => !a.startsWith('tab-'));
-  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'new-task']);
+  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'plan-db', 'new-task']);
   assert.deepEqual(acts('mail'), ['contacts', 'sim', 'new-mail', 'new-campaign']);
   assert.deepEqual(acts('docs'), ['forms', 'sim', 'new-doc', 'othersite']);
   for (const tab of ['tasks', 'mail', 'docs']) {
@@ -104,4 +104,15 @@ test('서류 목록의 과제 걸러 보기: "기타"는 과제를 정하지 않
   assert.deepEqual(pick('etc'), ['1']);
   assert.deepEqual(pick('guide:a'), ['2']);
   assert.deepEqual(pick('all'), ['1', '2']);
+});
+
+test('계획서 DB: 계획서 카드는 단계 표(순번·사이트·행위·서류·주체)와 새 과제 단추를 보이고, 오래된 계획서는 다시 확인하라고 알린다', () => {
+  const p = { title: '민사 소송', agency: '대법원', version: 2, verified_at: '2026-12-01', needs_recheck: true, steps: [
+    { seq: 1, actor: 'helper', action: '등본 발급', site: '정부24', kind: '발급', docs_out: ['주민등록등본'] },
+    { seq: 2, actor: 'helper', action: '소장 작성 후 첨부', site: '전자소송', kind: '첨부', after: [1], docs_in: ['주민등록등본'], docs_out: ['소장'] },
+    { actor: 'user', action: '수수료 납부' }] };
+  const h = H.planCardHtml(p, 0);
+  for (const x of ['민사 소송', '제2판', '정부24', '전자소송', '주민등록등본', '선행 1', '나비 AI', '사람', '공식 출처를 다시 확인', 'data-pdb-use="0"']) assert.ok(h.includes(x), x);
+  assert.ok(!H.planCardHtml({ ...p, needs_recheck: false }, 0).includes('다시 확인'));
+  assert.ok(H.planCardHtml({ title: '<b>x</b>', steps: [] }, 1).includes('&lt;b&gt;x'), '제목은 이스케이프');
 });
