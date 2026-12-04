@@ -373,6 +373,8 @@ main{max-width:760px;margin:0 auto;padding:22px 18px 24px}
 .doc-combo-it b{font-size:14px;font-weight:600}
 .doc-combo-it small{display:block;font-size:12px;color:var(--hint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .doc-combo-sec{font-size:12px;color:var(--hint);padding:6px 9px 2px}
+.doc-combo-st{font-size:13px;line-height:1.5;padding:8px 9px;color:var(--sub,#475569)}
+.doc-combo-new{border-top:1px solid var(--bdr);border-radius:0 0 6px 6px;margin-top:4px}.doc-combo-new b{color:var(--pri)}.doc-combo-new small{display:block;color:var(--hint);font-size:12px;margin-top:2px}
 /* 예시 패널(2026-11-04): 입력 칸 왼쪽 "예시" 버튼을 누르면 입력창 아래로 예시 항목(한 행의 칸들)이 미끄러져 나오고, 하나를 고르면 다시 들어간다. */
 /* 인프라 AI(2026-11-10): 입력란 아래 가운데의 "예시" 줄 — 무엇을 말할 수 있는지 알려 주고, 누르면 바로 열리는 바로가기 */
 .cmp-infra-ex{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;max-width:880px;margin:12px auto 0}
@@ -3751,6 +3753,38 @@ function _docIndexLoad() {
     });
   return _docIndexP;
 }
+/** 목록에 없는 서류 — 새로 만들어 서식 DB 에 추가한다(서류 SP 가 서식 DB 를 먼저 조회하고, 없으면 새로 구성한 뒤 이용자 동의를 받아 DB 에 올린다). */
+function _docNewItem(q) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<button type="button" class="doc-combo-it doc-combo-new" role="option" data-new="1" data-title="${esc(q.slice(0, 80))}"><b>＋ 「${esc(q.length > 24 ? q.slice(0, 24) + '…' : q)}」 새로 만들기</b><small>찾는 서류가 목록에 없으면 새로 만들고, 서식 DB 에 추가합니다</small></button>`;
+}
+let _docDescT = 0, _docDescTok = 0, _docDescClock = 0;
+/** 서술형 검색 — 설명을 서버(AI)가 서류 이름으로 풀면, 그 이름들로 목록을 다시 찾는다. 기다리는 동안 경과 시간을 보여 멈춘 것처럼 보이지 않게 한다. */
+async function _docDescSearch(q) {
+  const tok = ++_docDescTok, t0 = Date.now(), st = () => document.getElementById('doc-desc-st');
+  const live = () => tok === _docDescTok && document.getElementById('cmp-doc-q') && document.getElementById('cmp-doc-q').value.trim() === q && !document.getElementById('cmp-doc-combo-pop').hidden;
+  const say = (t) => { const e = st(); if (e) e.textContent = t; };
+  clearInterval(_docDescClock);
+  const tick = () => say('이름으로는 찾지 못했습니다. 설명하신 내용으로 비슷한 서류를 찾고 있습니다… ' + Math.floor((Date.now() - t0) / 1000) + '초 (최대 25초)');
+  tick(); _docDescClock = setInterval(() => { if (!live()) { clearInterval(_docDescClock); return; } tick(); }, 1000);
+  let names = null, why = '';
+  try {
+    const r = await KAuth.fetchWithAuth(PROXY + '/doc-find/expand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: window.NaviAgent && NaviAgent.mask ? NaviAgent.mask(q) : q }), signal: AbortSignal.timeout(25000) });
+    const j = await r.json().catch(() => null);
+    if (r.ok && j && j.ok) names = j.names || [];
+    else why = r.status === 401 || (j && j.code === 'LOGIN_REQUIRED') ? '설명으로 찾으려면 로그인해 주세요.' : r.status === 402 || r.status === 429 ? '오늘 AI 사용 한도에 도달해 설명 검색을 하지 못했습니다.' : (j && j.code === 'PERSONAL_DATA') ? '개인 정보는 빼고 서류 설명만 입력해 주세요.' : '설명 검색에 실패했습니다.';
+  } catch (e) { why = e && e.name === 'TimeoutError' ? '응답이 늦어지고 있어 설명 검색을 멈췄습니다.' : '설명 검색에 연결하지 못했습니다.'; }
+  clearInterval(_docDescClock);
+  if (!live()) return;
+  if (!names) { say(why + ' 아래 「새로 만들기」로 바로 진행할 수 있습니다.'); return; }
+  const seen = new Set(), hits = [];
+  for (const n of names) for (const d of _docSearch(_docIndex || [], n, 6)) { const k = d.site + '|' + d.t; if (!seen.has(k)) { seen.add(k); hits.push(d); } }
+  if (!hits.length) { say('비슷한 서류도 목록에 없습니다' + (names.length ? '(AI 가 짚은 이름: ' + names.slice(0, 3).join(', ') + ')' : '') + '. 아래 「새로 만들기」로 만들면 서식 DB 에 추가됩니다.'); return; }
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const label = (id) => { const x = _DOC_SITES.find(z => z.id === id); return x ? x.label : id; };
+  say('설명을 이렇게 이해했습니다: ' + names.slice(0, 4).join(' · ') + ' — 맞는 서류를 고르세요.');
+  const e = st(); if (e) e.insertAdjacentHTML('afterend', hits.slice(0, 12).map(d => `<button type="button" class="doc-combo-it" role="option" data-site="${esc(d.site)}" data-title="${esc(d.t)}"><b>${esc(d.t)}</b><small>${esc(label(d.site))}${d.c ? ' · ' + esc(d.c) : ''}</small></button>`).join(''));
+}
 /** 점수: 이름 정확 > 이름 앞부분 > 이름 포함 > 별칭 포함 > 분류 포함. 공백으로 나눈 낱말은 모두 맞아야 한다. */
 function _docSearch(idx, q, limit) {
   const toks = String(q || '').toLowerCase().split(/\s+/).map(_docNorm).filter(Boolean);
@@ -3796,8 +3830,15 @@ function _cmpDocComboFilter() {
   } else if (!_docIndex) html = (foiHit ? foiIt : '') + '<div class="doc-combo-sec">서류 목록을 불러오는 중…</div>';
   else {
     const hits = _docSearch(_docIndex, q, 30);
-    html = (foiHit ? foiIt : '') + (hits.length ? hits.map((d, i) => `<button type="button" class="doc-combo-it" role="option" data-site="${esc(d.site)}" data-title="${esc(d.t)}"><b>${esc(d.t)}</b><small>${esc(label(d.site))}${d.c ? ' · ' + esc(d.c) : ''}</small></button>`).join('') : (foiHit ? '' : '<div class="doc-combo-sec">맞는 서류가 없습니다. 다른 낱말로 검색해 보세요.</div>'));
+    html = (foiHit ? foiIt : '') + (hits.length ? hits.map((d, i) => `<button type="button" class="doc-combo-it" role="option" data-site="${esc(d.site)}" data-title="${esc(d.t)}"><b>${esc(d.t)}</b><small>${esc(label(d.site))}${d.c ? ' · ' + esc(d.c) : ''}</small></button>`).join('') : (foiHit ? '' : '<div class="doc-combo-sec doc-combo-st" id="doc-desc-st" role="status" aria-live="polite">이름으로는 맞는 서류를 찾지 못했습니다.</div>'));
+    if (q.length >= 2) html += _docNewItem(q);   // 목록에 없는 서류는 새로 만들어 서식 DB 에 추가한다
+    list.innerHTML = html; _docComboSel = -1;
+    clearTimeout(_docDescT); _docDescTok++;   // 이전 입력의 서술형 검색은 버린다
+    if (!hits.length && !foiHit && q.length >= 6) _docDescT = setTimeout(() => _docDescSearch(q), 600);   // 문장처럼 길면 설명으로 풀어서 다시 찾는다
+    const f1 = list.querySelector('.doc-combo-it:not(.doc-combo-new)'); if (f1 && q) { f1.classList.add('on'); _docComboSel = [...list.querySelectorAll('.doc-combo-it')].indexOf(f1); }   // 「새로 만들기」는 Enter 로 바로 눌리지 않게 처음에는 고르지 않는다
+    return;
   }
+  if (q.length >= 2 && _docIndex && !html.includes('data-new')) html += _docNewItem(q);
   list.innerHTML = html; _docComboSel = -1;
   const first = list.querySelector('.doc-combo-it'); if (first && q) { first.classList.add('on'); _docComboSel = 0; }
 }
@@ -3808,11 +3849,19 @@ function _cmpDocComboKey(e) {
     e.preventDefault(); if (!its.length) return;
     _docComboSel = (Math.max(_docComboSel, -1) + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
     its.forEach((b, i) => b.classList.toggle('on', i === _docComboSel)); its[_docComboSel].scrollIntoView({ block: 'nearest' });
-  } else if (e.key === 'Enter') { e.preventDefault(); const b = its[Math.max(_docComboSel, 0)]; if (b) _cmpDocComboPick(b); }
+  } else if (e.key === 'Enter') { e.preventDefault(); const b = its[Math.max(_docComboSel, 0)]; if (b && !(b.getAttribute('data-new') && _docComboSel < 0)) _cmpDocComboPick(b); }
 }
 /** 고른 서류를 연다 — 서류 종류(사이트)를 맞추고, 서류 이름을 입력창에 넣어 곧바로 확정(Enter)한다. 종류만 고르면 그 종류를 연다. */
 function _cmpDocComboPick(b) {
   if (b.getAttribute('data-foi')) { _cmpDocComboClose(); _cmpFoiPick(); return; }   // 정보 공개 청구
+  if (b.getAttribute('data-new')) {   // 목록에 없는 서류 — 전체 서류 사이트에서 새로 만들고 서식 DB 에 추가한다
+    const t = (b.getAttribute('data-title') || '').trim(); _cmpDocComboClose();
+    try { _drToast('「' + t.slice(0, 20) + '」는 목록에 없는 서류입니다. 서식 DB 를 먼저 찾고, 없으면 새로 만들어 DB 에 추가하는 것을 제안합니다.'); } catch (x) {}
+    _docInlinePicked = false; const sel = _cmpDocSelInit(); if (sel.value !== 'all') { sel.value = 'all'; _cmpDocSelChange(sel); } else if (_cmpMode !== 'doc') _cmpDocSelChange(sel);
+    _cmpDocComboSync();
+    const inp = document.getElementById('cmp-input'); inp.value = '「' + t + '」 서류를 만들어 주세요. (서류 목록에 없는 서류입니다)'; _kmailAutoResize(inp); _cmpChatUpdateSendState();
+    _docHostInput(); _docHostSubmit(true); return;
+  }
     const site = b.getAttribute('data-site'), title = b.getAttribute('data-title') || '';
   _cmpDocComboClose();
   _docInlinePicked = site !== 'all';
