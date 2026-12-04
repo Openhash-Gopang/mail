@@ -6,13 +6,15 @@ const require = createRequire(import.meta.url);
 let JSDOM = null;
 try { ({ JSDOM } = require('jsdom')); } catch { /* jsdom 이 없으면 화면 동작 시험은 건너뛴다 */ }
 const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const TITLE = '오픈해시 + 개인 전용 LLM = 나비';
+const TITLE = '프라이빗 데이터 금고 + 전용 LLM = 나만의 AI 비서(나비)';
 
 test('첫 화면 제목: 글자·나비 착지 대상·? 두 개가 서로 맞는다', () => {
   const h = R('desktop.html'), m = /<div class="chat-landing-title">(.*?)<\/div>/.exec(h);
   assert.ok(m);
   assert.equal(m[1].replace(/<[^>]+>/g, ''), TITLE);
   assert.ok(m[1].includes('<span class="lt-navi">나비</span>'));
+  assert.ok(m[1].includes('= <b class="lt-b">나</b>만의 AI <b class="lt-b">비</b>서(<span class="lt-navi">나비</span>)'), "'나'·'비'만 굵게");
+  assert.equal((m[1].match(/<b class="lt-b">/g) || []).length, 2);
   assert.deepEqual([...m[1].matchAll(/class="lt-q" data-panel="(\w+)"/g)].map((x) => x[1]), ['openhash', 'llm']);
   assert.ok(h.includes("default:  { title: '" + TITLE + "',"));
   assert.ok(h.includes('_landingTitleSet(t, ui.title)'));
