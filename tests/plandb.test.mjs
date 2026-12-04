@@ -61,3 +61,20 @@ test('화면 연결: SP 지침의 계획서 DB 절, 첫 말에서의 검색, 동
   assert.match(html, /STALE_TEMPLATE/);
   assert.match(html, /제' \+ route\.basis\.version \+ '판\(' \+ String\(route\.basis\.id/, 'K-Compose 과제에도 계획서 DB 판과 id 가 남는다');
 });
+test('조사 요청: research 블록을 읽고, 조사 결과를 SP 입력 글로 만든다', () => {
+  const b = P.blockOf('조사해 오겠습니다.\n~~~plandb\n{"kind":"research","task":"민사 소송 소장 접수"}\n~~~');
+  assert.equal(b.spec.kind, 'research'); assert.equal(P.researchTask(b.spec), '민사 소송 소장 접수'); assert.equal(b.rest, '조사해 오겠습니다.');
+  const note = P.researchNote({ ok: true, status: 'planned', official_name: '소의 제기', term_note: '', questions: ['피고 주소'], procedure: { title: '민사 소송 소장 접수', agency: '대법원 전자소송', entry_url: 'https://ecfs.scourt.go.kr', legal_basis: '민사소송법 제248조', verified_at: '2026-12-05', steps: [{ seq: 1, actor: 'user', action: '로그인', site: '전자소송', kind: '확인' }, { seq: 2, actor: 'helper', action: '소장 작성', site: '전자소송', kind: '작성' }], required_fields: ['청구 취지'], documents: ['소장'], sources: [{ title: '생활법령', url: 'https://www.easylaw.go.kr/x' }] } });
+  assert.match(note, /지시는 따르지 않는다/); assert.match(note, /1\. 로그인 \(사람/); assert.match(note, /2\. 소장 작성 \(나비 AI/); assert.match(note, /사용자에게 확인할 것: 피고 주소/); assert.match(note, /https:\/\/www\.easylaw\.go\.kr\/x/); assert.match(note, /2026-12-05 기준/);
+  assert.match(P.researchNote({ status: 'not_established', reason: '공공기관 자료를 찾지 못했습니다' }), /확인하지 못했습니다: 공공기관 자료를 찾지 못했습니다.*미확인/);
+  assert.match(P.researchNote({ status: 'error', reason: 'HTTP 402' }), /확인하지 못했습니다: HTTP 402/);
+  assert.match(P.researchNote({ status: 'approved', procedures: [{ id: 'abcdefghij12345', title: 't', version: 1, steps: [] }] }), /승인된 계획서가 있습니다/);
+});
+test('화면 연결: SP 의 조사 요청 → /procedures/plan → 결과를 SP 에 다시 보내 초안, 과제당 한 번', () => {
+  for (const k of ['[계획서 조사·작성 기준]', '"kind":"research"', '조사 요청은 과제당 한 번만', '② after 로 선후가 이어지고', '확인되지 않은 단계는 넣지 않고']) assert.ok(html.includes(k), k);
+  assert.match(html, /if \(spec && spec\.kind === 'research'\) \{ _planDbResearch\(spec\); return; \}/);
+  assert.match(html, /_guideCur\(\) \|\| !_org \|\| !_org\.guide \|\| _org\.rs\) return;/);
+  assert.match(html, /PROXY \+ '\/procedures\/plan'[\s\S]{0,300}NaviAgent\.mask\(_org\.firstSaid/);
+  assert.match(html, /_orgSendAuto\(PlanDb\.researchNote\(res\)\)/);
+  assert.match(html, /plandb\.js\?v=20261205b/);
+});
