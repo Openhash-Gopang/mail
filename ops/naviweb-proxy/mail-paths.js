@@ -109,6 +109,7 @@ export const MAIL_FILES = new Set([
  "pdv-panel.js",
  "plan-app.js",
  "plan.css",
+ "plandb.js",
  "police-app.js",
  "police.css",
  "pricing.html",
