@@ -63,3 +63,8 @@ test('TaskEvents.stepRun: 같은 Task 의 같은 단계는 한 번만, 완료로
   assert.match(a.event.how, /1단계|2단계 중 1단계/); assert.ok(!/완료했/.test(a.event.how));
   E.stepRun({ what: '단일 업무' }); assert.equal(E.forTask('etc').length, 1);
 });
+test('계획서 DB: 화면이 검색·새 과제 만들기를 호스트에 연결하고, K-Compose 과제에는 기준 계획서 판을 남긴다', () => {
+  assert.match(html, /searchPlans: async \(q\) => \{ const r = await fetch\(PROXY \+ '\/procedures\/search\?q='/);
+  assert.match(html, /startFromPlan: \(p\) => \{ const key = _navPlanTaskFromProcedure\(p\)/);
+  assert.match(html, /route\.basis \? ' \(계획서 DB/);
+});

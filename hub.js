@@ -63,7 +63,7 @@
   /** 만들기 단추: 과제 화면은 새 과제 하나, 메일·서류는 그 화면의 것만 */
   var NEW = { mail: [['new-mail', '메일 쓰기'], ['new-campaign', '메일 캠페인']], docs: [['new-doc', '서류 작성'], ['othersite', '다른 사이트에 입력']] };
   function newHtml(active) {
-    if (!NEW[active]) return '<button type="button" class="btn btn-sm btn-primary hub-new" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button>';
+    if (!NEW[active]) return '<span class="hub-new"><button type="button" class="btn btn-sm btn-outline" data-hub-act="plan-db" title="' + esc(T('같은 일을 해 본 계획서를 찾아 봅니다')) + '">' + esc(T('계획서 DB')) + '</button> <button type="button" class="btn btn-sm btn-primary" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button></span>';
     return '<details class="tk-more hub-new"><summary class="btn btn-sm btn-primary">＋ ' + esc(T('새로 만들기')) + '</summary><div>' + NEW[active].map(function (x) { return '<button type="button" data-hub-act="' + x[0] + '">' + esc(T(x[1])) + '</button>'; }).join('') + '</div></details>';
   }
   function headerHtml(tab) {
@@ -142,6 +142,47 @@
       }).catch(function (e) { btn.disabled = false; if ($('nt-msg')) $('nt-msg').textContent = (e && e.message) || '만들지 못했습니다.'; });
     });
     $('nt-goal').focus();
+  }
+
+  // ── 계획서 DB ─────────────────────────────────
+  /** 승인된 공용 계획서(task_procedures)를 업무 이름으로 찾아 보고, 고른 계획서로 새 과제를 만든다(2026-12-05). 사용자의 목표 원문은 보내지 않고 검색어만 보낸다. */
+  function planRowsHtml(p) {
+    var steps = Array.isArray(p.steps) ? p.steps : [];
+    var rows = steps.map(function (st, i) {
+      var who = st.actor === 'user' ? '사람' : '나비 AI';
+      return '<tr><td>' + (st.seq || i + 1) + '</td><td>' + esc(st.site || '') + '</td><td>' + esc(st.kind || '') + '</td><td>' + esc(st.action || '') + (st.after && st.after.length ? '<small> (선행 ' + esc(st.after.join(',')) + ')</small>' : '') + '</td><td>' + esc((st.docs_in || []).join(', ')) + '</td><td>' + esc((st.docs_out || []).join(', ')) + '</td><td>' + who + '</td></tr>';
+    }).join('');
+    return '<table class="pdb-t"><thead><tr><th>순번</th><th>사이트</th><th>행위</th><th>할 일</th><th>받는 서류</th><th>내는 서류</th><th>주체</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function planCardHtml(p, i) {
+    return '<details class="pdb-card"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(p.title) + '</b> <small>' + esc(p.agency || '') + ' · 제' + esc(p.version) + '판 · 확인 ' + esc(p.verified_at || '미상') + '</small>' +
+      (p.needs_recheck ? ' <span class="pdb-warn">공식 출처를 다시 확인한 뒤 쓰세요</span>' : '') + '</summary>' + planRowsHtml(p) +
+      '<div class="hub-dlg-f"><button type="button" class="btn btn-sm btn-primary" data-pdb-use="' + i + '">이 계획서로 새 과제 만들기</button></div></details>';
+  }
+  function openPlanDb() {
+    var H = host(); if (!H || !H.searchPlans) return;
+    var found = [];
+    var ov = modal('계획서 DB',
+      '<div class="hub-hint">같은 일을 이미 해 본 계획서를 찾습니다. 승인된 계획서만 나옵니다. 예: 민사 소송, 위치기반서비스 신고, 개인사업자 등록</div>' +
+      '<div class="hub-f" style="display:flex;gap:6px"><input type="search" class="hub-q" id="pdb-q" maxlength="100" placeholder="업무 이름" aria-label="업무 이름" style="flex:1"><button type="button" class="btn btn-sm btn-primary" id="pdb-go">검색</button></div>' +
+      '<div id="pdb-out" class="hub-picklist" aria-live="polite"></div><div class="hub-msg" id="pdb-msg" role="alert"></div>');
+    function search() {
+      var q = $('pdb-q').value.trim(); if (q.length < 2) { $('pdb-msg').textContent = '업무 이름을 두 글자 이상 입력해 주세요.'; return; }
+      $('pdb-msg').textContent = ''; $('pdb-out').textContent = '찾는 중…';
+      Promise.resolve(H.searchPlans(q)).then(function (r) {
+        if (modalEl !== ov) return;
+        found = (r && r.procedures) || [];
+        $('pdb-out').innerHTML = found.length ? found.map(planCardHtml).join('') : '<div class="hub-hint">승인된 계획서가 아직 없습니다. “새 과제”에서 일머리 SP와 상의해 만들면, 그 과정이 다음 사용자의 계획서가 됩니다.</div>';
+      }).catch(function () { if (modalEl === ov) { $('pdb-out').textContent = ''; $('pdb-msg').textContent = '계획서 DB를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; } });
+    }
+    $('pdb-go').addEventListener('click', search);
+    $('pdb-q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
+    ov.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-pdb-use]'); if (!b) return;
+      var p = found[parseInt(b.getAttribute('data-pdb-use'), 10)]; if (!p) return;
+      closeModal(); H.startFromPlan(p);
+    });
+    $('pdb-q').focus();
   }
 
   // ── 소속 과제 ─────────────────────────────────
@@ -300,7 +341,7 @@
     }
     var b = t.closest('[data-hub-act]'); if (!b || !host()) return;
     var act = b.getAttribute('data-hub-act');
-    if (act === 'new-task') openNewTask(); else host().act(act);
+    if (act === 'new-task') openNewTask(); else if (act === 'plan-db') openPlanDb(); else host().act(act);
   }
   function searchChanged(tab) {
     if (tab === 'tasks') { if (root.TaskHome) root.TaskHome.search(query.tasks); }
@@ -315,9 +356,9 @@
   }
   if (root.document && root.document.addEventListener) { root.document.addEventListener('click', onClick, true); root.document.addEventListener('input', onInput); }
 
-  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
+  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, openPlanDb: openPlanDb, planCardHtml: planCardHtml, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
     query: function (tab) { return query[tab] || ''; },
-    _pure: { match: match, FIELDS: FIELDS, docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml } };
+    _pure: { match: match, FIELDS: FIELDS, docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml, planCardHtml: planCardHtml } };
   root.Hub = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

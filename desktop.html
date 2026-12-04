@@ -128,7 +128,7 @@ window.addEventListener('load', () => {
 <script src="mail-campaigns.js?v=20261129w"></script>
 <script src="case-ui.js?v=20261202a"></script>
 <script src="task-home.js?v=20261202a"></script>
-<script src="hub.js?v=20261129w"></script>
+<script src="hub.js?v=20261205a"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
 <script src="verdict-host.js?v=20261102"></script>
@@ -1334,6 +1334,14 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .hub-link:hover{border-color:var(--pri)}
 .tk-etc{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;width:100%;text-align:left;background:none;border:1px dashed var(--bdr);border-radius:var(--r);padding:12px 14px;margin:14px 0 0;font:inherit;cursor:pointer;color:var(--text)}
 .tk-etc span{font-size:13px;color:var(--sub)}.tk-etc:hover{border-color:var(--pri)}
+/* 계획서 DB */
+.pdb-card { border: 1px solid var(--border, #d5dce8); border-radius: 6px; margin: 6px 0; padding: 6px 8px; }
+.pdb-card summary { cursor: pointer; }
+.pdb-card small { color: var(--text-2, #666); }
+.pdb-warn { color: #b66a05; font-size: 12px; }
+.pdb-t { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+.pdb-t th, .pdb-t td { border: 1px solid var(--border, #d5dce8); padding: 3px 6px; text-align: left; vertical-align: top; }
+.pdb-t th { background: var(--surface-2, #f3f5f9); }
 /* 대화창(새 과제·과제 지정·알림 설정) */
 .hub-ov{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.4);display:flex;align-items:center;justify-content:center;padding:16px}
 .hub-dlg{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--sur);border-radius:12px;box-shadow:0 20px 50px rgba(15,23,42,.3);padding:18px 20px}
@@ -5638,6 +5646,9 @@ window.HubHost = {
   caseOn: () => !!(window.CaseUI && CaseUI.enabled()),
   createCase: (name, o) => CaseUI.create(name, o),
   openCase: (name, id) => CaseUI.openNew(name, id),
+  // 계획서 DB(승인된 공용 계획서) 검색과, 고른 계획서로 새 과제 만들기(2026-12-05)
+  searchPlans: async (q) => { const r = await fetch(PROXY + '/procedures/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(8000) }); const j = await r.json(); if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j; },
+  startFromPlan: (p) => { const key = _navPlanTaskFromProcedure(p); _guideOpen(key.slice(6)); },
   startGuide: (goal) => { _guideOpen(null); _hubPrefill(goal); _guideKSeries(goal); },   // 새 과제 "일머리 SP와 상의해 만들기" — K-Intent 부터(바로 만들기는 거치지 않는다, 2026-12-04)
   startCampaign: (goal) => { _switchTab('compose'); _hubPrefill(goal); },
   act: (act) => {
@@ -10195,13 +10206,24 @@ function _navIntentCard(route) {
   opts.appendChild(go); opts.appendChild(fix); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
 }
 // 승인된 K-Compose 계획을 단계별로 실행한다 — 단계의 exec_mode 대로 서버가 도우미(agent) 또는 CALL_GOVSYS(미연결 안내)로 보낸다(2026-12-04).
+// 계획서 DB 의 승인된 계획서로 새 과제를 만든다. 단계는 DB 의 것을 그대로 옮기고, 어느 계획서 몇 판에서 시작했는지를 기록에 남긴다(차이 기록의 기준).
+function _navPlanTaskFromProcedure(p) {
+  _guideLoad();
+  const id = 'g' + Date.now(), title = String(p.title || '계획서').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const steps = Array.isArray(p.steps) ? p.steps : [];
+  const todo = steps.map((st) => '- [ ] ' + String(st.action || '').replace(/[\r\n|]+/g, ' ').slice(0, 160) + ' (' + [st.site, st.kind, st.actor === 'user' ? '사람' : '나비 AI'].filter(Boolean).join(' · ') + ')');
+  const day = _guideToday(), ver = p.version || 1;
+  const text = '# 과제: ' + title + '\n종류: 복합 업무\n목적: ' + title + '\n성공 기준: 아래 할 일을 모두 마침\n마감: 미확인\n상태: 준비\n\n## 수단\n- 계획서 DB 「' + title + '」 제' + ver + '판 · 기준일 ' + day + ' · ' + String(p.agency || '').slice(0, 60) + '\n\n## 할 일\n' + todo.join('\n') + '\n\n## 위험\n- 계획서와 실제가 다를 수 있음 — 달라진 점은 이 과제에 기록\n' + (p.needs_recheck ? '- 이 계획서는 확인한 지 오래되어 공식 출처를 다시 확인해야 함\n' : '') + '\n## 기록\n- ' + day + ' 계획서 DB 「' + title + '」 제' + ver + '판(' + String(p.id || '').slice(0, 20) + ')으로 과제를 만듦\n';
+  _guide.plans[id] = { id, title, text, updated: Date.now() }; _guideStore();
+  return 'guide:' + id;
+}
 // 승인한 K-Compose 계획을 일머리 Task(과제 계획서)로 만든다. 모든 일은 과제 하나에 속한다(2026-12-04).
 function _navKPlanTask(route) {
   _guideLoad();
   const id = 'g' + Date.now(), goal = String(route.goal || '').replace(/\s+/g, ' ').trim().slice(0, 120) || '복합 업무';
   const todo = route.steps.map(st => '- [ ] ' + (st.sub_goal || '').replace(/[\r\n|]+/g, ' ').slice(0, 160) + (st.exec_mode === 'helper' ? ' (도우미)' : st.exec_mode === 'api' ? ' (정부 시스템 연동)' : ''));
   const day = _guideToday();
-  const text = '# 과제: ' + goal + '\n종류: 복합 업무\n목적: ' + goal + '\n성공 기준: 아래 할 일을 모두 마침\n마감: 미확인\n상태: 준비\n\n## 수단\n- K-Compose 계획 — 진행 · 기준일 ' + day + ' · 사용자가 승인한 단계별 계획\n\n## 할 일\n' + todo.join('\n') + '\n\n## 위험\n- 정부 시스템 연동 단계는 이 화면에서 아직 실행되지 않음\n\n## 기록\n- ' + day + ' 사용자가 K-Compose 계획을 승인해 과제로 만듦\n';
+  const text = '# 과제: ' + goal + '\n종류: 복합 업무\n목적: ' + goal + '\n성공 기준: 아래 할 일을 모두 마침\n마감: 미확인\n상태: 준비\n\n## 수단\n- K-Compose 계획 — 진행 · 기준일 ' + day + ' · 사용자가 승인한 단계별 계획\n\n## 할 일\n' + todo.join('\n') + '\n\n## 위험\n- 정부 시스템 연동 단계는 이 화면에서 아직 실행되지 않음\n\n## 기록\n- ' + day + ' 사용자가 K-Compose 계획을 승인해 과제로 만듦' + (route.basis ? ' (계획서 DB 「' + String(route.basis.title || '').slice(0, 60) + '」 제' + route.basis.version + '판 기준)' : '') + '\n';
   _guide.plans[id] = { id, title: goal, text, updated: Date.now() }; _guideStore();
   _cmpAppendBubble('assistant', { md: '일머리에 「' + goal + '」 과제로 등록했습니다. 단계별로 진행하며 실행한 일은 이 과제의 Event로 남깁니다.', badge: null });
   return 'guide:' + id;
