@@ -129,7 +129,7 @@ test('desktop.html: 첨부·도우미·저장 상태 블록을 항목보다 먼�
 test('desktop.html: 태그 수신은 혼디 대화창 iframe·hondi.net 출처·도우미 세션 중일 때만', () => {
   const h = html.slice(html.indexOf("window.addEventListener('message', function (e) {   // 서류 도우미 SP 가 낸 태그"), html.indexOf('window.addEventListener(\'message\', function (e) {   // 대화창이 전송 직전에'));
   assert.match(h, /d\.type !== 'hondi-embed-agent-task' && d\.type !== 'hondi-embed-doc-handback'/);
-  assert.match(h, /e\.source !== f\.contentWindow \|\| e\.origin !== 'https:\/\/hondi\.net'/);
+  assert.match(h, /e\.source !== f\.contentWindow \|\| !_hcOrigin\(e\)/);   // 출처는 대화창 iframe 의 주소로 확인한다(_hcOrigin)
   assert.match(h, /if \(!_docChat\.on\) return;/);
   assert.match(h, /DocHelper\.handBackDecision\(String\(d\.reason \|\| ''\), \{ saved: _docChat\.saved \}\)/);
 });
@@ -141,7 +141,7 @@ test('desktop.html: 마친 서류에서는 주도권을 다시 가져가지 않�
 test('desktop.html: 저장 성공(두 경로)과 도우미 진행 상태가 _docChat 로 이어진다', () => {
   assert.match(html, /_drToast\('작성한 서류에 저장했습니다[^\n]*_docChatOnSaved\(\)/);
   assert.match(html, /\.then\(\(\) => _drCall\('done', \{ id \}\)\)\.then\(\(\) => \{ try \{ _docChatOnSaved\(\)/);
-  assert.match(html, /function _agentOnStatus\(s\)[\s\S]{0,400}DocHelper\.applySlot\(_docChat\.slots/);
+  assert.match(html, /function _agentOnStatus\(s\)[\s\S]{0,900}DocHelper\.applySlot\(_docChat\.slots/);
   assert.match(html, /navi-doc-slot-result'\) \{\s*\n\s*if \(_docChat\.on && window\.DocHelper\)[\s\S]{0,300}'received'/);
   assert.match(html, /<script src="doc-helper\.js\?v=\d+"><\/script>/);
 });

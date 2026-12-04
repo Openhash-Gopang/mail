@@ -25,8 +25,8 @@ test('desktop.html: 입력창은 서류 검색·선택만, 대화는 혼디 대�
 test('desktop.html: 왼쪽 메뉴는 펼쳐도 문구 폭만큼만 넓어진다(232px 고정 아님)', async () => {
   const { readFileSync } = await import('node:fs');
   const s = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.match(s, /\.side-nav\.sn-open\{max-width:232px/);   // 폭은 JS 가 문구 폭을 재어 px 로 준다
-  assert.ok(!/\.side-nav\.sn-open\{width:232px/.test(s));
+  assert.match(s, /\.side-nav\.sn-open\{max-width:260px/);   // 폭은 JS 가 문구 폭을 재어 px 로 준다
+  assert.ok(!/(^|\n)\s*\.side-nav\.sn-open\{width:/.test(s));   // 고정 폭 규칙은 없다(항상 열림 모드의 !important 규칙만 있다)
   assert.ok(s.includes('const snOpen = ()') && s.includes("nav.style.width = 'max-content'"));
 });
 test('desktop.html: 서류 선택 드롭다운 맨 위가 실시간 서류 검색 입력이다', async () => {
@@ -74,7 +74,7 @@ test('전문가 AI: 고르면 입력창 바탕 글과 대화창 SP 가 그 전�
   assert.match(h, /'변호사':'SP_lawyer'/);
   assert.match(h, /'한의사':'SP_traditional-medicine-doctor'/);
   assert.match(h, /_orgActivate\(\{ key: 'exp:'/);
-  assert.match(h, /전문가 AI입니다\. 무엇이든 물어보십시오/);
+  assert.match(h, /보조 AI입니다\. ' \+ k \+ '님의 검토를 돕습니다\. 무엇이든 물어보십시오/);
 });
 
 test('각종 기관·전문가 AI: 대화창이 입력창 위로 펼쳐지고 입력창은 아래로 밀려 내려간다(slide out)', () => {
@@ -108,19 +108,19 @@ test('전문가 AI: 사용자를 인간 전문가로 상정(role=expert) — 면
 
 test('왼쪽 메뉴 펼침·접힘: width(px)와 margin-right 를 같은 시간·곡선으로 함께 전환해 본문은 밀리지 않고 서서히 움직인다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  const line = h.split('\n').find(l => l.includes('.side-nav{width:64px;padding-left:10px'));
+  const line = h.split('\n').find(l => l.includes('.side-nav{width:46px;padding-left:4px'));
   const w = /transition:width (\.\d+s cubic-bezier\([^)]*\)),margin-right (\.\d+s cubic-bezier\([^)]*\)),box-shadow/.exec(line || '');
   assert.ok(w && w[1] === w[2], line);
-  assert.match(h, /nav\.style\.marginRight = \(-\(w - 64\)\) \+ 'px'/);
+  assert.match(h, /nav\.style\.marginRight = \(-\(w - cw\)\) \+ 'px'/);   // cw = 접힌 폭(CSS 값을 그대로 잰다)
 });
 
-test('GDC 는 설정의 탭(PDV 오른쪽)으로 옮겨 사용량(그래프) 화면을 끼워 보여 준다', () => {
+test('GDC 는 설정의 탭(PDV 왼쪽)으로 옮겨 사용량(그래프) 화면을 끼워 보여 준다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(!h.includes('id="tab-btn-gdc"') && !h.includes('id="tab-gdc"'));
-  assert.match(h, /const _SET_SECTIONS = \['account', 'profile', 'pdv', 'gdc', /);
-  assert.ok(h.indexOf('id="set-tab-pdv"') < h.indexOf('id="set-tab-gdc"') && h.indexOf('id="set-tab-gdc"') < h.indexOf('id="set-tab-signature"'));
-  assert.match(h, /id="set-sec-gdc"[^>]*>\s*<iframe id="gdc-frame"/);
-  assert.ok(h.includes("_HONDI_BASE + '/usage.html?embed=mail'") && h.includes("'https://hondi.net'"));
+  assert.match(h, /const _SET_SECTIONS = \['account', 'profile', 'ai', 'gdc', 'pdv', /);
+  assert.ok(h.indexOf('id="set-tab-gdc"') < h.indexOf('id="set-tab-pdv"') && h.indexOf('id="set-tab-pdv"') < h.indexOf('id="set-tab-signature"'));
+  assert.match(h, /id="set-sec-gdc"[\s\S]{0,200}GDC 지갑/);   // 지금은 iframe 이 아니라 설정 안에 직접 그린다(잔액·사용량·요금제)
+  assert.ok(h.includes('id="gdc-content"') && h.includes('id="gdc-topup"'));
 });
 
 test('좌측 메뉴: 접힌 상태도 펼친 상태와 세로 배치가 같고, 접을 때 글자를 먼저 지운 뒤 천천히 폭을 줄인다', () => {
@@ -211,7 +211,7 @@ test('사용 설명서(2026-11-05 개편): 1부 구성 항목 10장 → 2부 실
   assert.deepEqual(ids.filter(x => x[1]).map(x => x[0]), ['safe', 'faq', 'words']);   // 부록은 항상 맨 뒤
   assert.ok(ids.findIndex(x => x[1]) > ids.findIndex(x => x[0] === 'c-delegate'));
   const docs = h.slice(h.indexOf('<section id="c-doc-write">'), h.indexOf('<section id="c-doc-edit">'));
-  for (const k of ['PDV', '혼디 대화', '빈 칸을 채워 줘', '📎', 'SP', '작성 완료로 저장']) assert.ok(docs.includes(k), k);
+  for (const k of ['PDV', '대화창', '빈 칸을 채워 줘', '📎', 'SP', '작성 완료로 저장']) assert.ok(docs.includes(k), k);
   const refs = [...h.matchAll(/data-ref="([^"]+)"/g)].map(m => m[1]);
   for (const r of refs) assert.ok(chapters.includes(r) || ids.some(x => x[0] === r), '참조 대상 없음: ' + r);
   assert.ok(h.includes('document.querySelectorAll(\'a.ref[data-ref]\')'));
@@ -233,14 +233,14 @@ test('나비웹 홈페이지 링크는 Whitepaper 탭·사용법에 있고, 상�
   assert.match(h, /<main class="content">\s*<div class="user-row" id="user-row">/);
 });
 
-test('가상 판결은 예시 줄(정부 AI 오른쪽)로, PDV 는 설정의 첫 탭으로 옮겼다', () => {
+test('가상 판결은 예시 줄(정부 AI 오른쪽)로, PDV 는 설정의 탭으로 옮겼다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(!h.includes('id="tab-btn-verdict"') && !h.includes('id="tab-btn-pdv"'));
   const v = h.indexOf('id="cmp-verdict-btn"'), g = h.indexOf('id="cmp-gov-combo"'), n = h.indexOf('id="cmp-guide-btn"');
   assert.ok(v > g && v < n && h.slice(v, n).includes('<svg') && h.slice(v, n).includes('가상 판결'), '정부 AI 오른쪽, 나비 길잡이 왼쪽');
-  assert.match(h, /const _SET_SECTIONS = \['account', 'profile', 'pdv', /);
+  assert.match(h, /const _SET_SECTIONS = \['account', 'profile', 'ai', 'gdc', 'pdv', /);
   assert.ok(h.indexOf('id="set-tab-account"') < h.indexOf('id="set-tab-pdv"') && h.indexOf('id="set-tab-pdv"') < h.indexOf('id="set-tab-signature"') && h.includes('id="set-sec-pdv"'));
-  assert.ok(h.includes('id="pdv-frame"') && h.includes("_PDV_URL + '?embed=mail'") && !h.includes('PDV 열기 (새 탭)'));
+  assert.ok(h.includes('id="vault-frame"') && h.includes("_PDV_URL + '?embed=mail'") && !h.includes('PDV 열기 (새 탭)'));
   assert.match(h, /<button[^>]*id="set-tab-account" class="active"/);
   assert.ok(!h.includes('<div class="side-label">서비스</div>'));
 });
@@ -264,7 +264,7 @@ test('서류 사이트 주소가 정해지기 전에 보낸 메시지(양식 업
 
 test('정보 공개 청구: 예시 줄(정부 AI 오른쪽) 버튼 → 입력창이 정보 공개 청구 대화창, 아래에 청구서. 예전 페이지(foi.js)는 없앴다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.ok(h.indexOf('id="cmp-gov-combo"') < h.indexOf('id="cmp-foi-btn"'));
+  assert.ok(h.includes('data-foi') && h.includes('_cmpFoiPick(); return;'), '정보 공개 청구는 서류·기관 목록의 항목(data-foi)으로 고른다');
   assert.ok(!h.includes('id="tab-foi"') && !h.includes('tab-btn-foi') && !h.includes('foi.js') && !h.includes('_foiInit'));
   assert.ok(!h.includes('행정 업무</div>') && !h.includes('>모바일 화면</a>'));
   assert.match(h, /function _cmpFoiPick\(/); assert.match(h, /_foiDocFromReply\(reply\)/); assert.match(h, /id="cmp-foi-doc"/);
@@ -325,9 +325,9 @@ test('서류 작성 드롭다운: "전체" 아래에 "제주 행정"(jeju.naviwe
   assert.ok(s.includes("'jeju'].map(id => ({ site: id, url: 'https://' + id + '.naviweb.kr/data/docs/' + id + '.json' }))"));
 });
 
-test('예시 패널: 입력 칸 왼쪽 "예시" 버튼이 예시 항목 패널을 slide out/in 하고, 항목을 고르면 다시 들어간다', () => {
+test('예시 패널: 입력 칸 아래 줄의 "예시" 버튼이 예시 항목 패널을 slide out/in 하고, 항목을 고르면 다시 들어간다', () => {
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.ok(h.indexOf('class="cmp-inrow"') < h.indexOf('id="cmp-ex-btn"') && h.indexOf('id="cmp-ex-btn"') < h.indexOf('class="chat-inputbar"', h.indexOf('class="cmp-inrow"')) && h.indexOf('id="cmp-ex-btn"') < h.indexOf('id="cmp-input"'), '예시 버튼은 입력 필드 바깥 왼쪽');
+  assert.ok(h.indexOf('id="cmp-input"') < h.indexOf('id="cmp-ex-line"') && h.indexOf('id="cmp-ex-line"') < h.indexOf('id="cmp-ex-btn"') && h.indexOf('id="cmp-ex-btn"') < h.indexOf('id="cmp-ex-panel"'), '예시 버튼은 입력 칸 아래 줄(cmp-ex-line)에 있고 패널이 그 뒤에 이어진다');
   assert.ok(!h.includes('id="cmp-doc-save"'), '작성 완료로 저장 버튼 삭제');
   const panel = h.slice(h.indexOf('id="cmp-ex-panel"'), h.indexOf('id="cmp-doc-count"'));
   for (const id of ['cmp-verdict-btn', 'cmp-doc-combo', 'cmp-org-combo', 'cmp-exp-combo', 'cmp-gov-combo', 'cmp-guide-btn', 'cmp-nabi-btn']) assert.ok(panel.includes('id="' + id + '"'), id + ' 는 패널 안');
@@ -379,7 +379,7 @@ test('소개 영상 화면: 소개 영상 목록만 두고, 나비웹 사용법(
   assert.ok(h.includes('id="yt-grid"'), '소개 영상 목록');
   assert.ok(!h.includes('id="yt-howto"') && !h.includes('id="yt-howto-mid"') && !h.includes('_ytLevel'), '사용법 구역 없음');
   const j = JSON.parse(readFileSync(new URL('../guide-videos.json', import.meta.url), 'utf8'));
-  assert.equal(j.videos.length, 10); assert.ok(j.videos.every((v, i) => new RegExp('^navi 0?' + (i + 1) + '\\b').test(v.t)), 'navi 01~10');
+  assert.ok(j.videos.length >= 10); assert.ok(j.videos.every((v, i) => new RegExp('^navi 0?' + (i + 1) + '\\b').test(v.t)), 'navi 01, 02, … 순서로 이어진다(영상이 늘면 번호가 이어진다)');
   // 사용법 목록 파일은 대화형 매뉴얼이 쓰므로 그대로 두고, 동기화도 이어 간다
   const wf = readFileSync(new URL('../.github/workflows/guide-videos.yml', import.meta.url), 'utf8');
   assert.ok(wf.includes('guide-videos-sync.mjs PLVk7oB1w5pLE guide-howto.json') && wf.includes('continue-on-error: true'));

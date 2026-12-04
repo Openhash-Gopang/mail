@@ -480,7 +480,7 @@ test('서류 화면 제한(식 20개·200자) 안에서도 모든 기관 서류�
 test('0.6.4: 설치·시작 때 열려 있는 나비웹 탭에 bridge.js 주입 (새로고침 없이 연결)', () => {
   const rd = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   const bg = rd('ops/naviweb-agent/extension/background.js'), mf = JSON.parse(rd('ops/naviweb-agent/extension/manifest.json'));
-  assert.match(bg, /chrome\.runtime\.onInstalled\.addListener\(\(\) => \{ injectBridgeIntoOpenTabs\(\)/);
+  assert.match(bg, /chrome\.runtime\.onInstalled\.addListener\(async \(d\) => \{\s*await injectBridgeIntoOpenTabs\(\)/);
   assert.match(bg, /chrome\.runtime\.onStartup\.addListener/);
   assert.match(bg, /files: \['bridge\.js'\]/);
   // 주입 대상은 bridge.js 의 matches 와 같아야 한다
