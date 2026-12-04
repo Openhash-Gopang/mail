@@ -1865,7 +1865,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
   <nav class="side-nav" aria-label="K-Mail 메뉴">
     <div class="side-brand">
       <button type="button" class="side-logo" id="side-logo-home" aria-label="홈" title="홈" onclick="_switchTab('home')"><img src="icons/navi-icon-96.png" alt="" width="32" height="32"></button>
-      <a class="side-hondi" id="side-hondi" href="https://hondi.net" target="_blank" rel="noopener noreferrer" title="혼디넷 열기(새 탭)"><span>혼디넷 →</span><svg class="sh-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+      <a class="side-hondi" id="side-hondi" href="https://hondi.net" target="_blank" rel="noopener noreferrer" title="혼디넷 열기(새 탭)"><span>혼디넷</span><svg class="sh-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
       <button type="button" class="side-intro" id="side-intro" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나비와 나비웹 소개" onclick="_panelToggle('manual')"><span>소개</span><svg class="tp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button>
     </div>
     <div class="side-group">
@@ -2801,8 +2801,13 @@ function _kmailAutoResize(el) {
     closeT = setTimeout(() => { nav.style.width = ''; nav.style.marginRight = ''; }, 230);
     closeT2 = setTimeout(() => nav.classList.remove('sn-open', 'sn-closing'), 230 + 480);
   };
+  // 메뉴 맨 위의 나비 아이콘은 메뉴 밖에 겹쳐 떠 있는 버튼(#navi-home-logo, position:fixed)이다. 그 위로 가면 '메뉴를 벗어남'으로 처리돼 펼쳐지자마자 닫히던 문제 —
+  // 이 버튼도 메뉴의 일부로 본다(올리면 펼치고, 메뉴↔아이콘 사이를 오가는 동안은 닫지 않는다).
+  const inMenu = (el) => !!(el && el.nodeType === 1 && (nav.contains(el) || el.closest('#navi-home-logo')));
   nav.addEventListener('mouseenter', snOpen);
-  nav.addEventListener('mouseleave', snClose);
+  nav.addEventListener('mouseleave', (e) => { if (inMenu(e.relatedTarget)) return; snClose(); });
+  document.addEventListener('mouseover', (e) => { if (e.target.closest && e.target.closest('#navi-home-logo') && !inMenu(e.relatedTarget)) snOpen(); });
+  document.addEventListener('mouseout', (e) => { if (e.target.closest && e.target.closest('#navi-home-logo') && !inMenu(e.relatedTarget)) snClose(); });
   nav.addEventListener('focusin', (e) => { try { if (e.target.matches(':focus-visible')) snOpen(); } catch (x) {} });
   nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) snClose(); });
   nav.addEventListener('click', (e) => {
