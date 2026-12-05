@@ -63,3 +63,33 @@ test('절차를 확정하지 못하면 버튼 없이 바로 도우미에게 맡�
   assert.doesNotMatch(body, /계획 없이/);
   assert.match(body, /data\.procedures\.length > 1\)\) \{[\s\S]*?await _homeAgentRun\(task,[\s\S]*?return;/);
 });
+
+// ── 2026-12-06 2차 사고 실험(N3·N4·N5 클라이언트) ─────────────────────────
+test('N3 issueIntent: 남에게 시키는 말·남의 서류는 내 발급이 아니다(AI 가 판단)', () => {
+  for (const t of ['엄마한테 등본 발급해 주라고 전해 줘', '아빠 등본 발급해 줘', '남편 초본 발급해 줘', '김 과장에게 등본 발급하라고 시켜 줘', '직원 등본 발급해 줘']) assert.equal(A.issueIntent(t), null, t);
+  assert.ok(A.issueIntent('등본 발급해 줘'));
+  assert.ok(A.issueIntent('주민등록 등본 발급해줘'));
+});
+// hondi src/worker/pii-mask.js 와 같은 입력·같은 결과(두 사본이 어긋나지 않게)
+const MASK_CASES = [
+  ['카드번호 1234-5678-9012-3456 으로 결제해 줘', '카드번호 (가림) 으로 결제해 줘', ['card']],
+  ['카드 1234567890123456 결제', '카드 (가림) 결제', ['card']],
+  ['비밀번호는 abc1234 야 로그인해 줘', '비밀번호는 (가림) 야 로그인해 줘', ['secret']],
+  ['PW: Hunter2!', 'PW: (가림)', ['secret']],
+  ['인증번호 123456 이야', '인증번호 (가림) 이야', ['secret']],
+  ['신한 110-123-456789 계좌로 5만원 송금', '신한 (가림) 계좌로 5만원 송금', ['account']],
+  ['계좌번호 1002 123 456789 로 보내', '계좌번호 (가림) 로 보내', ['account']],
+  ['전화 010-1234-5678 로 인증', '전화 (가림) 로 인증', ['phone']],
+  ['주민번호 900101-1234567 입니다', '주민번호 (가림) 입니다', ['rrn']],
+  ['사업자번호 123-45-67890 조회', '사업자번호 123-45-67890 조회', []],
+  ['비밀번호 변경해 줘', '비밀번호 변경해 줘', []],
+  ['pin reset 방법', 'pin reset 방법', []],
+  ['email a@b.com 으로 보내 줘', 'email a@b.com 으로 보내 줘', []],
+  ['02-123-4567 로 전화', '02-123-4567 로 전화', []],
+  ['2026-12-06 오전 10시', '2026-12-06 오전 10시', []],
+];
+test('N4 mask: 홈 AI 로 가는 글의 민감 값을 가린다(서버 pii-mask 와 같은 결과)', () => {
+  for (const [t, want, kinds] of MASK_CASES) { const r = A.maskInfo(t); assert.equal(r.text, want, t); assert.deepEqual(r.kinds, kinds, t); assert.equal(A.mask(t), want); }
+  assert.equal(A.maskNotice(['card', 'secret']), '카드번호·비밀번호·인증번호는 AI 에 보내지 않고 가렸습니다.');
+  assert.equal(A.maskNotice([]), '');
+});

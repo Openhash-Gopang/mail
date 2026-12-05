@@ -52,10 +52,12 @@
   var ISSUE_DOCS = /주민\s*등록\s*(?:표\s*)?(?:등\s*[·ㆍ,.]?\s*초본|등본|초본)|가족\s*관계\s*증명서|혼인\s*관계\s*증명서|기본\s*증명서|지방세\s*(?:납세|완납)\s*증명서?|(?:국세\s*)?(?:납세|완납)\s*증명서?|소득\s*금액\s*증명(?:원|서)?|사업자\s*등록\s*증명(?:원|서)?|병적\s*증명서|건강\s*보험\s*자격\s*득실\s*확인서|국민\s*연금\s*가입\s*(?:자\s*)?증명서?|토지\s*대장|건축물\s*대장|등본|초본/g;
   var ISSUE_ORDER = /(?:발급|발행|출력)\s*(?:좀\s*)?(?:받아\s*)?(?:해\s*(?:줘|주세요|줄래|주라|주십시오|달라|라)?|해$|줘|주세요|부탁|신청해|받아\s*(?:줘|주세요|와)|받고\s*싶|받아야\s*(?:해|돼|함)|하자|$)|(?:발급|발행)\s*받아\s*$|(?:떼|뽑아)\s*(?:어\s*)?(?:좀\s*)?(?:줘|주세요|줄래|주라|와|달라)|떼\s*(?:야\s*(?:해|돼)|고\s*싶)/;
   var ISSUE_NOT = /[?？]|어떻게|방법|뭐|무엇|무슨|얼마|수수료|비용|언제|어디|왜|차이|가능|안\s*(?:돼|되|나)|하지\s*마|말고|취소|메일|편지|보내|제출|작성|위임/;
+  // 남에게 시키는 말("엄마한테 …라고 전해 줘")·남의 서류("엄마 등본")는 내 서류 발급이 아니다 → AI 가 판단한다(2026-12-06)
+  var ISSUE_OTHER = /전해|전달|시켜|시키|말해|라고|[가-힣]{1,6}(?:에게|한테|께)\s|(?:^|\s)(?:엄마|아빠|아버지|어머니|아들|딸|남편|아내|부인|부모님|할머니|할아버지|친구|동생|형|누나|언니|오빠|자녀|아이|손자|손녀|직원|고객|거래처)\s*(?:의\s*)?[가-힣]*(?:등본|초본|증명)/;
   var NOT_RESIDENT = /등기|법인|부동산|제적|호적/;
   function issueIntent(text) {
     var t = String(text || '').trim();
-    if (!t || t.length > 80 || /\n/.test(t) || ISSUE_NOT.test(t) || !ISSUE_ORDER.test(t)) return null;
+    if (!t || t.length > 80 || /\n/.test(t) || ISSUE_NOT.test(t) || ISSUE_OTHER.test(t) || !ISSUE_ORDER.test(t)) return null;
     var found = t.match(ISSUE_DOCS); if (!found || found.length !== 1) return null;
     var doc = found[0].replace(/\s+/g, ' ').trim();
     if (/등본$|초본$/.test(doc) && NOT_RESIDENT.test(t)) return null;
@@ -73,7 +75,38 @@
     var t = String(name || '').trim();
     return /(?:등본|초본|증명서|증명원|증명|확인서|대장)(?:\s*(?:발급|발행|출력))?$/.test(t);
   }
-  function mask(text) { return String(text || '').replace(/\d{6}\s*-?\s*[1-8]\d{6}/g, '(가림)').replace(/(?:\d[ -]?){15,16}/g, '(가림)'); }
+  // 민감 값 가리기 — AI·도우미·서버로 보내는 모든 글이 거친다. hondi src/worker/pii-mask.js 와 같은 규칙의 사본(tests/pii-mask.test.mjs 가 같은 입력으로 맞춰 본다).
+  // 주민(외국인)등록번호·카드·계좌·휴대전화·비밀번호/PIN/인증번호 값을 '(가림)' 으로 바꾸고, 가린 종류(kinds)를 돌려준다. 이메일·사업자번호·일반 전화는 서비스에 필요해 가리지 않는다.
+  var MASK_T = '(가림)';
+  var PII_RRN = /(^|[^\d])(\d{6}\s*[-–]?\s*[1-8]\d{6})(?!\d)/g;
+  var PII_PHONE = /(^|[^\d])(01[016-9][\s.-]?\d{3,4}[\s.-]?\d{4})(?!\d)/g;
+  var PII_CARD = /(^|[^\d])((?:\d{4}[\s-]?){3}\d{3,4})(?!\d)/g;
+  var PII_CARD_LONG = /(^|[^\d])(\d{15,16})(?!\d)/g;
+  var PII_ACCT_DASH = /(^|[^\d])(\d{2,6}(?:-\d{2,8}){2,3})(?!\d)/g;
+  var PII_ACCT_CTX = /((?:계좌|입금|송금|이체|은행)[^\n\d]{0,12})(\d[\d -]{8,18}\d)/g;
+  var PII_SECRET = /((?:비밀\s*번호|비번|암호|패스\s*워드|password|passwd|pw|pin|핀\s*번호|인증\s*번호|인증\s*코드|otp|보안\s*코드|보안\s*카드|cvc|cvv)\s*(?:는|은|이|가|:|=|-|\s)\s*)([A-Za-z0-9!@#$%^&*()_+\-=\[\]{}.~?]{4,40})/gi;
+  function digitCount(t) { return (String(t).match(/\d/g) || []).length; }
+  function maskInfo(text) {
+    var s = String(text == null ? '' : text), kinds = [], n = 0;
+    function note(k) { if (kinds.indexOf(k) < 0) kinds.push(k); n++; }
+    function lead(re, kind, ok) { s = s.replace(re, function (m, a, b) { if (ok && !ok(b)) return m; note(kind); return a + MASK_T; }); }
+    lead(PII_RRN, 'rrn');
+    s = s.replace(PII_SECRET, function (m, head, val) {
+      var explicit = /[^\s]\s*$/.test(head.replace(/^.*?(?:번호|비번|암호|워드|password|passwd|pw|pin|코드|카드|otp|cvc|cvv)/i, ''));
+      if (!(explicit || /[0-9!@#$%^&*()_+=\[\]{}~?]/.test(val))) return m;
+      note('secret'); return head + MASK_T;
+    });
+    lead(PII_PHONE, 'phone'); lead(PII_CARD, 'card'); lead(PII_CARD_LONG, 'card');
+    s = s.replace(PII_ACCT_CTX, function (m, head, num) { if (digitCount(num) < 10) return m; note('account'); return head + MASK_T; });
+    lead(PII_ACCT_DASH, 'account', function (b) { return digitCount(b) >= 11; });
+    return { text: s, kinds: kinds, count: n };
+  }
+  function mask(text) { return maskInfo(text).text; }
+  var MASK_LABEL = { rrn: '주민등록번호', card: '카드번호', account: '계좌번호', phone: '휴대전화번호', secret: '비밀번호·인증번호' };
+  function maskNotice(kinds) {
+    var k = (kinds || []).filter(function (x) { return MASK_LABEL[x]; });
+    return k.length ? k.map(function (x) { return MASK_LABEL[x]; }).join('·') + '는 AI 에 보내지 않고 가렸습니다.' : '';
+  }
   // 홈에서 맡길 일(job). slot 이 있어야 도우미가 발급 파일을 나비웹으로 돌려보낸다.
   function homeJob(doc, plan, userText) {
     var said = mask(userText).trim().slice(0, 200), name = String(doc).slice(0, 100), issue = isIssueTask(name);
@@ -172,7 +205,7 @@
       cb({ label: String(m.label || ''), data: m.data });
     });
   }
-  var api = { issueIntent: issueIntent, isIssueTask: isIssueTask, isFollowUp: isFollowUp, mask: mask, homeJob: homeJob, homeDoc: homeDoc, installedMark: installedMark, onStatus: onStatus, onData: onData, suggest: suggest, detect: detect, queue: queue, update: update, onAsk: onAsk, answer: answer, stop: stop, canChat: canChat, slotPlan: slotPlan, slotPatterns: slotPatterns, slotFetchable: slotFetchable, onFile: onFile, STORE_URL: STORE_URL };
+  var api = { issueIntent: issueIntent, isIssueTask: isIssueTask, isFollowUp: isFollowUp, mask: mask, maskInfo: maskInfo, maskNotice: maskNotice, homeJob: homeJob, homeDoc: homeDoc, installedMark: installedMark, onStatus: onStatus, onData: onData, suggest: suggest, detect: detect, queue: queue, update: update, onAsk: onAsk, answer: answer, stop: stop, canChat: canChat, slotPlan: slotPlan, slotPatterns: slotPatterns, slotFetchable: slotFetchable, onFile: onFile, STORE_URL: STORE_URL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.NaviAgent = api;
 })(typeof window !== 'undefined' ? window : globalThis);
