@@ -34,3 +34,11 @@ test('메뉴 이름은 8개 언어 모두 번역돼 있다', () => {
     assert.match(t, /"간단한 소개": "[^"]+"/, l);
   }
 });
+
+test('레일(naviweb-rail.js)이 "간단한 소개"를 "일머리" 바로 위 주 메뉴에 둔다', () => {
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const a = rail.indexOf("byId('usage')"), b = rail.indexOf("byId('guidenav')");
+  assert.ok(a > 0 && b > a, '간단한 소개를 일머리보다 먼저 main 에 붙인다');
+  assert.match(rail, /setIcon\(us, 'book', '간단한 소개'\)/);
+  assert.match(rail, /main\.appendChild\(us\)/);
+});
