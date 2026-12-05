@@ -8,8 +8,8 @@
  */
 (function (root) {
   'use strict';
-  var PDV_KEYS = ['name', 'address', 'phone', 'email'];
-  var LABEL = { name: '이름', address: '주소', phone: '전화번호', email: '이메일' };
+  var PDV_KEYS = ['name', 'address', 'phone', 'email', 'blood', 'height', 'weight'];   // blood·height·weight: 건강 정보(2026-12-05)
+  var LABEL = { name: '이름', address: '주소', phone: '전화번호', email: '이메일', blood: '혈액형', height: '신장', weight: '체중' };
   // pid 접두어 → 직역. 앞에서부터 맞는 첫 항목을 쓴다.
   var RULES = [
     [/^(patent-attorney|ip)(-|$)/, '변리사'], [/^(lawyer|law|pro)(-|$)/, '변호사'], [/^judicial-scrivener(-|$)/, '법무사'],

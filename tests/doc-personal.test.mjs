@@ -50,3 +50,12 @@ test('desktop.html: 전문가 알림·PDV 요청을 처리하고 대화창 SP �
 test('desktop.html: 전문가가 정해지면 대화창 SP 키가 전문가별로 달라진다', () => {
   assert.match(html, /const key = 'inline:doc:' \+ _docHost\.id \+ \(_docHost\.expert \? ':' \+ _docHost\.expert\.sp : ''\)/);
 });
+
+test('건강 정보(혈액형·신장·체중)도 PDV 값으로 허용한다', () => {
+  assert.ok(['blood', 'height', 'weight'].every((k) => D.PDV_KEYS.includes(k)));
+  assert.deepEqual(D.pdvValues({ blood: 'AB+', height: '172.5', weight: '68' }), { blood: 'AB+', height: '172.5', weight: '68' });
+});
+test('프로필 화면에 건강 정보 입력 칸이 있다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  for (const k of ['blood', 'height', 'weight']) assert.ok(html.includes("{ k: '" + k + "', lbl:"), k);
+});

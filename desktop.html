@@ -6247,14 +6247,14 @@ function _docHostMessage(d, e) {
   } else if (d.type === 'navi-doc-pdv-request') {   // 나만의 AI 비서(나비)가 PDV 에서 이름·주소·전화·이메일을 읽어 서류에 기입한다(2026-12-02)
     (async () => {
       let vals = {};
-      try { const r = await _drCall('profile_get', { keys: ['name', 'address', 'phone', 'email'] }, 6000); vals = window.DocPersonal ? DocPersonal.pdvValues(r && r.values) : {}; } catch (x) {}
+      try { const _pk = (Array.isArray(d.keys) && window.DocPersonal ? d.keys.filter(k => DocPersonal.PDV_KEYS.includes(k)) : []); const r = await _drCall('profile_get', { keys: _pk.length ? _pk : ['name', 'address', 'phone', 'email'] }, 6000); vals = window.DocPersonal ? DocPersonal.pdvValues(r && r.values) : {}; } catch (x) {}
       _docHostPost({ type: 'navi-doc-pdv', values: vals });
     })();
   } else if (d.type === 'navi-doc-progress') {   // 서류 화면의 진행 상황(검색·양식 작성·프로필 기입·빈 칸)을 나비 대화창에 한 줄로 알린다(2026-12-05)
     const pm = String(d.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    if (pm && pm !== _docHost.lastProgress && !/칸을 채웠습니다/.test(pm)) { _docHost.lastProgress = pm; _docBubble(pm); }   // '채웠습니다' 는 pdv-done 말풍선이 따로 알린다
+    if (pm && pm !== _docHost.lastProgress) { _docHost.lastProgress = pm; _docBubble(pm); }
   } else if (d.type === 'navi-doc-pdv-done') {
-    const t = window.DocPersonal ? DocPersonal.pdvDoneText(d.filled) : ''; if (t) _docBubble(t);
+    /* 채운 칸 안내는 navi-doc-progress 가 출처(프로필·금고)별로 이미 알렸다 */
   } else if (d.type === 'navi-doc-confirmed') {   // 후보를 눌러 고른 경우 — Enter 로 확정한 것과 똑같이 잠그고(입력창 수정 불가) 접는다
     _docHost.confirmed = true; _docHost.title = String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 80) || _docHost.title;
     document.getElementById('tab-compose').classList.add('doc-live'); _docHelperSync(); _docLockOn();
@@ -7881,6 +7881,9 @@ const _PI_FIELDS = [
   { k: 'address', lbl: '주소', hint: '"주소 검색"으로 고르면 우편번호가 자동으로 입력됩니다. 동·호수는 이어서 직접 적어 주세요.' },
   { k: 'zip', lbl: '우편번호', hint: '주소 검색으로 자동 입력됩니다. 직접 5자리를 입력해도 됩니다.' },
   { k: 'rrn', lbl: '주민등록번호 (앞 6자리와 뒷자리 첫 글자)', hint: '생년월일 6자리와 뒷자리 첫 글자(1~8)만 받습니다. 나머지 6자리는 받지 않습니다.' },
+  { k: 'blood', lbl: '혈액형', grp: '건강 정보', hint: 'A, B, O, AB (Rh+/− 선택). 이 기기의 금고에만 보관하며, 서류의 혈액형·신장·체중 칸을 채울 때만 씁니다.' },
+  { k: 'height', lbl: '신장 (cm)', hint: '숫자만 입력합니다. 예: 172.5' },
+  { k: 'weight', lbl: '체중 (kg)', hint: '숫자만 입력합니다. 예: 68' },
 ];
 let _piState = { values: {}, use: {}, log: [] };
 const _piShow = (f, v) => !v ? '미기록' : f.mask ? '●' : v;
@@ -8015,13 +8018,14 @@ function _piRender() {
   box.textContent = '';
   if (_piState.err) { const d = document.createElement('div'); d.className = 'md-help err'; d.style.padding = '8px 16px'; d.textContent = _piState.err; box.appendChild(d); }
   _PI_FIELDS.forEach((f) => {
+    if (f.grp) { const gh = document.createElement('div'); gh.className = 'md-help'; gh.style.cssText = 'padding:14px 16px 0;font-weight:600'; gh.textContent = f.grp; box.appendChild(gh); }
     if (f.k === 'rrn') { box.appendChild(_piRrnRow(f)); return; }
     if (f.k === 'zip') { box.appendChild(_piZipRow(f)); return; }
     const v = _piState.values[f.k] || '', wrap = document.createElement('div'); wrap.className = 'pi-f';
     const line = document.createElement('div'); line.className = 'pi-line';
     const fld = document.createElement('div'); fld.className = 'md-field out';
     const inp = document.createElement('input'); inp.type = f.mask ? 'password' : 'text'; inp.id = 'pi-in-' + f.k; inp.autocomplete = 'off';
-    inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : 200; inp.inputMode = f.k === 'address' ? 'text' : 'numeric'; inp.value = v;
+    inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : f.k === 'blood' ? 4 : (f.k === 'height' || f.k === 'weight') ? 5 : 200; inp.inputMode = (f.k === 'address' || f.k === 'blood') ? 'text' : (f.k === 'height' || f.k === 'weight') ? 'decimal' : 'numeric'; inp.value = v;
     const lab = document.createElement('label'); lab.htmlFor = inp.id; lab.textContent = f.lbl;
     fld.append(inp, lab); line.appendChild(fld);
     if (f.k === 'address') { const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'md-btn fill'; sb.textContent = '주소 검색'; sb.onmousedown = (e) => e.preventDefault(); sb.onclick = _piAddrSearch; line.appendChild(sb); }
@@ -8048,7 +8052,7 @@ function _piRender() {
     wrap.append(line, help); box.appendChild(wrap);
   });
   const lg = document.getElementById('pi-log');
-  if (lg) { const n = (_piState.log || []).slice(-3).reverse(); const nm = { address: '주소', zip: '우편번호', birth: '생년월일', gender: '뒷자리 첫 글자', name: '성명', phone: '전화번호', email: '이메일' };
+  if (lg) { const n = (_piState.log || []).slice(-3).reverse(); const nm = { blood: '혈액형', height: '신장', weight: '체중', address: '주소', zip: '우편번호', birth: '생년월일', gender: '뒷자리 첫 글자', name: '성명', phone: '전화번호', email: '이메일' };
     lg.textContent = n.length ? '최근 도우미 사용: ' + n.map((x) => (nm[x.key] || x.key) + (x.host ? '(' + x.host + ')' : '') + ' ' + new Date(x.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })).join(' · ') : ''; }
 }
 async function _piDel(k, cleared) {
