@@ -143,7 +143,7 @@ window.addEventListener('load', () => {
 <script src="kseries.js?v=20261204"></script>
 <script src="plandb.js?v=20261205b"></script>
 <script src="qna-ui.js?v=20261106b"></script>
-<script src="https://mail.naviweb.kr/chat-sync.js?v=20261205d"></script>
+<script src="https://mail.naviweb.kr/chat-sync.js?v=20261205e"></script>
 <script src="manual-chat.js?v=20261129r"></script>
 <script src="manual-videos.js?v=20261106b"></script>
 <script src="guide.js?v=20261129b"></script>
@@ -10542,6 +10542,8 @@ async function _cmpChatSend() {
   }
   input.value = ''; _kmailAutoResize(input);
   _cmpPendingAttachments = []; _cmpRenderAttachList();
+  const _menu = attachments.length ? '' : _navOpenMenu(text);   // "일머리 메뉴 열어 줘" 처럼 화면을 여는 말은 바로 연다(2026-12-05)
+  if (_menu) { _cmpAppendBubble('user', { text }); _cmpAppendBubble('assistant', { md: '\'' + _menu + '\' 화면을 열었습니다.', badge: null }); return; }
   if (typeof _navRouteSend === 'function' && await _navRouteSend(text, attachments)) return;   // sp-route: 기본 SP 라우팅이 처리했다
   await _cmpChatSendText(text, attachments);
 }
@@ -10560,20 +10562,88 @@ function _csRead(rows0) {
   const rows = [...document.querySelectorAll('#cmp-thread .chat-bubble-row.assistant')].slice(rows0);
   return { reply: rows.map(r => r.innerText.trim()).filter(Boolean).join('\n\n'), needsApproval: !!document.querySelector('#cmp-thread .cmp-approve-row .cmp-approve-btn:not(:disabled)') };
 }
+// 지금 열려 있는 페이지의 대화창이 어디인가(2026-12-05, 주피터 지시: 폰 입력은 PC 의 "현재 열려 있는 페이지" 대화창으로).
+//  home  = 홈의 나만의 AI 비서 대화창(compose 화면, 기본 모드)  ·  infra = 인프라 화면 안의 대화창(_ih)  ·  panel = 그 밖의 페이지 — 우측 하단 대화창 아이콘의 패널(페이지 도우미 SP)
+function _csTarget() {
+  const p = document.querySelector('.tab-panel.active'), tab = p && p.id ? p.id.replace(/^tab-/, '') : '';
+  if (tab === 'compose' && _cmpMode === 'default') return 'home';
+  if (window._ih && _ih.active && typeof _ihSend === 'function') return 'infra';
+  return 'panel';
+}
+let _csPanelBusy = false;
 function _csIdle() {
   try {
     if (!(window.KAuth && KAuth.getToken && KAuth.getToken())) return false;
-    if (_cmpMode !== 'default' || _addrMode || _csBusy() || document.getElementById('cmp-input').value.trim()) return false;
-    return !document.querySelector('#cmp-thread .cmp-approve-row .cmp-approve-btn:not(:disabled)');   // PC 쪽에서 답을 기다리는 확인 단추가 있으면 끼어들지 않는다
+    const t = _csTarget();
+    if (t === 'home') return !(_addrMode || _csBusy() || document.getElementById('cmp-input').value.trim() || document.querySelector('#cmp-thread .cmp-approve-row .cmp-approve-btn:not(:disabled)'));   // PC 쪽에서 답을 기다리는 확인 단추가 있으면 끼어들지 않는다
+    if (t === 'infra') return !_ih.busy;
+    return !!window.HondiChat && !_csPanelBusy;
   } catch (e) { return false; }
 }
-async function _csSend(text) {
+/** 왼쪽 메뉴를 여는 말이면(예: "일머리 메뉴 열어 줘") 그 메뉴를 열고 이름을 돌려준다. 아니면 ''. */
+const _NAV_MENU_ALIAS = { '길잡이': '일머리', '나비길잡이': '일머리', '나비 길잡이': '일머리', '과제': '일머리', '사용법': '간단한 소개', '소개': '간단한 소개', '금고': '내 데이터 금고', '내금고': '내 데이터 금고', '데이터금고': '내 데이터 금고', 'pdv': '내 데이터 금고' };
+function _navOpenMenu(text) {
+  try {
+    const m = /^\s*(?:나비야?[, ]*)?(.{1,24}?)\s*(메뉴|화면|페이지|탭)?\s*(?:을|를|좀)?\s*(?:열어|열어줘|열어 줘|열어주세요|열어 주세요|열어봐|보여|보여줘|보여 줘|보여주세요|보여 주세요|띄워|띄워줘|띄워 줘|이동|이동해|이동해줘|이동해 줘|가줘|가 줘|들어가|들어가줘|들어가 줘)/.exec(String(text || ''));
+    if (!m) return '';
+    let want = m[1].replace(/\s+/g, ' ').trim(); if (_NAV_MENU_ALIAS[want]) want = _NAV_MENU_ALIAS[want];
+    if (want.length < 2) return '';
+    const items = [];
+    document.querySelectorAll('.side-nav .nav-btn[id^="tab-btn-"], .side-nav .nav-btn').forEach(b => {
+      const label = String(b.getAttribute('data-label') || (b.querySelector('.nl') || {}).textContent || b.title || '').replace(/\s+/g, ' ').trim();
+      if (label && !items.some(x => x.b === b)) items.push({ b, label });
+    });
+    const norm = x => x.replace(/\s/g, '');
+    // 이름이 딱 맞으면 바로 열고, 일부만 맞는 말은 "메뉴·화면·페이지·탭"이라고 분명히 말했을 때만 연다("서류 보여 줘" 같은 일반 요청을 가로채지 않는다)
+    const hit = items.find(x => norm(x.label) === norm(want)) || (m[2] ? items.find(x => norm(x.label).includes(norm(want)) || (norm(want).length >= 3 && norm(want).includes(norm(x.label)) && norm(x.label).length >= 2)) : null);
+    if (!hit) return '';
+    hit.b.click();
+    return hit.label;
+  } catch (e) { return ''; }
+}
+async function _csSendHome(text) {
   const rows0 = document.querySelectorAll('#cmp-thread .chat-bubble-row.assistant').length;   // 지금 대화에 이어서 실행한다 — 이번 답만 읽으려고 기준을 잡는다
   window._cmpNextTag = '📱 폰에서 지시';
   const input = document.getElementById('cmp-input'); input.value = text; _kmailAutoResize(input); _cmpChatUpdateSendState();
   await _cmpChatSend();
   await _csWait();
   return _csRead(rows0);
+}
+/** 인프라 화면의 대화창에 입력한 것처럼 보낸다 — 그 화면 SP 의 답을 기다려 돌려준다. */
+async function _csSendInfra(text) {
+  _csPanelBusy = true;
+  try {
+    _ihSend(text);
+    for (let i = 0; i < 300 && _ih.busy; i++) await new Promise(r => setTimeout(r, 200));
+    const rows = document.querySelectorAll('#ichat-thread .chat-bubble-row.assistant .chat-bubble');
+    return { reply: rows.length ? rows[rows.length - 1].innerText.trim() : '', needsApproval: false };
+  } finally { _csPanelBusy = false; }
+}
+/** 우측 하단 대화창(페이지 도우미 SP)을 열고 사용자가 입력한 것처럼 보낸다 — 대화창(iframe)이 hondi-embed-type 으로 받아 답을 돌려준다. */
+function _csSendPanel(text) {
+  _csPanelBusy = true;
+  return new Promise(resolve => {
+    const id = 'cs' + Date.now().toString(36) + Math.floor(Math.random() * 1e3).toString(36);
+    let done = false, to = 0;
+    const fin = (t) => { if (done) return; done = true; clearTimeout(to); window.removeEventListener('message', h); _csPanelBusy = false; resolve({ reply: String(t || ''), needsApproval: false }); };
+    const h = (e) => { const d = e.data; if (!d || d.type !== 'hondi-embed-type-reply' || d.id !== id || !_hcOrigin(e)) return; fin(d.text); };
+    window.addEventListener('message', h);
+    to = setTimeout(() => fin('이 페이지의 대화창이 시간 안에 답하지 않았습니다. PC 화면의 대화창을 확인해 주세요.'), 150000);
+    try { HondiChat.open(); } catch (x) {}
+    Promise.resolve(HondiChat.ready ? HondiChat.ready(15000) : null).then(() => { if (!HondiChat.post({ type: 'hondi-embed-type', id, text })) fin('대화창을 불러오지 못했습니다.'); }, () => fin('대화창을 불러오지 못했습니다.'));
+  });
+}
+async function _csSend(text) {
+  const menu = _navOpenMenu(text);   // "일머리 메뉴 열어 줘" — 화면을 여는 말은 모델에 묻지 않고 바로 연다
+  if (menu) {
+    const reply = '\'' + menu + '\' 화면을 열었습니다.';
+    window._cmpNextTag = '📱 폰에서 지시'; _cmpAppendBubble('user', { text }); _cmpAppendBubble('assistant', { md: reply, badge: null });
+    return { reply, needsApproval: false };
+  }
+  const t = _csTarget();
+  if (t === 'infra') return _csSendInfra(text);
+  if (t === 'panel') return _csSendPanel(text);
+  return _csSendHome(text);
 }
 async function _csApprove() {
   const rows0 = document.querySelectorAll('#cmp-thread .chat-bubble-row.assistant').length;
