@@ -100,7 +100,7 @@ window.addEventListener('load', () => {
      GitHub star)이자 가볍고 빠르다(주피터 지시: "가장 널리 쓰이고
      성능이 우수한 오픈소스로 적용"). 공식 CDN(jsdelivr) 안내를 그대로
      따름. -->
-<script src="notice.js?v=20261205b"></script>
+<script src="notice.js?v=20261205c"></script>
 <script src="orgtree.js?v=20261129n"></script>
 <link rel="stylesheet" href="devlog.css?v=20261117f">
 <script src="devlog.js?v=20261129n"></script>
@@ -2313,6 +2313,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 .pi-d:hover{border-color:var(--txt)}.pi-d:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
 .pi-d.off{display:inline-flex;align-items:center;justify-content:center;background:#f3f1f4;border-color:#e0dde2;color:#b8b4bc;font-size:12px;cursor:not-allowed}
 .pi-dash{color:var(--sub);padding:0 2px}
+.pi-usewrap{display:inline-flex;align-items:center;flex:none}.pi-usewrap .nv-q{margin-left:4px}.pi-line .md-btn,.pi-line .pi-use{white-space:nowrap;flex:none}
 .pi-log{margin-top:6px;font-size:12px;color:var(--sub)}
 .md-note{font-size:13px;color:var(--sub);line-height:1.6;padding:8px 16px 14px}
 </style>
@@ -7875,6 +7876,15 @@ async function _piLoad() {
   catch (e) { _piState = { values: {}, use: {}, log: [], err: '내 데이터 금고를 열지 못했습니다. 잠시 뒤 다시 열어 주세요.' }; }
   _piRender();
 }
+// "도우미 사용" 옆 ? 아이콘: 무슨 뜻인지 팝업으로 알려 준다(2026-12-05)
+const _PI_USE_HELP = '<b>도우미 사용</b><br>켜 두면 나비웹 도우미(Chrome 확장)가 정부24 같은 사이트의 입력칸에 이 값을 직접 채울 수 있습니다. 값은 이 기기에서 꺼내 칸에 바로 넣으며, AI(LLM)에게는 전달되지 않습니다.<br><br>끄면 값은 그대로 보관되지만 도우미는 쓰지 않습니다. 그 값이 필요한 때마다 도우미가 먼저 묻습니다.<br><br>도우미가 값을 쓴 기록은 아래 "최근 도우미 사용"에 남습니다.';
+function _piUseWrap(use) {
+  const w = document.createElement('span'); w.className = 'pi-usewrap';
+  const src = document.createElement('div'); src.className = 'nv-help-src'; src.innerHTML = _PI_USE_HELP;
+  const q = document.createElement('button'); q.type = 'button'; q.className = 'nv-q'; q.textContent = '?'; q.title = '도우미 사용이 무엇인가요?'; q.setAttribute('aria-label', '도우미 사용 설명 보기'); q.__srcs = [src];
+  q.onclick = (e) => { e.preventDefault(); e.stopPropagation(); if (window.NaviNotice && NaviNotice.open) NaviNotice.open(q); };
+  w.append(use, q, src); return w;
+}
 // 숫자 한 칸씩 입력하는 칸 묶음 공통 동작: 숫자를 넣으면 다음 칸으로 자동 이동, 백스페이스·방향키, 붙여넣기. 마지막이 password 칸이면 1~8 한 글자만 받는다.
 function _piWire(ins) {
   const n = ins.length, lastOnly = ins[n - 1].type === 'password';
@@ -7926,7 +7936,7 @@ function _piZipRow(f) {
     const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use.zip !== false; cb.setAttribute('aria-label', '우편번호 도우미 사용');
     cb.onchange = () => _piUse('zip', cb.checked);
-    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(use);
+    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(_piUseWrap(use));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
     del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel('zip'); line.appendChild(del);
   }
@@ -7988,7 +7998,7 @@ function _piRrnRow(f) {
     const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use.birth !== false && _piState.use.gender !== false; cb.setAttribute('aria-label', '주민등록번호 앞부분 도우미 사용');
     cb.onchange = () => _piUse('rrn', cb.checked);
-    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(use);
+    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(_piUseWrap(use));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
     del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel('rrn'); line.appendChild(del);
   }
@@ -8029,7 +8039,7 @@ function _piRender() {
       const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use[f.k] !== false; cb.setAttribute('aria-label', f.lbl + ' 도우미 사용');
       cb.onchange = () => _piUse(f.k, cb.checked);
-      use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(use);
+      use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(_piUseWrap(use));
       const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
       del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel(f.k); line.appendChild(del);
     }
