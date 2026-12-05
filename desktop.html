@@ -2284,6 +2284,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 .md-btn:hover{background:var(--pri-bg)}.md-btn.fill{background:var(--pri);color:#fff}.md-btn.fill:hover{filter:brightness(.95)}.md-btn:disabled{opacity:.5;cursor:default}
 .pi-opt{font-size:11px;font-weight:600;color:var(--sub);border:1px solid var(--bdr);border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .pi-use{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);white-space:nowrap;cursor:pointer}.pi-use input{accent-color:var(--pri)}
+.pi-f{padding:14px 16px 0}.pi-line{display:flex;align-items:center;gap:10px;max-width:640px}.pi-line .md-field.out{flex:1;margin-top:0}.pi-f .md-help{margin:4px 0 0 14px}
 .pi-log{margin-top:6px;font-size:12px;color:var(--sub)}
 .md-note{font-size:13px;color:var(--sub);line-height:1.6;padding:8px 16px 14px}
 </style>
@@ -2303,11 +2304,6 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="md-card" id="pi-box">
         <h4>개인 신상 정보 <span class="pi-opt">선택</span></h4>
         <div id="pi-list"></div>
-        <div class="md-edit pi" id="pi-editbox" hidden>
-          <div class="md-field out"><input type="text" id="pi-input" maxlength="200" autocomplete="off" aria-label="값" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();_piSave()}else if(event.key==='Escape'){_piEdit('')}"><label for="pi-input" id="pi-inlbl">값</label></div>
-          <div class="md-help" id="pi-msg"></div>
-          <div class="md-act"><button type="button" class="md-btn" onclick="_piEdit('')">취소</button><button type="button" class="md-btn fill" id="pi-save" onclick="_piSave()">저장</button></div>
-        </div>
         <div class="md-note" data-notice="personal-info">기록은 선택입니다. 기록하지 않아도 나비웹을 모두 이용할 수 있습니다. 기록한 값은 이 기기의 내 데이터 금고(PDV)에만 보관되며 서버에는 올라가지 않습니다. <b>나비웹 도우미</b>는 서류 입력칸에 이 값을 직접 채우고, 값 자체는 AI(LLM)에게 보내지 않습니다. 항목마다 <b>도우미 사용</b>을 끄면 도우미가 그 값을 쓰지 않습니다. 주민등록번호는 앞 6자리(생년월일)와 뒷자리 첫 글자만 받으며 13자리 전체는 받지 않습니다. 이 정보는 정부24 같은 사이트의 입력칸을 채울 때 쓰이고, 실명은 위 "내 정보"의 값과 같아야 합니다.<div id="pi-log" class="pi-log"></div></div>
       </div>
         <div class="pf-head">나비와 대화하거나 아래 <b>내 정보 항목</b>을 직접 채우고, 메뉴판·전단지 같은 파일이 있으면 말해 주세요. <b>나의 프로필 웹페이지</b>가 만들어지고 <b>내 나비가 24시간 상주</b>합니다. <b>공개</b>로 바꾼 항목만 페이지에 나옵니다.</div>
@@ -7843,66 +7839,60 @@ const _PI_FIELDS = [
   { k: 'birth', lbl: '생년월일 6자리', hint: '주민등록번호 앞 6자리 (예: 900101)' },
   { k: 'gender', lbl: '주민등록번호 뒷자리 첫 글자', hint: '1~8 중 한 글자', mask: true },
 ];
-let _piCur = '', _piState = { values: {}, use: {}, log: [] };
+let _piState = { values: {}, use: {}, log: [] };
 const _piShow = (f, v) => !v ? '미기록' : f.mask ? '●' : v;
 async function _piLoad() {
-  _piEdit('');
   try { const r = await _drCall('profile_all', {}, 6000); _piState = { values: r.values || {}, use: r.use || {}, log: r.log || [] }; }
   catch (e) { _piState = { values: {}, use: {}, log: [], err: '내 데이터 금고를 열지 못했습니다. 잠시 뒤 다시 열어 주세요.' }; }
   _piRender();
 }
 function _piRender() {
   const box = document.getElementById('pi-list'); if (!box) return;
-  const eb = document.getElementById('pi-editbox'); if (eb && eb.parentNode === box) box.after(eb);   // 목록을 다시 그리기 전에 입력칸을 목록 밖으로 뺀다
   box.textContent = '';
   if (_piState.err) { const d = document.createElement('div'); d.className = 'md-help err'; d.style.padding = '8px 16px'; d.textContent = _piState.err; box.appendChild(d); }
   _PI_FIELDS.forEach((f) => {
-    const v = _piState.values[f.k] || '', row = document.createElement('div'); row.className = 'md-item';
-    const txt = document.createElement('div'); txt.className = 'md-txt';
-    const l = document.createElement('div'); l.className = 'md-lbl'; l.textContent = f.lbl;
-    const val = document.createElement('div'); val.className = 'md-val' + (v ? '' : ' warn'); val.textContent = _piShow(f, v);
-    txt.append(l, val); row.appendChild(txt);
+    const v = _piState.values[f.k] || '', wrap = document.createElement('div'); wrap.className = 'pi-f';
+    const line = document.createElement('div'); line.className = 'pi-line';
+    const fld = document.createElement('div'); fld.className = 'md-field out';
+    const inp = document.createElement('input'); inp.type = f.mask ? 'password' : 'text'; inp.id = 'pi-in-' + f.k; inp.autocomplete = 'off';
+    inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : 200; inp.inputMode = f.k === 'address' ? 'text' : 'numeric'; inp.value = v;
+    const lab = document.createElement('label'); lab.htmlFor = inp.id; lab.textContent = f.lbl;
+    fld.append(inp, lab); line.appendChild(fld);
+    const help = document.createElement('div'); help.className = 'md-help'; help.textContent = f.hint;
+    const say = (t, c) => { help.textContent = t; help.className = 'md-help' + (c ? ' ' + c : ''); };
+    // 칸을 누르면 바로 입력 상태이고, 칸을 벗어나거나 Enter 를 누르면 저장한다(2026-12-05). 값을 모두 지우고 벗어나면 삭제한다.
+    const commit = async () => {
+      const cur = _piState.values[f.k] || '', nv = inp.value.trim();
+      if (nv === cur) { say(f.hint); return; }
+      if (!nv) { _piDel(f.k, true); return; }
+      try {
+        const r = await _drCall('profile_put', { values: { [f.k]: nv } }, 6000);
+        if (r.errors && r.errors[f.k]) { say('형식이 맞지 않습니다. ' + f.hint, 'err'); return; }
+        _piState.values[f.k] = (r.saved || []).includes(f.k) ? (await _drCall('profile_all', {}, 6000)).values[f.k] : nv;
+        say('저장했습니다.', 'ok'); setTimeout(() => _piLoad(), 600);
+      } catch (e) { say('저장하지 못했습니다: ' + ((e && e.message) || e), 'err'); }
+    };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } else if (e.key === 'Escape') { inp.value = v; inp.blur(); } });
+    inp.addEventListener('blur', commit);
     if (v) {
-      const lab = document.createElement('label'); lab.className = 'pi-use'; lab.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
+      const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use[f.k] !== false; cb.setAttribute('aria-label', f.lbl + ' 도우미 사용');
       cb.onchange = () => _piUse(f.k, cb.checked);
-      lab.append(cb, document.createTextNode('도우미 사용')); row.appendChild(lab);
+      use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(use);
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
+      del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel(f.k); line.appendChild(del);
     }
-    const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'md-btn'; ed.textContent = v ? '수정' : '입력'; ed.onclick = () => _piEdit(f.k); row.appendChild(ed);
-    if (v) { const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제'; del.onclick = () => _piDel(f.k); row.appendChild(del); }
-    box.appendChild(row);
+    wrap.append(line, help); box.appendChild(wrap);
   });
   const lg = document.getElementById('pi-log');
   if (lg) { const n = (_piState.log || []).slice(-3).reverse(); const nm = { address: '주소', zip: '우편번호', birth: '생년월일', gender: '뒷자리 첫 글자', name: '성명', phone: '전화번호', email: '이메일' };
     lg.textContent = n.length ? '최근 도우미 사용: ' + n.map((x) => (nm[x.key] || x.key) + (x.host ? '(' + x.host + ')' : '') + ' ' + new Date(x.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })).join(' · ') : ''; }
 }
-function _piEdit(k) {
-  const box = document.getElementById('pi-editbox'), list = document.getElementById('pi-list'); if (!box) return;
-  _piCur = k; box.hidden = !k;
-  if (!k) { if (list && box.parentNode === list) list.after(box); return; }
-  const idx = _PI_FIELDS.findIndex((x) => x.k === k), row = list && list.querySelectorAll('.md-item')[idx]; if (row) row.after(box);   // 누른 항목 바로 아래에 연다
-  const f = _PI_FIELDS.find((x) => x.k === k), inp = document.getElementById('pi-input');
-  document.getElementById('pi-inlbl').textContent = f.lbl; inp.placeholder = ''; const hp = document.getElementById('pi-msg'); hp.textContent = f.hint; hp.className = 'md-help';
-  inp.type = f.mask ? 'password' : 'text'; inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : 200; inp.value = f.mask ? '' : (_piState.values[k] || '');
-  inp.inputMode = (f.k === 'address') ? 'text' : 'numeric'; box.scrollIntoView({ block: 'nearest' }); inp.focus();
-}
-async function _piSave() {
-  const f = _PI_FIELDS.find((x) => x.k === _piCur); if (!f) return;
-  const inp = document.getElementById('pi-input'), msg = document.getElementById('pi-msg'), b = document.getElementById('pi-save');
-  const v = (inp.value || '').trim(); if (!v) { msg.textContent = '값을 입력해 주세요. 지우려면 "삭제"를 누르세요.'; msg.className = 'md-help err'; return; }
-  b.disabled = true;
-  try {
-    const r = await _drCall('profile_put', { values: { [f.k]: v } }, 6000);
-    if (r.errors && r.errors[f.k]) { msg.textContent = '형식이 맞지 않습니다. ' + f.hint; msg.className = 'md-help err'; }
-    else { await _piLoad(); }
-  } catch (e) { msg.textContent = '저장하지 못했습니다: ' + ((e && e.message) || e); msg.className = 'md-help err'; }
-  b.disabled = false;
-}
-async function _piDel(k) {
+async function _piDel(k, cleared) {
   const f = _PI_FIELDS.find((x) => x.k === k);
-  if (!confirm((f ? f.lbl : '이 항목') + '을(를) 지울까요? 이 기기의 금고에서 삭제됩니다.')) return;
+  if (!confirm((f ? f.lbl : '이 항목') + '을(를) 지울까요? 이 기기의 금고에서 삭제됩니다.')) { if (cleared) _piLoad(); return; }   // 취소하면 원래 값으로 되돌린다
   try { await _drCall('profile_put', { values: { [k]: '' } }, 6000); } catch (e) { /* 아래에서 다시 읽어 상태를 맞춘다 */ }
-  _piLoad();
+  _piLoad();   // 취소하면 원래 값으로 돌아간다
 }
 async function _piUse(k, on) {
   try { const r = await _drCall('profile_use', { use: { [k]: !!on } }, 6000); _piState.use = r.use || {}; } catch (e) { _piLoad(); }
