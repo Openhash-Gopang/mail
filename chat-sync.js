@@ -9,12 +9,12 @@
    host 계약(start 옵션: kind, label, host, getToken — getToken 은 KAuth 가 없는 화면(폰 앱)에서 로그인 토큰을 돌려주는 함수)
      공통  : { kind: 'pc' | 'phone', label }
      PC    : idle() → boolean · send(text) → Promise<{reply, needsApproval}> · approve() → Promise<{reply, needsApproval}> · reject() · toast(text)
-     폰    : render(cmds) 지시 목록이 바뀔 때 · onLog(entries) 다른 기기의 새 대화 · onPc(online) PC 켜짐 여부가 바뀔 때
+     폰    : render(cmds) 지시 목록이 바뀔 때 · onLog(entries) 다른 기기의 새 대화 · onPc(online) PC 켜짐 여부가 바뀔 때 · onReset() PC 가 대화를 새로 시작했을 때(폰 화면의 PC 대화를 비운다)
    순수 함수(_pure)는 DOM 없이 Node 에서 시험한다.
    ═════════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
-  var MIN = 60000, DKEY = 'navi_chat_sync_device_v1', QUEUE_TTL = 10 * 60000, MAX_STEPS = 8, APPROVAL_WAIT = 15 * 60000, QUIET_MS = 10 * 60000;
+  var MIN = 60000, DKEY = 'navi_chat_sync_device_v1', QUEUE_TTL = 10 * 60000, MAX_STEPS = 8, APPROVAL_WAIT = 15 * 60000, QUIET_MS = 10 * 60000, MARK = '\u0001session-start';
   var LABEL = { queued: 'PC 가 가져가기를 기다리는 중', running: 'PC 에서 실행 중', waiting_approval: '승인을 기다리는 중', done: 'PC 가 마쳤습니다', failed: '실행하지 못했습니다', cancelled: '중단했습니다', expired: 'PC 가 가져가지 않아 만료되었습니다' };
   var ACTIVE = { queued: 1, running: 1, waiting_approval: 1 };
 
@@ -50,15 +50,39 @@
     return 'other';
   }
   function summary(text, n) { var t = String(text || '').replace(/\s+/g, ' ').trim(); return t.length > (n || 100) ? t.slice(0, (n || 100) - 1) + '…' : t; }
-  /** 다른 기기의 대화 중 아직 보여 주지 않은 항목을 시간순으로. devices = log_pull 응답의 devices. */
+  /** 다른 기기의 대화 중 아직 보여 주지 않은 항목을 시간순으로. devices = log_pull 응답의 devices. 시작 표식(MARK)은 항목이 아니라 건너뛴다. */
   function freshEntries(devices, me, seen, limit) {
     var out = [];
     (devices || []).forEach(function (d) {
       if (d.id === me || !d.entries) return;
-      d.entries.forEach(function (e) { if (!seen[e.id]) out.push({ id: e.id, ts: e.ts, role: e.role, text: e.text, thread: e.thread, cmd: e.cmd, from: d.id }); });
+      d.entries.forEach(function (e) { if (!seen[e.id] && !isMark(e)) out.push({ id: e.id, ts: e.ts, role: e.role, text: e.text, thread: e.thread, cmd: e.cmd, from: d.id }); });
     });
     out.sort(function (a, b) { return a.ts - b.ts; });
     return limit && out.length > limit ? out.slice(-limit) : out;
+  }
+  function isMark(e) { return !!e && e.role === 'system' && e.text === MARK; }
+  /** PC 가 대화를 새로 시작한 가장 늦은 시각(PC 는 화면을 열 때마다 시작 표식을 올린다). 없으면 0. */
+  function epochOf(devices, me) {
+    var t = 0;
+    (devices || []).forEach(function (d) { if (d.id === me || !d.entries) return; d.entries.forEach(function (e) { if (isMark(e) && e.ts > t) t = e.ts; }); });
+    return t;
+  }
+  /**
+   * 이 기기 화면에 보일 항목을 가린다.
+   *  - 폰(kind 'phone'): PC 가 대화를 시작한 시각(epoch) 이후의 것만. PC 표식이 없으면(옛 PC 화면) 처음에는 최근 30분만.
+   *  - PC(kind 'pc'): 화면을 새로 열 때(first)는 지난 기록을 되살리지 않는다. 그 뒤에는 폰에서 온 것만 보인다(다른 PC 의 대화는 그 PC 의 일).
+   */
+  function selectShown(all, o) {
+    var out;
+    if (o.kind === 'pc') {
+      if (o.first) return [];
+      out = all.filter(function (e) { return o.kindOf(e.from) !== 'pc'; });
+    } else {
+      out = all.filter(function (e) { return e.ts >= o.epoch; });
+      if (o.first && !o.epoch) out = out.filter(function (e) { return o.now - e.ts <= FIRST_WINDOW; });
+      if (o.first) out = out.slice(-40);
+    }
+    return out;
   }
   /** PC 화면이 새 지시를 받아도 되는가 — 대화가 비었거나 한동안 쓰지 않았을 때만(진행 중인 대화를 덮지 않는다). */
   function quietEnough(messageCount, lastActivity, now) { return messageCount === 0 || now - lastActivity >= QUIET_MS; }
@@ -188,12 +212,14 @@
   function pullLog() {
     if (!token()) return Promise.resolve();
     return call('log_pull', { known: S.known }).then(function (r) {
-      var all = freshEntries(r.devices, dev(), S.seen, 0), first = S.firstPull !== false, now = Date.now();
+      var me = dev(), first = S.firstPull !== false, now = Date.now(), epoch = epochOf(r.devices, me);
+      var all = freshEntries(r.devices, me, S.seen, 0);
       S.firstPull = false;
       (r.devices || []).forEach(function (d) { if (d.entries || d.unchanged) S.known[d.id] = d.ts; });
       all.forEach(function (e) { S.seen[e.id] = 1; });
-      // 화면을 처음 열 때는 최근 30분의 대화만 이어서 보여 주고(오래된 대화로 첫 화면을 덮지 않는다), 그 뒤 새로 오는 것은 모두 보여 준다
-      var shown = first ? all.filter(function (e) { return now - e.ts <= FIRST_WINDOW; }).slice(-40) : all;
+      // 폰: PC 가 대화를 새로 시작했으면(화면 새로 고침 등) 폰 화면의 PC 대화도 같이 비운다(처음 열 때는 비울 것이 없다)
+      if (S.kind === 'phone' && epoch > (S.epoch || 0)) { if (!first) hostCall('onReset', epoch); S.epoch = epoch; }
+      var shown = selectShown(all, { kind: S.kind, first: first, epoch: S.epoch || 0, now: now, kindOf: function (id) { var d = S.devs.filter(function (x) { return x.id === id; })[0]; return d ? d.kind : ''; } });
       shown.forEach(function (e) { e.label = deviceLabel(e.from); });
       if (shown.length) hostCall('onLog', shown);
     }).catch(function () {});
@@ -242,6 +268,7 @@
   function start(opts) {
     if (S.started || !opts || (opts.kind !== 'pc' && opts.kind !== 'phone')) return;
     S.getToken = typeof opts.getToken === 'function' ? opts.getToken : null; S.kind = opts.kind; S.label = String(opts.label || (opts.kind === 'pc' ? '내 PC' : '내 폰')).slice(0, 40); S.host = opts.host || null; S.started = true; S.firstPull = true;
+    if (S.kind === 'pc') { S.logQ.push({ id: rid(16), ts: Date.now(), role: 'system', text: MARK, thread: 'home' }); flushT = flushT || setTimeout(flush, 300); }   // 이 화면의 대화가 여기서 시작됨 — 폰은 이 시각 이후만 보여 준다
     presence().then(function () { return refresh(); }).then(pullLog).then(function () { poll(); });
     S.timers.pres = setInterval(presence, 45000);
     connectWs(); S.timers.ping = setInterval(function () { if (S.wsOpen && S.ws) { try { S.ws.send('ping'); } catch (e) { /* 끊기면 onclose 가 다시 잇는다 */ } } }, 40000);
@@ -254,7 +281,7 @@
     cmds: function () { return sorted(S.cmds); }, pcOnline: function () { return S.pcOnline; }, pcMode: function () { return S.pcMode; }, setPcMode: setPcMode,
     device: dev, deviceLabel: deviceLabel, labelOf: function (c) { return LABEL[viewStatus(c, Date.now())] || ''; }, isActive: function (c) { return isActive(c, Date.now()); },
     quiet: quietEnough, touch: function () { S.lastAct = Date.now(); }, lastActivity: function () { return S.lastAct || 0; },
-    _pure: { rid: rid, viewStatus: viewStatus, isActive: isActive, mergeCmds: mergeCmds, sorted: sorted, pickQueued: pickQueued, approvalKind: approvalKind, summary: summary, freshEntries: freshEntries, quietEnough: quietEnough, LABEL: LABEL }
+    _pure: { rid: rid, viewStatus: viewStatus, isActive: isActive, mergeCmds: mergeCmds, sorted: sorted, pickQueued: pickQueued, approvalKind: approvalKind, summary: summary, freshEntries: freshEntries, epochOf: epochOf, selectShown: selectShown, isMark: isMark, MARK: MARK, quietEnough: quietEnough, LABEL: LABEL }
   };
   root.ChatSync = api2;
   if (typeof module !== 'undefined' && module.exports) module.exports = api2;

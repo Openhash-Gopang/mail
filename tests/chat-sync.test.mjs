@@ -71,3 +71,28 @@ test('요약은 공백을 줄이고 길면 줄임표를 붙인다', () => {
   assert.equal(P.summary('  가  나\n다 ', 100), '가 나 다');
   assert.equal(P.summary('가'.repeat(50), 10), '가'.repeat(9) + '…');
 });
+
+// ── 2026-12-05: 새로 고침하면 깨끗하게 시작 ──
+const mk = (id, ts, role = 'user', text = 'x', extra = {}) => Object.assign({ id, ts, role, text, thread: 'home' }, extra);
+const MARK = P.MARK;
+
+test('시작 표식은 대화 항목으로 나오지 않고, 가장 늦은 표식이 시작 시각이 된다', () => {
+  const devs = [{ id: 'pc1', entries: [mk('m1aaaa', 100, 'system', MARK), mk('e1aaaa', 150), mk('m2aaaa', 300, 'system', MARK)] }, { id: 'me', entries: [mk('m3aaaa', 999, 'system', MARK)] }];
+  assert.equal(P.epochOf(devs, 'me'), 300);   // 자기 기기의 표식은 세지 않는다
+  assert.deepEqual(P.freshEntries(devs, 'me', {}, 0).map((e) => e.id), ['e1aaaa']);
+});
+
+test('PC 는 화면을 새로 열 때 지난 기록을 되살리지 않고, 그 뒤에는 폰에서 온 것만 보인다', () => {
+  const all = [{ id: 'a', ts: 1, from: 'phone1' }, { id: 'b', ts: 2, from: 'pc2' }];
+  const kindOf = (id) => (id.startsWith('pc') ? 'pc' : 'phone');
+  assert.deepEqual(P.selectShown(all, { kind: 'pc', first: true, epoch: 0, now: 10, kindOf }), []);
+  assert.deepEqual(P.selectShown(all, { kind: 'pc', first: false, epoch: 0, now: 10, kindOf }).map((e) => e.id), ['a']);
+});
+
+test('폰은 PC 가 대화를 시작한 시각 이후의 기록만 본다(표식이 없는 옛 PC 는 최근 30분)', () => {
+  const now = 100 * MIN, all = [{ id: 'o', ts: now - 50 * MIN }, { id: 'p', ts: now - 20 * MIN }, { id: 'q', ts: now - 5 * MIN }];
+  const kindOf = () => 'pc';
+  assert.deepEqual(P.selectShown(all, { kind: 'phone', first: true, epoch: now - 10 * MIN, now, kindOf }).map((e) => e.id), ['q']);
+  assert.deepEqual(P.selectShown(all, { kind: 'phone', first: true, epoch: 0, now, kindOf }).map((e) => e.id), ['p', 'q']);
+  assert.deepEqual(P.selectShown(all, { kind: 'phone', first: false, epoch: now - 30 * MIN, now, kindOf }).map((e) => e.id), ['p', 'q']);
+});
