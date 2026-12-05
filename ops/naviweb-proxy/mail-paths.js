@@ -36,6 +36,7 @@ export const MAIL_FILES = new Set([
  "democracy-app.js",
  "democracy.css",
  "desktop.html",
+ "device-intent.js",
  "devlog.css",
  "devlog.js",
  "devlog.json",
