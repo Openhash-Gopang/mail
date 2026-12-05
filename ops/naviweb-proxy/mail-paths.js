@@ -29,6 +29,7 @@ export const MAIL_FILES = new Set([
  "case-store.js",
  "case-sync.js",
  "case-ui.js",
+ "chat-sync.js",
  "city-app.js",
  "city.css",
  "democracy-app.js",
