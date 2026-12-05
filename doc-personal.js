@@ -13,20 +13,22 @@
   // pid 접두어 → 직역. 앞에서부터 맞는 첫 항목을 쓴다.
   var RULES = [
     [/^(patent-attorney|ip)(-|$)/, '변리사'], [/^(lawyer|law|pro)(-|$)/, '변호사'], [/^judicial-scrivener(-|$)/, '법무사'],
-    [/^(tax-accounting|tax|accountant)(-|$)/, '회계사'], [/^tax-accountant(-|$)/, '세무사'], [/^appraiser(-|$)/, '감정평가사'],
+    [/^(tax-accounting|tax|accountant|tax-accountant)(-|$)/, '세무·회계'], [/^appraiser(-|$)/, '감정평가사'],   // 회계사·세무사는 하나로 통합(2026-12-06)
     [/^(doctor|hospital|physician)(-|$)/, '의사'],
   ];
-  var SP = { '변호사': 'SP_lawyer', '법무사': 'SP_judicial-scrivener', '세무사': 'SP_tax-accountant', '회계사': 'SP_accountant', '변리사': 'SP_patent-attorney', '감정평가사': 'SP_appraiser', '의사': 'SP_physician' };
+  var SP = { '변호사': 'SP_lawyer', '법무사': 'SP_judicial-scrivener', '세무·회계': 'SP_tax-accounting', '변리사': 'SP_patent-attorney', '감정평가사': 'SP_appraiser', '의사': 'SP_physician' };
   /** 서류 pid → { name, sp, label } 또는 null(전문가 페르소나가 없는 서류 — 서류 도우미 그대로). */
   function expertFor(pid) {
     var p = String(pid || '').toLowerCase().slice(0, 60);
-    if (/^tax-accountant(-|$)/.test(p)) return { name: '세무사', sp: SP['세무사'], label: '세무사 보조 AI' };
     for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(p)) { var n = RULES[i][1]; return { name: n, sp: SP[n], label: n + ' 보조 AI' }; }
     return null;
   }
   /** 전문가 pid → 서류 사이트 id(양식함의 분야). 모르면 ''. */
-  var SITE = [[/^(patent-attorney|ip)(-|$)/, 'ip'], [/^(lawyer|law|judicial-scrivener)(-|$)/, 'law'], [/^(tax-accounting|tax|accountant|tax-accountant)(-|$)/, 'tax'], [/^appraiser(-|$)/, 'appraiser'], [/^(doctor|hospital|physician)(-|$)/, 'doctor'], [/^school(-|$)/, 'school'], [/^(kgov|jeju)(-|$)/, 'jeju']];
+  var SITE = [[/^(patent-attorney|ip)(-|$)/, 'ip'], [/^(lawyer|law|judicial-scrivener)(-|$)/, 'law'], [/^(tax-accounting|tax|accountant|tax-accountant)(-|$)/, 'tax'], [/^appraiser(-|$)/, 'appraiser'], [/^(doctor|hospital|physician)(-|$)/, 'doctor'], [/^school(-|$)/, 'school'], [/^kgov(-|$)/, 'c:행정'], [/^jeju(-|$)/, 'jeju']];   // 관공서 민원은 '행정' 분류(제주 한정이 아니다)
   function siteFor(pid) { var p = String(pid || '').toLowerCase().slice(0, 60); for (var i = 0; i < SITE.length; i++) if (SITE[i][0].test(p)) return SITE[i][1]; return ''; }
+  /** 양식함 분야(서류 사이트 id) → 전문가 pid. 모르면 ''. */
+  var PID = { ip: 'patent-attorney', law: 'lawyer', tax: 'tax-accounting', doctor: 'hospital', appraiser: 'appraiser', school: 'school-docs', jeju: 'jeju' };
+  function pidForSite(site) { var k = String(site || ''); return k === 'c:행정' ? 'kgov' : (PID[k] || ''); }
   /** 서류 도우미 SP 앞에 붙이는 전문가 페르소나 머리말. */
   function personaPreface(ex, title) {
     if (!ex) return '';
@@ -47,7 +49,7 @@
     var l = (Array.isArray(labels) ? labels : []).map(function (x) { return String(x).slice(0, 30); }).filter(Boolean).slice(0, 8);
     return l.length ? '나만의 AI 비서가 내 데이터 금고(PDV)에서 ' + l.join('·') + ' 칸을 서류에 기입했습니다. 맞는지 확인해 주세요.' : '';
   }
-  var API = { siteFor: siteFor, expertFor: expertFor, personaPreface: personaPreface, pdvValues: pdvValues, pdvDoneText: pdvDoneText, PDV_KEYS: PDV_KEYS, LABEL: LABEL };
+  var API = { pidForSite: pidForSite, siteFor: siteFor, expertFor: expertFor, personaPreface: personaPreface, pdvValues: pdvValues, pdvDoneText: pdvDoneText, PDV_KEYS: PDV_KEYS, LABEL: LABEL };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.DocPersonal = API;
 })(typeof window !== 'undefined' ? window : globalThis);

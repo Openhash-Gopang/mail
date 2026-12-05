@@ -10,15 +10,15 @@ const require = createRequire(import.meta.url);
 const D = require('../doc-personal.js');
 const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
 
-test('서류 종류 → 전문가: 특허 변리사, 법률 변호사, 세무·회계 회계사, 감정평가 감정평가사', () => {
+test('서류 종류 → 전문가: 특허 변리사, 법률 변호사, 세무·회계(하나로 통합), 감정평가 감정평가사', () => {
   assert.equal(D.expertFor('ip').name, '변리사');
   assert.equal(D.expertFor('patent-attorney-spec').name, '변리사');
   assert.equal(D.expertFor('law').name, '변호사');
   assert.equal(D.expertFor('lawyer-complaint').name, '변호사');
   assert.equal(D.expertFor('judicial-scrivener').name, '법무사');
-  assert.equal(D.expertFor('tax').name, '회계사');
+  assert.equal(D.expertFor('tax').name, '세무·회계');
   assert.equal(D.expertFor('appraiser').name, '감정평가사');
-  assert.equal(D.expertFor('tax').sp, 'SP_accountant');
+  assert.equal(D.expertFor('tax').sp, 'SP_tax-accounting');
   assert.equal(D.expertFor('school-docs'), null);
   assert.equal(D.expertFor(''), null);
 });
@@ -75,6 +75,12 @@ test('siteFor: 전문가 id 로 양식함 분야(서류 사이트)를 정한다'
   const m = (await import('../doc-personal.js')).default || (await import('../doc-personal.js'));
   const f = (m.siteFor || (m.default && m.default.siteFor));
   assert.equal(f('hospital'), 'doctor'); assert.equal(f('tax-accounting'), 'tax'); assert.equal(f('tax-accountant'), 'tax');
-  assert.equal(f('patent-attorney'), 'ip'); assert.equal(f('lawyer'), 'law'); assert.equal(f('school-docs'), 'school'); assert.equal(f('kgov'), 'jeju');
+  assert.equal(f('patent-attorney'), 'ip'); assert.equal(f('lawyer'), 'law'); assert.equal(f('school-docs'), 'school'); assert.equal(f('kgov'), 'c:행정'); assert.equal(f('jeju'), 'jeju');
   assert.equal(f(''), ''); assert.equal(f('astrologer'), '');
+});
+
+test('세무·회계 통합, 행정 분류, 분야 → pid 되돌리기', () => {
+  for (const p of ['tax', 'tax-accounting', 'accountant', 'tax-accountant']) assert.equal(D.expertFor(p).label, '세무·회계 보조 AI', p);
+  assert.equal(D.siteFor('kgov'), 'c:행정'); assert.equal(D.siteFor('jeju'), 'jeju');
+  assert.equal(D.pidForSite('doctor'), 'hospital'); assert.equal(D.pidForSite('tax'), 'tax-accounting'); assert.equal(D.pidForSite('c:행정'), 'kgov'); assert.equal(D.pidForSite('c:반려동물'), '');
 });
