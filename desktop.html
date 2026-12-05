@@ -4872,7 +4872,7 @@ function _docChatEnsure(force) {
 }
 function _docChatLeave() {
   if (!_docChat.on) return;
-  _docChat.on = false; _docChat.key = ''; clearInterval(_docChat.tm); _docHelperSync();
+  _docChat.on = false; _docChat.key = ''; _docChat.ackKey = ''; clearInterval(_docChat.tm); _docHelperSync();
   if (window.HondiChat && !_submitGuideOn && !(typeof _org !== 'undefined' && _org)) HondiChat.setSp(null);
 }
 async function _docChatPush() {
@@ -6162,9 +6162,10 @@ function _docSay(text) {
   if (!L.opened) { L.opened = true; try { HondiChat.open(); } catch (x) {} }
   if (!L.settling) HondiChat.say(t);
 }
-function _docSayReplay() { const L = _docSayLog; L.settling = false; clearTimeout(L.tm); if (window.HondiChat) L.lines.forEach(t => HondiChat.say(t)); }
+function _docSayReplay() { const L = _docSayLog; L.settling = false; clearTimeout(L.tm); if (!window.HondiChat) return; try { HondiChat._state.sayQ = []; } catch (x) {} L.lines.forEach(t => HondiChat.say(t)); }   // 아직 못 보낸 말풍선은 버리고 전체를 한 번만 다시 보인다
 window.addEventListener('message', (e) => {
   const d = e.data; if (!d || d.type !== 'hondi-embed-sp-ready' || !_hcOrigin(e) || String(d.sp || '').indexOf('inline:doc:') !== 0) return;
+  if (String(d.sp) !== _docChat.key) return;   // 가장 나중에 요청한 SP 의 준비 신호만 본다(앞선 요청은 곧 지워진다)
   _docChat.ackKey = String(d.sp); if (_docSayLog.settling) _docSayReplay();
 });
 async function _docEditTurn(text, fromPanel) {
@@ -6269,7 +6270,10 @@ function _docHostMessage(d, e) {
     })();
   } else if (d.type === 'navi-doc-progress') {   // 서류 화면의 진행 상황(검색·양식 작성·프로필 기입·빈 칸)을 나비 대화창에 한 줄로 알린다(2026-12-05)
     const pm = String(d.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    if (/^서류 DB에서/.test(pm)) { _docSayLog.lines = []; _docSayLog.opened = false; }   // 새 서류 요청 — 지난 안내는 비운다
+    if (/^서류 DB에서/.test(pm)) {   // 새 서류 요청 — 지난 안내는 비운다. 대화창이 아직 서류 SP 가 아니면 SP 가 바뀌며 지워지므로 그때까지 모아 두었다가 보인다
+      _docSayLog.lines = []; _docSayLog.opened = false;
+      if (String(_docChat.ackKey || '').indexOf('inline:doc:') !== 0) { _docSayLog.settling = true; clearTimeout(_docSayLog.tm); _docSayLog.tm = setTimeout(_docSayReplay, 5000); }
+    }
     _docSay(pm);
   } else if (d.type === 'navi-doc-pdv-save') {   // 사용자가 서류 칸에 직접 적은, 금고에 없던 값을 나비가 금고(프로필)에 기록한다(2026-12-05)
     (async () => {

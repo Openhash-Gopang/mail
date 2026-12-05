@@ -874,3 +874,10 @@ test('서류 쪽에 PDV 응답을 보낼 때 ok 와 실패 이유를 함께 보�
   const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.match(html, /type: 'navi-doc-pdv', ok: !perr, values: vals, msg: perr/);
 });
+
+test('진행 안내 재표시: 가장 나중 SP 준비 신호에만 한 번 다시 보이고, 서류 SP 가 아닐 때는 모아 둔다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.match(html, /if \(String\(d\.sp\) !== _docChat\.key\) return;/);
+  assert.match(html, /HondiChat\._state\.sayQ = \[\]/);
+  assert.match(html, /indexOf\('inline:doc:'\) !== 0\) \{ _docSayLog\.settling = true/);
+});
