@@ -1,6 +1,6 @@
 // 페이지 안에서 도구를 실행한다. 요소는 ref_N 으로만 가리킨다(좌표 클릭을 쓰지 않는다).
 (() => {
-  if (window.__naviAgentV === 7) return;
+  if (window.__naviAgentV === 8) return;
   const refs = new Map(); let seq = 0;
   const SEL = 'a,button,input,select,textarea,label,area,img[alt],[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[tabindex],[onclick]';
   const PTR = 'span,div,li,td,img,i';
@@ -12,6 +12,10 @@
   const textsOf = (el) => [el.getAttribute && el.getAttribute('aria-label'), el.title, el.innerText, el.textContent, el.tagName === 'INPUT' ? el.value : ''].map(clean).filter(Boolean);
   const kind = (el) => el.tagName === 'INPUT' ? `input[${el.type}]` : el.tagName === 'SELECT' ? 'select' : (el.getAttribute('role') || el.tagName.toLowerCase());
   function refOf(el) { for (const [k, v] of refs) if (v === el) return k; const k = 'ref_' + (++seq); refs.set(k, el); return k; }
+  // fill_pdv 로 채운 칸과 생년월일·주민번호 성격의 칸은 값을 AI 에게 보여 주지 않는다(2026-12-05)
+  const masked = new WeakSet();
+  const SENSITIVE_FIELD = /birth|bday|생년|jumin|rrn|주민|resident|ssn/i;
+  const isMasked = (el) => masked.has(el) || SENSITIVE_FIELD.test(`${el.name || ''} ${el.id || ''} ${el.autocomplete || ''}`);
   function describe(el) {
     return { tag: el.tagName.toLowerCase(), type: el.type || '', name: el.name || el.id || '', label: nameOf(el), text: nameOf(el), autocomplete: el.autocomplete || '', host: location.hostname };
   }
@@ -79,7 +83,7 @@
       let line = `${refOf(el)} ${kind(el)} "${n}"`; { const vt = clean(el.innerText).slice(0, 40); if (vt && vt !== n) line += ` 글자="${vt}"`; }
       if (el.tagName === 'INPUT' && /checkbox|radio/.test(el.type)) line += el.checked ? ' [선택됨]' : ' [해제]';
       else if (el.tagName === 'SELECT') line += ` 값="${clean(el.options[el.selectedIndex] && el.options[el.selectedIndex].text)}" 옵션=[${[...el.options].slice(0, 40).map((o) => clean(o.text)).join(' | ')}]`;
-      else if (el.tagName === 'INPUT' && el.type !== 'password' && el.value && !/button|submit|radio|checkbox/.test(el.type)) line += ` 값="${clean(el.value).slice(0, 60)}"`;
+      else if (el.tagName === 'INPUT' && el.type !== 'password' && el.value && !/button|submit|radio|checkbox/.test(el.type)) line += isMasked(el) ? ' 값=(입력됨, 내용은 가림)' : ` 값="${clean(el.value).slice(0, 60)}"`;
       if (el.id) line += ` #${el.id}`;
       const tr = el.closest && el.closest('tr'); if (tr && /checkbox|radio|button|submit/.test(el.type || el.tagName.toLowerCase() === 'a' && 'button')) line += ` 행="${clean(tr.innerText).slice(0, 140)}"`;
       if (chars + line.length > 9000) { skipped++; continue; }
@@ -119,7 +123,7 @@
     },
     rect: ({ ref }) => { const el = need(ref); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect();   // 실제 마우스 입력용 좌표(화면 기준 가운데 점)
       return JSON.stringify({ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }); },
-    type: ({ ref, text, submit }) => { const el = need(ref); el.scrollIntoView({ block: 'center' }); el.focus(); setValue(el, String(text));
+    type: ({ ref, text, submit, secret }) => { const el = need(ref); el.scrollIntoView({ block: 'center' }); el.focus(); setValue(el, String(text)); if (secret) masked.add(el);
       if (submit) { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true })); el.form && el.form.requestSubmit && el.form.requestSubmit(); }
       return `입력 완료: ${nameOf(el)}`; },
     select_option: ({ ref, option }) => { const el = need(ref); const o = [...el.options].find((x) => clean(x.text) === clean(option)) || [...el.options].find((x) => clean(x.text).includes(clean(option)));
@@ -292,5 +296,5 @@
       else send({ ok: true, text: String(run[msg.name](msg.input || {})) });
     } catch (e) { send({ ok: false, error: e.message }); }
   });
-  window.__naviAgentV = 7;
+  window.__naviAgentV = 8;
 })();
