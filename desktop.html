@@ -6253,6 +6253,19 @@ function _docHostMessage(d, e) {
   } else if (d.type === 'navi-doc-progress') {   // 서류 화면의 진행 상황(검색·양식 작성·프로필 기입·빈 칸)을 나비 대화창에 한 줄로 알린다(2026-12-05)
     const pm = String(d.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     if (pm && pm !== _docHost.lastProgress) { _docHost.lastProgress = pm; _docBubble(pm); }
+  } else if (d.type === 'navi-doc-pdv-save') {   // 사용자가 서류 칸에 직접 적은, 금고에 없던 값을 나비가 금고(프로필)에 기록한다(2026-12-05)
+    (async () => {
+      const key = String(d.key || ''), lb = String(d.label || '').replace(/\s+/g, ' ').slice(0, 40) || (window.DocPersonal && DocPersonal.LABEL[key]) || key;
+      if (!(window.DocPersonal && DocPersonal.PDV_KEYS.includes(key))) return;
+      try {
+        const cur = await _drCall('profile_get', { keys: [key] }, 6000);
+        if (cur && cur.values && cur.values[key]) return;   // 이미 있는 값은 덮어쓰지 않는다
+        const r = await _drCall('profile_put', { values: { [key]: String(d.value || '').slice(0, 200) } }, 6000);
+        if (!(r && (r.saved || []).includes(key))) return;   // 형식이 맞지 않으면 기록하지 않는다
+        const v = ((await _drCall('profile_get', { keys: [key] }, 6000)).values || {})[key] || '';
+        _docBubble('「' + lb + '」 ' + (v ? v + '을(를) ' : '') + '내 데이터 금고(PDV)에 기록했습니다. 다음 서류부터 자동으로 채웁니다. 설정 ▸ 프로필에서 고치거나 지울 수 있습니다.');
+      } catch (x) { /* 금고에 쓰지 못해도 서류 작성에는 영향이 없다 */ }
+    })();
   } else if (d.type === 'navi-doc-pdv-done') {
     /* 채운 칸 안내는 navi-doc-progress 가 출처(프로필·금고)별로 이미 알렸다 */
   } else if (d.type === 'navi-doc-confirmed') {   // 후보를 눌러 고른 경우 — Enter 로 확정한 것과 똑같이 잠그고(입력창 수정 불가) 접는다

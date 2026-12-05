@@ -59,3 +59,14 @@ test('프로필 화면에 건강 정보 입력 칸이 있다', () => {
   const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   for (const k of ['blood', 'height', 'weight']) assert.ok(html.includes("{ k: '" + k + "', lbl:"), k);
 });
+
+test('서류에 직접 적은 값은 금고에 없을 때만 기록하고 대화창에 알린다(navi-doc-pdv-save)', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const i = html.indexOf("d.type === 'navi-doc-pdv-save'");
+  assert.ok(i > 0);
+  const blk = html.slice(i, i + 1600);
+  assert.match(blk, /DocPersonal\.PDV_KEYS\.includes\(key\)/);
+  assert.match(blk, /profile_get[\s\S]*덮어쓰지 않는다/);
+  assert.match(blk, /profile_put/);
+  assert.match(blk, /내 데이터 금고\(PDV\)에 기록했습니다/);
+});
