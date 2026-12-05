@@ -851,3 +851,12 @@ test('서류 진행 안내: navi-doc-progress 를 받아 나비 대화창 말풍
   assert.match(blk, /_docBubble\(pm\)/);
   assert.match(blk, /lastProgress/);
 });
+
+test('새 서식 자동 저장: auto 저장은 대화창 말풍선으로 명칭·분야를 알린다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.match(html, /_saveMyForm\(d\.form, !!d\.auto\)/);
+  const i = html.indexOf('async function _saveMyForm(form, auto)');
+  const blk = html.slice(i, i + 1800);
+  assert.match(blk, /작성한 양식을 「/);
+  assert.match(blk, /내가 만든 양식\(분야:/);
+});
