@@ -4,6 +4,8 @@
 // 지켜야 할 것은 사이트가 아니라 동작이다 — 로그인·인증·결제·보안문자는 사용자가 직접(handoff), 주민등록번호·비밀번호·카드번호는 입력하지 않고(deny), 제출·발급·전송·삭제는 확인(confirm)을 받는다.
 
 const RRN = /\d{6}\s*-?\s*[1-8]\d{6}/;
+// fill_pdv 는 주민등록번호 앞자리·뒷자리 칸에도 쓰므로 주민·rrn·ssn 은 뺀 목록(비밀번호·카드·인증만 넘긴다)
+const FILL_SECRET = /passw|passwd|pwd|비밀번호|card|카드번호|cvc|cvv|otp|보안카드|계좌번호/i;
 const SECRET_NAME = /passw|passwd|pwd|비밀번호|card|카드번호|cvc|cvv|otp|보안카드|계좌번호|주민|rrn|ssn/i;
 const HANDOFF_TEXT = /로그인|login|sign.?in|인증서|공동인증|간편인증|본인인증|캡차|captcha|자동입력\s*방지|결제|payment|pay\b|이체|송금|계좌이체|카드\s*결제|전자서명/i;
 const CONFIRM_TEXT = /제출|접수|신청서|발급|전송|삭제|확정|동의|보내기|다운로드|내려받기|send|submit|delete|download/i;
@@ -46,6 +48,12 @@ const STRONG_CONFIRM = /제출|접수|신청서|전송|삭제|확정|동의|보�
 function classifyKnown(tool, input = {}, info = {}, opts = {}) {
   if (tool === 'ask_choice') return { act: 'choice' };
   if (tool === 'upload_attached_file') return { act: 'confirm', reason: `나비웹에서 맡긴 파일${input.fileName ? ' "' + String(input.fileName).slice(0, 60) + '"' : ''}을(를) 이 사이트에 올립니다. 올릴까요?` };
+  if (tool === 'ask_sensitive') return ['birth', 'gender', 'zip', 'address'].includes(input.key) ? { act: 'sensitive' } : { act: 'deny', reason: 'ask_sensitive 는 birth·gender·zip·address 만 받습니다.' };
+  if (tool === 'fill_pdv') {   // 값은 AI 를 거치지 않고 시스템이 채운다. 비밀번호·카드·인증 칸에는 채우지 않는다.
+    if (info.type === 'password' || FILL_SECRET.test(`${info.name || ''} ${info.autocomplete || ''} ${info.label || ''}`) || /^cc-/.test(info.autocomplete || ''))
+      return { act: 'handoff', reason: '비밀번호·카드·인증 정보 입력칸입니다. 직접 입력해 주세요.' };
+    return { act: 'auto' };
+  }
   if (tool === 'ask_input') return SECRET_NAME.test(`${input.question || ''} ${input.label || ''}`) ? { act: 'deny', reason: '비밀번호·주민등록번호·카드·계좌·인증번호는 대화창으로 받지 않습니다. 해당 입력칸은 사용자가 직접 입력하도록 handoff_to_user 로 넘기세요.' } : { act: 'input' };
   if (tool === 'handoff_to_user') {
     // 사용자가 할 일은 본인 인증과 결제뿐이다. 그 밖의 이유로 넘기려 하면 거부하고 직접 조작하게 한다.

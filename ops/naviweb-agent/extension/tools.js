@@ -50,11 +50,15 @@ export const TOOLS = [
     input_schema: { type: 'object', properties: { ref: { type: 'string' } }, required: [] } },
   { name: 'ask_choice', description: '사용자의 선택이 필요할 때 질문과 선택지를 화면 띠에 단추로 보여 주고 고른 값을 돌려받는다. 사용자에게 "알려 주세요"라고 글로만 묻지 말고 반드시 이 도구를 쓴다.',
     input_schema: { type: 'object', properties: { question: { type: 'string' }, options: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 6 } }, required: ['question', 'options'] } },
-  { name: 'pdv_get', description: '사용자의 내 데이터 금고(PDV)에 보관된 개인 정보를 읽는다. 항목: name(성명), sido(거주지 시도), address(주소), phone(전화번호), email(이메일). 입력칸에 넣을 값은 사용자에게 묻기 전에 먼저 이 도구로 찾는다. 없는 항목은 결과에 나오지 않는다.',
-    input_schema: { type: 'object', properties: { keys: { type: 'array', items: { type: 'string', enum: ['name', 'sido', 'address', 'phone', 'email'] } } }, required: [] } },
+  { name: 'pdv_get', description: '사용자의 내 데이터 금고(PDV)에 보관된 개인 정보를 읽는다. 항목: name(성명), sido(거주지 시도), address(주소), zip(우편번호), phone(전화번호), email(이메일). 생년월일·주민등록번호 뒷자리 첫 글자는 값을 AI 에게 보여 주지 않으므로 이 도구로 읽지 않고 fill_pdv 로 입력한다. 입력칸에 넣을 값은 사용자에게 묻기 전에 먼저 이 도구로 찾는다. 없는 항목은 결과에 나오지 않는다.',
+    input_schema: { type: 'object', properties: { keys: { type: 'array', items: { type: 'string', enum: ['name', 'sido', 'address', 'zip', 'phone', 'email'] } } }, required: [] } },
+  { name: 'fill_pdv', description: '내 데이터 금고의 개인 정보를 입력칸에 직접 채운다. 값은 시스템이 금고에서 꺼내 칸에 넣으며 AI 에게는 보이지 않는다(채웠다는 결과만 받는다). key: name(성명), address(주소), zip(우편번호), phone(전화번호), email(이메일), birth(생년월일 6자리 YYMMDD), birth8(생년월일 8자리 YYYYMMDD), gender(주민등록번호 뒷자리 첫 글자). 금고에 값이 없으면 ask_sensitive 로 사용자에게 받은 뒤 다시 부른다. 비밀번호·인증번호 칸에는 쓰지 않는다.',
+    input_schema: { type: 'object', properties: { ref: { type: 'string' }, key: { type: 'string', enum: ['name', 'address', 'zip', 'phone', 'email', 'birth', 'birth8', 'gender'] } }, required: ['ref', 'key'] } },
+  { name: 'ask_sensitive', description: '금고에 없는 생년월일(birth)·주민등록번호 뒷자리 첫 글자(gender)·우편번호(zip)·주소(address)를 사용자에게 단추로 묻는다(이번만 사용 / 프로필에 저장 / 직접 입력). 사용자가 적은 값은 AI 에게 돌려주지 않고 시스템이 보관하며, 결과로 준비됐는지만 알려 준다. 준비됐다는 결과를 받으면 fill_pdv 로 채운다.',
+    input_schema: { type: 'object', properties: { key: { type: 'string', enum: ['birth', 'gender', 'zip', 'address'] } }, required: ['key'] } },
   { name: 'ask_input', description: '화면 입력칸에 넣을 값을 사용자에게서 받아야 할 때(예: 거주지 시도, 전화번호, 이메일) 띠에 입력칸을 보여 주고 값을 돌려받는다. 사용자가 "직접 입력할게요"를 고르면 사용자가 페이지에 직접 입력한 것이니 입력을 건너뛰고 다음 단계로 간다. 비밀번호·주민등록번호·카드·계좌·인증번호는 이 도구로 받지 않는다.',
-    input_schema: { type: 'object', properties: { question: { type: 'string' }, label: { type: 'string' }, save_as: { type: 'string', enum: ['name', 'sido', 'address', 'phone', 'email'], description: '받은 값을 내 데이터 금고에 보관할 항목(해당하면)' } }, required: ['question'] } },
+    input_schema: { type: 'object', properties: { question: { type: 'string' }, label: { type: 'string' }, save_as: { type: 'string', enum: ['name', 'sido', 'address', 'zip', 'phone', 'email'], description: '받은 값을 내 데이터 금고에 보관할 항목(해당하면)' } }, required: ['question'] } },
   { name: 'handoff_to_user', description: '로그인·인증서·결제·보안문자처럼 사용자가 직접 해야 하는 단계에서 멈추고 안내한다.',
     input_schema: { type: 'object', properties: { reason: { type: 'string' } }, required: ['reason'] } },
 ];
-export const DOM_TOOLS = new Set(['read_page', 'find', 'form_controls', 'click', 'type', 'select_option', 'scroll', 'get_text', 'upload_attached_file']);
+export const DOM_TOOLS = new Set(['read_page', 'find', 'form_controls', 'click', 'type', 'select_option', 'scroll', 'get_text', 'upload_attached_file', 'fill_pdv']);

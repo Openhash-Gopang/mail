@@ -156,6 +156,53 @@ function inputAsk(question, label, saveAs) {
     webAsk('input', question);
   });
 }
+// ── 개인 신상 정보(2026-12-05): 값은 AI 에게 보내지 않고 이 함수 안에서만 꺼내 칸에 채운다 ──
+const SENS_LABEL = { birth: '생년월일 6자리(YYMMDD)', gender: '주민등록번호 뒷자리 첫 글자', zip: '우편번호', address: '주소', name: '성명', phone: '전화번호', email: '이메일' };
+const sensTemp = {};   // "이번만 사용"으로 받은 값 — 메모리에만 두고 작업이 끝나면 버린다
+const SENS_OK = {
+  birth: (v) => { const t = String(v).replace(/\D/g, ''); const mo = +t.slice(2, 4), d = +t.slice(4, 6); return /^\d{6}$/.test(t) && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? t : ''; },
+  gender: (v) => (/^[1-8]$/.test(String(v).trim()) ? String(v).trim() : ''),
+  zip: (v) => { const t = String(v).replace(/\D/g, ''); return /^\d{5}$/.test(t) ? t : ''; },
+  address: (v) => { const t = String(v).trim().slice(0, 200); return t && !/\d{6}\s*-?\s*[1-8]\d{6}/.test(t) ? t : ''; },
+};
+async function sensGet(key) {
+  if (sensTemp[key]) return sensTemp[key];
+  const r = await pdvCall('get', { keys: [key] });
+  return r && r.ok && r.values && typeof r.values[key] === 'string' ? r.values[key] : '';
+}
+async function fillPdv({ ref, key }) {
+  if (!ref || !SENS_LABEL[key] && key !== 'birth8') return { text: 'ref 와 key(name·address·zip·phone·email·birth·birth8·gender)가 필요합니다.' };
+  let value;
+  if (key === 'birth8') {
+    const b = await sensGet('birth'), g = await sensGet('gender');
+    if (!b) return { text: '생년월일이 없습니다(프로필에 없거나 도우미 사용이 꺼져 있음). ask_sensitive(key: birth)로 사용자에게 묻고 다시 부르세요.' };
+    if (!g) return { text: '8자리 생년월일에는 주민등록번호 뒷자리 첫 글자(gender)가 필요합니다. ask_sensitive(key: gender)로 묻고 다시 부르세요.' };
+    value = ({ 1: '19', 2: '19', 5: '19', 6: '19', 3: '20', 4: '20', 7: '20', 8: '20' })[g] + b;
+  } else value = await sensGet(key);
+  if (!value) return { text: `${SENS_LABEL[key]}이(가) 금고에 없거나 사용자가 도우미 사용을 꺼 두었습니다. ${['birth', 'gender', 'zip', 'address'].includes(key) ? 'ask_sensitive(key: ' + key + ')로 사용자에게 묻고 다시 부르세요.' : 'ask_input 으로 사용자에게 물으세요.'}` };
+  const r = await toTab('type', { ref, text: value, secret: true }, false);
+  pdvCall('log', { key, host: await chrome.tabs.get(state.tabId).then((t) => new URL(t.url || '').hostname).catch(() => '') }).catch(() => {});
+  return { text: `${SENS_LABEL[key] || key} 입력 완료(값은 AI 에게 보이지 않습니다). ${String(r && r.text || '').replace(/^입력 완료:\s*/, '칸: ')}` };
+}
+// 금고에 없는 신상 정보를 사용자에게 묻는다. 값은 이 함수에서 보관하고 AI 에게는 결과 상태만 돌려준다.
+async function askSensitive(key) {
+  await focusTab();
+  const L = SENS_LABEL[key] || key;
+  const pick = await choose(`${L}이(가) 프로필에 없습니다. 어떻게 할까요?`, ['이번만 사용', '프로필에 저장', '직접 입력']);
+  if (pick == null) return '사용자가 선택하지 않고 중단했습니다.';
+  if (pick === '직접 입력') return '사용자가 해당 칸에 직접 입력하겠다고 했습니다. 이 칸은 건너뛰고 다음 단계로 가세요.';
+  const v = await inputAsk(`${L}을(를) 입력해 주세요.` + (key === 'gender' ? ' (주민등록번호 뒷자리의 첫 글자 1개)' : key === 'birth' ? ' (예: 900101)' : ''), L, '');
+  if (v == null) return '사용자가 입력하지 않고 중단했습니다.';
+  if (v && v.manual) return '사용자가 해당 칸에 직접 입력했다고 알렸습니다. 화면을 다시 읽고 다음 단계로 가세요.';
+  const ok = SENS_OK[key] ? SENS_OK[key](v) : '';
+  if (!ok) return `${L} 형식이 맞지 않아 받지 못했습니다. 다시 ask_sensitive 를 부르거나 사용자가 직접 입력하게 하세요.`;
+  if (pick === '프로필에 저장') {
+    const r = await pdvCall('set', { values: { [key]: ok } });
+    if (r && r.ok && Array.isArray(r.saved) && r.saved.includes(key)) { delete sensTemp[key]; say({ type: 'prompt', kind: 'saved', text: '프로필에 저장했습니다.' }); return `${L}이(가) 프로필에 저장되어 준비됐습니다. fill_pdv 로 채우세요.`; }
+    sensTemp[key] = ok; return `프로필에 저장하지 못해 이번 작업에서만 쓰도록 준비했습니다(나비웹 화면이 닫혀 있을 수 있음). fill_pdv 로 채우세요.`;
+  }
+  sensTemp[key] = ok; return `${L}이(가) 이번 작업에서만 쓰도록 준비됐습니다. fill_pdv 로 채우세요.`;
+}
 // 사용자가 할 일이 생기면 작업 탭을 앞으로 가져온다(나비웹 탭을 보고 있어도 알아챌 수 있게).
 async function focusTab() {
   try { if (state.tabId == null) return; const t = await chrome.tabs.update(state.tabId, { active: true }); if (t && t.windowId != null) await chrome.windows.update(t.windowId, { focused: true }); } catch { /* 탭이 없으면 건너뛴다 */ }
@@ -402,6 +449,7 @@ async function host(playbook) {
       }
       if (name === 'close_popup') return closePopups();
       if (name === 'open_issued_document') return openIssuedDocument(Math.max(0, Number(input && input.row) || 0));
+      if (name === 'fill_pdv') return fillPdv(input || {});
       if (DOM_TOOLS.has(name) && name !== 'upload_attached_file') return toTab(name, input, false);   // 0.7.3: 파일 올리기는 아래에서 맡긴 파일(state.attach)을 붙여 보낸다 — 예전에는 여기서 파일 없이 바로 보내져 "올릴 파일이 없습니다"가 났다
       if (name === 'screenshot') { await ensureHost(state.tabId); await chrome.tabs.update(state.tabId, { active: true }); const w = (await chrome.tabs.get(state.tabId)).windowId; const d = await chrome.tabs.captureVisibleTab(w, { format: 'jpeg', quality: 60 }); return { text: '스크린샷', image: d.split(',')[1] }; }
       if (name === 'navigate') { await chrome.tabs.update(state.tabId, { url: input.url }); notifyOpened(input.url); await wait(2500); const p = await retryIfBlocked(input.url); return { text: '이동: ' + input.url + (p ? blockedNote(p) : '') }; }
@@ -440,7 +488,7 @@ async function host(playbook) {
       if (name === 'pdv_get') {
         const r = await pdvCall('get', { keys: Array.isArray(input.keys) ? input.keys.slice(0, 5) : [] });
         if (!r || !r.ok) return { text: '내 데이터 금고를 읽지 못했습니다(나비웹 화면이 닫혀 있거나 금고 중계가 아직 지원하지 않습니다). 사용자에게 ask_input 으로 물으세요.' };
-        const L = { name: '성명', sido: '거주지 시도', address: '주소', phone: '전화번호', email: '이메일' }, v = r.values || {};
+        const L = { name: '성명', sido: '거주지 시도', address: '주소', zip: '우편번호', phone: '전화번호', email: '이메일' }, v = r.values || {};
         const lines = Object.keys(v).filter((k) => L[k]).map((k) => `${L[k]}(${k}): ${String(v[k]).slice(0, 200)}`);
         return { text: lines.length ? lines.join('\n') : '금고에 보관된 값이 없습니다.' };
       }
@@ -510,6 +558,7 @@ async function host(playbook) {
     ask: (t) => ask('confirm', t),
     choose: async (q, o) => { await focusTab(); return choose(q, o); },
     input: async (q, l, k) => { await focusTab(); return inputAsk(q, l, k); },
+    sensitive: (key) => askSensitive(key),
     handoff: async (t) => { await focusTab(); const r = await ask('handoff', handoffText(t)); return r === 'say' ? 'say' : 'done'; },
   };
 }

@@ -790,3 +790,37 @@ test('0.7.8: 안내 카드는 기본이 아래쪽이고, 위로 옮기거나 접
   assert.match(c, /ovMin !== key\) ovMin = null/);
   assert.match(c, /naviOvPos/);
 });
+
+test('신상 정보(2026-12-05): fill_pdv·ask_sensitive 분류, 값은 모델에 가지 않는다', async () => {
+  assert.ok(TOOLS.some((t) => t.name === 'fill_pdv') && TOOLS.some((t) => t.name === 'ask_sensitive'));
+  assert.equal(classify('fill_pdv', { ref: 'r1', key: 'birth' }, { tag: 'input', type: 'text', name: 'jumin1' }).act, 'auto');   // 주민번호 앞자리 칸은 채운다
+  assert.equal(classify('fill_pdv', { ref: 'r1', key: 'birth' }, { tag: 'input', type: 'password', name: 'pw' }).act, 'handoff');
+  assert.equal(classify('fill_pdv', { ref: 'r1', key: 'birth' }, { tag: 'input', type: 'text', name: 'cardNo', label: '카드번호' }).act, 'handoff');
+  assert.equal(classify('ask_sensitive', { key: 'birth' }, {}).act, 'sensitive');
+  assert.equal(classify('ask_sensitive', { key: 'password' }, {}).act, 'deny');
+  assert.match(buildSystem({ goal: 'g' }), /fill_pdv/);
+  const pdv = TOOLS.find((t) => t.name === 'pdv_get').input_schema.properties.keys.items.enum;
+  assert.ok(!pdv.includes('birth') && !pdv.includes('gender') && pdv.includes('zip'));   // 생년월일·뒷자리는 pdv_get 으로 읽지 않는다
+  let asked = null;
+  const h = fakeHost([use('1', 'ask_sensitive', { key: 'gender' }), end('완료')], { host: { sensitive: async (k) => { asked = k; return '준비됐습니다. fill_pdv 로 채우세요.'; } } });
+  const r = await runAgent({ goal: 'g', host: h });
+  assert.equal(asked, 'gender'); assert.ok(r);
+});
+
+test('신상 정보: 채운 칸·생년월일 칸의 값은 화면 읽기에서 가리고, 배경은 값을 도구 결과에 싣지 않는다', () => {
+  const ct = readFileSync(new URL('../ops/naviweb-agent/extension/content.js', import.meta.url), 'utf8');
+  const bg = readFileSync(new URL('../ops/naviweb-agent/extension/background.js', import.meta.url), 'utf8');
+  assert.match(ct, /isMasked\(el\) \? ' 값=\(입력됨, 내용은 가림\)'/);
+  assert.match(ct, /if \(secret\) masked\.add\(el\)/);
+  const f = bg.slice(bg.indexOf('async function fillPdv'), bg.indexOf('async function askSensitive'));
+  assert.ok(f.includes("secret: true"));
+  assert.ok(!/text: `[^`]*\$\{value\}/.test(f), '결과 문구에 value 를 넣지 않는다');
+  assert.match(bg, /sensitive: \(key\) => askSensitive\(key\)/);
+  assert.match(JSON.parse(readFileSync(new URL('../ops/naviweb-agent/extension/manifest.json', import.meta.url), 'utf8')).version, /^0\.7\.14$/);
+});
+
+test('신상 정보: 프로필 화면에 항목별 입력·삭제·도우미 사용 설정이 있다', () => {
+  const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  for (const s of ['id="pi-box"', "profile_all", "profile_put", "profile_use", '도우미 사용', "_piLoad()", "k: 'gender'"]) assert.ok(d.includes(s), s);
+  assert.match(d, /mask: true/);
+});
