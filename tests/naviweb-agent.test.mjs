@@ -842,3 +842,12 @@ test('신상 정보: 도우미 사용은 카드 위쪽 스위치 하나뿐이고
   assert.ok(!/line\.appendChild\(_piUseWrap/.test(d));
   assert.match(d, /NaviNotice\.open\(q\)/);
 });
+
+test('서류 진행 안내: navi-doc-progress 를 받아 나비 대화창 말풍선으로 알리고 같은 줄은 반복하지 않는다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const i = html.indexOf("d.type === 'navi-doc-progress'");
+  assert.ok(i > 0);
+  const blk = html.slice(i, i + 700);
+  assert.match(blk, /_docBubble\(pm\)/);
+  assert.match(blk, /lastProgress/);
+});
