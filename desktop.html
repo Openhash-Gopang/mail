@@ -11036,12 +11036,13 @@ async function _csApprove() {
 function _csShowThread() { _navSurface(); }
 function _csEnabled() {
   let p = ''; try { p = localStorage.getItem('navi_chat_sync_pc') || ''; } catch (e) {}
+  if (p !== 'off' && window.naviwebDesktop && window.naviwebDesktop.ownPc) return true;   // 나비웹 데스크톱(내 PC)은 처음부터 폰과 연동한다
   return p === 'on' || (p !== 'off' && /(?:^|;\s*)hondi_pc=own(?:;|$)/.test(document.cookie || ''));
 }
 /** 폰 연동을 켠다/끈다(대화창 제목 막대의 "폰 연동" 단추, 2026-12-06). 켜면 이 PC 대화창과 폰이 같은 대화를 하고 폰 지시를 이 PC 가 실행한다. */
 function _csStart() {
   if (!window.ChatSync || ChatSync.isOn()) return;
-  ChatSync.start({ kind: 'pc', label: '내 PC', host: {
+  ChatSync.start({ kind: 'pc', label: '내 PC', app: window.naviwebDesktop ? 'desktop' : '', host: {
     idle: _csIdle, send: _csSend, approve: _csApprove,
     reject() { _cmpClearApprove(); _cmpAppendBubble('assistant', { md: '폰에서 승인하지 않아 중단했습니다.', synced: true }); },
     toast(t) { _drToast(t); },
@@ -12094,7 +12095,7 @@ function _agentEntryRefresh() {
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="hondi-chat.js?v=20261206a"></script><script src="navi-panel.js?v=20261206a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="hondi-chat.js?v=20261206a"></script><script src="navi-panel.js?v=20261206a"></script><script src="app-banner.js?v=20261206a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
 <script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */

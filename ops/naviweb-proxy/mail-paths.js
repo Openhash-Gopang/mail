@@ -4,6 +4,7 @@ export const MAIL_FILES = new Set([
  "admin.html",
  "agent-bridge.js",
  "agent-privacy.html",
+ "app-banner.js",
  "app.html",
  "assets/i18n.js",
  "assets/naviweb-app-qr.png",
