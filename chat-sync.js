@@ -228,7 +228,7 @@
   // ── 주기 ───────────────────────────────────
   function anyActive() { return sorted(S.cmds).some(function (c) { return isActive(c, Date.now()); }); }
   var pollT = null;
-  function poll(delay) { if (pollT) clearTimeout(pollT); pollT = setTimeout(tick, delay == null ? nextDelay() : delay); }
+  function poll(delay) { if (!S.started) return; if (pollT) clearTimeout(pollT); pollT = setTimeout(tick, delay == null ? nextDelay() : delay); }
   function nextDelay() {
     var hidden = !!(root.document && root.document.hidden);
     if (S.wsOpen) {   // 서버가 바뀔 때 바로 깨워 주므로 주기 확인은 안전망일 뿐이다
@@ -242,7 +242,7 @@
   // ── 즉시 깨우기(WebSocket) ─────────────────
   // hondi-proxy 의 /chat/sync/ws — 지시·승인·답·대화가 바뀌면 서버가 "바뀜" 신호만 보낸다(내용 없음). 받으면 바로 새로 읽는다.
   // 로그인 토큰은 주소가 아니라 Sec-WebSocket-Protocol(pvt.<base64url>)로 보낸다. 끊기면 2초부터 늘려 가며 다시 잇고, 그동안은 주기 확인으로 이어 간다.
-  function wsRetry() { var d = Math.min(30000, 2000 * Math.pow(2, S.wsTry || 0)); S.wsTry = (S.wsTry || 0) + 1; setTimeout(connectWs, d); }
+  function wsRetry() { if (!S.started) return; var d = Math.min(30000, 2000 * Math.pow(2, S.wsTry || 0)); S.wsTry = (S.wsTry || 0) + 1; setTimeout(connectWs, d); }
   function onWake(op) {
     if (op === 'log_push') { pullLog(); return; }
     refresh().then(function () { if (S.kind === 'pc') maybeRun(); });
@@ -259,7 +259,7 @@
   }
   var tickN = 0;
   function tick() {
-    pollT = null; tickN++;
+    pollT = null; if (!S.started) return; tickN++;
     if (S.busyPoll) { poll(); return; }
     S.busyPoll = true;
     refresh().then(function () { if (S.kind === 'pc') maybeRun(); if (tickN % 4 === 0) return pullLog(); })
@@ -275,9 +275,18 @@
     if (root.document) root.document.addEventListener('visibilitychange', function () { if (!root.document.hidden) { presence(); poll(500); } });
   }
   function setPcMode(on) { S.pcMode = !!on; }
+  /** 폰 연동을 끈다(2026-12-06) — 확인·대화 기록 올리기·깨우기 연결을 모두 멈춘다. 다시 start() 하면 켜진다. 폰은 이 PC 가 2분쯤 뒤 꺼진 것으로 본다. */
+  function stop() {
+    if (!S.started) return;
+    S.started = false;
+    Object.keys(S.timers || {}).forEach(function (k) { clearInterval(S.timers[k]); }); S.timers = {};
+    if (pollT) { clearTimeout(pollT); pollT = null; }
+    if (S.ws) { var w = S.ws; S.ws = null; S.wsOpen = false; try { w.close(); } catch (e) { /* 이미 닫힘 */ } }
+  }
+  function isOn() { return !!S.started; }
 
   var api2 = {
-    start: start, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
+    start: start, stop: stop, isOn: isOn, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
     cmds: function () { return sorted(S.cmds); }, pcOnline: function () { return S.pcOnline; }, pcMode: function () { return S.pcMode; }, setPcMode: setPcMode,
     device: dev, deviceLabel: deviceLabel, labelOf: function (c) { return LABEL[viewStatus(c, Date.now())] || ''; }, isActive: function (c) { return isActive(c, Date.now()); },
     quiet: quietEnough, touch: function () { S.lastAct = Date.now(); }, lastActivity: function () { return S.lastAct || 0; },

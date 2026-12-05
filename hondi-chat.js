@@ -96,6 +96,10 @@
       '#hchat-panel.full{right:0;bottom:0;left:0;top:0;border-radius:0;border:0}',
       '#hchat-head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--gov,#0B3B33);color:#fff;font-size:14px;font-weight:700}',
       '#hchat-head .sp{flex:1}',
+      '#hchat-head #hchat-link{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}',
+      '#hchat-head #hchat-link .st{font-weight:800;opacity:.75}',
+      '#hchat-head #hchat-link.on{background:#1fb36b}',
+      '#hchat-head #hchat-link.on .st{opacity:1}',
       '#hchat-head{position:relative;min-height:36px}',
       '#hchat-agent{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;max-width:46%;pointer-events:none}',
       '#hchat-agent a{pointer-events:auto}',
@@ -210,9 +214,26 @@
   }
   /** 대화창에 AI 말풍선 한 줄을 보여 준다(모델 호출 없음). 창이 아직 로드 중이면 로드된 뒤 보낸다. */
   function say(text) {
-    if (!S.mounted) return; S.sayQ = S.sayQ || []; S.sayQ.push(String(text || '').slice(0, 600));
+    if (!S.mounted) return; S.sayQ = S.sayQ || []; S.sayQ.push(String(text || '').slice(0, 2000));
     ensureLoaded(); notify();   // 대화창은 사용자가 아이콘을 눌러 열 때만 연다 — 말풍선은 뒤에서 쌓이고 아이콘에 점으로 알린다(2026-11-09)
     setTimeout(flushSay, S.loadedOnce ? 50 : 900);
+  }
+  /** 대화창 페이지에 임의의 호스트 메시지를 보낸다(2026-12-06, 홈 대화를 이 패널에 비춰 보일 때). 창이 아직 로드 중이면 로드된 뒤 순서대로 보낸다. */
+  function sendMsg(msg) {
+    if (!S.mounted || !msg || typeof msg !== 'object') return false;
+    S.msgQ = S.msgQ || []; S.msgQ.push(msg);
+    ensureLoaded();
+    setTimeout(flushMsgs, S.loadedOnce ? 0 : 900);
+    return true;
+  }
+  function flushMsgs() { var q = S.msgQ || []; while (q.length) { if (!post(q[0])) break; q.shift(); } if (q.length) setTimeout(flushMsgs, 600); }
+  /** 제목 막대 왼쪽의 "폰 연동" 단추 상태(2026-12-06). on 이면 PC 대화창과 폰이 동기화된다. */
+  function setLink(on) {
+    S.link = !!on;
+    var b = S.els && S.els.panel.querySelector('#hchat-link'); if (!b) return;
+    b.setAttribute('aria-pressed', String(S.link)); b.classList.toggle('on', S.link);
+    b.querySelector('.st').textContent = S.link ? '켬' : '끔';
+    b.title = S.link ? '폰 연동 켬 — PC 대화창과 폰이 같은 대화를 합니다. 누르면 끕니다.' : '폰 연동 끔 — 누르면 PC 대화창과 폰을 동기화합니다.';
   }
   function flushSay() { var q = S.sayQ || []; while (q.length) { if (!post({ type: 'hondi-embed-say', text: q[0] })) break; q.shift(); } }
   /** 대화창 아래에 "잠시 기다려 주세요" 줄과 진행 막대를 보인다(모델 응답이 느려도 멈춘 것으로 보이지 않게). 응답이 오면 idle() 로 끈다. 안전장치로 maxMs 뒤에는 저절로 꺼진다. */
@@ -233,7 +254,7 @@
     if (S.loaded && key === S.loadedId) return;
     S.loaded = true; S.loadedId = key;
     S.els.frame.setAttribute('src', panelUrl(S.url, id));
-    if (!S.loadHook) { S.loadHook = true; S.els.frame.addEventListener('load', function () { S.loadedOnce = true; announce(); setTimeout(flushSay, 500); }); }
+    if (!S.loadHook) { S.loadHook = true; S.els.frame.addEventListener('load', function () { S.loadedOnce = true; announce(); setTimeout(flushSay, 500); setTimeout(flushMsgs, 600); }); }
     setNote(id, real);
   }
   function open() {
@@ -264,7 +285,7 @@
     var panel = doc.createElement('div');
     panel.id = 'hchat-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '나비웹 대화');
     panel.innerHTML =
-      '<div id="hchat-head"><span class="sp"></span><span id="hchat-agent"></span><span class="sp"></span>' +
+      '<div id="hchat-head"><button type="button" id="hchat-link" data-hchat="phonelink" aria-pressed="false">📱 폰 연동 <span class="st">끔</span></button><span class="sp"></span><span id="hchat-agent"></span><span class="sp"></span>' +
       '<button type="button" data-hchat="popup" title="새 창으로 열기">↗ 새 창</button>' +
       '<button type="button" data-hchat="close" title="닫기(대화는 계속 받습니다)">닫기</button></div>' +
       '<iframe id="hchat-frame" title="나비웹 대화" allow="microphone; camera; clipboard-write; clipboard-read; notifications; autoplay; fullscreen"></iframe>' +
@@ -277,7 +298,7 @@
     fab.addEventListener('click', function () { if (root.HondiChat && typeof root.HondiChat.onFab === 'function' && root.HondiChat.onFab()) return; toggle(); });   // onFab: 화면(탭)이 아이콘 동작을 대신 맡고 싶을 때(true 를 돌려주면 기본 동작 생략)
     panel.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('[data-hchat]') : null; if (!t) return;
-      var a = t.getAttribute('data-hchat'); if (a === 'close') close(); else if (a === 'popup') popup();
+      var a = t.getAttribute('data-hchat'); if (a === 'close') close(); else if (a === 'popup') popup(); else if (a === 'phonelink') { var h = root.HondiChat && root.HondiChat.onLink; if (typeof h === 'function') { var r = h(!S.link); if (r !== undefined) setLink(!!r); } }
     });
     root.addEventListener('resize', layout);
     root.addEventListener('message', function (ev) {
@@ -295,7 +316,7 @@
       if (d.on) busy('잠시 기다려 주십시오…', 120000); else idle();
     });
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open && S.els.panel.contains(doc.activeElement)) close(); });
-    S.mounted = true; layout(); paint();
+    S.mounted = true; layout(); paint(); setLink(S.link);
     if (storeGet() && opts.restore !== false) {   // 지난번에 열어 둔 채였다면 다시 연다(통화 신호를 받기 위해)
       // 2026-11-04 속도 개선 — hondi.net/webapp.html(2.7초)을 첫 화면과 함께 받으면 새로고침 표시가 5.8초까지 이어진다. 화면이 뜬 뒤(load + 1.5초)에 연다.
       var restore = function () { if (!S.open) open(); };
@@ -305,7 +326,7 @@
   }
 
   var API = {
-    mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, frameWindow: frameWindow, setSp: setSp, setPage: setPage, current: current, say: say, busy: busy, idle: idle,
+    mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, send: sendMsg, setLink: setLink, isLink: function () { return !!S.link; }, onLink: null, frameWindow: frameWindow, setSp: setSp, setPage: setPage, current: current, say: say, busy: busy, idle: idle,
     _pure: { clampGeo: clampGeo, resizeGeo: resizeGeo, panelBox: panelBox, isIncomingMessage: isIncomingMessage, originOf: originOf, testIdFromToken: testIdFromToken, panelUrl: panelUrl },
     _state: S,
   };

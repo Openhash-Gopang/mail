@@ -143,7 +143,7 @@ window.addEventListener('load', () => {
 <script src="kseries.js?v=20261204"></script>
 <script src="plandb.js?v=20261205b"></script>
 <script src="qna-ui.js?v=20261106b"></script>
-<script src="https://mail.naviweb.kr/chat-sync.js?v=20261205f"></script>
+<script src="https://mail.naviweb.kr/chat-sync.js?v=20261206a"></script>
 <script src="manual-chat.js?v=20261129r"></script>
 <script src="manual-videos.js?v=20261106b"></script>
 <script src="guide.js?v=20261129b"></script>
@@ -251,6 +251,8 @@ main{max-width:760px;margin:0 auto;padding:22px 18px 24px}
 .chat-landing{padding-top:12vh}
 .chat-landing-title{font-size:30px;font-weight:500;letter-spacing:-.01em;margin-bottom:34px}
 #tab-compose[data-mode="default"] .chat-landing-sub,#tab-compose[data-mode="campaign"] .chat-landing-sub{display:none}
+/* 단일 대화 표면(2026-12-06): 홈 입력의 대화는 우하단 대화창에서 한다 — 홈 화면에는 처리용 숨은 대화(#cmp-thread)·로딩·오류 줄을 그리지 않는다 */
+body.pnl-mode #tab-compose #cmp-thread,body.pnl-mode #tab-compose #cmp-loading,body.pnl-mode #tab-compose #cmp-err{display:none!important}
 #tab-compose:not(.cmp-started) .chat-composer>.hint,#tab-compose[data-mode="default"] .chat-composer>.hint{display:none}
 .doc-agent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--sur)}
 .doc-agent[hidden],.doc-agent [hidden]{display:none!important}
@@ -10068,6 +10070,7 @@ function _cmpAppendBubble(role, opts) {
 function _cmpChatStartNew() {
   _cmpChat.messages = [];
   _cmpChat.campaignId = null; _cmpChat.done = false; _cmpChat.draftId = null; _cmpChat.lastDraft = null;
+  if (window.NaviPanel) { NaviPanel.end(); NaviPanel.reset(); }
   document.getElementById('cmp-thread').innerHTML = '';
   document.getElementById('cmp-thread-header').style.display = 'none';
   document.getElementById('cmp-landing').style.display = '';
@@ -10381,6 +10384,7 @@ function _cmpSetMode(mode, opts) {
   opts = opts || {};
   if (!_CMP_MODE_UI[mode]) mode = 'default';
   if (mode === _cmpMode) { _cmpSyncModeUi(); return true; }
+  if (mode !== 'default') _navPanelLeave();   // 서류·캠페인·판결 같은 작업 화면은 메인 화면에서
   const hadWork = _cmpHasWork();
   // 편지·캠페인·서류를 쓰다가 나가면 확인창 없이 이 기기 PDV 의 Draft 로 자동 저장한다.
   // 자동 저장을 쓸 수 없을 때(PDV 중계 미연결)나 저장 대상이 아닌 작업(AI 비서 대화·전문가 상담)은 예전처럼 확인창으로 묻는다.
@@ -10592,12 +10596,28 @@ const _NAV_EXPERT_LABEL = { physician: '의사', lawyer: '변호사', 'tax-accou
 // asked: 한 요청에서 되묻은 횟수(서버가 2회 상한을 강제), stay: "그냥 대화로 계속"을 고른 뒤에는 규칙 분류를 건너뛴다(noQuick)
 const _navRoute = { cur: null, msgs: [], frame: null, ready: false, queue: [], asked: 0, stay: false, intentGoal: '' };
 function _navRouteReset() { _navRoute.cur = null; _navRoute.msgs = []; _navRoute.frame = null; _navRoute.ready = false; _navRoute.queue = []; _navRoute.asked = 0; _navRoute.stay = false; }
-function _navBegin() {
-  _cmpClearApprove();
+/** 대화가 보일 곳을 정한다(2026-12-06 단일 대화 표면). 우하단 대화창(패널)을 쓸 수 있으면 거기서 대화하고 홈 화면은 입력창만 남긴다 — 처리는 이 화면의 함수들이 하고, 숨은 #cmp-thread 의 말풍선·선택지를 패널에 비춘다.
+ *  패널을 못 쓰거나(마운트 전) 서류·K-Mail 캠페인·전문가 상담처럼 작업 화면이 필요하면 예전처럼 메인 화면 대화창을 쓴다. */
+function _navSurface() {
+  if (window.NaviPanel && NaviPanel.begin({ thread: document.getElementById('cmp-thread'), loading: document.getElementById('cmp-loading'), err: document.getElementById('cmp-err'), onUnsupported: _navPanelLeave })) return;
   document.getElementById('cmp-landing').style.display = 'none';
   document.getElementById('tab-compose').classList.add('cmp-started');
   document.getElementById('cmp-thread-header').style.display = 'flex';
+}
+/** 패널 비춤을 끝내고 메인 화면 대화창으로 돌아온다 — 작업 화면(서류·캠페인·전문가 상담)이나 패널로 다룰 수 없는 카드가 나올 때. */
+function _navPanelLeave() {
+  if (!(window.NaviPanel && NaviPanel.active())) return;
+  NaviPanel.end();
+  if (typeof _embedCap === 'object' && _embedCap) _embedCap.from = _embedCap.buf.length;   // 패널로 이미 보인 것은 위임 답에서 뺀다
+  document.getElementById('cmp-landing').style.display = 'none';
+  document.getElementById('tab-compose').classList.add('cmp-started');
+  document.getElementById('cmp-thread-header').style.display = 'flex';
+  try { HondiChat.send({ type: 'hondi-embed-say', text: '이 작업은 나비웹 화면에서 이어서 진행합니다. 화면을 확인해 주세요.' }); } catch (e) { /* 안내만 빠진다 */ }
+}
+function _navBegin() {
+  _cmpClearApprove();
   document.getElementById('cmp-err').style.display = 'none';
+  _navSurface();
 }
 function _navChip(text) {
   if (typeof _embedCapPush === 'function') _embedCapPush(text);
@@ -10622,6 +10642,7 @@ window.addEventListener('message', (e) => {
   if (e.data.type === 'expert-embed-ready') { r.ready = true; const q = r.queue; r.queue = []; q.forEach(_navExpertPost); }
 });
 function _navOpenExpert(route, text) {
+  _navPanelLeave();   // 전문가 상담은 이 화면 안의 상담 창에서 진행한다
   const persona = route.persona || route.id;
   const label = _NAV_EXPERT_LABEL[persona] || route.label || persona;
   _navChip(label + ' 상담으로 연결했습니다');
@@ -11012,15 +11033,14 @@ async function _csApprove() {
   await new Promise(r => setTimeout(r, 400)); await _csWait();
   return _csRead(rows0);
 }
-function _csShowThread() {
-  document.getElementById('cmp-landing').style.display = 'none'; document.getElementById('tab-compose').classList.add('cmp-started'); document.getElementById('cmp-thread-header').style.display = 'flex';
-}
+function _csShowThread() { _navSurface(); }
 function _csEnabled() {
   let p = ''; try { p = localStorage.getItem('navi_chat_sync_pc') || ''; } catch (e) {}
   return p === 'on' || (p !== 'off' && /(?:^|;\s*)hondi_pc=own(?:;|$)/.test(document.cookie || ''));
 }
-window.addEventListener('load', () => {
-  if (!window.ChatSync || !_csEnabled()) return;
+/** 폰 연동을 켠다/끈다(대화창 제목 막대의 "폰 연동" 단추, 2026-12-06). 켜면 이 PC 대화창과 폰이 같은 대화를 하고 폰 지시를 이 PC 가 실행한다. */
+function _csStart() {
+  if (!window.ChatSync || ChatSync.isOn()) return;
   ChatSync.start({ kind: 'pc', label: '내 PC', host: {
     idle: _csIdle, send: _csSend, approve: _csApprove,
     reject() { _cmpClearApprove(); _cmpAppendBubble('assistant', { md: '폰에서 승인하지 않아 중단했습니다.', synced: true }); },
@@ -11031,6 +11051,19 @@ window.addEventListener('load', () => {
       entries.forEach(e => _cmpAppendBubble(e.role === 'user' ? 'user' : 'assistant', { text: e.text, md: e.text, synced: true, tag: e.label }));
     },
   } });
+}
+function _csSetLink(on) {
+  try { localStorage.setItem('navi_chat_sync_pc', on ? 'on' : 'off'); } catch (e) { /* 저장 불가 — 이번 화면에서만 적용 */ }
+  if (on) _csStart(); else if (window.ChatSync) ChatSync.stop();
+  if (window.HondiChat) HondiChat.setLink(!!(window.ChatSync && ChatSync.isOn()));
+  try { _drToast(on ? '폰 연동을 켰습니다. 이 대화창과 폰이 같은 대화를 합니다.' : '폰 연동을 껐습니다. 폰 지시는 폰이 직접 처리합니다.'); } catch (e) { /* 안내만 빠진다 */ }
+  return !!(window.ChatSync && ChatSync.isOn());
+}
+window.addEventListener('load', () => {
+  if (window.HondiChat) { HondiChat.onLink = _csSetLink; HondiChat.setLink(false); }
+  if (!window.ChatSync || !_csEnabled()) return;
+  _csStart();
+  if (window.HondiChat) HondiChat.setLink(ChatSync.isOn());
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11986,8 +12019,12 @@ window.addEventListener('message', async (e) => {
     if (!document.getElementById('tab-compose').classList.contains('active')) _switchTab(_cmpMode === 'doc' ? 'doc' : 'home');   // 입력창 화면으로(모드는 그대로)
     const input = document.getElementById('cmp-input');
     input.value = text; _kmailAutoResize(input); _cmpChatUpdateSendState(); _docHostInput();
+    if (window.NaviPanel && NaviPanel.available()) { NaviPanel.consumeUsed(); NaviPanel.skipUser(text); }   // 패널에서 친 말은 패널이 이미 보였다
     await _cmpChatSend();
-    reply(_embedCap.buf.filter(Boolean).join('\n').trim() || '입력창으로 보냈습니다. 화면을 확인해 주세요.');
+    const _pnlUsed = !!(window.NaviPanel && NaviPanel.consumeUsed()); if (window.NaviPanel) NaviPanel.clearSkip();
+    const _outTxt = _embedCap.buf.slice(_embedCap.from || 0).filter(Boolean).join('\n').trim();
+    if (_pnlUsed && NaviPanel.active()) reply('\u2060');   // 패널이 처리 과정을 직접 비춰 보였다 — 같은 말을 두 번 하지 않는다(빈 신호)
+    else reply(_outTxt || (_pnlUsed ? '\u2060' : '입력창으로 보냈습니다. 화면을 확인해 주세요.'));
   } catch (err) { reply('처리하지 못했습니다: ' + (err && err.message || err)); }
   finally { _embedCap = null; _embedBusy = false; try { if (!(typeof _docHelper !== 'undefined' && _docHelper.sent && Object.keys(_docHelper.sent).length)) HondiChat.idle(); } catch (x) {} }
 });
@@ -12057,7 +12094,7 @@ function _agentEntryRefresh() {
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="hondi-chat.js?v=20261129w"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="hondi-chat.js?v=20261206a"></script><script src="navi-panel.js?v=20261206a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
 <script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */
