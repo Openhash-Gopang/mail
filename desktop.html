@@ -315,7 +315,7 @@ main{max-width:760px;margin:0 auto;padding:22px 18px 24px}
 #tab-whitepaper iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:480px;border:0;background:transparent}
 #tab-xokorea iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:480px;border:0;background:transparent;overflow:hidden}   /* 높이는 안쪽 문서가 알려 준 값으로 맞춘다(_xkSwitch 옆 message 처리) — 안쪽 스크롤 막대 없음 */
 #tab-expert100k .wp-tabs{position:sticky;top:0;z-index:2;background:var(--bg,#fff)}
-#tab-pricing iframe,#tab-feedback iframe,#tab-vault iframe,#tab-intro iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}
+#tab-usage iframe,#tab-pricing iframe,#tab-feedback iframe,#tab-vault iframe,#tab-intro iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}
 #tab-vault iframe{overflow:hidden}
 .doc-host-row{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 6px 0;font-size:13px;color:var(--hint)}
 #tab-compose[data-mode="doc"] .doc-host-row,#tab-compose[data-mode="default"] .doc-host-row,#tab-compose[data-mode="org"] .doc-host-row,#tab-compose[data-mode="verdict"] .doc-host-row{display:flex}
@@ -1873,6 +1873,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <div class="side-group">
       <button id="tab-btn-home" class="nav-btn active" data-label="홈" onclick="_switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
         홈</button>
+      <button id="tab-btn-usage" class="nav-btn" data-label="간단한 소개" onclick="_switchTab('usage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg>
+        간단한 소개</button>
       <button id="tab-btn-guidenav" class="nav-btn" data-label="일머리" onclick="_guideTabOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         태스크<span class="unread-badge" data-for="guide" hidden></span></button>
     </div>
@@ -2664,6 +2666,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     </div>
     <iframe id="whitepaper-frame" title="Whitepaper" allow="clipboard-write"></iframe>
   </div>
+  <div id="tab-usage" class="tab-panel"><iframe id="usage-frame" title="나비웹 사용법" allow="clipboard-write"></iframe></div>
   <div id="tab-vault" class="tab-panel"><iframe id="vault-frame" title="내 데이터 금고(PDV)" allow="clipboard-write" scrolling="no"></iframe></div>
   <div id="tab-xokorea" class="tab-panel">
     <div class="wp-tabs" role="tablist" aria-label="XO Korea">
@@ -7561,6 +7564,7 @@ function _switchTab(name) {
   if (name === 'settings') _settingsInit();
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
+  if (name === 'usage') { const f = document.getElementById('usage-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-usage.html?v=20261205'); }   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
   _infraChatSync(name); if (name === 'bank') _bankShow(); if (name === 'stock') _stockShow(); if (name === 'insure') _insureShow(); if (name === 'emg') _emgShow(); if (name === 'pol') _polShow(); if (name === 'med') _medShow(); if (name === 'tax') _taxShow(); if (name === 'mkt') _mktShow(); if (name === 'trf') _trfShow(); if (name === 'lgs') _lgsShow(); if (name === 'pub') _pubShow(); if (name === 'dem') _demShow(); if (name === 'sch') _schShow(); if (name === 'biz') _bizShow(); if (name === 'plan') _planShow(); if (name === 'wch') _wchShow(); if (name === 'job') _jobShow(); if (name === 'jit') _jitShow(); if (name === 'cty') _ctyShow(); if (name === 'mtg') _mtgShow(); if (name === 'learn') { _learnShow(); if (window.LearnHost) LearnHost.enter(); } else if (window.LearnHost) LearnHost.leave(); if (name === 'pricing') { const f = document.getElementById('pricing-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'pricing.html?embed=mail'); }   // 요금제 — 같은 저장소의 pricing.html(환율은 열 때마다 새로 불러온다)
