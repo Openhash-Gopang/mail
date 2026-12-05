@@ -1,0 +1,237 @@
+/* ═════════════════════════════════════════════════════════════════
+   chat-sync.js — 폰↔PC 대화 동기화·원격 실행 (2026-12-05, 주피터 지시: "폰으로 지시한 사항이 PC에서 실행되도록")
+   서버: hondi-proxy 의 /chat/sync/* (hondi 저장소 src/worker/chat-sync-handler.js). 계정별 암호화, 전화번호 로그인 필수.
+   - 폰(webapp.html): ChatSync.sendToPc(text) 로 지시를 올리고, 진행·승인 요청·결과를 카드로 본다. 로그인·결제·제출 같은 단계의 승인은 폰에서만 한다.
+   - PC(desktop.html): 켜져 있는 동안 대기열을 보다가 화면이 한가하면(host.idle) 지시를 가져가 홈 대화창에 입력한 것처럼 실행한다(host.send).
+       확인을 묻는 단계(승인 단추)가 나오면 실행을 멈추고 폰에 승인을 요청한다. 폰이 승인하면 이어 가고, 거절·취소하면 멈춘다.
+   - PC 가 꺼져 있으면 폰은 지시를 올릴 수 없다(밀어 두었다가 나중에 실행하지 않는다). 가져가지 않은 지시는 10분 뒤 만료된다.
+   - 대화 기록: 기기마다 자기 대화를 올리고(logAdd), 다른 기기의 대화를 받아 보여 준다(host.onLog). 합치는 일은 이 파일이 한다.
+   host 계약(start 옵션: kind, label, host, getToken — getToken 은 KAuth 가 없는 화면(폰 앱)에서 로그인 토큰을 돌려주는 함수)
+     공통  : { kind: 'pc' | 'phone', label }
+     PC    : idle() → boolean · send(text) → Promise<{reply, needsApproval}> · approve() → Promise<{reply, needsApproval}> · reject() · toast(text)
+     폰    : render(cmds) 지시 목록이 바뀔 때 · onLog(entries) 다른 기기의 새 대화 · onPc(online) PC 켜짐 여부가 바뀔 때
+   순수 함수(_pure)는 DOM 없이 Node 에서 시험한다.
+   ═════════════════════════════════════════════════════════════════ */
+(function (root) {
+  'use strict';
+  var MIN = 60000, DKEY = 'navi_chat_sync_device_v1', QUEUE_TTL = 10 * 60000, MAX_STEPS = 8, APPROVAL_WAIT = 15 * 60000, QUIET_MS = 10 * 60000;
+  var LABEL = { queued: 'PC 가 가져가기를 기다리는 중', running: 'PC 에서 실행 중', waiting_approval: '승인을 기다리는 중', done: 'PC 가 마쳤습니다', failed: '실행하지 못했습니다', cancelled: '중단했습니다', expired: 'PC 가 가져가지 않아 만료되었습니다' };
+  var ACTIVE = { queued: 1, running: 1, waiting_approval: 1 };
+
+  // ── 순수 함수 ──────────────────────────────
+  function rid(n, rnd) {
+    var b = new Uint8Array(n); (rnd || function (a) { return root.crypto.getRandomValues(a); })(b);
+    return Array.prototype.map.call(b, function (x) { return (x % 36).toString(36); }).join('');
+  }
+  /** 화면에 보일 상태: 대기 중인 지시는 10분이 지나면 만료로 본다(서버가 아직 기록하지 않았어도). */
+  function viewStatus(c, now) { return c && c.status === 'queued' && now - c.created > QUEUE_TTL ? 'expired' : (c ? c.status : ''); }
+  function isActive(c, now) { return !!ACTIVE[viewStatus(c, now)]; }
+  /** 서버 응답(바뀐 지시 + 전체 id)을 캐시에 합친다. 새 객체를 돌려준다. */
+  function mergeCmds(cache, resp) {
+    var out = {}, keep = {}, i;
+    (resp.ids || []).forEach(function (id) { keep[id] = 1; });
+    Object.keys(cache || {}).forEach(function (id) { if (!resp.ids || keep[id]) out[id] = cache[id]; });
+    (resp.cmds || []).forEach(function (c) { out[c.id] = c; });
+    return out;
+  }
+  function sorted(cache) { return Object.keys(cache || {}).map(function (k) { return cache[k]; }).sort(function (a, b) { return b.created - a.created; }); }
+  /** 이 PC 가 지금 가져갈 지시: 가장 오래된 대기 중 지시(지정한 PC 가 있으면 그 PC 만). */
+  function pickQueued(cache, device, now) {
+    var list = sorted(cache).filter(function (c) { return viewStatus(c, now) === 'queued' && (!c.target || c.target === device); });
+    return list.length ? list[list.length - 1] : null;
+  }
+  /** 승인 단계의 종류 — 답의 끝부분 문구로 가늠한다(서버는 login·payment·submit·issue·other 만 받는다). */
+  function approvalKind(text) {
+    var t = String(text || '').slice(-400);
+    if (/결제|납부|입금|송금|수수료|요금/.test(t)) return 'payment';
+    if (/로그인|인증서|본인\s*확인|비밀번호/.test(t)) return 'login';
+    if (/발급/.test(t)) return 'issue';
+    if (/제출|출원|신청|접수|발송|보낼까요|보내/.test(t)) return 'submit';
+    return 'other';
+  }
+  function summary(text, n) { var t = String(text || '').replace(/\s+/g, ' ').trim(); return t.length > (n || 100) ? t.slice(0, (n || 100) - 1) + '…' : t; }
+  /** 다른 기기의 대화 중 아직 보여 주지 않은 항목을 시간순으로. devices = log_pull 응답의 devices. */
+  function freshEntries(devices, me, seen, limit) {
+    var out = [];
+    (devices || []).forEach(function (d) {
+      if (d.id === me || !d.entries) return;
+      d.entries.forEach(function (e) { if (!seen[e.id]) out.push({ id: e.id, ts: e.ts, role: e.role, text: e.text, thread: e.thread, cmd: e.cmd, from: d.id }); });
+    });
+    out.sort(function (a, b) { return a.ts - b.ts; });
+    return limit && out.length > limit ? out.slice(-limit) : out;
+  }
+  /** PC 화면이 새 지시를 받아도 되는가 — 대화가 비었거나 한동안 쓰지 않았을 때만(진행 중인 대화를 덮지 않는다). */
+  function quietEnough(messageCount, lastActivity, now) { return messageCount === 0 || now - lastActivity >= QUIET_MS; }
+
+  // ── 브라우저 쪽 ────────────────────────────
+  var S = { getToken: null, devs: [], kind: '', label: '', host: null, cmds: {}, since: 0, pcOnline: false, account: '', timers: {}, running: false, logQ: [], seen: {}, known: {}, pcMode: false, started: false, busyPoll: false };
+  function ls() { try { return root.localStorage; } catch (e) { return null; } }
+  function token() { try { if (S.getToken) return S.getToken(); var K = root.KAuth; return K && K.getToken ? K.getToken() : null; } catch (e) { return null; } }
+  function device() {
+    var st = ls(), d = '';
+    try { d = (st && st.getItem(DKEY)) || ''; } catch (e) { d = ''; }
+    if (/^[a-z0-9]{12,40}$/.test(d)) return d;
+    d = rid(16); try { st && st.setItem(DKEY, d); } catch (e) { /* 저장할 수 없으면 이번 방문에서만 */ }
+    return d;
+  }
+  var DEV = null; function dev() { return DEV || (DEV = device()); }
+  function api() { return String(root.TASK_SYNC_API || 'https://hondi-proxy.tensor-city.workers.dev') + '/chat/sync/'; }
+  function call(op, body) {
+    var t = token();
+    if (!t) return Promise.reject(Object.assign(new Error('로그인이 필요합니다.'), { code: 'LOGIN_REQUIRED' }));
+    return root.fetch(api() + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, { v: 2, phone_verify_token: t })) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.ok) throw Object.assign(new Error(j.message || 'HTTP ' + r.status), { code: j.code || 'HTTP_' + r.status });
+          return j;
+        });
+      });
+  }
+  function hostCall(name, a) { try { var h = S.host; if (h && typeof h[name] === 'function') return h[name](a); } catch (e) { /* 화면 쪽 오류가 동기화를 멈추지 않게 */ } }
+
+  function presence() {
+    if (!token()) return Promise.resolve();
+    return call('presence', { device: dev(), kind: S.kind, label: S.label }).then(function (r) { S.account = r.account || S.account; S.devs = r.devices || S.devs; }).catch(function () {});
+  }
+  /** 지시 목록을 새로 읽는다(바뀐 것만). 바뀌면 host.render(폰)를 부른다. */
+  function refresh() {
+    if (!token()) return Promise.resolve(false);
+    return call('cmd_list', { since: S.since }).then(function (r) {
+      var before = JSON.stringify(S.cmds), pc = !!r.pcOnline;
+      S.cmds = mergeCmds(S.cmds, r); if (r.maxTs > S.since) S.since = r.maxTs;
+      if (pc !== S.pcOnline) { S.pcOnline = pc; hostCall('onPc', pc); }
+      var changed = before !== JSON.stringify(S.cmds);
+      if (changed) hostCall('render', sorted(S.cmds));
+      return changed;
+    }).catch(function () { return false; });
+  }
+
+  // ── 폰: 지시 올리기·승인·취소 ───────────────
+  function sendToPc(text) {
+    return call('cmd_put', { device: dev(), text: text }).then(function (r) {
+      S.cmds[r.cmd.id] = r.cmd; hostCall('render', sorted(S.cmds)); poll(1500); return r.cmd;
+    });
+  }
+  function decide(id, approvalId, decision) {
+    return call('cmd_decide', { device: dev(), id: id, approval: approvalId, decision: decision }).then(function (r) { S.cmds[id] = r.cmd; hostCall('render', sorted(S.cmds)); poll(1500); return r.cmd; });
+  }
+  function cancel(id) {
+    return call('cmd_cancel', { device: dev(), id: id }).then(function (r) { S.cmds[id] = r.cmd; hostCall('render', sorted(S.cmds)); return r.cmd; });
+  }
+
+  // ── PC: 가져가 실행 ────────────────────────
+  function report(id, body) { return call('cmd_update', Object.assign({ device: dev(), id: id }, body)); }
+  function waitDecision(id, approvalId) {
+    var t0 = Date.now();
+    return new Promise(function (resolve) {
+      (function look() {
+        refresh().then(function () {
+          var c = S.cmds[id];
+          if (!c || c.status === 'cancelled') return resolve('reject');
+          if (c.status === 'running' && c.approval && c.approval.id === approvalId && c.approval.decision === 'approve') return resolve('approve');
+          if (Date.now() - t0 > APPROVAL_WAIT) return resolve('timeout');
+          setTimeout(look, 3000);
+        });
+      })();
+    });
+  }
+  function execute(cmd) {
+    var h = S.host, step = 0;
+    hostCall('toast', '📱 폰 지시를 실행합니다: ' + summary(cmd.text, 40));
+    function loop(r) {
+      if (++step > MAX_STEPS) return report(cmd.id, { status: 'failed', result: '단계가 너무 많아 멈췄습니다.' });
+      if (!r.needsApproval) return report(cmd.id, { status: 'done', result: r.reply || '(답이 비어 있습니다)' });
+      return report(cmd.id, { status: 'waiting_approval', note: '승인 요청', approval: { kind: approvalKind(r.reply), title: summary(r.reply, 100), detail: String(r.reply || '').slice(-500) } })
+        .then(function (u) { return waitDecision(cmd.id, u.cmd.approval.id); })
+        .then(function (d) {
+          if (d === 'approve') return h.approve().then(loop);
+          hostCall('reject');
+          return d === 'timeout' ? report(cmd.id, { status: 'failed', result: '승인을 받지 못해 멈췄습니다.' }) : null;
+        });
+    }
+    return Promise.resolve(h.send(cmd.text)).then(loop).catch(function (e) {
+      return report(cmd.id, { status: 'failed', result: '실행하지 못했습니다: ' + summary(e && e.message, 120) }).catch(function () {});
+    });
+  }
+  function maybeRun() {
+    if (S.kind !== 'pc' || S.running || !S.host || !token()) return;
+    var ok = false; try { ok = !!S.host.idle(); } catch (e) { ok = false; }
+    if (!ok) return;
+    var c = pickQueued(S.cmds, dev(), Date.now()); if (!c) return;
+    S.running = true;
+    call('cmd_claim', { device: dev(), id: c.id }).then(function (r) { S.cmds[c.id] = r.cmd; return execute(r.cmd); })
+      .catch(function () { /* 다른 PC 가 먼저 가져갔거나 만료 — 다음 확인 때 목록이 바뀐다 */ })
+      .then(function () { S.running = false; refresh(); });
+  }
+
+  // ── 대화 기록 ──────────────────────────────
+  var flushT = null;
+  function logAdd(role, text, cmdId) {
+    if (!S.started || !text) return;
+    var e = { id: rid(16), ts: Date.now(), role: role, text: String(text).slice(0, 8000), thread: 'home' };
+    if (cmdId) e.cmd = cmdId;
+    S.seen[e.id] = 1; S.logQ.push(e);
+    if (!flushT) flushT = setTimeout(flush, 1500);
+  }
+  function flush() {
+    flushT = null;
+    if (!S.logQ.length || !token()) return;
+    var batch = S.logQ.slice(0, 100); S.logQ = S.logQ.slice(100);
+    call('log_push', { device: dev(), entries: batch, account: S.account || undefined }).catch(function () { S.logQ = batch.concat(S.logQ).slice(-300); });
+    if (S.logQ.length) flushT = setTimeout(flush, 1500);
+  }
+  var FIRST_WINDOW = 30 * MIN;
+  function deviceLabel(id) {
+    var d = S.devs.filter(function (x) { return x.id === id; })[0];
+    return d ? (d.kind === 'phone' ? '📱 ' : '💻 ') + (d.label || (d.kind === 'phone' ? '폰' : 'PC')) : '다른 기기';
+  }
+  function pullLog() {
+    if (!token()) return Promise.resolve();
+    return call('log_pull', { known: S.known }).then(function (r) {
+      var all = freshEntries(r.devices, dev(), S.seen, 0), first = S.firstPull !== false, now = Date.now();
+      S.firstPull = false;
+      (r.devices || []).forEach(function (d) { if (d.entries || d.unchanged) S.known[d.id] = d.ts; });
+      all.forEach(function (e) { S.seen[e.id] = 1; });
+      // 화면을 처음 열 때는 최근 30분의 대화만 이어서 보여 주고(오래된 대화로 첫 화면을 덮지 않는다), 그 뒤 새로 오는 것은 모두 보여 준다
+      var shown = first ? all.filter(function (e) { return now - e.ts <= FIRST_WINDOW; }).slice(-40) : all;
+      shown.forEach(function (e) { e.label = deviceLabel(e.from); });
+      if (shown.length) hostCall('onLog', shown);
+    }).catch(function () {});
+  }
+
+  // ── 주기 ───────────────────────────────────
+  function anyActive() { return sorted(S.cmds).some(function (c) { return isActive(c, Date.now()); }); }
+  var pollT = null;
+  function poll(delay) { if (pollT) clearTimeout(pollT); pollT = setTimeout(tick, delay == null ? nextDelay() : delay); }
+  function nextDelay() {
+    var hidden = !!(root.document && root.document.hidden);
+    if (S.kind === 'pc') return hidden ? 15000 : 6000;
+    return anyActive() ? (hidden ? 15000 : 3000) : (hidden ? 60000 : 15000);
+  }
+  var tickN = 0;
+  function tick() {
+    pollT = null; tickN++;
+    if (S.busyPoll) { poll(); return; }
+    S.busyPoll = true;
+    refresh().then(function () { if (S.kind === 'pc') maybeRun(); if (tickN % 4 === 0) return pullLog(); })
+      .then(function () { S.busyPoll = false; poll(); }, function () { S.busyPoll = false; poll(); });
+  }
+  function start(opts) {
+    if (S.started || !opts || (opts.kind !== 'pc' && opts.kind !== 'phone')) return;
+    S.getToken = typeof opts.getToken === 'function' ? opts.getToken : null; S.kind = opts.kind; S.label = String(opts.label || (opts.kind === 'pc' ? '내 PC' : '내 폰')).slice(0, 40); S.host = opts.host || null; S.started = true; S.firstPull = true;
+    presence().then(function () { return refresh(); }).then(pullLog).then(function () { poll(); });
+    S.timers.pres = setInterval(presence, 45000);
+    if (root.document) root.document.addEventListener('visibilitychange', function () { if (!root.document.hidden) { presence(); poll(500); } });
+  }
+  function setPcMode(on) { S.pcMode = !!on; }
+
+  var api2 = {
+    start: start, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
+    cmds: function () { return sorted(S.cmds); }, pcOnline: function () { return S.pcOnline; }, pcMode: function () { return S.pcMode; }, setPcMode: setPcMode,
+    device: dev, deviceLabel: deviceLabel, labelOf: function (c) { return LABEL[viewStatus(c, Date.now())] || ''; }, isActive: function (c) { return isActive(c, Date.now()); },
+    quiet: quietEnough, touch: function () { S.lastAct = Date.now(); }, lastActivity: function () { return S.lastAct || 0; },
+    _pure: { rid: rid, viewStatus: viewStatus, isActive: isActive, mergeCmds: mergeCmds, sorted: sorted, pickQueued: pickQueued, approvalKind: approvalKind, summary: summary, freshEntries: freshEntries, quietEnough: quietEnough, LABEL: LABEL }
+  };
+  root.ChatSync = api2;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api2;
+})(typeof window !== 'undefined' ? window : globalThis);
