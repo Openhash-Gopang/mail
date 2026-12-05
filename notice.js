@@ -83,9 +83,9 @@
   }, true);
   root.addEventListener('storage', function (e) { if (e.key === KEY) { mem = null; apply(); } });
   function start() {
-    apply();
+    injectCss(); apply();
     if (root.MutationObserver) new root.MutationObserver(apply).observe(doc.body, { childList: true, subtree: true });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
-  root.NaviNotice = { apply: apply, hide: hide, restore: restore, isHidden: function (k) { return !!hidden()[k]; }, LABEL: LABEL, _KEY: KEY };
+  root.NaviNotice = { open: openHelp, apply: apply, hide: hide, restore: restore, isHidden: function (k) { return !!hidden()[k]; }, LABEL: LABEL, _KEY: KEY };
 })(typeof window !== 'undefined' ? window : globalThis);

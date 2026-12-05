@@ -833,3 +833,10 @@ test('신상 정보: 주소 검색 외부 스크립트는 출처 없는 sandbox 
   assert.match(f, /e\.source !== fr\.contentWindow/);
   assert.equal((d.match(/postcode\.v2\.js/g) || []).length, 1);   // 외부 스크립트는 이 창 한 곳에서만 불러온다
 });
+
+test('신상 정보: 도우미 사용 옆 ? 아이콘이 세 곳(일반·우편번호·주민번호 줄)에 붙는다', () => {
+  const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.equal((d.match(/line\.appendChild\(_piUseWrap\(use\)\)/g) || []).length, 3);
+  assert.match(d, /NaviNotice\.open\(q\)/);
+  assert.match(readFileSync(new URL('../notice.js', import.meta.url), 'utf8'), /NaviNotice = \{ open: openHelp/);
+});
