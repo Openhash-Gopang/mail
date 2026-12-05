@@ -851,13 +851,13 @@ test('서류 진행 안내: navi-doc-progress 를 받아 나비 대화창 말풍
   assert.match(blk, /_docSay\(pm\)/);
 });
 
-test('새 서식 자동 저장: auto 저장은 대화창 말풍선으로 명칭·분야를 알린다', () => {
+test('새 서식 자동 저장: auto 저장은 나비 대화창(_docSay)으로 명칭·분야를 알린다', () => {
   const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.match(html, /_saveMyForm\(d\.form, !!d\.auto\)/);
-  const i = html.indexOf('async function _saveMyForm(form, auto)');
-  const blk = html.slice(i, i + 1800);
+  assert.match(html, /_saveMyForm\(d\.form, !!d\.auto, \{/);
+  const i = html.indexOf('async function _saveMyForm(form, auto, meta)');
+  const blk = html.slice(i, i + 2600);
   assert.match(blk, /작성한 양식을 「/);
-  assert.match(blk, /내가 만든 양식\(분야:/);
+  assert.match(blk, /내가 만든 양식에 /);
 });
 
 test('서류 진행 안내는 떠 있는 나비 대화창(HondiChat.say)에 보이고, SP 가 바뀌어 대화가 지워져도 SP 준비 뒤 다시 보여 준다', () => {
@@ -880,4 +880,14 @@ test('진행 안내 재표시: 가장 나중 SP 준비 신호에만 한 번 다�
   assert.match(html, /if \(String\(d\.sp\) !== _docChat\.key\) return;/);
   assert.match(html, /HondiChat\._state\.sayQ = \[\]/);
   assert.match(html, /indexOf\('inline:doc:'\) !== 0\) \{ _docSayLog\.settling = true/);
+});
+
+test('새 서류 분야: 호스트가 분야 판정을 서버에 중계하고, 정한 분야·새 분류로 양식함에 기록한다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.match(html, /d\.type === 'navi-doc-classify'[\s\S]{0,400}\/doc-find\/expert/);
+  assert.match(html, /type: 'navi-doc-classified', id: d\.id, pid: pid/);
+  assert.match(html, /_saveMyForm\(d\.form, !!d\.auto, \{ pid:/);
+  assert.match(html, /DocPersonal\.siteFor\(meta\.pid\)\)[\s\S]{0,80}'c:' \+ _cat/);
+  assert.match(html, /\/\^c:\.\/\.test\(String\(id \|\| ''\)\)/);
+  assert.doesNotMatch(html.slice(html.indexOf('async function _saveMyForm'), html.indexOf('// 원본(이미지·PDF)을 왼쪽에 띄운다')), /_docBubble/);
 });
