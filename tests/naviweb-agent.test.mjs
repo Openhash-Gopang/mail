@@ -821,6 +821,15 @@ test('신상 정보: 채운 칸·생년월일 칸의 값은 화면 읽기에서 
 
 test('신상 정보: 프로필 화면에 항목별 입력·삭제·도우미 사용 설정이 있다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  for (const s of ['id="pi-box"', "profile_all", "profile_put", "profile_use", '도우미 사용', "_piLoad()", "k: 'rrn'", 'pi-d off']) assert.ok(d.includes(s), s);
+  for (const s of ['id="pi-box"', "profile_all", "profile_put", "profile_use", '도우미 사용', "_piLoad()", "k: 'rrn'", 'pi-d off', '_piZipRow', '_piAddrSearch', 'naviPostcode']) assert.ok(d.includes(s), s);
   assert.match(d, /_piRrnRow/);
+});
+
+test('신상 정보: 주소 검색 외부 스크립트는 출처 없는 sandbox 창에서만 실행된다', () => {
+  const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const f = d.slice(d.indexOf('function _piAddrSearch'), d.indexOf('// 주민등록번호 칸(2026-12-05)'));
+  assert.match(f, /setAttribute\('sandbox', 'allow-scripts allow-forms allow-popups'\)/);
+  assert.ok(!/allow-same-origin/.test(f));
+  assert.match(f, /e\.source !== fr\.contentWindow/);
+  assert.equal((d.match(/postcode\.v2\.js/g) || []).length, 1);   // 외부 스크립트는 이 창 한 곳에서만 불러온다
 });

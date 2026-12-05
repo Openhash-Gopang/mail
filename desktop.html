@@ -2285,8 +2285,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 .pi-opt{font-size:11px;font-weight:600;color:var(--sub);border:1px solid var(--bdr);border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .pi-use{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);white-space:nowrap;cursor:pointer}.pi-use input{accent-color:var(--pri)}
 .pi-f{padding:14px 16px 0}.pi-line{display:flex;align-items:center;gap:10px;max-width:640px}.pi-line .md-field.out{flex:1;margin-top:0}.pi-f .md-help{margin:4px 0 0 14px}
-.pi-rrn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pi-d{width:38px;height:46px;box-sizing:border-box;text-align:center;font-size:17px;border:1px solid #79747e;border-radius:8px;background:#fff;color:var(--txt);padding:0}
+.pi-rrn{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.pi-d{width:clamp(24px,3.2vw,36px);height:44px;flex:none;box-sizing:border-box;text-align:center;font-size:17px;border:1px solid #79747e;border-radius:8px;background:#fff;color:var(--txt);padding:0}
 .pi-d:hover{border-color:var(--txt)}.pi-d:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
 .pi-d.off{display:inline-flex;align-items:center;justify-content:center;background:#f3f1f4;border-color:#e0dde2;color:#b8b4bc;font-size:12px;cursor:not-allowed}
 .pi-dash{color:var(--sub);padding:0 2px}
@@ -7839,8 +7839,8 @@ async function _rnSave() {
 }
 // ── 개인 신상 정보(2026-12-05): 기록 여부는 사용자가 정한다. 값은 이 기기의 PDV 에만 두고, 도우미가 입력칸에 직접 채운다 ──
 const _PI_FIELDS = [
-  { k: 'address', lbl: '주소', hint: '예: 제주특별자치도 제주시 한림읍 …' },
-  { k: 'zip', lbl: '우편번호', hint: '5자리 숫자' },
+  { k: 'address', lbl: '주소', hint: '"주소 검색"으로 고르면 우편번호가 자동으로 입력됩니다. 동·호수는 이어서 직접 적어 주세요.' },
+  { k: 'zip', lbl: '우편번호', hint: '주소 검색으로 자동 입력됩니다. 직접 5자리를 입력해도 됩니다.' },
   { k: 'rrn', lbl: '주민등록번호 (앞 6자리와 뒷자리 첫 글자)', hint: '생년월일 6자리와 뒷자리 첫 글자(1~8)만 받습니다. 나머지 6자리는 받지 않습니다.' },
 ];
 let _piState = { values: {}, use: {}, log: [] };
@@ -7849,6 +7849,85 @@ async function _piLoad() {
   try { const r = await _drCall('profile_all', {}, 6000); _piState = { values: r.values || {}, use: r.use || {}, log: r.log || [] }; }
   catch (e) { _piState = { values: {}, use: {}, log: [], err: '내 데이터 금고를 열지 못했습니다. 잠시 뒤 다시 열어 주세요.' }; }
   _piRender();
+}
+// 숫자 한 칸씩 입력하는 칸 묶음 공통 동작: 숫자를 넣으면 다음 칸으로 자동 이동, 백스페이스·방향키, 붙여넣기. 마지막이 password 칸이면 1~8 한 글자만 받는다.
+function _piWire(ins) {
+  const n = ins.length, lastOnly = ins[n - 1].type === 'password';
+  ins.forEach((x, i) => {
+    const gender = lastOnly && i === n - 1;
+    x.addEventListener('input', () => {
+      let d = x.value.replace(/\D/g, ''); if (gender && !/^[1-8]$/.test(d.slice(-1))) d = '';
+      x.value = d.slice(-1);
+      if (x.value && i < n - 1) ins[i + 1].focus();
+    });
+    x.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !x.value && i > 0) { e.preventDefault(); ins[i - 1].value = ''; ins[i - 1].focus(); }
+      else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); ins[i - 1].focus(); }
+      else if (e.key === 'ArrowRight' && i < n - 1) { e.preventDefault(); ins[i + 1].focus(); }
+      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); x.blur(); }
+    });
+    x.addEventListener('focus', () => x.select());
+    x.addEventListener('paste', (e) => {   // 붙여넣기: 숫자만 칸에 나눠 넣고 남는 숫자는 버린다
+      e.preventDefault(); const t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, n - i);
+      [...t].forEach((c, k) => { const j = i + k; if (j < n && (!(lastOnly && j === n - 1) || /[1-8]/.test(c))) ins[j].value = c; });
+      ins[Math.min(i + t.length, n - 1)].focus();
+    });
+  });
+}
+// 우편번호 칸(5칸). 주소 검색으로 자동 입력되고, 직접 고쳐 쓸 수도 있다.
+function _piZipRow(f) {
+  const z = _piState.values.zip || '';
+  const wrap = document.createElement('div'); wrap.className = 'pi-f';
+  const line = document.createElement('div'); line.className = 'pi-line';
+  const col = document.createElement('div'); col.style.flex = '1';
+  const lab = document.createElement('div'); lab.className = 'md-lbl'; lab.textContent = f.lbl; lab.style.margin = '0 0 6px 2px';
+  const grp = document.createElement('div'); grp.className = 'pi-rrn'; grp.setAttribute('role', 'group'); grp.setAttribute('aria-label', f.lbl);
+  const ins = [];
+  for (let i = 0; i < 5; i++) { const x = document.createElement('input'); x.className = 'pi-d'; x.type = 'text'; x.inputMode = 'numeric'; x.maxLength = 1; x.autocomplete = 'off'; x.setAttribute('aria-label', '우편번호 ' + (i + 1) + '번째 자리'); x.value = z[i] || ''; ins.push(x); grp.appendChild(x); }
+  const help = document.createElement('div'); help.className = 'md-help'; help.textContent = f.hint; help.style.margin = '6px 0 0 2px';
+  const say = (t, c) => { help.textContent = t; help.className = 'md-help' + (c ? ' ' + c : ''); };
+  _piWire(ins);
+  const commit = async () => {
+    const nz = ins.map((x) => x.value).join('');
+    if (nz === z) { say(f.hint); return; }
+    if (!nz) { _piDel('zip', true); return; }
+    if (nz.length < 5) { say('5자리를 모두 입력해 주세요.', 'err'); return; }
+    try { await _drCall('profile_put', { values: { zip: nz } }, 6000); say('저장했습니다.', 'ok'); setTimeout(() => _piLoad(), 600); }
+    catch (e) { say('저장하지 못했습니다: ' + ((e && e.message) || e), 'err'); }
+  };
+  grp.addEventListener('focusout', () => setTimeout(() => { if (!grp.contains(document.activeElement)) commit(); }, 0));
+  col.append(lab, grp, help); line.appendChild(col);
+  if (z) {
+    const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use.zip !== false; cb.setAttribute('aria-label', '우편번호 도우미 사용');
+    cb.onchange = () => _piUse('zip', cb.checked);
+    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(use);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
+    del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel('zip'); line.appendChild(del);
+  }
+  wrap.appendChild(line); return wrap;
+}
+// 주소 검색(2026-12-05): 카카오(다음) 우편번호 서비스를 "스크립트 권한만 있는 격리 창"(sandbox, 출처 없음)에 띄운다.
+// 외부 스크립트가 이 화면의 저장소(PDV)를 읽을 수 없고, 고른 주소·우편번호만 메시지로 돌려받는다.
+function _piAddrSearch() {
+  if (document.getElementById('pi-addr-ov')) return;
+  const ov = document.createElement('div'); ov.id = 'pi-addr-ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  const card = document.createElement('div'); card.style.cssText = 'background:#fff;border-radius:16px;width:min(480px,100%);height:min(560px,90vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.3)';
+  const bar = document.createElement('div'); bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 8px 8px 20px;font-weight:600;font-size:15px';
+  bar.textContent = '주소 검색'; const x = document.createElement('button'); x.type = 'button'; x.className = 'md-btn'; x.textContent = '닫기'; bar.appendChild(x);
+  const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups'); fr.style.cssText = 'border:0;flex:1;width:100%';
+  fr.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:0"><div id="w" style="height:100vh"></div><script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"><\/script><script>new daum.Postcode({width:"100%",height:"100%",oncomplete:function(d){parent.postMessage({naviPostcode:1,zip:d.zonecode,road:d.roadAddress,jibun:d.jibunAddress,type:d.userSelectedType,building:d.buildingName,apt:d.apartment},"*")}}).embed(document.getElementById("w"))<\/script>';
+  card.append(bar, fr); ov.appendChild(card); document.body.appendChild(ov);
+  const close = () => { window.removeEventListener('message', on); ov.remove(); };
+  const on = async (e) => {
+    const d = e.data; if (e.source !== fr.contentWindow || !d || d.naviPostcode !== 1) return;
+    const zip = String(d.zip || '').replace(/\D/g, ''), base = String((d.type === 'J' ? d.jibun : d.road) || d.road || d.jibun || '').slice(0, 150);
+    const extra = d.type !== 'J' && d.building && d.apt === 'Y' ? ' (' + String(d.building).slice(0, 40) + ')' : '';
+    close(); if (!base) return;
+    try { await _drCall('profile_put', { values: Object.assign({ address: base + extra }, /^\d{5}$/.test(zip) ? { zip } : {}) }, 6000); } catch (err) { /* 아래에서 다시 읽는다 */ }
+    _piLoad();
+  };
+  window.addEventListener('message', on); x.onclick = close; ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
 }
 // 주민등록번호 칸(2026-12-05): 앞 6자리 + 뒷자리 첫 글자만 입력받고, 나머지 6칸은 막아 둔다. 숫자를 넣으면 다음 칸으로 자동 이동한다.
 function _piRrnRow(f) {
@@ -7866,25 +7945,7 @@ function _piRrnRow(f) {
   for (let i = 0; i < 6; i++) { const o = document.createElement('span'); o.className = 'pi-d off'; o.textContent = '●'; o.title = '받지 않는 자리입니다'; grp.appendChild(o); }
   const help = document.createElement('div'); help.className = 'md-help'; help.textContent = f.hint; help.style.margin = '6px 0 0 2px';
   const say = (t, c) => { help.textContent = t; help.className = 'md-help' + (c ? ' ' + c : ''); };
-  ins.forEach((x, i) => {
-    x.addEventListener('input', () => {
-      let d = x.value.replace(/\D/g, ''); if (i === 6 && !/^[1-8]$/.test(d)) d = '';
-      x.value = d.slice(-1);
-      if (x.value && i < 6) ins[i + 1].focus();
-    });
-    x.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && !x.value && i > 0) { e.preventDefault(); ins[i - 1].value = ''; ins[i - 1].focus(); }
-      else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); ins[i - 1].focus(); }
-      else if (e.key === 'ArrowRight' && i < 6) { e.preventDefault(); ins[i + 1].focus(); }
-      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); x.blur(); }
-    });
-    x.addEventListener('focus', () => x.select());
-    x.addEventListener('paste', (e) => {   // 붙여넣기: 숫자만 앞 7칸에 나눠 넣는다(13자리를 붙여도 뒤 6자리는 버린다)
-      e.preventDefault(); const t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, 7 - i);
-      [...t].forEach((c, k) => { if (i + k < 7 && (i + k < 6 || /[1-8]/.test(c))) ins[i + k].value = c; });
-      ins[Math.min(i + t.length, 6)].focus();
-    });
-  });
+  _piWire(ins);
   const commit = async () => {
     const nb = ins.slice(0, 6).map((x) => x.value).join(''), ng = ins[6].value;
     if (nb === b && ng === g) { say(f.hint); return; }
@@ -7914,6 +7975,7 @@ function _piRender() {
   if (_piState.err) { const d = document.createElement('div'); d.className = 'md-help err'; d.style.padding = '8px 16px'; d.textContent = _piState.err; box.appendChild(d); }
   _PI_FIELDS.forEach((f) => {
     if (f.k === 'rrn') { box.appendChild(_piRrnRow(f)); return; }
+    if (f.k === 'zip') { box.appendChild(_piZipRow(f)); return; }
     const v = _piState.values[f.k] || '', wrap = document.createElement('div'); wrap.className = 'pi-f';
     const line = document.createElement('div'); line.className = 'pi-line';
     const fld = document.createElement('div'); fld.className = 'md-field out';
@@ -7921,6 +7983,7 @@ function _piRender() {
     inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : 200; inp.inputMode = f.k === 'address' ? 'text' : 'numeric'; inp.value = v;
     const lab = document.createElement('label'); lab.htmlFor = inp.id; lab.textContent = f.lbl;
     fld.append(inp, lab); line.appendChild(fld);
+    if (f.k === 'address') { const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'md-btn fill'; sb.textContent = '주소 검색'; sb.onmousedown = (e) => e.preventDefault(); sb.onclick = _piAddrSearch; line.appendChild(sb); }
     const help = document.createElement('div'); help.className = 'md-help'; help.textContent = f.hint;
     const say = (t, c) => { help.textContent = t; help.className = 'md-help' + (c ? ' ' + c : ''); };
     // 칸을 누르면 바로 입력 상태이고, 칸을 벗어나거나 Enter 를 누르면 저장한다(2026-12-05). 값을 모두 지우고 벗어나면 삭제한다.
