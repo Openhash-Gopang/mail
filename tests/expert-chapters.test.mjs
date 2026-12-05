@@ -9,10 +9,10 @@ const C = JSON.parse(/var CHAPTERS = (\[.*\]);\n/.exec(man)[1]);
 const adv = C.filter((c) => c.tier === 'advanced');
 const MERGED = JSON.parse(/var MERGED_FROM = (\{.*\});\n/.exec(man)[1]);
 
-test('고급 23장: 전문가 13장이 10만 나비웹 전문가 탭 순서대로, 이어서 통합 10장', () => {
+test('고급 24장: 전문가 13장이 10만 나비웹 전문가 탭 순서대로, 통합 10장, 마지막에 나비웹 데스크톱(설계)', () => {
   const tabs = ['overview'].concat(Object.keys(loadFields()));
-  assert.deepEqual(adv.map((c) => c.id), tabs.map((k) => 'ex_' + k).concat(Object.keys(MERGED)));
-  assert.equal(adv.length, 23);
+  assert.deepEqual(adv.map((c) => c.id), tabs.map((k) => 'ex_' + k).concat(Object.keys(MERGED), ['adv_desktop']));
+  assert.equal(adv.length, 24);
 });
 test('전문가 장은 분야 초안과 일치한다(다르면 node scripts/build-expert-chapters.mjs)', () => {
   assert.deepEqual(adv.slice(0, 13), JSON.parse(JSON.stringify(buildChapters())));
