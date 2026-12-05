@@ -10939,6 +10939,8 @@ async function _cmpChatSend() {
   }
   input.value = ''; _kmailAutoResize(input);
   _cmpPendingAttachments = []; _cmpRenderAttachList();
+  const _dev = attachments.length ? null : _navDeviceLocal(text);   // "폰으로 사진 찍어 줘"·"폰 연동 꺼 줘" — 연동 자체를 다루는 말
+  if (_dev) { _cmpAppendBubble('user', { text }); _cmpAppendBubble('assistant', { md: await _dev(), badge: null }); return; }
   const _menu = attachments.length ? '' : _navOpenMenu(text);   // "일머리 메뉴 열어 줘" 처럼 화면을 여는 말은 바로 연다(2026-12-05)
   if (_menu) { _cmpAppendBubble('user', { text }); _cmpAppendBubble('assistant', { md: '\'' + _menu + '\' 화면을 열었습니다.', badge: null }); return; }
   if (typeof _navRouteSend === 'function' && await _navRouteSend(text, attachments)) return;   // sp-route: 기본 SP 라우팅이 처리했다
@@ -11095,6 +11097,20 @@ function _csOnPhoto(r) {
   if (!/^image\/(jpeg|png|webp)$/.test(r.mime || '')) return;
   HondiChat.post({ type: 'hondi-embed-photo', name: 'phone-photo-' + Date.now() + '.jpg', mime: r.mime, dataUrl: 'data:' + r.mime + ';base64,' + r.data });
   HondiChat.say('폰에서 찍은 사진을 받았습니다. 입력창의 첨부를 확인하고, 이 사진으로 무엇을 할지 적어 보내 주세요.');
+}
+/** 폰·PC 연동 자체를 다루는 말("폰으로 사진 찍어 줘", "폰 연동 꺼 줘", "폰 연동 상태")은 모델에 묻지 않고 바로 처리한다(2026-12-06). 처리할 말이 아니면 null, 맞으면 답 글을 만드는 함수. */
+function _navDeviceLocal(text) {
+  const it = window.NaviDevice && NaviDevice.parse(text); if (!it) return null;
+  return async () => {
+    const on = !!(window.ChatSync && ChatSync.isOn()), ph = on && ChatSync.phoneOnline();
+    if (it.kind === 'status') return '폰 연동: ' + (on ? '켜짐' : '꺼짐') + ' · 폰: ' + (ph ? '연결됨(켜져 있음)' : on ? '켜져 있는 폰 없음' : '확인 안 함') + (on ? '' : '\n대화창 왼쪽 위의 "폰 연동" 단추나 "폰 연동 켜 줘"라고 말하면 켭니다.');
+    if (it.kind === 'link-on') { if (on) return '이미 폰 연동이 켜져 있습니다.'; _csSetLink(true); return '폰 연동을 켰습니다. 이 대화창과 폰이 같은 대화를 합니다.'; }
+    if (it.kind === 'link-off') { if (!on) return '이미 폰 연동이 꺼져 있습니다.'; _csSetLink(false); return '폰 연동을 껐습니다. 폰 지시는 폰이 직접 처리합니다.'; }
+    if (!on) return '폰 연동이 꺼져 있어 폰 카메라를 쓸 수 없습니다. "폰 연동 켜 줘"라고 말하거나 대화창 왼쪽 위의 "폰 연동" 단추를 눌러 주세요.';
+    if (!ph) return '지금 켜져 있는 폰이 없습니다. 폰에서 나비웹을 열고 로그인한 뒤 다시 말씀해 주세요.';
+    try { await ChatSync.photoAsk(''); } catch (er) { return er && er.code === 'PHONE_OFFLINE' ? '지금 켜져 있는 폰이 없습니다.' : '폰에 사진을 요청하지 못했습니다. 잠시 뒤 다시 해 주세요.'; }
+    return '폰으로 사진을 요청했습니다. 폰 화면의 [촬영해서 보내기]를 눌러 찍어 주세요. (10분 안에) 사진이 오면 대화창 입력칸에 첨부됩니다.';
+  };
 }
 function _csSetLink(on) {
   try { localStorage.setItem('navi_chat_sync_pc', on ? 'on' : 'off'); } catch (e) { /* 저장 불가 — 이번 화면에서만 적용 */ }
@@ -12035,6 +12051,8 @@ window.addEventListener('message', async (e) => {
   HondiChat.post({ type: 'hondi-embed-ai-ack', id });   // 2026-11-23: 질문을 받았다는 즉시 확인 신호 — 패널(webapp)이 이 신호가 없으면 몇 초 안에 '연결되지 않았다'고 안내한다(hondi-embed-host 의 ack:1 로 알려 둔 호스트에만 적용)
   const _fbc = window.NaviFeedback && !files.length ? NaviFeedback.fromChat(text) : null;   // "신고: …"·"서류 요청: …"·"제안: …" 는 AI 를 거치지 않고 제보 창구로
   if (_fbc) { if (_fbc.kind === 'idea') { _switchTab('feedback'); reply('기능 개선 제안 게시판을 열었습니다. 채택되면 GDC로 보상합니다.'); } else { _fbOpen(_fbc.kind, _fbc.kind === 'newdoc' ? _fbc.text : '', _fbc.kind === 'bug' ? _fbc.text : ''); reply('제보 창을 열었습니다. 내용을 확인하고 “보내기”를 눌러 주세요.'); } return; }
+  const _dvp = files.length ? null : _navDeviceLocal(text);   // 대화창에서 한 "폰으로 사진 찍어 줘"·"폰 연동 꺼 줘"
+  if (_dvp) { reply(await _dvp()); return; }
   if (_embedBusy) { reply('앞의 요청을 처리하는 중입니다. 잠시 뒤 다시 보내 주세요.'); return; }
   _embedBusy = true; _embedCap = { buf: [], src: true };
   /* 어떤 말이든 먼저 "잠시 기다려 주십시오" 한 줄을 답하고 진행 막대를 켠다 — 본 답이 늦어도 사용자가 멈춘 것으로 오해하지 않게(끝나면 finally 에서 끈다). */
@@ -12138,7 +12156,7 @@ function _agentEntryRefresh() {
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="hondi-chat.js?v=20261206a"></script><script src="display-clean.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="hondi-chat.js?v=20261206a"></script><script src="display-clean.js?v=20261206a"></script><script src="device-intent.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
 <script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */
