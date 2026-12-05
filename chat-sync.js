@@ -245,6 +245,7 @@
   function wsRetry() { if (!S.started) return; var d = Math.min(30000, 2000 * Math.pow(2, S.wsTry || 0)); S.wsTry = (S.wsTry || 0) + 1; setTimeout(connectWs, d); }
   function onWake(op) {
     if (op === 'log_push') { pullLog(); return; }
+    if (op === 'photo_req' || op === 'photo_put' || op === 'photo_cancel') { photoCheck(); return; }
     refresh().then(function () { if (S.kind === 'pc') maybeRun(); });
   }
   function connectWs() {
@@ -269,11 +270,38 @@
     if (S.started || !opts || (opts.kind !== 'pc' && opts.kind !== 'phone')) return;
     S.getToken = typeof opts.getToken === 'function' ? opts.getToken : null; S.kind = opts.kind; S.label = String(opts.label || (opts.kind === 'pc' ? '내 PC' : '내 폰')).slice(0, 40); S.app = opts.app === 'desktop' || opts.app === 'android' ? opts.app : ''; S.host = opts.host || null; S.started = true; S.firstPull = true;
     if (S.kind === 'pc') { S.logQ.push({ id: rid(16), ts: Date.now(), role: 'system', text: MARK, thread: 'home' }); flushT = flushT || setTimeout(flush, 300); }   // 이 화면의 대화가 여기서 시작됨 — 폰은 이 시각 이후만 보여 준다
-    presence().then(function () { return refresh(); }).then(pullLog).then(function () { poll(); });
+    presence().then(function () { return refresh(); }).then(pullLog).then(function () { poll(); if (S.kind === 'phone') photoCheck(); });
     S.timers.pres = setInterval(presence, 45000);
     connectWs(); S.timers.ping = setInterval(function () { if (S.wsOpen && S.ws) { try { S.ws.send('ping'); } catch (e) { /* 끊기면 onclose 가 다시 잇는다 */ } } }, 40000);
-    if (root.document) root.document.addEventListener('visibilitychange', function () { if (!root.document.hidden) { presence(); poll(500); } });
+    if (root.document) root.document.addEventListener('visibilitychange', function () { if (!root.document.hidden) { presence(); poll(500); if (S.kind === 'phone') photoCheck(); } });
   }
+  // ── 사진 채널(2026-12-06): PC 대화창이 폰 카메라로 찍은 사진을 받는다 ─────────────
+  //  PC: photoAsk() → 폰이 올리면 onPhoto 로 {id, mime, data(base64)} 가 온다(서버는 한 번 수령하면 지운다). 폰: onPhotoReq 로 대기 중인 요청 목록을 받아 사용자가 찍으면 photoPut.
+  //  폰은 사용자의 촬영 조작 없이는 아무것도 올리지 않는다. 10분이 지난 요청은 서버가 지운다.
+  var PH = { pc: null, phone: null, mine: {}, shown: '' };
+  function photoCheck() {
+    if (!S.started) return Promise.resolve();
+    return call('photo_list', {}).then(function (r) {
+      var list = r.photos || [];
+      if (S.kind === 'phone') {
+        var asked = list.filter(function (p) { return p.status === 'asked'; }), key = asked.map(function (p) { return p.id; }).join(',');
+        if (key !== PH.shown) { PH.shown = key; if (PH.phone) { try { PH.phone(asked); } catch (e) { /* 화면 오류는 무시 */ } } }
+        return;
+      }
+      list.forEach(function (p) {
+        if (!PH.mine[p.id]) return;
+        if (p.status === 'cancelled') { delete PH.mine[p.id]; if (PH.pc) PH.pc({ id: p.id, cancelled: true }); return; }
+        if (p.status !== 'ready' || PH.mine[p.id] === 'taking') return;
+        PH.mine[p.id] = 'taking';
+        call('photo_take', { device: dev(), id: p.id }).then(function (g) { delete PH.mine[p.id]; if (PH.pc) PH.pc({ id: g.id, mime: g.mime, data: g.data }); }, function () { delete PH.mine[p.id]; });
+      });
+      Object.keys(PH.mine).forEach(function (id) { if (!list.some(function (p) { return p.id === id; })) { delete PH.mine[id]; if (PH.pc) PH.pc({ id: id, cancelled: true, expired: true }); } });
+    }).catch(function () { /* 다음 확인에서 다시 */ });
+  }
+  function photoAsk(note) { return call('photo_req', { device: dev(), note: String(note || '').slice(0, 80) }).then(function (r) { PH.mine[r.photo.id] = 'asked'; setTimeout(photoCheck, 4000); S.timers.photo = S.timers.photo || setInterval(function () { if (Object.keys(PH.mine).length) photoCheck(); }, 5000); return r.photo; }); }
+  function photoPut(id, mime, data) { return call('photo_put', { device: dev(), id: id, mime: mime, data: data }).then(function (r) { return r.photo; }); }
+  function photoCancel(id) { return call('photo_cancel', { device: dev(), id: id }).then(function (r) { return r.photo; }); }
+  function phoneOnline() { return S.devs.some(function (d) { return d.kind === 'phone' && d.online; }); }
   function setPcMode(on) { S.pcMode = !!on; }
   /** 폰 연동을 끈다(2026-12-06) — 확인·대화 기록 올리기·깨우기 연결을 모두 멈춘다. 다시 start() 하면 켜진다. 폰은 이 PC 가 2분쯤 뒤 꺼진 것으로 본다. */
   function stop() {
@@ -288,7 +316,9 @@
   function fetchDevices() { return call('devices', { device: dev() }).then(function (r) { return r.devices || []; }); }
 
   var api2 = {
-    start: start, stop: stop, isOn: isOn, fetchDevices: fetchDevices, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
+    start: start, stop: stop, isOn: isOn, fetchDevices: fetchDevices,
+    photoAsk: photoAsk, photoPut: photoPut, photoCancel: photoCancel, photoCheck: photoCheck, phoneOnline: phoneOnline,
+    onPhoto: function (fn) { PH.pc = fn; }, onPhotoReq: function (fn) { PH.phone = fn; }, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
     cmds: function () { return sorted(S.cmds); }, pcOnline: function () { return S.pcOnline; }, pcMode: function () { return S.pcMode; }, setPcMode: setPcMode,
     device: dev, deviceLabel: deviceLabel, labelOf: function (c) { return LABEL[viewStatus(c, Date.now())] || ''; }, isActive: function (c) { return isActive(c, Date.now()); },
     quiet: quietEnough, touch: function () { S.lastAct = Date.now(); }, lastActivity: function () { return S.lastAct || 0; },
