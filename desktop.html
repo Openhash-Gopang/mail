@@ -2257,6 +2257,29 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 #set-sec-profile .pf-head,#set-sec-profile .pf-hint,#set-sec-profile .pf-fields-note,#set-sec-profile .pf-sub,#set-sec-profile .pf-lab,#set-sec-profile .pf-count,#set-sec-profile .pf-live,#set-sec-profile .pf-vis,#set-sec-profile .pf-del,#set-sec-profile .pf-offer-chk,#set-sec-profile .pf-offers-empty,#set-sec-profile .pf-biz-title,#set-sec-profile .ps-bread,#set-sec-profile .pf-bar textarea,#set-sec-profile .pf-row input,#set-sec-profile .pf-row textarea,#set-sec-profile .pf-add input,#set-sec-profile .pf-add select,#set-sec-profile .pf-offer input,#set-sec-profile .pf-offer textarea,#set-sec-profile .pf-offer select,#set-sec-profile .pf-send{font-size:14px}
 #set-sec-profile .pf-prev-bar b,#set-sec-profile .pf-fields-head b{font-size:16px}
 /* 계정 정보(Material Design 3 목록): 이름 · 값 · 수정 아이콘 */
+/* 프로필 입력(2026-12-05): 전체 너비 + Material 윤곽선 입력칸. 미리 보기는 전체 화면 창 */
+#set-sec-profile .pf-grid{display:block;margin-top:14px}
+#set-sec-profile .pf-side{gap:16px}
+#set-sec-profile .pf-fields{padding:20px 24px 18px}
+#set-sec-profile .pf-fields-head{gap:10px;margin-bottom:12px}
+#set-sec-profile #pf-rows,#set-sec-profile #pf-biz-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:26px 22px;padding-top:12px}
+#set-sec-profile #pf-rows .pf-row,#set-sec-profile #pf-biz-rows .pf-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;position:relative;padding:0;border:0}
+#set-sec-profile #pf-rows .pf-row.wide,#set-sec-profile #pf-biz-rows .pf-row.wide{grid-column:1/-1}
+#set-sec-profile .pf-row .pf-lab{position:absolute;left:12px;top:-9px;z-index:1;padding:0 4px;background:#fff;font-size:12px;font-weight:500;color:var(--sub);line-height:16px;pointer-events:none}
+#set-sec-profile .pf-row:focus-within .pf-lab{color:var(--pri)}
+#set-sec-profile .pf-row .pf-lab-in{grid-column:1/-1;border:0;border-bottom:1px dashed var(--bdr);border-radius:0;padding:0 0 4px;font-size:12px;font-weight:600;background:transparent;box-shadow:none}
+#set-sec-profile .pf-row input:not(.pf-lab-in),#set-sec-profile .pf-row textarea{grid-column:1;font-size:15px;padding:14px 16px;border:1px solid #79747e;border-radius:8px;background:#fff;transition:border-color .15s,box-shadow .15s}
+#set-sec-profile .pf-row input:not(.pf-lab-in):hover,#set-sec-profile .pf-row textarea:hover{border-color:var(--txt)}
+#set-sec-profile .pf-row input:not(.pf-lab-in):focus,#set-sec-profile .pf-row textarea:focus{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+#set-sec-profile .pf-row textarea{min-height:104px}
+#set-sec-profile .pf-row .pf-vis{grid-column:2;width:auto;min-width:76px;padding:8px 14px}
+#set-sec-profile .pf-row .pf-del{grid-column:3;padding:8px 6px}
+.pf-ov{position:fixed;inset:0;z-index:9000;background:#f5f6f8;display:flex;flex-direction:column}
+.pf-ov[hidden]{display:none}
+.pf-ov-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--bdr)}
+.pf-ov-bar b{font-size:16px}.pf-ov-sp{flex:1}
+.pf-ov .pf-frame{flex:1;width:100%;height:auto;min-height:0;border:0;border-radius:0;background:#fff;max-width:960px;margin:0 auto;box-shadow:0 0 0 1px var(--bdr)}
+@media (max-width:640px){#set-sec-profile .pf-fields{padding:16px}#set-sec-profile #pf-rows,#set-sec-profile #pf-biz-rows{grid-template-columns:1fr}.pf-ov-bar{padding:8px 12px}}
 .md-card{background:#fff;border:1px solid var(--bdr);border-radius:12px;margin:10px 0;overflow:hidden}
 .md-card h4{margin:0;padding:14px 16px 4px;font-size:16px;font-weight:700}
 .md-item{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 16px;border-top:1px solid var(--bdr);font-size:14px}
@@ -2319,21 +2342,23 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
             <button type="button" id="pf-send" class="pf-send" onclick="_profSend()" disabled>보내기</button>
           </div>
         </div>
+        <div id="pf-prev-ov" class="pf-ov" hidden role="dialog" aria-modal="true" aria-label="내 프로필 웹페이지 미리 보기">
+        <div class="pf-ov-bar">
+          <b>내 프로필 웹페이지 미리 보기</b>
+          <span id="pf-live" class="pf-live" hidden>작성 중…</span>
+          <span class="pf-ov-sp"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="pf-tidy" onclick="_profTidy()" title="지금까지 모은 내용을 나비가 깔끔하게 정리합니다">나비로 정리</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="_profOpen()">새 창으로 보기</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="_profDownload()">HTML 저장</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="_profPreview(false)">닫기</button>
+        </div>
+        <iframe id="pf-frame" class="pf-frame" title="내 프로필 웹페이지 미리보기" sandbox=""></iframe>
+      </div>
         <div class="pf-hint" data-notice="profile-keys">Enter 전송 · Shift+Enter 줄바꿈. 나비는 주소·이메일·나이·성별을 먼저 묻지 않으며, 공개 여부는 아래 항목에서 직접 정합니다.</div>
         <div class="pf-grid">
-          <div class="pf-prev">
-            <div class="pf-prev-bar">
-              <b>내 프로필 웹페이지</b>
-              <span id="pf-live" class="pf-live" hidden>작성 중…</span>
-              <button type="button" class="btn btn-outline btn-sm" id="pf-tidy" onclick="_profTidy()" title="지금까지 모은 내용을 나비가 깔끔하게 정리합니다">나비로 정리</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="_profOpen()">새 창으로 보기</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="_profDownload()">HTML 저장</button>
-            </div>
-            <iframe id="pf-frame" class="pf-frame" title="내 프로필 웹페이지 미리보기" sandbox=""></iframe>
-          </div>
           <div class="pf-side">
           <div class="pf-fields">
-            <div class="pf-fields-head"><b>내 정보 항목</b><span id="pf-count" class="pf-count"></span><button type="button" class="btn btn-outline btn-sm" onclick="_profReset()">처음부터</button></div>
+            <div class="pf-fields-head"><b>내 정보 항목</b><span id="pf-count" class="pf-count"></span><button type="button" class="btn btn-primary btn-sm" onclick="_profPreview(true)">프로필 페이지 미리 보기</button><button type="button" class="btn btn-outline btn-sm" onclick="_profReset()">처음부터</button></div>
             <div class="pf-fields-note" data-notice="profile-public">개인 정보는 처음에는 <b>이름만 공개</b>이고 나머지는 모두 <b>비공개</b>입니다. 내가 <b>공개</b>로 바꾼 항목만 페이지와 저장한 HTML 파일에 들어갑니다.</div>
             <div id="pf-rows"></div>
             <div class="pf-add">
@@ -8506,6 +8531,28 @@ function _profLoad() {
   if (!R) { try { const old = localStorage.getItem(_PROF_KEY_OLD + ((_mailIdCurrentSettings && _mailIdCurrentSettings.mail_id) || '')); if (old) R = { fields: _profMigrateOld(JSON.parse(old)), offers: [] }; } catch (x) {} }
   _prof.fields = R ? R.fields : _profTplFields(); _prof.offers = R ? R.offers : [];
 }
+/** 미리 보기: 전체 화면 창으로 보여 준다(2026-12-05). 열 때 현재 값으로 다시 그린다. */
+function _profPreview(on) {
+  const ov = _pfEl('pf-prev-ov'); if (!ov) return;
+  if (on && !_prof.fields) { _profLoad(); _profRenderRows(); _profRenderOffers(); }
+  ov.hidden = !on; document.body.style.overflow = on ? 'hidden' : '';
+  if (on) { const fr = _pfEl('pf-frame'); if (fr) fr.srcdoc = _profPage(); const b = ov.querySelector('.btn-primary'); if (b) b.focus(); }
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const ov = document.getElementById('pf-prev-ov'); if (ov && !ov.hidden) _profPreview(false); } });
+/** 처음 한 번, 이미 아는 값으로 일부 항목을 채운다(비어 있는 항목만, 공개 설정은 그대로). 이름=실명, 이메일=나비웹 주소, 주소=금고의 주소. */
+async function _profAutofill() {
+  const id = (_mailIdCurrentSettings && _mailIdCurrentSettings.mail_id) || '', key = 'naviweb_prof_autofill_v1_' + id;
+  if (!id || !_prof.fields) return;
+  try { if (localStorage.getItem(key)) return; } catch (x) { return; }
+  const got = {};
+  try { const d = await _rnCall({ action: 'get' }); if (d && d.real_name) got.name = String(d.real_name); } catch (x) {}
+  const mid = String(id).replace(/@.*$/, ''); if (mid) got.email = mid + '@naviweb.kr';
+  try { const r = await _drCall('profile_all', {}, 4000); if (r && r.values && r.values.address) got.address = String(r.values.address); } catch (x) {}
+  let n = 0;
+  _prof.fields.forEach((f) => { if (f.tpl && got[f.id] && !_profNormVal(f.type, f.value)) { f.value = _profNormVal(f.type, got[f.id]); n++; } });
+  try { localStorage.setItem(key, '1'); } catch (x) {}
+  if (n) { _profRenderRows(); _profRefresh(); }
+}
 function _profEnter() {
   if (!window.HondiChat) { _drToast('대화창을 열 수 없습니다.'); return; }
   if (_prof.active) return;
@@ -8513,7 +8560,7 @@ function _profEnter() {
   _prof.active = true; _prof.ready = false; _prof.queue = [];
   HondiChat.setSp({ type: 'hondi-embed-sp', sp: 'inline:profile:v2', spText: _PROF_SP, label: '프로필 작성', greeting: '', role: '', context: '' });
   if (!_prof.fields) { _profLoad(); _profRenderRows(); _profRenderOffers(); }
-  _profRefresh(); _profSyncBtn();
+  _profRefresh(); _profSyncBtn(); _profAutofill();
 }
 function _profLeave() {
   if (!_prof.active) return;
@@ -8663,7 +8710,7 @@ function _profRefresh() {
   clearTimeout(_prof.rt);
   _prof.rt = setTimeout(() => {
     if (!_prof.fields) return;
-    const fr = _pfEl('pf-frame'); if (fr) fr.srcdoc = _profPage();
+    const ov = _pfEl('pf-prev-ov'), fr = _pfEl('pf-frame'); if (fr && ov && !ov.hidden) fr.srcdoc = _profPage();   // 미리 보기 창이 열려 있을 때만 다시 그린다
     const n = _prof.fields.filter(f => f.pub && _profNormVal(f.type, f.value)).length, c = _pfEl('pf-count');
     if (c) c.textContent = '공개 ' + n + ' · 전체 ' + _prof.fields.length;
     const O = _prof.offers || [], oc = _pfEl('pf-offcount');
@@ -8688,6 +8735,7 @@ function _profRenderRows() {
     if (f.tpl) { lab = document.createElement('div'); lab.className = 'pf-lab'; lab.textContent = f.label; }
     else { lab = document.createElement('input'); lab.type = 'text'; lab.className = 'pf-lab-in'; lab.maxLength = 20; lab.value = f.label; lab.setAttribute('aria-label', '항목 이름'); lab.oninput = () => { f.label = lab.value.trim().slice(0, 20); _profRefresh(); }; }
     const multi = f.type === 'long' || f.type === 'list', inp = document.createElement(multi ? 'textarea' : 'input');
+    if (multi) row.classList.add('wide');
     if (!multi) inp.type = 'text'; else inp.rows = 3;
     inp.maxLength = f.type === 'long' ? 1200 : f.type === 'list' ? 2400 : f.type === 'link' ? 300 : 200;
     inp.placeholder = f.type === 'list' ? '한 줄에 하나씩' : f.type === 'link' ? 'https://로 시작하는 주소' : '';
