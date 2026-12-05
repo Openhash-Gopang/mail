@@ -6136,6 +6136,7 @@ async function _docHostSubmit(pick, resume) {
   document.getElementById('tab-compose').classList.add('doc-live');
   _docHost.typed = t;   // 후보가 여럿이라 서류 쪽이 되돌리면(navi-doc-pending) 입력창 글자를 사용자가 친 그대로 되돌린다
   _docHost.confirmed = true; _docHelperSync(); _docLockOn();
+  try { const uf = await _docSavedForm(t); if (uf) _docHostPost({ type: 'navi-doc-userform', form: uf }); } catch (e) {}   // 전에 만들어 둔 같은 이름의 양식이 있으면 그 양식(과 분야)으로 연다
   _docHostPost({ type: 'navi-doc-submit', text: t, pick: !!pick, resume: !!resume });
   try { _scrDocSave(); } catch (e) {}   // 열자마자 화면·서류를 기록한다(입력 전에 새로 고쳐도 돌아온다)   // 입력창 = 서류 검색·선택. 서류에 대한 질문·지시는 나비웹 대화창이 서류 SP 로 처리한다
 }
@@ -6149,6 +6150,19 @@ function _docSnapshot() {
     _docHost.snapWait = w;
     _docHostPost({ type: 'navi-doc-snapshot-request' });
   });
+}
+// 양식함 ▸ 내가 만든 양식에서, 입력한 문장에 이름이 들어 있는 양식(가장 긴 이름)을 찾는다 — 분야(site)는 전문가 pid 로 함께 알린다
+async function _docSavedForm(typed) {
+  if (!_dr.ready) return null;
+  const nz = (x) => String(x || '').replace(/\s+/g, '').toLowerCase(), tt = nz(typed); if (tt.length < 3) return null;
+  const r = await _drCall('list', { kind: 'form' }, 3000);
+  let best = null;
+  (r.items || []).forEach(it => { if (it.box === 'mine' && it.title && it.body) { const n = nz(it.title); if (n.length >= 3 && tt.includes(n) && (!best || n.length > nz(best.title).length)) best = it; } });
+  if (!best) return null;
+  let form = null; try { form = JSON.parse(best.body); } catch (e) {}
+  if (!form || !Array.isArray(form.sections)) return null;
+  const pid = window.DocPersonal && DocPersonal.pidForSite ? DocPersonal.pidForSite(best.site) : '';
+  return pid ? Object.assign({}, form, { pid }) : form;
 }
 function _docBubble(text) { _cmpAppendBubble('assistant', { md: text, badge: null }); }
 // 서류 작성 진행 안내(2026-12-06): 화면 오른쪽 아래에 떠 있는 나비 대화창에 한 줄씩 보인다. 대화창이 서류 SP 로 바뀌면 대화가 새로 시작되므로
@@ -7137,7 +7151,7 @@ async function _saveMyForm(form, auto, meta) {   // auto: 서류 DB 에 없어 �
   const site = (meta && meta.pid && window.DocPersonal && DocPersonal.siteFor(meta.pid)) || (_cat ? 'c:' + _cat : '') || _docHost.id || 'all';
   try {
     await _drCall('put', { item: { id: 'form-mine-' + _mfHash(title), kind: 'form', box: 'mine', site: site, title: title, body: JSON.stringify(clean) } });
-    if (auto) _docSay('작성한 양식을 「' + title + '」(이)라는 명칭으로 양식함 ▸ 내가 만든 양식에 ' + (site.startsWith('c:') ? '새 분류 「' + _drSiteLabel(site) + '」을(를) 만들어 ' : '「' + (_drSiteLabel(site) || '전체') + '」 분야로 ') + '추가했습니다. 다음에는 검색 결과에 나옵니다.');
+    if (auto) _docSay('작성한 양식을 「' + title + '」(이)라는 명칭으로 양식함 ▸ 내가 만든 양식에 ' + (site.startsWith('c:') ? '새 분류 「' + _drSiteLabel(site) + '」을(를) 만들어 ' : '「' + (_drSiteLabel(site) || '전체') + '」 분야로 ') + '추가했습니다. 다음에 같은 이름으로 요청하면 이 양식으로 열립니다.');
     else _drToast('양식함 ▸ 내가 만든 양식에 저장했습니다');
   } catch (e) { if (auto) _docSay('작성한 양식을 양식함에 추가하지 못했습니다. (PDV 연결 확인)'); else _drToast('저장하지 못했습니다. (PDV 연결 확인)'); }
 }
@@ -10818,6 +10832,10 @@ async function _navQuickDoc(text) {
   if (!m) return null;
   try { await _docIndexLoad(); } catch (e) { return null; }
   if (!_docIndex) return null;
+  { const t = String(text || '');   // 질문("작성 방법 알려 줘", "써도 되나요?")은 서류 작성 요청이 아니다 — 서버 라우팅(답변)에 맡긴다
+    if (/[?？]|방법|주의|어떻게|되나요|될까|인가요|뭔가요|무엇|왜 |차이|알려|궁금|써도|가능한|해도 되/.test(t)) return null;
+    const rest = t.slice(m.index + m[0].length);
+    if (rest.trim() && !/(줘|주세요|주라|줄래|해요?|하자|부탁|필요|싶어|드립니다|주시|주실|할게|바람)/.test(rest)) return null; }
   const nm = _docNorm(m[1]); if (!nm) return null;
   const hit = _docSearch(_docIndex, m[1], 3).find(d => d.n === nm);
   return hit || null;

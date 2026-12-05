@@ -891,3 +891,13 @@ test('새 서류 분야: 호스트가 분야 판정을 서버에 중계하고, �
   assert.match(html, /\/\^c:\.\/\.test\(String\(id \|\| ''\)\)/);
   assert.doesNotMatch(html.slice(html.indexOf('async function _saveMyForm'), html.indexOf('// 원본(이미지·PDF)을 왼쪽에 띄운다')), /_docBubble/);
 });
+
+test('일괄 수정: 질문 문장은 서류 작성으로 직행하지 않고, 저장해 둔 같은 이름 양식은 분야와 함께 다시 연다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const i = html.indexOf('async function _navQuickDoc');
+  const blk = html.slice(i, i + 1800);
+  assert.match(blk, /방법\|주의\|어떻게\|되나요/); assert.match(blk, /rest\.trim\(\) && !/);
+  assert.match(html, /async function _docSavedForm\(typed\)/);
+  assert.match(html, /await _docSavedForm\(t\)[\s\S]{0,120}navi-doc-userform/);
+  assert.match(html, /DocPersonal\.pidForSite\(best\.site\)/);
+});
