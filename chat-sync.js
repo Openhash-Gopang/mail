@@ -205,8 +205,31 @@
   function poll(delay) { if (pollT) clearTimeout(pollT); pollT = setTimeout(tick, delay == null ? nextDelay() : delay); }
   function nextDelay() {
     var hidden = !!(root.document && root.document.hidden);
+    if (S.wsOpen) {   // 서버가 바뀔 때 바로 깨워 주므로 주기 확인은 안전망일 뿐이다
+      if (S.kind === 'pc') return hidden ? 30000 : 10000;
+      return anyActive() ? (hidden ? 30000 : 10000) : (hidden ? 60000 : 30000);
+    }
     if (S.kind === 'pc') return hidden ? 15000 : 6000;
     return anyActive() ? (hidden ? 15000 : 3000) : (hidden ? 60000 : 15000);
+  }
+
+  // ── 즉시 깨우기(WebSocket) ─────────────────
+  // hondi-proxy 의 /chat/sync/ws — 지시·승인·답·대화가 바뀌면 서버가 "바뀜" 신호만 보낸다(내용 없음). 받으면 바로 새로 읽는다.
+  // 로그인 토큰은 주소가 아니라 Sec-WebSocket-Protocol(pvt.<base64url>)로 보낸다. 끊기면 2초부터 늘려 가며 다시 잇고, 그동안은 주기 확인으로 이어 간다.
+  function wsRetry() { var d = Math.min(30000, 2000 * Math.pow(2, S.wsTry || 0)); S.wsTry = (S.wsTry || 0) + 1; setTimeout(connectWs, d); }
+  function onWake(op) {
+    if (op === 'log_push') { pullLog(); return; }
+    refresh().then(function () { if (S.kind === 'pc') maybeRun(); });
+  }
+  function connectWs() {
+    if (S.ws || !S.started || !root.WebSocket) return;
+    var t = token(); if (!t || !/^[\x20-\x7e]+$/.test(t)) { wsRetry(); return; }
+    var ws;
+    try { ws = new root.WebSocket(api().replace(/^http/, 'ws') + 'ws', ['pvt.' + root.btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')]); } catch (e) { wsRetry(); return; }
+    S.ws = ws;
+    ws.onopen = function () { S.wsOpen = true; S.wsTry = 0; poll(); };
+    ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && m.t === 'wake' && m.device !== dev()) onWake(m.op); };
+    ws.onclose = ws.onerror = function () { if (S.ws !== ws) return; S.ws = null; S.wsOpen = false; wsRetry(); };
   }
   var tickN = 0;
   function tick() {
@@ -221,6 +244,7 @@
     S.getToken = typeof opts.getToken === 'function' ? opts.getToken : null; S.kind = opts.kind; S.label = String(opts.label || (opts.kind === 'pc' ? '내 PC' : '내 폰')).slice(0, 40); S.host = opts.host || null; S.started = true; S.firstPull = true;
     presence().then(function () { return refresh(); }).then(pullLog).then(function () { poll(); });
     S.timers.pres = setInterval(presence, 45000);
+    connectWs(); S.timers.ping = setInterval(function () { if (S.wsOpen && S.ws) { try { S.ws.send('ping'); } catch (e) { /* 끊기면 onclose 가 다시 잇는다 */ } } }, 40000);
     if (root.document) root.document.addEventListener('visibilitychange', function () { if (!root.document.hidden) { presence(); poll(500); } });
   }
   function setPcMode(on) { S.pcMode = !!on; }
