@@ -7853,6 +7853,7 @@ async function _piLoad() {
 }
 function _piRender() {
   const box = document.getElementById('pi-list'); if (!box) return;
+  const eb = document.getElementById('pi-editbox'); if (eb && eb.parentNode === box) box.after(eb);   // 목록을 다시 그리기 전에 입력칸을 목록 밖으로 뺀다
   box.textContent = '';
   if (_piState.err) { const d = document.createElement('div'); d.className = 'md-help err'; d.style.padding = '8px 16px'; d.textContent = _piState.err; box.appendChild(d); }
   _PI_FIELDS.forEach((f) => {
@@ -7878,7 +7879,8 @@ function _piRender() {
 function _piEdit(k) {
   const box = document.getElementById('pi-editbox'), list = document.getElementById('pi-list'); if (!box) return;
   _piCur = k; box.hidden = !k;
-  if (!k) return;
+  if (!k) { if (list && box.parentNode === list) list.after(box); return; }
+  const idx = _PI_FIELDS.findIndex((x) => x.k === k), row = list && list.querySelectorAll('.md-item')[idx]; if (row) row.after(box);   // 누른 항목 바로 아래에 연다
   const f = _PI_FIELDS.find((x) => x.k === k), inp = document.getElementById('pi-input');
   document.getElementById('pi-inlbl').textContent = f.lbl; inp.placeholder = ''; const hp = document.getElementById('pi-msg'); hp.textContent = f.hint; hp.className = 'md-help';
   inp.type = f.mask ? 'password' : 'text'; inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : 200; inp.value = f.mask ? '' : (_piState.values[k] || '');
