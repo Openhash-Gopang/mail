@@ -67,3 +67,13 @@ test('[data-help-scope] 안의 안내는 ? 아이콘이 되고, 누르면 팝업
   pop.querySelector('.nv-pop-act button').click();
   assert.equal(D.querySelector('.nv-pop'), null);
 });
+
+test('프로필 위쪽 안내 둘은 제목(h3) 옆 아이콘 하나로 합쳐지고, 열려 있는 동안 on 표시', { skip: !JSDOM }, async () => {
+  const dom = new JSDOM('<body><div data-help-scope><section class="set-sec"><div class="m3-head"><h3>프로필</h3></div><div data-notice="profile-head">첫 안내</div><div data-notice="profile-keys">둘째 안내</div></section></div></body>', { runScripts: 'outside-only' });
+  dom.window.eval(SRC); await tick();
+  const D = dom.window.document, q = D.querySelectorAll('h3 > .nv-q');
+  assert.equal(q.length, 1);
+  q[0].click(); assert.ok(q[0].classList.contains('on'));
+  assert.ok(D.querySelector('.nv-pop').textContent.includes('첫 안내') && D.querySelector('.nv-pop').textContent.includes('둘째 안내'));
+  D.querySelector('.nv-pop-act button').click(); assert.ok(!q[0].classList.contains('on'));
+});

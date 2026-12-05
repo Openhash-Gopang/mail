@@ -16,8 +16,11 @@
   function button(el) { for (var i = 0; i < el.children.length; i++) if (el.children[i].classList.contains('nv-x')) return el.children[i]; return null; }
   // ── "?" 도움말 팝업 ──
   var CSS = '.nv-help-src{display:none!important}' +
-    '.nv-q{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 0 0 8px;padding:0;border:1px solid var(--bdr,#cfd3d9);border-radius:50%;background:transparent;color:var(--pri,#1a56db);font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle}' +
-    '.nv-q:hover,.nv-q:focus-visible{background:var(--pri-bg,#e8f0fe);border-color:var(--pri,#1a56db);outline:none}' +
+    '.nv-q{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 0 8px;padding:0;border:0;border-radius:50%;background:var(--pri-bg,#e8f0fe);color:var(--pri,#1a56db);font:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle;transition:box-shadow .15s,background .15s,color .15s}' +
+    '.nv-q::after{content:"";position:absolute;inset:-6px}' +
+    '.nv-q:hover{box-shadow:inset 0 0 0 40px rgba(0,0,0,.07)}' +
+    '.nv-q:focus-visible{outline:none;box-shadow:0 0 0 2px var(--pri,#1a56db)}' +
+    '.nv-q.on{background:var(--pri,#1a56db);color:#fff}' +
     '.nv-pop-scrim{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.nv-pop{width:min(520px,100%);max-height:80vh;overflow:auto;box-sizing:border-box;background:#fff;color:var(--txt,#1c1b1f);border-radius:20px;padding:20px 22px 12px;box-shadow:0 8px 32px rgba(0,0,0,.3);font-size:14px;line-height:1.75}' +
     '.nv-pop p,.nv-pop div{margin:0}.nv-pop .nv-pop-item+.nv-pop-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--bdr,#e3e5e8)}' +
@@ -25,6 +28,7 @@
     '.nv-pop-act button{border:0;border-radius:20px;padding:8px 18px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--pri,#1a56db);cursor:pointer}.nv-pop-act button:hover{background:var(--pri-bg,#e8f0fe)}';
   function injectCss() { if (doc.getElementById('nv-help-css')) return; var st = doc.createElement('style'); st.id = 'nv-help-css'; st.textContent = CSS; (doc.head || doc.documentElement).appendChild(st); }
   function helpHost(el) {
+    if (el.matches && el.matches('[data-notice="profile-head"],[data-notice="profile-keys"]')) { var sec = el.closest('.set-sec'), t = sec && sec.querySelector('.m3-head h3'); if (t) return t; }   // 프로필 탭 위쪽 안내 둘은 제목 옆 아이콘 하나로
     var c = el.closest('.md-card'), h = c && c.querySelector('h4'); if (h) return h;
     c = el.closest('.pf-fields'); h = c && c.querySelector('.pf-fields-head b'); return h || null;
   }
@@ -35,8 +39,8 @@
     var pop = doc.createElement('div'); pop.className = 'nv-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', '설명');
     srcs.forEach(function (x) { var item = doc.createElement('div'); item.className = 'nv-pop-item'; item.innerHTML = x.innerHTML; var xs = item.querySelectorAll('.nv-x'); for (var i = 0; i < xs.length; i++) xs[i].remove(); pop.appendChild(item); });
     var act = doc.createElement('div'); act.className = 'nv-pop-act'; var ok = doc.createElement('button'); ok.type = 'button'; ok.textContent = '닫기'; act.appendChild(ok); pop.appendChild(act);
-    scrim.appendChild(pop); doc.body.appendChild(scrim);
-    function close() { doc.removeEventListener('keydown', key, true); scrim.remove(); try { btn.focus(); } catch (e) {} }
+    scrim.appendChild(pop); doc.body.appendChild(scrim); btn.classList.add('on');
+    function close() { doc.removeEventListener('keydown', key, true); scrim.remove(); btn.classList.remove('on'); try { btn.focus(); } catch (e) {} }
     function key(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
     doc.addEventListener('keydown', key, true); ok.addEventListener('click', close); scrim.addEventListener('mousedown', function (e) { if (e.target === scrim) close(); }); ok.focus();
   }
