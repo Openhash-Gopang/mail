@@ -821,6 +821,6 @@ test('신상 정보: 채운 칸·생년월일 칸의 값은 화면 읽기에서 
 
 test('신상 정보: 프로필 화면에 항목별 입력·삭제·도우미 사용 설정이 있다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  for (const s of ['id="pi-box"', "profile_all", "profile_put", "profile_use", '도우미 사용', "_piLoad()", "k: 'gender'"]) assert.ok(d.includes(s), s);
-  assert.match(d, /mask: true/);
+  for (const s of ['id="pi-box"', "profile_all", "profile_put", "profile_use", '도우미 사용', "_piLoad()", "k: 'rrn'", 'pi-d off']) assert.ok(d.includes(s), s);
+  assert.match(d, /_piRrnRow/);
 });
