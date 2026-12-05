@@ -96,3 +96,29 @@ test('폰은 PC 가 대화를 시작한 시각 이후의 기록만 본다(표식
   assert.deepEqual(P.selectShown(all, { kind: 'phone', first: true, epoch: 0, now, kindOf }).map((e) => e.id), ['p', 'q']);
   assert.deepEqual(P.selectShown(all, { kind: 'phone', first: false, epoch: now - 30 * MIN, now, kindOf }).map((e) => e.id), ['p', 'q']);
 });
+
+test('사진 채널(PC): 요청하면 폰이 올린 사진을 받아 onPhoto 로 넘기고, 취소·만료도 알린다', async () => {
+  const calls = []; let phase = 'asked';
+  globalThis.fetch = async (url, opt) => {
+    const op = String(url).split('/').pop(), b = JSON.parse(opt.body); calls.push([op, b]);
+    const ok = (x) => ({ ok: true, status: 200, json: async () => ({ ok: true, ...x }) });
+    if (op === 'presence') return ok({ account: 'a', devices: [{ id: 'ph', kind: 'phone', online: true }] });
+    if (op === 'photo_req') return ok({ photo: { id: 'p1aaaaaaaaaaaaaaaa', status: 'asked' } });
+    if (op === 'photo_list') return ok({ photos: phase === 'gone' ? [] : [{ id: 'p1aaaaaaaaaaaaaaaa', status: phase }] });
+    if (op === 'photo_take') return ok({ id: 'p1aaaaaaaaaaaaaaaa', mime: 'image/jpeg', data: '/9j/4AAQ' });
+    return ok({ cmds: [], ids: [], maxTs: 0, devices: [], account: 'a' });
+  };
+  const got = [];
+  CS.onPhoto((r) => got.push(r));
+  CS.start({ kind: 'pc', getToken: () => 'tok', host: {} });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(CS.phoneOnline(), true);
+  await CS.photoAsk('영수증');
+  assert.equal(calls.find((c) => c[0] === 'photo_req')[1].device.length >= 12, true);
+  phase = 'asked'; await CS.photoCheck(); assert.equal(got.length, 0);
+  phase = 'ready'; await CS.photoCheck(); await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(got.map((x) => [x.mime, x.data]), [['image/jpeg', '/9j/4AAQ']]);
+  await CS.photoAsk(''); phase = 'gone'; await CS.photoCheck();
+  assert.equal(got[1].cancelled, true); assert.equal(got[1].expired, true);
+  CS.stop();
+});

@@ -143,7 +143,7 @@ window.addEventListener('load', () => {
 <script src="kseries.js?v=20261204"></script>
 <script src="plandb.js?v=20261205b"></script>
 <script src="qna-ui.js?v=20261106b"></script>
-<script src="https://mail.naviweb.kr/chat-sync.js?v=20261206a"></script>
+<script src="https://mail.naviweb.kr/chat-sync.js?v=20261206b"></script>
 <script src="manual-chat.js?v=20261129r"></script>
 <script src="manual-videos.js?v=20261106b"></script>
 <script src="guide.js?v=20261129b"></script>
@@ -11067,6 +11067,33 @@ function _csStart() {
       entries.forEach(e => _cmpAppendBubble(e.role === 'user' ? 'user' : 'assistant', { text: e.text, md: e.text, synced: true, tag: e.label }));
     },
   } });
+  ChatSync.onPhoto(_csOnPhoto); _csPhotoSync();
+}
+/** 폰 카메라(2026-12-06): 폰 연동이 켜져 있고 폰이 켜져 있으면 대화창 카메라 단추가 폰에 사진을 요청한다. 그 상태를 대화창에 알리고(cap), 요청(req)·수신(photo)을 중계한다. */
+let _csPhotoCap = null;
+function _csPhotoSync() {
+  if (!window.HondiChat) return;
+  const on = !!(window.ChatSync && ChatSync.isOn() && ChatSync.phoneOnline());
+  if (on === _csPhotoCap) return; _csPhotoCap = on;
+  try { HondiChat.post({ type: 'hondi-embed-photo-cap', on }); } catch (e) { /* 대화창이 아직 없음 */ }
+}
+setInterval(_csPhotoSync, 4000);
+window.addEventListener('message', async (e) => {
+  const d = e.data;
+  if (!d || d.type !== 'hondi-embed-photo-req' || ['https://hondi.net', 'https://naviweb.kr', 'https://www.naviweb.kr'].indexOf(e.origin) < 0) return;
+  if (!window.HondiChat || e.source !== HondiChat.frameWindow()) return;
+  if (!(window.ChatSync && ChatSync.isOn() && ChatSync.phoneOnline())) { HondiChat.say('폰이 연결되어 있지 않습니다. 폰에서 나비웹을 열고 로그인한 뒤 다시 눌러 주세요.'); return; }
+  try {
+    await ChatSync.photoAsk('');
+    HondiChat.say('폰으로 사진을 요청했습니다. 폰 화면의 [촬영해서 보내기]를 눌러 찍어 주세요. (10분 안에)');
+  } catch (er) { HondiChat.say(er && er.code === 'PHONE_OFFLINE' ? '지금 켜져 있는 폰이 없습니다.' : '폰에 사진을 요청하지 못했습니다. 잠시 뒤 다시 해 주세요.'); }
+});
+function _csOnPhoto(r) {
+  if (!window.HondiChat) return;
+  if (r.cancelled) { HondiChat.say(r.expired ? '사진 요청 시간이 지났습니다. 다시 눌러 주세요.' : '폰에서 사진을 보내지 않았습니다.'); return; }
+  if (!/^image\/(jpeg|png|webp)$/.test(r.mime || '')) return;
+  HondiChat.post({ type: 'hondi-embed-photo', name: 'phone-photo-' + Date.now() + '.jpg', mime: r.mime, dataUrl: 'data:' + r.mime + ';base64,' + r.data });
+  HondiChat.say('폰에서 찍은 사진을 받았습니다. 입력창의 첨부를 확인하고, 이 사진으로 무엇을 할지 적어 보내 주세요.');
 }
 function _csSetLink(on) {
   try { localStorage.setItem('navi_chat_sync_pc', on ? 'on' : 'off'); } catch (e) { /* 저장 불가 — 이번 화면에서만 적용 */ }
