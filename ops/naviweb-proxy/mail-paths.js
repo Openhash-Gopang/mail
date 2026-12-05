@@ -95,6 +95,7 @@ export const MAIL_FILES = new Set([
  "navi-core.html",
  "navi-intro.html",
  "navi-llm.html",
+ "navi-panel.js",
  "naviweb-notify.js",
  "naviweb-pagetitle.js",
  "naviweb-rail.js",
