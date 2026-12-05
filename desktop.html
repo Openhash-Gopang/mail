@@ -10667,6 +10667,9 @@ async function _navApplyRoute(route, text) {
   } else if (route.type === 'expert') {
     _navDropLastUserBubble(); _navRoute.msgs = [];
     _navOpenExpert(route, text);
+  } else if (route.type === 'agent') {   // 확인 카드에서 "맡기기"를 고른 경우 — 사용자 말은 확정 전까지 이력에 없었으므로 다시 넣는다
+    _navRoute.msgs.push({ role: 'user', content: text });
+    await _navRunAgent(route, text, '');
   }
 }
 // 모호할 때 선택 버튼으로 되묻는다(최대 2회). 선택하면 서버를 다시 부르지 않고 그 경로를 바로 적용한다.
@@ -10757,6 +10760,18 @@ function _navKStepNextCard(steps, ks, task) {
   stop.onclick = () => box.remove();
   opts.appendChild(go); opts.appendChild(stop); box.appendChild(q); box.appendChild(opts); thread.appendChild(box); _cmpScrollToBottom();
 }
+// 도우미에게 맡기는 경로(서버가 정한 agent 경로) — 바로 오거나, 확인 카드("도우미에게 맡길까요?")에서 승인한 뒤 온다.
+async function _navRunAgent(route, text, reply) {
+  _navRoute.cur = { type: 'assistant' };
+  if (window.TaskEvents) TaskEvents.stepRun({ task: 'etc', what: route.goal || route.slot, slot: route.slot, why: '사용자가 요청한 단일 업무' });   // 단일 업무도 Event 로 남긴다(과제를 정하지 않았으니 '기타')
+  // AI 가 함께 보낸 설명·질문을 버리지 않는다(2026-11-26)
+  if (reply) { _navRoute.msgs.push({ role: 'assistant', content: reply }); _cmpAppendBubble('assistant', { md: reply, badge: null }); }
+  if (route.redacted && route.redacted.length && window.NaviAgent && NaviAgent.maskNotice) _cmpAppendBubble('assistant', { md: NaviAgent.maskNotice(route.redacted).replace('AI 에 보내지 않고', '도우미 작업 목표에 넣지 않고') + ' 필요하면 도우미 화면에서 직접 입력해 주세요.', badge: null });
+  // 발급 서류는 카탈로그의 절차로, 신고·신청 같은 업무는 표준 절차(저장된 것 → 새로 수립)로 진행한다
+  const known = window.NaviAgent && NaviAgent.isIssueTask(route.slot) ? NaviAgent.slotPlan(route.slot) : null;
+  if (known || !window.TaskFlow || (window.NaviAgent && NaviAgent.isIssueTask(route.slot))) await _homeAgentRun(route.slot, Object.assign({ detail: route.goal || '' }, known || { playbook: '', url: '', goal: (route.goal || '') + ' 대상: ' }), text);
+  else await _homePlanAndRun(route.slot, text, route.goal || '');
+}
 async function _navAssistTurn(text, opt) {
   document.querySelectorAll('#cmp-thread .nav-ask:not(.nav-agent-q)').forEach(x => x.remove());   // 답하지 않고 새로 입력하면 이전 되묻기는 접는다
   const again = !!(opt && opt.again);       // 되묻기에서 "그냥 대화"를 고른 재호출 — 사용자 말풍선·이력은 이미 있다
@@ -10770,7 +10785,7 @@ async function _navAssistTurn(text, opt) {
   if (lbl) lbl.textContent = '확인하고 있습니다…';
   document.getElementById('cmp-send-btn').disabled = true; loading.style.display = 'flex';
   try {
-    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: _navRoute.msgs.map(m => ({ role: m.role, content: _mk(m.content).text })), asked: _navRoute.asked, noQuick: _navRoute.stay, intent_done: !!_navRoute.intentGoal, helper: !!_agentInfo, user_instructions: _aiSpPayload(), assist_lines: (window.CaseAssist ? await CaseAssist.lines() : []) }) });
+    const res = await KAuth.fetchWithAuth(NAVI_ASSIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: _navRoute.msgs.map(m => ({ role: m.role, content: _mk(m.content).text })), asked: _navRoute.asked, noQuick: _navRoute.stay, mode: window._naviAssistMode || undefined, intent_done: !!_navRoute.intentGoal, helper: !!_agentInfo, user_instructions: _aiSpPayload(), assist_lines: (window.CaseAssist ? await CaseAssist.lines() : []) }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.ok === false) throw new Error(data.message || data.detail || ('HTTP ' + res.status));
     const route = data.route || { type: 'assistant' };
@@ -10788,15 +10803,7 @@ async function _navAssistTurn(text, opt) {
       _navIntentCard(route);
     } else if (route.type === 'agent') {
       loading.style.display = 'none';
-      _navRoute.cur = { type: 'assistant' };
-      if (window.TaskEvents) TaskEvents.stepRun({ task: 'etc', what: route.goal || route.slot, slot: route.slot, why: '사용자가 요청한 단일 업무' });   // 단일 업무도 Event 로 남긴다(과제를 정하지 않았으니 '기타')
-      // AI 가 함께 보낸 설명·질문을 버리지 않는다(2026-11-26)
-      if (data.reply) { _navRoute.msgs.push({ role: 'assistant', content: data.reply }); _cmpAppendBubble('assistant', { md: data.reply, badge: null }); }
-      if (route.redacted && route.redacted.length && window.NaviAgent && NaviAgent.maskNotice) _cmpAppendBubble('assistant', { md: NaviAgent.maskNotice(route.redacted).replace('AI 에 보내지 않고', '도우미 작업 목표에 넣지 않고') + ' 필요하면 도우미 화면에서 직접 입력해 주세요.', badge: null });
-      // 발급 서류는 카탈로그의 절차로, 신고·신청 같은 업무는 표준 절차(저장된 것 → 새로 수립)로 진행한다
-      const known = window.NaviAgent && NaviAgent.isIssueTask(route.slot) ? NaviAgent.slotPlan(route.slot) : null;
-      if (known || !window.TaskFlow || (window.NaviAgent && NaviAgent.isIssueTask(route.slot))) await _homeAgentRun(route.slot, Object.assign({ detail: route.goal || '' }, known || { playbook: '', url: '', goal: (route.goal || '') + ' 대상: ' }), text);
-      else await _homePlanAndRun(route.slot, text, route.goal || '');
+      await _navRunAgent(route, text, data.reply);
     } else {
       _navRoute.cur = { type: 'assistant' };
       if (route.asking) _navRoute.asked += 1;      // AC 가 직접 되물음 — 같은 2회 상한에 포함
