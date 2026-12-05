@@ -100,7 +100,7 @@ window.addEventListener('load', () => {
      GitHub star)이자 가볍고 빠르다(주피터 지시: "가장 널리 쓰이고
      성능이 우수한 오픈소스로 적용"). 공식 CDN(jsdelivr) 안내를 그대로
      따름. -->
-<script src="notice.js?v=20261129q"></script>
+<script src="notice.js?v=20261205a"></script>
 <script src="orgtree.js?v=20261129n"></script>
 <link rel="stylesheet" href="devlog.css?v=20261117f">
 <script src="devlog.js?v=20261129n"></script>
@@ -2224,7 +2224,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
        들어가는 길: ① 왼쪽 맨 아래 톱니바퀴 '설정' ② 오른쪽 위 아이디 옆 ⋮(공용 배지 user-badge.js) ③ 주소의 #settings.
        항목은 서버가 전화 인증 토큰만으로 받는 설정(GET·POST /kmail/settings)에 맞춘다.
        ══════════════════════════════════════════════════════════ -->
-  <div id="tab-settings" class="tab-panel">
+  <div id="tab-settings" class="tab-panel" data-help-scope>
     <div class="settings-head">
       <h2>설정</h2>
       <button type="button" class="mfb-btn simbtn" id="settings-sim" aria-label="가상 데이터로 시뮬레이션" onclick="window._simOpen&&window._simOpen('settings',_SET_CUR_SEC())">시뮬레이션</button>
@@ -2334,7 +2334,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <div id="pi-list"></div>
         <div class="md-note" data-notice="personal-info">기록은 선택입니다. 기록하지 않아도 나비웹을 모두 이용할 수 있습니다. 기록한 값은 이 기기의 내 데이터 금고(PDV)에만 보관되며 서버에는 올라가지 않습니다. <b>나비웹 도우미</b>는 서류 입력칸에 이 값을 직접 채우고, 값 자체는 AI(LLM)에게 보내지 않습니다. 항목마다 <b>도우미 사용</b>을 끄면 도우미가 그 값을 쓰지 않습니다. 주민등록번호는 앞 6자리(생년월일)와 뒷자리 첫 글자만 받으며 13자리 전체는 받지 않습니다. 이 정보는 정부24 같은 사이트의 입력칸을 채울 때 쓰이고, 실명은 위 "내 정보"의 값과 같아야 합니다.<div id="pi-log" class="pi-log"></div></div>
       </div>
-        <div class="pf-head">나비와 대화하거나 아래 <b>내 정보 항목</b>을 직접 채우고, 메뉴판·전단지 같은 파일이 있으면 말해 주세요. <b>나의 프로필 웹페이지</b>가 만들어지고 <b>내 나비가 24시간 상주</b>합니다. <b>공개</b>로 바꾼 항목만 페이지에 나옵니다.</div>
+        <div class="pf-head" data-notice="profile-head">나비와 대화하거나 아래 <b>내 정보 항목</b>을 직접 채우고, 메뉴판·전단지 같은 파일이 있으면 말해 주세요. <b>나의 프로필 웹페이지</b>가 만들어지고 <b>내 나비가 24시간 상주</b>합니다. <b>공개</b>로 바꾼 항목만 페이지에 나옵니다.</div>
         <div id="pf-box" class="pf-box">
           <div id="pf-thread" class="pf-thread" aria-live="polite"></div>
           <div class="pf-bar">
