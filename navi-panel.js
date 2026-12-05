@@ -17,25 +17,9 @@
   'use strict';
 
   // ── 순수 함수 ──────────────────────────────
-  /** 서버(kmail-assist.js tagSpans)가 쓰는 내부 태그 이름. 사용자에게 보이면 안 된다. */
-  var TAG_RE = /\[(?:NEXT_STEP|INTERNAL|ASK|EXPERT|AGENT_TASK|DOC_EDIT|GWP|KMAIL|DOC|CALL_[A-Z_]+|HANDOFF_TO_[A-Z_]+)(?=[\s:\]])/g;
-  /** 내부 표식(대괄호 깊이로 끝을 찾는다)을 지우고 빈 줄을 정리한다. 끝나지 않은 표식은 거기부터 끝까지 지운다. */
-  function cleanDisplay(text) {
-    var s = String(text == null ? '' : text), out = '', i = 0, m;
-    TAG_RE.lastIndex = 0;
-    while ((m = TAG_RE.exec(s))) {
-      out += s.slice(i, m.index);
-      var depth = 0, j = m.index;
-      for (; j < s.length; j++) {
-        var c = s.charAt(j);
-        if (c === '[') depth++;
-        else if (c === ']') { depth--; if (depth === 0) { j++; break; } }
-      }
-      i = Math.min(j, s.length); TAG_RE.lastIndex = i;
-    }
-    out += s.slice(i);
-    return out.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  }
+  // 내부 표식 지우기는 display-clean.js 의 NaviClean 한 곳을 쓴다(보이는 모든 글이 같은 정화기를 지나게).
+  var CLEAN = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./display-clean.js') : root.NaviClean;
+  function cleanDisplay(text) { return CLEAN ? CLEAN.clean(text) : String(text == null ? '' : text); }
   /** 같은 글의 말풍선을 두 번 보이지 않으려고 쓰는 비교용 정규형. */
   function norm(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
   /** 글자 한 줄 요약(말풍선이 아닌 카드·진행 표시를 패널에 글로 비출 때). */
@@ -43,8 +27,8 @@
   /** 패널에서 온 선택 메시지를 검증한다. 올바르면 { key, index }, 아니면 null. */
   function parseChoice(d, count) {
     if (!d || d.type !== 'hondi-embed-choice') return null;
-    var key = String(d.key || ''), index = d.index | 0;
-    if (!/^k[0-9]{1,6}$/.test(key) || index < 0 || index >= (count == null ? 8 : count)) return null;
+    var key = String(d.key || ''), index = d.index;
+    if (!/^k[0-9]{1,6}$/.test(key) || typeof index !== 'number' || index % 1 !== 0 || index < 0 || index >= (count == null ? 8 : count)) return null;
     return { key: key, index: index };
   }
 
