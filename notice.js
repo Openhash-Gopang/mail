@@ -2,6 +2,7 @@
  * notice.js — 안내 문구 배너와 '다시 보지 않기' (2026-11-29)
  * data-notice="고유키" 가 붙은 요소를 배너로 만들고 '다시 보지 않기 ×' 버튼을 단다. 화면이 다시 그려져도 다시 붙인다.
  * 숨김은 이 브라우저에만 저장하며, [data-notice-restore] 버튼으로 모두 되돌린다. 오류·상태 문구에는 data-notice 를 달지 않는다.
+ * [data-help-scope] 안의 안내 문구(2026-12-05)는 배너 대신 "?" 아이콘이 되고, 누르면 팝업으로 보여 준다(카드 안이면 카드 제목 옆, 아니면 그 자리).
  * data-hint="고유키" 요소(첫 화면의 ? 등)는 hide(키)로 숨기며, 같은 복원 버튼으로 되돌린다.
  */
 (function (root) {
@@ -13,10 +14,46 @@
   function hidden() { return mem || (mem = load()); }
   function store() { try { root.localStorage.setItem(KEY, JSON.stringify(mem)); return true; } catch (e) { return false; } }   // 저장 못 해도 이번 화면에서는 숨긴다
   function button(el) { for (var i = 0; i < el.children.length; i++) if (el.children[i].classList.contains('nv-x')) return el.children[i]; return null; }
+  // ── "?" 도움말 팝업 ──
+  var CSS = '.nv-help-src{display:none!important}' +
+    '.nv-q{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 0 0 8px;padding:0;border:1px solid var(--bdr,#cfd3d9);border-radius:50%;background:transparent;color:var(--pri,#1a56db);font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle}' +
+    '.nv-q:hover,.nv-q:focus-visible{background:var(--pri-bg,#e8f0fe);border-color:var(--pri,#1a56db);outline:none}' +
+    '.nv-pop-scrim{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.nv-pop{width:min(520px,100%);max-height:80vh;overflow:auto;box-sizing:border-box;background:#fff;color:var(--txt,#1c1b1f);border-radius:20px;padding:20px 22px 12px;box-shadow:0 8px 32px rgba(0,0,0,.3);font-size:14px;line-height:1.75}' +
+    '.nv-pop p,.nv-pop div{margin:0}.nv-pop .nv-pop-item+.nv-pop-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--bdr,#e3e5e8)}' +
+    '.nv-pop-act{display:flex;justify-content:flex-end;margin-top:10px}' +
+    '.nv-pop-act button{border:0;border-radius:20px;padding:8px 18px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--pri,#1a56db);cursor:pointer}.nv-pop-act button:hover{background:var(--pri-bg,#e8f0fe)}';
+  function injectCss() { if (doc.getElementById('nv-help-css')) return; var st = doc.createElement('style'); st.id = 'nv-help-css'; st.textContent = CSS; (doc.head || doc.documentElement).appendChild(st); }
+  function helpHost(el) {
+    var c = el.closest('.md-card'), h = c && c.querySelector('h4'); if (h) return h;
+    c = el.closest('.pf-fields'); h = c && c.querySelector('.pf-fields-head b'); return h || null;
+  }
+  function openHelp(btn) {
+    var srcs = (btn.__srcs || []).filter(function (x) { return doc.documentElement.contains(x); });
+    if (!srcs.length) return;
+    var scrim = doc.createElement('div'); scrim.className = 'nv-pop-scrim';
+    var pop = doc.createElement('div'); pop.className = 'nv-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', '설명');
+    srcs.forEach(function (x) { var item = doc.createElement('div'); item.className = 'nv-pop-item'; item.innerHTML = x.innerHTML; var xs = item.querySelectorAll('.nv-x'); for (var i = 0; i < xs.length; i++) xs[i].remove(); pop.appendChild(item); });
+    var act = doc.createElement('div'); act.className = 'nv-pop-act'; var ok = doc.createElement('button'); ok.type = 'button'; ok.textContent = '닫기'; act.appendChild(ok); pop.appendChild(act);
+    scrim.appendChild(pop); doc.body.appendChild(scrim);
+    function close() { doc.removeEventListener('keydown', key, true); scrim.remove(); try { btn.focus(); } catch (e) {} }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    doc.addEventListener('keydown', key, true); ok.addEventListener('click', close); scrim.addEventListener('mousedown', function (e) { if (e.target === scrim) close(); }); ok.focus();
+  }
+  function helpify(el) {
+    if (el.__nvHelp) return; el.__nvHelp = 1; el.classList.add('nv-help-src'); injectCss();
+    var host = helpHost(el), btn = host && host.querySelector(':scope > .nv-q');
+    if (btn) { btn.__srcs.push(el); return; }
+    btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'nv-q'; btn.textContent = '?'; btn.setAttribute('aria-label', '설명 보기'); btn.title = '설명 보기'; btn.__srcs = [el];
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openHelp(btn); });
+    if (host) host.appendChild(btn); else if (el.parentNode) el.parentNode.insertBefore(btn, el);
+  }
   function apply() {
     var h = hidden(), list = doc.querySelectorAll('[data-notice]');
     for (var i = 0; i < list.length; i++) {
-      var el = list[i], off = !!h[el.getAttribute('data-notice')];
+      var el = list[i];
+      if (el.closest && el.closest('[data-help-scope]')) { helpify(el); continue; }   // 설정 화면 등: 배너 대신 ? 아이콘
+      var off = !!h[el.getAttribute('data-notice')];
       if (el.classList.contains('nv-off') !== off) el.classList.toggle('nv-off', off);
       if (!el.classList.contains('nv-notice')) el.classList.add('nv-notice');
       if (!button(el)) {

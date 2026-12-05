@@ -52,3 +52,18 @@ test('데스크톱 화면: notice.js 를 싣고 안내 키가 겹치지 않는�
   assert.ok(keys.length >= 40);
   assert.equal(new Set(keys).size, keys.length);
 });
+
+test('[data-help-scope] 안의 안내는 ? 아이콘이 되고, 누르면 팝업에 문구가 나온다(카드면 제목 옆)', { skip: !JSDOM }, async () => {
+  const dom = new JSDOM('<body><div data-help-scope><div class="md-card"><h4>제목</h4><div data-notice="n1">설명 하나</div><div data-notice="n2">설명 둘</div></div><p data-notice="n3">따로 있는 설명</p></div><div data-notice="out">범위 밖</div></body>', { runScripts: 'outside-only' });
+  dom.window.eval(SRC); await tick();
+  const D = dom.window.document;
+  assert.equal(D.querySelectorAll('h4 > .nv-q').length, 1);                 // 카드 안 두 문구는 한 아이콘으로
+  assert.ok(D.querySelector('[data-help-scope] > .nv-q'));                  // 카드 밖은 그 자리에 아이콘
+  assert.equal(D.querySelectorAll('[data-help-scope] .nv-x').length, 0);    // 다시 보지 않기 버튼은 없다
+  assert.ok(D.querySelector('[data-notice="out"] > .nv-x'));                // 범위 밖은 기존 배너 그대로
+  D.querySelector('h4 > .nv-q').click();
+  const pop = D.querySelector('.nv-pop'); assert.ok(pop);
+  assert.ok(pop.textContent.includes('설명 하나') && pop.textContent.includes('설명 둘'));
+  pop.querySelector('.nv-pop-act button').click();
+  assert.equal(D.querySelector('.nv-pop'), null);
+});
