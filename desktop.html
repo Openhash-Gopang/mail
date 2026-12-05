@@ -2313,6 +2313,14 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 .pi-d:hover{border-color:var(--txt)}.pi-d:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
 .pi-d.off{display:inline-flex;align-items:center;justify-content:center;background:#f3f1f4;border-color:#e0dde2;color:#b8b4bc;font-size:12px;cursor:not-allowed}
 .pi-dash{color:var(--sub);padding:0 2px}
+.pi-master{display:flex;align-items:center;gap:6px;padding:6px 16px 10px;border-bottom:1px solid var(--bdr)}
+.pi-sw{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--txt)}
+.pi-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.pi-sw-track{position:relative;flex:none;width:52px;height:32px;box-sizing:border-box;border:2px solid #79747e;border-radius:16px;background:#e7e0ec;transition:background .2s,border-color .2s}
+.pi-sw-thumb{position:absolute;top:50%;left:6px;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#79747e;transition:left .2s,width .2s,height .2s,margin-top .2s,background .2s}
+.pi-sw input:checked+.pi-sw-track{background:var(--pri);border-color:var(--pri)}
+.pi-sw input:checked+.pi-sw-track .pi-sw-thumb{left:24px;width:24px;height:24px;margin-top:-12px;background:#fff}
+.pi-sw input:focus-visible+.pi-sw-track{box-shadow:0 0 0 3px var(--pri-bg)}
 .pi-usewrap{display:inline-flex;align-items:center;flex:none}.pi-usewrap .nv-q{margin-left:4px}.pi-line .md-btn,.pi-line .pi-use{white-space:nowrap;flex:none}
 .pi-log{margin-top:6px;font-size:12px;color:var(--sub)}
 .md-note{font-size:13px;color:var(--sub);line-height:1.6;padding:8px 16px 14px}
@@ -2332,6 +2340,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       </div>
       <div class="md-card" id="pi-box">
         <h4>개인 신상 정보 <span class="pi-opt">선택</span></h4>
+        <div class="pi-master"><label class="pi-sw"><input type="checkbox" role="switch" id="pi-master-cb" checked onchange="_piMaster(this.checked)"><span class="pi-sw-track"><span class="pi-sw-thumb"></span></span><span class="pi-sw-t">나비웹 도우미 사용</span></label><span id="pi-master-q"></span></div>
         <div id="pi-list"></div>
         <div class="md-note" data-notice="personal-info">기록은 선택입니다. 기록하지 않아도 나비웹을 모두 이용할 수 있습니다. 기록한 값은 이 기기의 내 데이터 금고(PDV)에만 보관되며 서버에는 올라가지 않습니다. <b>나비웹 도우미</b>는 서류 입력칸에 이 값을 직접 채우고, 값 자체는 AI(LLM)에게 보내지 않습니다. 항목마다 <b>도우미 사용</b>을 끄면 도우미가 그 값을 쓰지 않습니다. 주민등록번호는 앞 6자리(생년월일)와 뒷자리 첫 글자만 받으며 13자리 전체는 받지 않습니다. 이 정보는 정부24 같은 사이트의 입력칸을 채울 때 쓰이고, 실명은 위 "내 정보"의 값과 같아야 합니다.<div id="pi-log" class="pi-log"></div></div>
       </div>
@@ -7883,7 +7892,7 @@ function _piUseWrap(use) {
   const src = document.createElement('div'); src.className = 'nv-help-src'; src.innerHTML = _PI_USE_HELP;
   const q = document.createElement('button'); q.type = 'button'; q.className = 'nv-q'; q.textContent = '?'; q.title = '도우미 사용이 무엇인가요?'; q.setAttribute('aria-label', '도우미 사용 설명 보기'); q.__srcs = [src];
   q.onclick = (e) => { e.preventDefault(); e.stopPropagation(); if (window.NaviNotice && NaviNotice.open) NaviNotice.open(q); };
-  w.append(use, q, src); return w;
+  w.append(q, src); return w;
 }
 // 숫자 한 칸씩 입력하는 칸 묶음 공통 동작: 숫자를 넣으면 다음 칸으로 자동 이동, 백스페이스·방향키, 붙여넣기. 마지막이 password 칸이면 1~8 한 글자만 받는다.
 function _piWire(ins) {
@@ -7933,10 +7942,6 @@ function _piZipRow(f) {
   grp.addEventListener('focusout', () => setTimeout(() => { if (!grp.contains(document.activeElement)) commit(); }, 0));
   col.append(lab, grp, help); line.appendChild(col);
   if (z) {
-    const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use.zip !== false; cb.setAttribute('aria-label', '우편번호 도우미 사용');
-    cb.onchange = () => _piUse('zip', cb.checked);
-    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(_piUseWrap(use));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
     del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel('zip'); line.appendChild(del);
   }
@@ -7995,10 +8000,6 @@ function _piRrnRow(f) {
   grp.addEventListener('focusout', () => setTimeout(() => { if (!grp.contains(document.activeElement)) commit(); }, 0));
   col.append(lab, grp, help); line.appendChild(col);
   if (b || g) {
-    const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use.birth !== false && _piState.use.gender !== false; cb.setAttribute('aria-label', '주민등록번호 앞부분 도우미 사용');
-    cb.onchange = () => _piUse('rrn', cb.checked);
-    use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(_piUseWrap(use));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
     del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel('rrn'); line.appendChild(del);
   }
@@ -8006,6 +8007,7 @@ function _piRrnRow(f) {
 }
 function _piRender() {
   const box = document.getElementById('pi-list'); if (!box) return;
+  _piMasterPaint();
   box.textContent = '';
   if (_piState.err) { const d = document.createElement('div'); d.className = 'md-help err'; d.style.padding = '8px 16px'; d.textContent = _piState.err; box.appendChild(d); }
   _PI_FIELDS.forEach((f) => {
@@ -8036,10 +8038,6 @@ function _piRender() {
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } else if (e.key === 'Escape') { inp.value = v; inp.blur(); } });
     inp.addEventListener('blur', commit);
     if (v) {
-      const use = document.createElement('label'); use.className = 'pi-use'; use.title = '끄면 나비웹 도우미가 이 값을 쓰지 않습니다';
-      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = _piState.use[f.k] !== false; cb.setAttribute('aria-label', f.lbl + ' 도우미 사용');
-      cb.onchange = () => _piUse(f.k, cb.checked);
-      use.append(cb, document.createTextNode('도우미 사용')); line.appendChild(_piUseWrap(use));
       const del = document.createElement('button'); del.type = 'button'; del.className = 'md-btn'; del.textContent = '삭제';
       del.onmousedown = (e) => e.preventDefault(); del.onclick = () => _piDel(f.k); line.appendChild(del);
     }
@@ -8053,10 +8051,20 @@ async function _piDel(k, cleared) {
   const f = _PI_FIELDS.find((x) => x.k === k);
   if (!confirm((f ? f.lbl : '이 항목') + '을(를) 지울까요? 이 기기의 금고에서 삭제됩니다.')) { if (cleared) _piLoad(); return; }   // 취소하면 원래 값으로 되돌린다
   try { await _drCall('profile_put', { values: k === 'rrn' ? { birth: '', gender: '' } : { [k]: '' } }, 6000); } catch (e) { /* 아래에서 다시 읽어 상태를 맞춘다 */ }
+  if (!_piMasterOn()) { try { await _piMaster(false); } catch (e) {} }   // 삭제하면 항목의 사용 설정이 지워지므로 꺼 둔 상태를 다시 적용
   _piLoad();   // 취소하면 원래 값으로 돌아간다
 }
-async function _piUse(k, on) {
-  try { const r = await _drCall('profile_use', { use: k === 'rrn' ? { birth: !!on, gender: !!on } : { [k]: !!on } }, 6000); _piState.use = r.use || {}; } catch (e) { _piLoad(); }
+// 도우미 사용 켜고 끄기: 카드 위쪽 스위치 하나가 네 항목 모두에 적용된다(2026-12-05). 끄면 값은 보관하되 도우미는 쓰지 않는다.
+const _PI_USE_KEYS = ['address', 'zip', 'birth', 'gender'];
+const _piMasterOn = () => !_PI_USE_KEYS.every((k) => _piState.use[k] === false);
+async function _piMaster(on) {
+  const cb = document.getElementById('pi-master-cb');
+  try { const r = await _drCall('profile_use', { use: Object.fromEntries(_PI_USE_KEYS.map((k) => [k, !!on])) }, 6000); _piState.use = r.use || {}; }
+  catch (e) { if (cb) cb.checked = _piMasterOn(); }
+}
+function _piMasterPaint() {
+  const cb = document.getElementById('pi-master-cb'); if (cb) cb.checked = _piMasterOn();
+  const h = document.getElementById('pi-master-q'); if (h && !h.firstChild) { const w = _piUseWrap(document.createElement('span')); h.appendChild(w); }
 }
 function _SET_CUR_SEC() { const ts = document.getElementById('tab-settings'); return (ts && ts.getAttribute('data-sec')) || 'account'; }
 function _settingsSwitch(name) {

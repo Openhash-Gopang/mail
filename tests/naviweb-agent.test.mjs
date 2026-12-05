@@ -834,9 +834,11 @@ test('신상 정보: 주소 검색 외부 스크립트는 출처 없는 sandbox 
   assert.equal((d.match(/postcode\.v2\.js/g) || []).length, 1);   // 외부 스크립트는 이 창 한 곳에서만 불러온다
 });
 
-test('신상 정보: 도우미 사용 옆 ? 아이콘이 세 곳(일반·우편번호·주민번호 줄)에 붙는다', () => {
+test('신상 정보: 도우미 사용은 카드 위쪽 스위치 하나뿐이고(? 설명 포함) 항목별 문구는 없다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
-  assert.equal((d.match(/line\.appendChild\(_piUseWrap\(use\)\)/g) || []).length, 3);
+  assert.match(d, /id="pi-master-cb"/);
+  assert.match(d, /async function _piMaster\(on\)/);
+  assert.ok(!/use\.className = 'pi-use'/.test(d));            // 항목별 도우미 사용 문구 제거
+  assert.ok(!/line\.appendChild\(_piUseWrap/.test(d));
   assert.match(d, /NaviNotice\.open\(q\)/);
-  assert.match(readFileSync(new URL('../notice.js', import.meta.url), 'utf8'), /NaviNotice = \{ open: openHelp/);
 });
