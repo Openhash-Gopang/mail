@@ -115,7 +115,7 @@
 
   function presence() {
     if (!token()) return Promise.resolve();
-    return call('presence', { device: dev(), kind: S.kind, label: S.label }).then(function (r) { S.account = r.account || S.account; S.devs = r.devices || S.devs; }).catch(function () {});
+    return call('presence', { device: dev(), kind: S.kind, label: S.label, app: S.app || '' }).then(function (r) { S.account = r.account || S.account; S.devs = r.devices || S.devs; }).catch(function () {});
   }
   /** 지시 목록을 새로 읽는다(바뀐 것만). 바뀌면 host.render(폰)를 부른다. */
   function refresh() {
@@ -267,7 +267,7 @@
   }
   function start(opts) {
     if (S.started || !opts || (opts.kind !== 'pc' && opts.kind !== 'phone')) return;
-    S.getToken = typeof opts.getToken === 'function' ? opts.getToken : null; S.kind = opts.kind; S.label = String(opts.label || (opts.kind === 'pc' ? '내 PC' : '내 폰')).slice(0, 40); S.host = opts.host || null; S.started = true; S.firstPull = true;
+    S.getToken = typeof opts.getToken === 'function' ? opts.getToken : null; S.kind = opts.kind; S.label = String(opts.label || (opts.kind === 'pc' ? '내 PC' : '내 폰')).slice(0, 40); S.app = opts.app === 'desktop' || opts.app === 'android' ? opts.app : ''; S.host = opts.host || null; S.started = true; S.firstPull = true;
     if (S.kind === 'pc') { S.logQ.push({ id: rid(16), ts: Date.now(), role: 'system', text: MARK, thread: 'home' }); flushT = flushT || setTimeout(flush, 300); }   // 이 화면의 대화가 여기서 시작됨 — 폰은 이 시각 이후만 보여 준다
     presence().then(function () { return refresh(); }).then(pullLog).then(function () { poll(); });
     S.timers.pres = setInterval(presence, 45000);
@@ -284,9 +284,11 @@
     if (S.ws) { var w = S.ws; S.ws = null; S.wsOpen = false; try { w.close(); } catch (e) { /* 이미 닫힘 */ } }
   }
   function isOn() { return !!S.started; }
+  /** 계정에 등록된 기기 목록(앱 종류 포함) — 시작하지 않아도 로그인만 되어 있으면 읽는다. 앱 설치 배너가 쓴다. */
+  function fetchDevices() { return call('devices', { device: dev() }).then(function (r) { return r.devices || []; }); }
 
   var api2 = {
-    start: start, stop: stop, isOn: isOn, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
+    start: start, stop: stop, isOn: isOn, fetchDevices: fetchDevices, sendToPc: sendToPc, decide: decide, cancel: cancel, logAdd: logAdd, refresh: refresh, pullLog: pullLog,
     cmds: function () { return sorted(S.cmds); }, pcOnline: function () { return S.pcOnline; }, pcMode: function () { return S.pcMode; }, setPcMode: setPcMode,
     device: dev, deviceLabel: deviceLabel, labelOf: function (c) { return LABEL[viewStatus(c, Date.now())] || ''; }, isActive: function (c) { return isActive(c, Date.now()); },
     quiet: quietEnough, touch: function () { S.lastAct = Date.now(); }, lastActivity: function () { return S.lastAct || 0; },
