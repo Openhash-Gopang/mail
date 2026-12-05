@@ -27,6 +27,7 @@ function env() {
   const w = dom.window, sent = []; let busy = 0, idle = 0, opened = 0;
   w.HondiChat = { send: (m) => { sent.push(m); return true; }, busy: () => { busy++; }, idle: () => { idle++; }, open: () => { opened++; }, frameWindow: () => w, _state: { mounted: true } };
   const src = require('node:fs').readFileSync(new URL('../navi-panel.js', import.meta.url), 'utf8');
+  w.eval(require('node:fs').readFileSync(new URL('../display-clean.js', import.meta.url), 'utf8'));
   w.eval(src);
   return { w, sent, d: w.document, thread: w.document.getElementById('thread'), c: () => ({ busy, idle, opened }) };
 }
