@@ -2271,6 +2271,13 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 .md-field input{width:100%;box-sizing:border-box;font-size:14px;padding:16px 12px 6px;border:1px solid var(--sub);border-radius:4px;background:#fff;color:var(--txt)}
 .md-field input:focus{outline:none;border:2px solid var(--pri);padding:15px 11px 5px}
 .md-field label{position:absolute;left:12px;top:5px;font-size:11px;color:var(--pri);background:#fff;padding:0 4px;margin-left:-4px}
+.md-field.out{width:100%;max-width:480px;margin-top:8px}
+.md-field.out input{padding:14px 14px;font-size:15px;border:1px solid #79747e;border-radius:8px;transition:border-color .15s,box-shadow .15s}
+.md-field.out input:hover{border-color:var(--txt)}
+.md-field.out input:focus{border:1px solid var(--pri);padding:14px 14px;box-shadow:0 0 0 1px var(--pri)}
+.md-field.out label{top:-8px;left:12px;margin:0;padding:0 4px;font-size:12px;font-weight:500;color:var(--sub);pointer-events:none;transition:color .15s}
+.md-field.out input:focus+label{color:var(--pri)}
+.md-edit.pi{padding:12px 16px 14px}.md-edit.pi .md-help{margin:6px 0 0 14px}.md-edit.pi .md-act{justify-content:flex-end;max-width:480px;margin-top:10px}
 .md-help{font-size:12px;color:var(--sub);margin:4px 0 0 12px;min-height:16px}.md-help.err{color:#b3261e}.md-help.ok{color:#0f7b4f}
 .md-act{display:flex;gap:8px;margin-top:6px}
 .md-btn{border:0;border-radius:20px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;background:transparent;color:var(--pri)}
@@ -2296,8 +2303,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="md-card" id="pi-box">
         <h4>개인 신상 정보 <span class="pi-opt">선택</span></h4>
         <div id="pi-list"></div>
-        <div class="md-edit" id="pi-editbox" hidden>
-          <div class="md-field"><input type="text" id="pi-input" maxlength="200" autocomplete="off" aria-label="값" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();_piSave()}else if(event.key==='Escape'){_piEdit('')}"><label for="pi-input" id="pi-inlbl">값</label></div>
+        <div class="md-edit pi" id="pi-editbox" hidden>
+          <div class="md-field out"><input type="text" id="pi-input" maxlength="200" autocomplete="off" aria-label="값" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();_piSave()}else if(event.key==='Escape'){_piEdit('')}"><label for="pi-input" id="pi-inlbl">값</label></div>
           <div class="md-help" id="pi-msg"></div>
           <div class="md-act"><button type="button" class="md-btn" onclick="_piEdit('')">취소</button><button type="button" class="md-btn fill" id="pi-save" onclick="_piSave()">저장</button></div>
         </div>
@@ -7870,10 +7877,10 @@ function _piRender() {
 }
 function _piEdit(k) {
   const box = document.getElementById('pi-editbox'), list = document.getElementById('pi-list'); if (!box) return;
-  _piCur = k; box.hidden = !k; document.getElementById('pi-msg').textContent = ''; document.getElementById('pi-msg').className = 'md-help';
+  _piCur = k; box.hidden = !k;
   if (!k) return;
   const f = _PI_FIELDS.find((x) => x.k === k), inp = document.getElementById('pi-input');
-  document.getElementById('pi-inlbl').textContent = f.lbl + ' — ' + f.hint;
+  document.getElementById('pi-inlbl').textContent = f.lbl; inp.placeholder = ''; const hp = document.getElementById('pi-msg'); hp.textContent = f.hint; hp.className = 'md-help';
   inp.type = f.mask ? 'password' : 'text'; inp.maxLength = f.k === 'gender' ? 1 : f.k === 'birth' ? 6 : f.k === 'zip' ? 5 : 200; inp.value = f.mask ? '' : (_piState.values[k] || '');
   inp.inputMode = (f.k === 'address') ? 'text' : 'numeric'; box.scrollIntoView({ block: 'nearest' }); inp.focus();
 }
