@@ -42,7 +42,7 @@ test('desktop.html: 전문가 알림·PDV 요청을 처리하고 대화창 SP �
   assert.match(html, /doc-personal\.js/);
   assert.match(html, /d\.type === 'navi-doc-expert'/);
   assert.match(html, /d\.type === 'navi-doc-pdv-request'/);
-  assert.match(html, /type: 'navi-doc-pdv', values: vals/);
+  assert.match(html, /type: 'navi-doc-pdv', ok: !perr, values: vals/);
   assert.match(html, /d\.type === 'navi-doc-pdv-done'/);
   assert.match(html, /DocPersonal\.personaPreface\(_ex, _docHost\.title\)/);
 });

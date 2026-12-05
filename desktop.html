@@ -4864,6 +4864,7 @@ function _docChatEnsure(force) {
   if (!force && _docChat.on && _docChat.key === key) return;
   _docChat.on = true; _docChat.key = key; _docChat.hash = ''; _docChat.doneKey = ''; _docChat.doneTitle = '';
   const _ex = _docHost.expert || null;   // 서류 종류의 전문가 페르소나(변리사·변호사·회계사·감정평가사…) — 있으면 대화창에 그 분야 SP 로 부른다(2026-12-02)
+  if (_docChat.ackKey !== key) { _docSayLog.settling = true; clearTimeout(_docSayLog.tm); _docSayLog.tm = setTimeout(_docSayReplay, 5000); }   // 대화창이 새 SP 로 바뀌며 지우는 동안 안내를 붙이지 않고, 준비되면 다시 보여 준다
   HondiChat.setSp({ type: 'hondi-embed-sp', sp: key, spText: (_ex && window.DocPersonal ? DocPersonal.personaPreface(_ex, _docHost.title) : '') + _docChatSp(), label: _ex ? _ex.label : '서류 도우미', greeting: _ex ? _ex.label + '입니다. ' + _ex.name + ' 분야 기준으로 이 서류 작성을 돕겠습니다 — 작성할 내용을 말씀해 주세요. 이름·주소 같은 개인정보는 나만의 AI 비서가 채웁니다.' : '서류 도우미입니다. 서류와 첨부서류는 제가 이끌겠습니다 — 로그인과 결제만 직접 해 주시면 됩니다.' });
   clearInterval(_docChat.tm); _docChat.tm = setInterval(_docChatPush, 3000);
   setTimeout(_docChatPush, 400);
@@ -6150,6 +6151,22 @@ function _docSnapshot() {
   });
 }
 function _docBubble(text) { _cmpAppendBubble('assistant', { md: text, badge: null }); }
+// 서류 작성 진행 안내(2026-12-06): 화면 오른쪽 아래에 떠 있는 나비 대화창에 한 줄씩 보인다. 대화창이 서류 SP 로 바뀌면 대화가 새로 시작되므로
+// (webapp 이 기록을 지운다) 지금까지의 안내를 기억해 두었다가 SP 가 준비되면(hondi-embed-sp-ready) 다시 보여 준다.
+const _docSayLog = { lines: [], settling: false, opened: false, tm: 0 };
+function _docSay(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600); if (!t) return;
+  const L = _docSayLog; if (L.lines[L.lines.length - 1] === t) return;
+  L.lines.push(t); if (L.lines.length > 20) L.lines.shift();
+  if (!window.HondiChat) { _docBubble(t); return; }
+  if (!L.opened) { L.opened = true; try { HondiChat.open(); } catch (x) {} }
+  if (!L.settling) HondiChat.say(t);
+}
+function _docSayReplay() { const L = _docSayLog; L.settling = false; clearTimeout(L.tm); if (window.HondiChat) L.lines.forEach(t => HondiChat.say(t)); }
+window.addEventListener('message', (e) => {
+  const d = e.data; if (!d || d.type !== 'hondi-embed-sp-ready' || !_hcOrigin(e) || String(d.sp || '').indexOf('inline:doc:') !== 0) return;
+  _docChat.ackKey = String(d.sp); if (_docSayLog.settling) _docSayReplay();
+});
 async function _docEditTurn(text, fromPanel) {
   const snap = await _docSnapshot();
   if (!snap || !snap.ok || snap.busy || !Array.isArray(snap.fields) || !snap.fields.length) return false;
@@ -6246,13 +6263,14 @@ function _docHostMessage(d, e) {
     if ((_docHost.expert && _docHost.expert.name) !== (ex && ex.name)) { _docHost.expert = ex; if (_docChat.on) _docChatEnsure(true); }
   } else if (d.type === 'navi-doc-pdv-request') {   // 나만의 AI 비서(나비)가 PDV 에서 이름·주소·전화·이메일을 읽어 서류에 기입한다(2026-12-02)
     (async () => {
-      let vals = {};
-      try { const _pk = (Array.isArray(d.keys) && window.DocPersonal ? d.keys.filter(k => DocPersonal.PDV_KEYS.includes(k)) : []); const r = await _drCall('profile_get', { keys: _pk.length ? _pk : ['name', 'address', 'phone', 'email'] }, 6000); vals = window.DocPersonal ? DocPersonal.pdvValues(r && r.values) : {}; } catch (x) {}
-      _docHostPost({ type: 'navi-doc-pdv', values: vals });
+      let vals = {}, perr = '';
+      try { const _pk = (Array.isArray(d.keys) && window.DocPersonal ? d.keys.filter(k => DocPersonal.PDV_KEYS.includes(k)) : []); const r = await _drCall('profile_get', { keys: _pk.length ? _pk : ['name', 'address', 'phone', 'email'] }, 6000); vals = window.DocPersonal ? DocPersonal.pdvValues(r && r.values) : {}; } catch (x) { perr = '내 데이터 금고(PDV)를 읽지 못했습니다. 직접 입력해 주세요.'; }
+      _docHostPost({ type: 'navi-doc-pdv', ok: !perr, values: vals, msg: perr });
     })();
   } else if (d.type === 'navi-doc-progress') {   // 서류 화면의 진행 상황(검색·양식 작성·프로필 기입·빈 칸)을 나비 대화창에 한 줄로 알린다(2026-12-05)
     const pm = String(d.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    if (pm && pm !== _docHost.lastProgress) { _docHost.lastProgress = pm; _docBubble(pm); }
+    if (/^서류 DB에서/.test(pm)) { _docSayLog.lines = []; _docSayLog.opened = false; }   // 새 서류 요청 — 지난 안내는 비운다
+    _docSay(pm);
   } else if (d.type === 'navi-doc-pdv-save') {   // 사용자가 서류 칸에 직접 적은, 금고에 없던 값을 나비가 금고(프로필)에 기록한다(2026-12-05)
     (async () => {
       const key = String(d.key || ''), lb = String(d.label || '').replace(/\s+/g, ' ').slice(0, 40) || (window.DocPersonal && DocPersonal.LABEL[key]) || key;
@@ -6263,7 +6281,7 @@ function _docHostMessage(d, e) {
         const r = await _drCall('profile_put', { values: { [key]: String(d.value || '').slice(0, 200) } }, 6000);
         if (!(r && (r.saved || []).includes(key))) return;   // 형식이 맞지 않으면 기록하지 않는다
         const v = ((await _drCall('profile_get', { keys: [key] }, 6000)).values || {})[key] || '';
-        _docBubble('「' + lb + '」 ' + (v ? v + '을(를) ' : '') + '내 데이터 금고(PDV)에 기록했습니다. 다음 서류부터 자동으로 채웁니다. 설정 ▸ 프로필에서 고치거나 지울 수 있습니다.');
+        _docSay('「' + lb + '」 ' + (v ? v + '을(를) ' : '') + '내 데이터 금고(PDV)에 기록했습니다. 다음 서류부터 자동으로 채웁니다. 설정 ▸ 프로필에서 고치거나 지울 수 있습니다.');
       } catch (x) { /* 금고에 쓰지 못해도 서류 작성에는 영향이 없다 */ }
     })();
   } else if (d.type === 'navi-doc-pdv-done') {

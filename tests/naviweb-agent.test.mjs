@@ -848,8 +848,7 @@ test('서류 진행 안내: navi-doc-progress 를 받아 나비 대화창 말풍
   const i = html.indexOf("d.type === 'navi-doc-progress'");
   assert.ok(i > 0);
   const blk = html.slice(i, i + 700);
-  assert.match(blk, /_docBubble\(pm\)/);
-  assert.match(blk, /lastProgress/);
+  assert.match(blk, /_docSay\(pm\)/);
 });
 
 test('새 서식 자동 저장: auto 저장은 대화창 말풍선으로 명칭·분야를 알린다', () => {
@@ -859,4 +858,19 @@ test('새 서식 자동 저장: auto 저장은 대화창 말풍선으로 명칭�
   const blk = html.slice(i, i + 1800);
   assert.match(blk, /작성한 양식을 「/);
   assert.match(blk, /내가 만든 양식\(분야:/);
+});
+
+test('서류 진행 안내는 떠 있는 나비 대화창(HondiChat.say)에 보이고, SP 가 바뀌어 대화가 지워져도 SP 준비 뒤 다시 보여 준다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const i = html.indexOf('function _docSay(text)');
+  assert.ok(i > 0);
+  const blk = html.slice(i, i + 900);
+  assert.match(blk, /HondiChat\.say\(t\)/);
+  assert.match(html, /function _docSayReplay\(\)/);
+  assert.match(html, /hondi-embed-sp-ready[\s\S]{0,200}inline:doc:/);          // SP 준비 신호로 다시 보여 줌
+  assert.match(html, /_docChat\.ackKey !== key\) \{ _docSayLog\.settling = true/);  // 새 SP 로 바뀌는 동안은 붙이지 않음
+});
+test('서류 쪽에 PDV 응답을 보낼 때 ok 와 실패 이유를 함께 보낸다', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.match(html, /type: 'navi-doc-pdv', ok: !perr, values: vals, msg: perr/);
 });
