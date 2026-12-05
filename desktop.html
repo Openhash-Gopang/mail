@@ -6306,8 +6306,17 @@ function _docHostMessage(d, e) {
     const _fl = String(d.label || '').slice(0, 120);
     if (d.fresh) _slotReset(_fl);   // 이미 올린 파일을 새로 발급받은 것으로 바꾸려는 요청 — 이전 기록 때문에 "이미 맡겼습니다"로 막히지 않게
     _agentFetchSlot(_fl, !!d.fresh);
+  } else if (d.type === 'navi-doc-classify') {   // 키워드로 분야를 못 정한 새 서류 — 서류 이름만 서버에 보내 분야 전문가를 판정받는다(2026-12-06)
+    (async () => {
+      let pid = '';
+      try {
+        const r = await KAuth.fetchWithAuth(PROXY + '/doc-find/expert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: String(d.title || '').slice(0, 80) }), signal: AbortSignal.timeout(7000) });
+        const j = await r.json().catch(() => ({})); if (r.ok && j && j.ok) pid = String(j.pid || '');
+      } catch (x) {}
+      _docHostPost({ type: 'navi-doc-classified', id: d.id, pid: pid });
+    })();
   } else if (d.type === 'navi-doc-saveform') {   // 서류 화면에서 양식을 고친 뒤 "내 양식으로 저장" — 양식함 ▸ 내가 만든 양식에 담는다
-    _saveMyForm(d.form, !!d.auto);
+    _saveMyForm(d.form, !!d.auto, { pid: String(d.pid || '').slice(0, 40), cat: String(d.cat || '').slice(0, 18) });
   } else if (d.type === 'navi-doc-keep-list') { _keepList(e, d);   // 첨부서류 보관·재활용(2026-11-06): 서류 화면 ↔ PDV 중계
   } else if (d.type === 'navi-doc-keep-put') { _keepPut(e, d);
   } else if (d.type === 'navi-doc-keep-get') { _keepGet(e, d);
@@ -7118,16 +7127,19 @@ async function _mfbSave() {
     _mfbClose(true); _drToast('양식함에 저장했습니다'); _mfRender();
   } catch (e) { _drToast('저장하지 못했습니다. (PDV 연결 확인)'); }
 }
-async function _saveMyForm(form, auto) {   // auto: 서류 DB 에 없어 새로 만든 서식을 나비가 자동으로 담는다(2026-12-05)
+async function _saveMyForm(form, auto, meta) {   // auto: 서류 DB 에 없어 새로 만든 서식을 나비가 자동으로 담는다(2026-12-05)
   if (!form || typeof form !== 'object' || !Array.isArray(form.sections) || !form.sections.length) return;
   const title = String(form.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-  if (!title || !_dr.ready) { if (auto) _docBubble('PDV 연결을 확인하지 못해 양식을 양식함에 추가하지 못했습니다.'); else _drToast('PDV 연결을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
+  if (!title || !_dr.ready) { if (auto) _docSay('PDV 연결을 확인하지 못해 양식을 양식함에 추가하지 못했습니다.'); else _drToast('PDV 연결을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
   const clean = { title: title, sections: form.sections.slice(0, 12), attach: (Array.isArray(form.attach) ? form.attach : []).slice(0, 12) };
+  // 분야: 나비가 정한 분야 전문가의 사이트 → 없으면 사용자가 만든 새 분류('c:이름') → 없으면 지금 서류 사이트
+  const _cat = meta && meta.cat ? meta.cat.replace(/\s+/g, ' ').trim() : '';
+  const site = (meta && meta.pid && window.DocPersonal && DocPersonal.siteFor(meta.pid)) || (_cat ? 'c:' + _cat : '') || _docHost.id || 'all';
   try {
-    await _drCall('put', { item: { id: 'form-mine-' + _mfHash(title), kind: 'form', box: 'mine', site: _docHost.id || 'all', title: title, body: JSON.stringify(clean) } });
-    if (auto) _docBubble('작성한 양식을 「' + title + '」(이)라는 명칭으로 양식함 ▸ 내가 만든 양식(분야: ' + (_drSiteLabel(_docHost.id || 'all') || '전체') + ')에 추가했습니다. 다음에는 검색 결과에 나옵니다.');
+    await _drCall('put', { item: { id: 'form-mine-' + _mfHash(title), kind: 'form', box: 'mine', site: site, title: title, body: JSON.stringify(clean) } });
+    if (auto) _docSay('작성한 양식을 「' + title + '」(이)라는 명칭으로 양식함 ▸ 내가 만든 양식에 ' + (site.startsWith('c:') ? '새 분류 「' + _drSiteLabel(site) + '」을(를) 만들어 ' : '「' + (_drSiteLabel(site) || '전체') + '」 분야로 ') + '추가했습니다. 다음에는 검색 결과에 나옵니다.');
     else _drToast('양식함 ▸ 내가 만든 양식에 저장했습니다');
-  } catch (e) { if (auto) _docBubble('작성한 양식을 양식함에 추가하지 못했습니다. (PDV 연결 확인)'); else _drToast('저장하지 못했습니다. (PDV 연결 확인)'); }
+  } catch (e) { if (auto) _docSay('작성한 양식을 양식함에 추가하지 못했습니다. (PDV 연결 확인)'); else _drToast('저장하지 못했습니다. (PDV 연결 확인)'); }
 }
 // 원본(이미지·PDF)을 왼쪽에 띄운다 — 서류함에 저장하지 않고 이 화면에서만 본다.
 function _mfbShowRef(url, name, mime, heading) {
@@ -7342,7 +7354,7 @@ async function _mfRender() {
 
 // ── 서류 파일 받기 · 이 기기의 편지·캠페인 대화 Draft ──
 const _DR_KIND_LABEL = { doc: '서류', letter: '편지', campaign: '캠페인' };
-function _drSiteLabel(id) { const s = _DOC_SITES.find(x => x.id === id); return s ? s.label : '서류'; }
+function _drSiteLabel(id) { const s = _DOC_SITES.find(x => x.id === id); if (s) return s.label; return /^c:./.test(String(id || '')) ? String(id).slice(2) : '서류'; }   // 'c:이름' — 나비가 만든 새 분류
 function _drDownloadOne(data, name, mime) {
   const blob = new Blob([data], { type: mime || 'application/octet-stream' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name || '서류.docx';

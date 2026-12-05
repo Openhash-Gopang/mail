@@ -70,3 +70,11 @@ test('서류에 직접 적은 값은 금고에 없을 때만 기록하고 대화
   assert.match(blk, /profile_put/);
   assert.match(blk, /내 데이터 금고\(PDV\)에 기록했습니다/);
 });
+
+test('siteFor: 전문가 id 로 양식함 분야(서류 사이트)를 정한다', async () => {
+  const m = (await import('../doc-personal.js')).default || (await import('../doc-personal.js'));
+  const f = (m.siteFor || (m.default && m.default.siteFor));
+  assert.equal(f('hospital'), 'doctor'); assert.equal(f('tax-accounting'), 'tax'); assert.equal(f('tax-accountant'), 'tax');
+  assert.equal(f('patent-attorney'), 'ip'); assert.equal(f('lawyer'), 'law'); assert.equal(f('school-docs'), 'school'); assert.equal(f('kgov'), 'jeju');
+  assert.equal(f(''), ''); assert.equal(f('astrologer'), '');
+});

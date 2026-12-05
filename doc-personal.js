@@ -24,6 +24,9 @@
     for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(p)) { var n = RULES[i][1]; return { name: n, sp: SP[n], label: n + ' 보조 AI' }; }
     return null;
   }
+  /** 전문가 pid → 서류 사이트 id(양식함의 분야). 모르면 ''. */
+  var SITE = [[/^(patent-attorney|ip)(-|$)/, 'ip'], [/^(lawyer|law|judicial-scrivener)(-|$)/, 'law'], [/^(tax-accounting|tax|accountant|tax-accountant)(-|$)/, 'tax'], [/^appraiser(-|$)/, 'appraiser'], [/^(doctor|hospital|physician)(-|$)/, 'doctor'], [/^school(-|$)/, 'school'], [/^(kgov|jeju)(-|$)/, 'jeju']];
+  function siteFor(pid) { var p = String(pid || '').toLowerCase().slice(0, 60); for (var i = 0; i < SITE.length; i++) if (SITE[i][0].test(p)) return SITE[i][1]; return ''; }
   /** 서류 도우미 SP 앞에 붙이는 전문가 페르소나 머리말. */
   function personaPreface(ex, title) {
     if (!ex) return '';
@@ -44,7 +47,7 @@
     var l = (Array.isArray(labels) ? labels : []).map(function (x) { return String(x).slice(0, 30); }).filter(Boolean).slice(0, 8);
     return l.length ? '나만의 AI 비서가 내 데이터 금고(PDV)에서 ' + l.join('·') + ' 칸을 서류에 기입했습니다. 맞는지 확인해 주세요.' : '';
   }
-  var API = { expertFor: expertFor, personaPreface: personaPreface, pdvValues: pdvValues, pdvDoneText: pdvDoneText, PDV_KEYS: PDV_KEYS, LABEL: LABEL };
+  var API = { siteFor: siteFor, expertFor: expertFor, personaPreface: personaPreface, pdvValues: pdvValues, pdvDoneText: pdvDoneText, PDV_KEYS: PDV_KEYS, LABEL: LABEL };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.DocPersonal = API;
 })(typeof window !== 'undefined' ? window : globalThis);
