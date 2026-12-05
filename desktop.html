@@ -10071,6 +10071,7 @@ function _cmpChatStartNew() {
   _cmpChat.messages = [];
   _cmpChat.campaignId = null; _cmpChat.done = false; _cmpChat.draftId = null; _cmpChat.lastDraft = null;
   if (window.NaviPanel) { NaviPanel.end(); NaviPanel.reset(); }
+  _navHomeLock(false);
   document.getElementById('cmp-thread').innerHTML = '';
   document.getElementById('cmp-thread-header').style.display = 'none';
   document.getElementById('cmp-landing').style.display = '';
@@ -10599,15 +10600,29 @@ function _navRouteReset() { _navRoute.cur = null; _navRoute.msgs = []; _navRoute
 /** 대화가 보일 곳을 정한다(2026-12-06 단일 대화 표면). 우하단 대화창(패널)을 쓸 수 있으면 거기서 대화하고 홈 화면은 입력창만 남긴다 — 처리는 이 화면의 함수들이 하고, 숨은 #cmp-thread 의 말풍선·선택지를 패널에 비춘다.
  *  패널을 못 쓰거나(마운트 전) 서류·K-Mail 캠페인·전문가 상담처럼 작업 화면이 필요하면 예전처럼 메인 화면 대화창을 쓴다. */
 function _navSurface() {
-  if (window.NaviPanel && NaviPanel.begin({ thread: document.getElementById('cmp-thread'), loading: document.getElementById('cmp-loading'), err: document.getElementById('cmp-err'), onUnsupported: _navPanelLeave })) return;
+  if (window.NaviPanel && NaviPanel.begin({ thread: document.getElementById('cmp-thread'), loading: document.getElementById('cmp-loading'), err: document.getElementById('cmp-err'), onUnsupported: _navPanelLeave })) { _navHomeLock(true); return; }
   document.getElementById('cmp-landing').style.display = 'none';
   document.getElementById('tab-compose').classList.add('cmp-started');
   document.getElementById('cmp-thread-header').style.display = 'flex';
 }
 /** 패널 비춤을 끝내고 메인 화면 대화창으로 돌아온다 — 작업 화면(서류·캠페인·전문가 상담)이나 패널로 다룰 수 없는 카드가 나올 때. */
+/** 홈 입력창은 첫 입력만 접수한다(2026-12-06). 첫 입력이 우하단 대화창으로 넘어가면 홈 입력창을 잠그고, 이어지는 대화는 대화창에서 한다.
+ *  대화창을 못 쓰고 메인 화면 대화로 돌아오거나 새 대화를 시작하면 다시 연다. */
+let _navLockPh = null;
+function _navHomeLock(on) {
+  const inp = document.getElementById('cmp-input'), btn = document.getElementById('cmp-send-btn'); if (!inp) return;
+  if (on) {
+    if (_navLockPh === null) _navLockPh = inp.placeholder;
+    inp.value = ''; inp.disabled = true; inp.placeholder = '이어서 대화는 우하단 대화창에서 하세요. 새로 시작하려면 "+ 새 대화"를 누르세요.';
+    if (btn) btn.disabled = true;
+  } else if (_navLockPh !== null) {
+    inp.disabled = false; inp.placeholder = _navLockPh; _navLockPh = null;
+  }
+  document.getElementById('tab-compose').classList.toggle('pnl-locked', !!on);
+}
 function _navPanelLeave() {
   if (!(window.NaviPanel && NaviPanel.active())) return;
-  NaviPanel.end();
+  NaviPanel.end(); _navHomeLock(false);
   if (typeof _embedCap === 'object' && _embedCap) _embedCap.from = _embedCap.buf.length;   // 패널로 이미 보인 것은 위임 답에서 뺀다
   document.getElementById('cmp-landing').style.display = 'none';
   document.getElementById('tab-compose').classList.add('cmp-started');
