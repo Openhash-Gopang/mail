@@ -2972,6 +2972,7 @@ function _agentOnMobile() {
 /* 2026-12-06: 데스크톱 앱(Electron)은 Chrome 과 별개의 브라우저라 Chrome 에 깔린 도우미를 볼 수 없다. 이 앱에서는 설치 팝업을 저절로 열지 않고, 수동 안내도 'Chrome 에서 쓰는 것'임을 밝힌다. */
 const _AG_CHROME_ACK = 'navi_agent_chrome_ack_v1';
 function _agentInDesktopApp() { return /NaviwebDesktop\//.test(navigator.userAgent || ''); }
+function _agentBuiltin() { try { return !!(window.naviwebDesktop && window.naviwebDesktop.builtinHelper); } catch (e) { return false; } }   // 0.2.0 부터 앱에 도우미가 내장돼 있다 — 확장 설치를 권하지 않는다
 function _agentChromeAck() { try { return !!localStorage.getItem(_AG_CHROME_ACK); } catch (e) { return false; } }
 function _agentSeen() { try { return !!localStorage.getItem(_AG_SEEN); } catch (e) { return false; } }
 async function _agentDetectPatient(tries) {
@@ -3242,7 +3243,7 @@ async function _homeAgentRun(doc, plan, userText) {
     return;
   }
   if (!info && _agentInDesktopApp()) {   // 데스크톱 앱은 Chrome 의 도우미를 볼 수 없다 — 설치를 권하지 않고 Chrome 에서 하라고 알린다
-    _homeSay('“' + doc + '” 작업은 Chrome의 나비웹 도우미가 처리합니다. 이 앱에서는 시작하지 않았습니다. Chrome에서 naviweb.kr을 열어 같은 요청을 해 주세요.');
+    _homeSay('“' + doc + '” 작업을 시작하지 못했습니다. ' + (_agentBuiltin() ? '이 앱에 내장된 도우미가 응답하지 않습니다. 트레이 아이콘에서 “종료”한 뒤 앱을 다시 실행해 주세요.' : '이 앱 버전에는 도우미가 들어 있지 않습니다. 트레이 아이콘의 “지금 바로 업데이트”로 앱을 갱신하면 도우미가 내장됩니다(Chrome 확장 프로그램은 설치하지 않아도 됩니다).'));
     return;
   }
   if (!info) {
@@ -12150,17 +12151,15 @@ function _agentGuideOpen() {
   if (_agentInfo || document.getElementById('agent-guide')) return;
   if (_agentOnMobile()) { try { _drToast(_AG_PC_ONLY + '.'); } catch (e) { /* 안내만 빠진다 */ } return; }
   var store = (window.NaviAgent && NaviAgent.STORE_URL) || '';
-  if (_agentInDesktopApp()) {   // 데스크톱 앱: 도우미는 Chrome 확장이다. 이미 Chrome 에 설치했다면 다시 설치하지 않게 알린다
+  if (_agentInDesktopApp()) {   // 데스크톱 앱: 도우미는 앱에 내장돼 있다 — 확장 설치를 요구하지 않는다. 응답이 없으면 앱 재시작·갱신만 안내한다
     var d = document.createElement('div'); d.id = 'agent-guide'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '나비웹 도우미 안내');
     d.style.cssText = 'position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
     d.innerHTML = '<div style="background:#fff;color:#1b2733;max-width:520px;width:100%;border-radius:4px;padding:24px;box-shadow:0 11px 15px -7px rgba(0,0,0,.2),0 24px 38px 3px rgba(0,0,0,.14);font-size:14.5px;line-height:1.65">' +
-      '<h2 style="margin:0 0 8px;font-size:19px">나비웹 도우미는 Chrome에서 동작합니다</h2>' +
-      '<p style="margin:0 0 8px">첨부서류를 정부·기관 사이트에서 가져오는 도우미는 <b>Chrome 확장 프로그램</b>이라, 이 앱에서는 설치 여부를 확인할 수 없습니다. 그 작업은 <b>Chrome에서 naviweb.kr을 열어</b> 요청해 주세요.</p>' +
-      '<p style="margin:0 0 8px;color:#5b6b7a"><b>이미 Chrome에 설치하셨다면 다시 설치하지 마세요.</b> 두 번 설치하면 서로 충돌합니다.</p>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">' +
-      (store ? '<a id="agent-guide-go" href="' + store + '" target="_blank" rel="noopener" style="border:1px solid #c5d3ee;background:#fff;color:#2f66c9;border-radius:8px;padding:7px 16px;text-decoration:none">아직 설치 안 했습니다 — Chrome에 설치</a>' : '') +
-      '<button type="button" id="agent-guide-ok" style="border:0;background:#00796B;color:#fff;border-radius:8px;padding:7px 16px;font:inherit;cursor:pointer">이미 설치했습니다</button></div></div>';
-    d.addEventListener('click', function (e) { if (e.target === d) _agentGuideClose(); if (e.target.id === 'agent-guide-ok') { try { localStorage.setItem(_AG_CHROME_ACK, String(Date.now())); } catch (x) { /* 저장 불가 */ } _agentGuideClose(); try { _agentEntryRefresh(); } catch (x) { /* 표시만 빠진다 */ } } });
+      '<h2 style="margin:0 0 8px;font-size:19px">나비웹 도우미는 이 앱에 들어 있습니다</h2>' +
+      '<p style="margin:0 0 8px">' + (_agentBuiltin() ? '내장 도우미가 아직 응답하지 않습니다. 트레이 아이콘에서 <b>종료</b>한 뒤 앱을 다시 실행해 주세요.' : '이 앱 버전에는 도우미가 아직 들어 있지 않습니다. 트레이 아이콘의 <b>지금 바로 업데이트</b>로 앱을 갱신해 주세요.') + '</p>' +
+      '<p style="margin:0 0 8px;color:#5b6b7a">Chrome 확장 프로그램을 따로 설치할 필요가 없습니다.</p>' +
+      '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="agent-guide-ok" style="border:0;background:#00796B;color:#fff;border-radius:8px;padding:7px 16px;font:inherit;cursor:pointer">확인</button></div></div>';
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.id === 'agent-guide-ok') _agentGuideClose(); });
     document.body.appendChild(d); return;
   }
   var o = document.createElement('div'); o.id = 'agent-guide'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '나비웹 도우미 설치 안내');
@@ -12184,7 +12183,7 @@ function _agentEntryRefresh() {
   const on = !!_agentInfo;
   const row = document.getElementById('set-agent-row'); if (!row) return;
   const st = row.querySelector('.sa-state'), btn = row.querySelector('.sa-btn');
-  st.textContent = on ? '설치됨 (버전 ' + _agentInfo.version + ')' : (_agentInDesktopApp() ? (_agentChromeAck() ? 'Chrome에 설치함 (이 앱에서는 확인할 수 없음)' : '이 앱에서는 확인할 수 없습니다 — Chrome 확장 프로그램입니다') : '설치되어 있지 않습니다');
+  st.textContent = on ? (_agentInDesktopApp() ? '앱에 내장됨 (버전 ' : '설치됨 (버전 ') + _agentInfo.version + ')' : (_agentInDesktopApp() ? (_agentBuiltin() ? '앱에 내장되어 있으나 응답이 없습니다 — 앱을 다시 실행해 주세요' : '이 앱 버전에는 없습니다 — 앱을 갱신하세요') : '설치되어 있지 않습니다');
   btn.textContent = on ? '확인됨' : (_agentInDesktopApp() ? '안내' : '설치하기'); btn.disabled = on;
   const mobile = !on && _agentOnMobile(); btn.hidden = mobile;
   if (mobile) st.textContent = 'PC의 Chrome에서 사용할 수 있습니다';
