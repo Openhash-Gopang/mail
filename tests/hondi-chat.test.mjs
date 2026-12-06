@@ -46,10 +46,26 @@ test('panelUrl: 아이디가 있으면 ?testid= 를 붙인다', () => {
   assert.equal(P.panelUrl('https://hondi.net/webapp.html?x=1', 'ceo'), 'https://hondi.net/webapp.html?x=1&testid=ceo');
   assert.equal(P.panelUrl('https://hondi.net/webapp.html', '느긋'), 'https://hondi.net/webapp.html?testid=%EB%8A%90%EA%B8%8B');
 });
-test('대화 패널은 반투명(opacity)·배경 흐림으로 뒤 화면이 비친다', async () => {
+test('대화 패널은 기본 불투명이고, 투명도는 사용자가 40~100% 로 고른다', async () => {
   const { readFileSync } = await import('node:fs');
   const s = readFileSync(new URL('../hondi-chat.js', import.meta.url), 'utf8');
-  assert.match(s, /#hchat-panel\{[^}]*opacity:\.8;[^}]*backdrop-filter:blur\(2px\)/);
+  assert.match(s, /#hchat-panel\{[^}]*opacity:1;/);
+  assert.doesNotMatch(s, /#hchat-panel\{[^}]*opacity:\.8/);
+  assert.match(s, /S\.els\.panel\.style\.opacity = String\(opacityGet\(\) \/ 100\)/);
+});
+test('clampOpacity: 40~100 정수, 값이 없거나 이상하면 100(불투명)', () => {
+  assert.equal(P.clampOpacity(undefined), 100); assert.equal(P.clampOpacity(null), 100); assert.equal(P.clampOpacity(''), 100); assert.equal(P.clampOpacity('abc'), 100);
+  assert.equal(P.clampOpacity(100), 100); assert.equal(P.clampOpacity('80'), 80); assert.equal(P.clampOpacity(72.6), 73);
+  assert.equal(P.clampOpacity(10), 40, '40 아래는 40'); assert.equal(P.clampOpacity(0), 40); assert.equal(P.clampOpacity(250), 100);
+});
+test('설정 화면에 도우미 창 투명도 슬라이더가 있고 같은 저장 키를 쓴다', async () => {
+  const { readFileSync } = await import('node:fs');
+  const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const j = readFileSync(new URL('../hondi-chat.js', import.meta.url), 'utf8');
+  assert.match(h, /id="hchat-op-range" min="40" max="100" step="5" value="100"/);
+  assert.match(h, /localStorage\.getItem\('kmail_hchat_opacity'\)/);
+  assert.match(j, /KEY_OPACITY = 'kmail_hchat_opacity'/);
+  assert.match(h, /function _skinReset\(\) \{.*_hchatOpSet\(100\)/);
 });
 
 test('setSp: 패널 SP 전환 메시지를 보내고 다시 로드돼도 announce 가 재전송한다', () => {

@@ -2595,6 +2595,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="skin-grp"><h3>단추 모양</h3><div class="skin-opts" data-skin="btn"></div></div>
       <div class="skin-grp"><h3>입력칸 모양</h3><div class="skin-opts" data-skin="field"></div></div>
       <div class="skin-grp"><h3>카드 모양</h3><div class="skin-opts" data-skin="card"></div></div>
+      <div class="skin-grp" id="hchat-op-grp"><h3>도우미 창 투명도</h3><p>오른쪽 아래에 뜨는 나비웹 도우미(대화) 창이 뒤 화면을 얼마나 비치게 할지 정합니다. 기본은 100%(불투명)이고, 낮출수록 뒤 화면이 비칩니다. 40%보다 낮출 수는 없습니다.</p>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><input type="range" id="hchat-op-range" min="40" max="100" step="5" value="100" aria-label="도우미 창 투명도(%)" aria-describedby="hchat-op-val" style="flex:1;min-width:180px;max-width:360px"><output id="hchat-op-val" for="hchat-op-range" style="min-width:3.2em;font-weight:600">100%</output></div></div>
       <div class="skin-sample" aria-label="미리보기">
         <strong>미리보기</strong>
         <div class="row"><button type="button" class="btn btn-primary">주요 단추</button><button type="button" class="btn btn-outline">보조 단추</button></div>
@@ -8426,7 +8428,7 @@ function _skinMsg() {
 }
 function _skinBroadcast() { const m = _skinMsg(); document.querySelectorAll('iframe').forEach(f => { try { f.contentWindow.postMessage(m, '*'); } catch (e) {} }); }
 function _skinSet(k, v) { const o = _skinLoad(); if (v === _SKIN[k].def) delete o[k]; else o[k] = v; _skinSave(o); _skinApply(o); }
-function _skinReset() { _skinSave({}); _skinApply({}); }
+function _skinReset() { _skinSave({}); _skinApply({}); _hchatOpSet(100); }
 function _skinBuild() {
   document.querySelectorAll('[data-skin]').forEach(box => {
     const k = box.dataset.skin; if (!_SKIN[k] || box.children.length) return;
@@ -8448,6 +8450,17 @@ window.addEventListener('message', (e) => {
   if (!/^https:\/\/([a-z0-9-]+\.)*(naviweb\.kr|hondi\.net)$/.test(e.origin) && !/^http:\/\/localhost(:\d+)?$/.test(e.origin)) return;
   try { e.source.postMessage(_skinMsg(), e.origin); } catch (x) {}
 });
+// 도우미 창 투명도(2026-12-07): 저장 키는 hondi-chat.js 와 같다(kmail_hchat_opacity, 40~100). 패널이 아직 없으면 값만 저장하고, 뜰 때 적용된다.
+function _hchatOpGet() { try { const n = Number(localStorage.getItem('kmail_hchat_opacity')); return isFinite(n) && n > 0 ? Math.max(40, Math.min(100, Math.round(n))) : 100; } catch (e) { return 100; } }
+function _hchatOpShow(n) { const r = document.getElementById('hchat-op-range'), o = document.getElementById('hchat-op-val'); if (r) r.value = String(n); if (o) o.textContent = n + '%'; }
+function _hchatOpSet(v) {
+  let n = 100;
+  if (window.HondiChat && typeof window.HondiChat.setOpacity === 'function') n = window.HondiChat.setOpacity(v);
+  else { n = Math.max(40, Math.min(100, Math.round(Number(v) || 100))); try { localStorage.setItem('kmail_hchat_opacity', String(n)); } catch (e) {} }
+  _hchatOpShow(n);
+}
+function _hchatOpInit() { const r = document.getElementById('hchat-op-range'); if (!r) return; _hchatOpShow(_hchatOpGet()); r.addEventListener('input', () => _hchatOpSet(r.value)); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _hchatOpInit); else _hchatOpInit();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _skinBuild); else _skinBuild();
 // ── 다국어(2026-11-06): 상단 바의 언어·국가 선택 ──────────────────────────────────────────────
 // 기본은 한국(태극기)·한국어. 고르면 이 틀(왼쪽 메뉴·상단 바)의 문구가 바뀌고, 안에 끼운 서류 화면(navi-pro)에도 같은 언어를 알려 준다.
@@ -12195,7 +12208,7 @@ function _agentEntryRefresh() {
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="hondi-chat.js?v=20261206b"></script><script src="display-clean.js?v=20261206a"></script><script src="device-intent.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206b"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="hondi-chat.js?v=20261207a"></script><script src="display-clean.js?v=20261206a"></script><script src="device-intent.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206b"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
 <script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */
