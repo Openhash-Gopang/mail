@@ -2955,6 +2955,10 @@ function _agentOnMobile() {
   if (/Android|iPhone|iPad|iPod|Windows Phone|webOS|BlackBerry|Opera Mini|IEMobile/i.test(ua)) return true;
   return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
 }
+/* 2026-12-06: 데스크톱 앱(Electron)은 Chrome 과 별개의 브라우저라 Chrome 에 깔린 도우미를 볼 수 없다. 이 앱에서는 설치 팝업을 저절로 열지 않고, 수동 안내도 'Chrome 에서 쓰는 것'임을 밝힌다. */
+const _AG_CHROME_ACK = 'navi_agent_chrome_ack_v1';
+function _agentInDesktopApp() { return /NaviwebDesktop\//.test(navigator.userAgent || ''); }
+function _agentChromeAck() { try { return !!localStorage.getItem(_AG_CHROME_ACK); } catch (e) { return false; } }
 function _agentSeen() { try { return !!localStorage.getItem(_AG_SEEN); } catch (e) { return false; } }
 async function _agentDetectPatient(tries) {
   for (let i = 0; i < tries; i++) {
@@ -2990,7 +2994,7 @@ async function _agentInit() {
     } else {
       _agentBadge('');   // 설치 안내는 아래의 설치 안내창과 설정의 '설치하기'가 맡는다
       if (_bt) { _bt.style.cursor = 'pointer'; _bt.style.textDecoration = 'underline'; _bt.setAttribute('role', 'button'); _bt.tabIndex = 0; _bt.onclick = () => window._agentGuideOpen && window._agentGuideOpen(); _bt.onkeydown = (e) => { if (e.key === 'Enter') window._agentGuideOpen && window._agentGuideOpen(); }; }
-      if (!_agentOnMobile()) setTimeout(() => { if (!_agentGuideSnoozed()) window._agentGuideOpen && window._agentGuideOpen(); }, 800);   // 설치 표지가 없으면 설치 안내를 연다('나중에'를 누르면 하루 동안은 저절로 열지 않는다)
+      if (!_agentOnMobile() && !_agentInDesktopApp()) setTimeout(() => { if (!_agentGuideSnoozed()) window._agentGuideOpen && window._agentGuideOpen(); }, 800);   // 설치 표지가 없으면 설치 안내를 연다('나중에'를 누르면 하루 동안은 저절로 열지 않는다)
     }
   }
   if (_agentInfo && window._agentGuideClose) window._agentGuideClose();
@@ -3221,6 +3225,10 @@ async function _homeAgentRun(doc, plan, userText) {
   let info = null; try { info = window.NaviAgent ? await NaviAgent.detect() : null; } catch (e) { info = null; }
   if (!info && _agentOnMobile()) {   // 폰·태블릿: 설치를 권하지 않고, 시작하지 않았다는 사실과 할 일을 알린다
     _homeSay('“' + doc + '” 작업은 시작하지 않았습니다. ' + _AG_PC_ONLY + '. PC에서 naviweb.kr에 접속해 같은 요청을 해 주세요.');
+    return;
+  }
+  if (!info && _agentInDesktopApp()) {   // 데스크톱 앱은 Chrome 의 도우미를 볼 수 없다 — 설치를 권하지 않고 Chrome 에서 하라고 알린다
+    _homeSay('“' + doc + '” 작업은 Chrome의 나비웹 도우미가 처리합니다. 이 앱에서는 시작하지 않았습니다. Chrome에서 naviweb.kr을 열어 같은 요청을 해 주세요.');
     return;
   }
   if (!info) {
@@ -3523,7 +3531,7 @@ function _agentSuggestFor(title) {
   if (!window.NaviAgent) return;
   const s = NaviAgent.suggest(title); if (!s) return;
   if (!_agentInfo) {   // 확장 프로그램이 없으면: 스토어 주소가 있을 때만 "Chrome에 추가" 안내를 보인다(설치는 한 번, 이후 자동 업데이트)
-    if (!NaviAgent.STORE_URL || _agentOnMobile()) return;
+    if (!NaviAgent.STORE_URL || _agentOnMobile() || _agentInDesktopApp()) return;
     _agentBars().forEach(bar => {
       bar.querySelectorAll('select,input,.da-ext').forEach(e => { e.hidden = true; });
       const a = bar.querySelector('.da-install'); a.href = NaviAgent.STORE_URL; a.hidden = false;
@@ -12128,6 +12136,19 @@ function _agentGuideOpen() {
   if (_agentInfo || document.getElementById('agent-guide')) return;
   if (_agentOnMobile()) { try { _drToast(_AG_PC_ONLY + '.'); } catch (e) { /* 안내만 빠진다 */ } return; }
   var store = (window.NaviAgent && NaviAgent.STORE_URL) || '';
+  if (_agentInDesktopApp()) {   // 데스크톱 앱: 도우미는 Chrome 확장이다. 이미 Chrome 에 설치했다면 다시 설치하지 않게 알린다
+    var d = document.createElement('div'); d.id = 'agent-guide'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '나비웹 도우미 안내');
+    d.style.cssText = 'position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML = '<div style="background:#fff;color:#1b2733;max-width:520px;width:100%;border-radius:4px;padding:24px;box-shadow:0 11px 15px -7px rgba(0,0,0,.2),0 24px 38px 3px rgba(0,0,0,.14);font-size:14.5px;line-height:1.65">' +
+      '<h2 style="margin:0 0 8px;font-size:19px">나비웹 도우미는 Chrome에서 동작합니다</h2>' +
+      '<p style="margin:0 0 8px">첨부서류를 정부·기관 사이트에서 가져오는 도우미는 <b>Chrome 확장 프로그램</b>이라, 이 앱에서는 설치 여부를 확인할 수 없습니다. 그 작업은 <b>Chrome에서 naviweb.kr을 열어</b> 요청해 주세요.</p>' +
+      '<p style="margin:0 0 8px;color:#5b6b7a"><b>이미 Chrome에 설치하셨다면 다시 설치하지 마세요.</b> 두 번 설치하면 서로 충돌합니다.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">' +
+      (store ? '<a id="agent-guide-go" href="' + store + '" target="_blank" rel="noopener" style="border:1px solid #c5d3ee;background:#fff;color:#2f66c9;border-radius:8px;padding:7px 16px;text-decoration:none">아직 설치 안 했습니다 — Chrome에 설치</a>' : '') +
+      '<button type="button" id="agent-guide-ok" style="border:0;background:#00796B;color:#fff;border-radius:8px;padding:7px 16px;font:inherit;cursor:pointer">이미 설치했습니다</button></div></div>';
+    d.addEventListener('click', function (e) { if (e.target === d) _agentGuideClose(); if (e.target.id === 'agent-guide-ok') { try { localStorage.setItem(_AG_CHROME_ACK, String(Date.now())); } catch (x) { /* 저장 불가 */ } _agentGuideClose(); try { _agentEntryRefresh(); } catch (x) { /* 표시만 빠진다 */ } } });
+    document.body.appendChild(d); return;
+  }
   var o = document.createElement('div'); o.id = 'agent-guide'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '나비웹 도우미 설치 안내');
   o.style.cssText = 'position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
   var inst = store ? '<a id="agent-guide-go" href="' + store + '" target="_blank" rel="noopener"' : '<a id="agent-guide-go" href="agent/naviweb-agent-extension.zip" download';
@@ -12149,14 +12170,14 @@ function _agentEntryRefresh() {
   const on = !!_agentInfo;
   const row = document.getElementById('set-agent-row'); if (!row) return;
   const st = row.querySelector('.sa-state'), btn = row.querySelector('.sa-btn');
-  st.textContent = on ? '설치됨 (버전 ' + _agentInfo.version + ')' : '설치되어 있지 않습니다';
-  btn.textContent = on ? '확인됨' : '설치하기'; btn.disabled = on;
+  st.textContent = on ? '설치됨 (버전 ' + _agentInfo.version + ')' : (_agentInDesktopApp() ? (_agentChromeAck() ? 'Chrome에 설치함 (이 앱에서는 확인할 수 없음)' : '이 앱에서는 확인할 수 없습니다 — Chrome 확장 프로그램입니다') : '설치되어 있지 않습니다');
+  btn.textContent = on ? '확인됨' : (_agentInDesktopApp() ? '안내' : '설치하기'); btn.disabled = on;
   const mobile = !on && _agentOnMobile(); btn.hidden = mobile;
   if (mobile) st.textContent = 'PC의 Chrome에서 사용할 수 있습니다';
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="hondi-chat.js?v=20261206b"></script><script src="display-clean.js?v=20261206a"></script><script src="device-intent.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206a"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
+<script src="hondi-chat.js?v=20261206b"></script><script src="display-clean.js?v=20261206a"></script><script src="device-intent.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206b"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261123c"></script>
 <script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */

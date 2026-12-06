@@ -30,7 +30,7 @@
   function saveFlags(inst) { var s = ls(); try { if (s) { if (inst.desktop) s.setItem(KD, '1'); if (inst.android) s.setItem(KA, '1'); } } catch (e) { /* 저장 불가 */ } }
 
   var S = { el: null, closed: false, devices: [], ua: '' };
-  var CSS = '#app-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#E8F0FE;color:#1b2733;border-bottom:1px solid #C5D7F5;font-size:14px;line-height:1.4}'
+  var CSS = '#app-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px 8px 64px;background:#E8F0FE;color:#1b2733;border-bottom:1px solid #C5D7F5;font-size:14px;line-height:1.4}'
     + '#app-banner .ab-txt{flex:1 1 320px;min-width:0}#app-banner .ab-txt b{font-weight:700}#app-banner .ab-txt span{color:#3b4a5c}'
     + '#app-banner .ab-btns{display:flex;gap:8px;flex-wrap:wrap}'
     + '#app-banner .ab-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:4px;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;border:0;cursor:pointer;font-family:inherit}'
