@@ -18,6 +18,7 @@
   var URL_DEFAULT = (function () { try { return /(^|\.)naviweb\.kr$/.test(root.location.hostname) ? 'https://naviweb.kr/webapp' : 'https://hondi.net/webapp.html'; } catch (e) { return 'https://hondi.net/webapp.html'; } })();
   var KEY_OPEN = 'kmail_hchat_open';
   var KEY_GEO = 'kmail_hchat_geo';
+  var KEY_OPACITY = 'kmail_hchat_opacity';   // 도우미 창 투명도(%) — 40~100, 기본 100(불투명)
   var MIN_W = 300, MIN_H = 280;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -80,6 +81,13 @@
   function storeGet() { try { return root.localStorage.getItem(KEY_OPEN) === '1'; } catch (e) { return false; } }
   function storeSet(v) { try { root.localStorage.setItem(KEY_OPEN, v ? '1' : '0'); } catch (e) { /* 저장은 편의 기능 */ } }
 
+  /** 순수 함수 — 투명도(%)를 40~100 정수로 맞춘다. 숫자가 아니면 100(불투명). 40 아래는 글자가 안 보여 쓸 수 없으므로 막는다. */
+  function clampOpacity(v) { var n = Number(v); if (v === null || v === undefined || v === '' || !isFinite(n)) return 100; return Math.max(40, Math.min(100, Math.round(n))); }
+  function opacityGet() { try { return clampOpacity(root.localStorage.getItem(KEY_OPACITY)); } catch (e) { return 100; } }
+  function applyOpacity() { try { if (S && S.els && S.els.panel) S.els.panel.style.opacity = String(opacityGet() / 100); } catch (e) { /* 표시만 빠진다 */ } }
+  /** 설정 화면이 부른다 — 저장하고 바로 적용한다(다른 탭은 storage 이벤트로 따라온다). */
+  function setOpacity(v) { var n = clampOpacity(v); try { root.localStorage.setItem(KEY_OPACITY, String(n)); } catch (e) { /* 저장은 편의 기능 */ } applyOpacity(); return n; }
+
   function geoGet() { try { var g = JSON.parse(root.localStorage.getItem(KEY_GEO) || 'null'); return g && typeof g === 'object' ? g : null; } catch (e) { return null; } }
   function geoSet(g) { try { if (g) root.localStorage.setItem(KEY_GEO, JSON.stringify(g)); else root.localStorage.removeItem(KEY_GEO); } catch (e) { /* 저장은 편의 기능 */ } }
 
@@ -91,7 +99,7 @@
       '#hchat-fab:hover{filter:brightness(1.08)}',
       '#hchat-fab .hchat-dot{position:absolute;top:6px;right:6px;width:14px;height:14px;border-radius:50%;background:#E5484D;border:2px solid #fff;display:none}',
       '#hchat-fab.badge .hchat-dot{display:block}',
-      '#hchat-panel{position:fixed;right:20px;bottom:86px;z-index:9991;display:none;flex-direction:column;background:#fff;border:1px solid var(--bdr,#d8dee6);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden;opacity:.8;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}',   /* 반투명 — 뒤 화면(서류·입력창)이 흐릿하게 비쳐 입력칸이 비었는지 알 수 있다 */
+      '#hchat-panel{position:fixed;right:20px;bottom:86px;z-index:9991;display:none;flex-direction:column;background:#fff;border:1px solid var(--bdr,#d8dee6);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden;opacity:1;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}',   /* 기본은 불투명(2026-12-07). 투명도는 설정 > 화면 > 도우미 창 투명도에서 사용자가 40~100% 로 고른다(인라인 style.opacity). */
       '#hchat-panel.open{display:flex}',
       '#hchat-panel.full{right:0;bottom:0;left:0;top:0;border-radius:0;border:0}',
       '#hchat-head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--gov,#0B3B33);color:#fff;font-size:14px;font-weight:700}',
@@ -301,6 +309,7 @@
     if (typeof window !== 'undefined' && typeof window._agentBadgePlace === 'function') window._agentBadgePlace();   // "나비웹 도우미 0.x.x" 는 대화창 상단 중앙에 둔다
     S.els = { fab: fab, panel: panel, frame: panel.querySelector('#hchat-frame') };
     S.geo = geoGet(); wireGeometry(doc, panel);
+    applyOpacity(); root.addEventListener('storage', function (e) { if (e && e.key === KEY_OPACITY) applyOpacity(); });
     fab.addEventListener('click', function () { if (root.HondiChat && typeof root.HondiChat.onFab === 'function' && root.HondiChat.onFab()) return; toggle(); });   // onFab: 화면(탭)이 아이콘 동작을 대신 맡고 싶을 때(true 를 돌려주면 기본 동작 생략)
     panel.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('[data-hchat]') : null; if (!t) return;
@@ -333,7 +342,8 @@
 
   var API = {
     mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, send: sendMsg, setLink: setLink, isLink: function () { return !!S.link; }, onLink: null, frameWindow: frameWindow, setSp: setSp, setPage: setPage, current: current, say: say, busy: busy, idle: idle,
-    _pure: { clampGeo: clampGeo, resizeGeo: resizeGeo, panelBox: panelBox, isIncomingMessage: isIncomingMessage, originOf: originOf, testIdFromToken: testIdFromToken, panelUrl: panelUrl },
+    setOpacity: setOpacity, getOpacity: opacityGet,
+    _pure: { clampOpacity: clampOpacity, clampGeo: clampGeo, resizeGeo: resizeGeo, panelBox: panelBox, isIncomingMessage: isIncomingMessage, originOf: originOf, testIdFromToken: testIdFromToken, panelUrl: panelUrl },
     _state: S,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
