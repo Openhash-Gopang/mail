@@ -284,7 +284,10 @@
   function close() { S.open = false; storeSet(false); paint(); }   // 숨기기만 — 페이지는 살려 둬 상대의 대화 요청을 계속 받는다
   function toggle() { if (S.open) close(); else open(); }
   function popup() {
-    try { root.open(S.url, 'hondi-chat', 'popup=yes,width=440,height=780'); } catch (e) { /* 팝업 차단은 브라우저 안내에 맡김 */ }
+    var w = null;
+    try { w = root.open(S.url, 'hondi-chat', 'popup=yes,width=440,height=780'); } catch (e) { /* 팝업 차단은 브라우저 안내에 맡김 */ }
+    // 2026-12-07(주피터 지시): 새 창을 열면 앱 안의 대화창은 닫는다(같은 대화창이 두 곳에 겹쳐 보이지 않게). 새 창이 막혀 열리지 않았으면 그대로 둔다.
+    if (w) close();
   }
 
   function mount(opts) {

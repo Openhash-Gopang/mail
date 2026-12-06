@@ -99,3 +99,9 @@ test('clampGeo·resizeGeo: 사용자가 정한 위치·크기는 화면 안에, 
   const small = P.resizeGeo(g, 'w', 400, 0);
   assert.equal(small.width, 300); assert.equal(small.left + small.width, g.left + g.width, '왼쪽 가장자리를 끌어도 오른쪽 가장자리는 제자리');
 });
+
+test('새 창을 열면 앱 안의 대화창을 닫는다(새 창이 막히면 그대로 둔다)', () => {
+  const j = readFileSync(new URL('../hondi-chat.js', import.meta.url), 'utf8');
+  assert.match(j, /w = root\.open\(S\.url, 'hondi-chat', 'popup=yes,width=440,height=780'\)/);
+  assert.match(j, /if \(w\) close\(\);/);
+});
