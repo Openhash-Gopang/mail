@@ -4,6 +4,20 @@
      스크립트는 그대로이고, 사이드바 셸·PC 레이아웃 CSS·_switchTab만 다르다.
      공통 기능을 고칠 때는 webapp.html과 이 파일 양쪽을 함께 고칠 것(K-Law의 desktop/webapp과 같은 구조). -->
 <head>
+<script>
+/* 2026-12-06: 우하단 대화창(iframe)에 이 PC 화면이 겹쳐 열리는 것(액자 속 액자)을 막는다.
+   대화창 안에서 주소가 '/' 나 /desktop 으로 바뀌면(로그인 뒤 이동 등) 같은 화면이 대화창 안에 다시 뜨고, 그 안에 또 대화창이 떠 머리줄이 겹겹이 쌓였다.
+   부모도 PC 화면이면 이 화면은 그리지 않고 대화창이 원래 여는 /webapp 으로 되돌린다. */
+(function () {
+  try {
+    if (window.parent === window) return;
+    var pp = window.parent.location.pathname;
+    if (!/^\/(desktop(\.html)?)?\/?$/.test(pp)) return;
+    var f = window.parent.document.getElementById('hchat-frame');
+    if (f && f.contentWindow === window) { window.stop && window.stop(); location.replace('/webapp'); }
+  } catch (e) { /* 다른 출처의 액자(서류 사이트 등)는 건드리지 않는다 */ }
+})();
+</script>
 <script src="https://naviweb.kr/assets/material-dialog.js"></script>
 <meta charset="UTF-8">
 <script src="https://naviweb.kr/store-mode.js?v=2026120103"></script><!-- 안드로이드 앱에서는 이 화면 대신 앱 홈으로 보낸다 -->
