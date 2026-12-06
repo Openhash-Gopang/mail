@@ -485,3 +485,31 @@ function(){
     });
   };
 })();
+
+// ── 나비웹 데스크톱: 사이트 로그인 정보(사이트·아이디·인증 방식·키패드) — 앱이 알려 주는 목록만 보여 준다. 비밀번호는 앱 밖으로 나오지 않는다(2026-12-06) ──
+(function () {
+  const D = window.naviwebDesktop; if (!D || !D.vaultList) return;
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function mount() {
+    const anchor = document.getElementById('cl-state'); if (!anchor) return false;
+    if (document.getElementById('dsk-logins')) return true;
+    const base = anchor.closest('.card, section') || anchor.parentElement; if (!base || !base.parentElement) return false;
+    const box = document.createElement('div'); box.id = 'dsk-logins'; box.className = base.className; box.style.marginTop = '14px';
+    box.innerHTML = '<h3 style="margin:0 0 4px;font-size:15px">사이트 로그인 정보</h3><p class="mut" style="margin:0 0 8px;font-size:13px">나비웹 데스크톱이 사이트마다 다른 아이디·인증 방식을 기억해 승인 뒤에 대신 로그인합니다. 비밀번호는 이 PC 안에서만 풀리고, 다른 기기에는 암호화되어서만 백업됩니다. PDV 의 중심(원본) 기기는 기본이 폰이며, 이 PC 앱의 관리 창에서 바꿀 수 있습니다.</p><div id="dsk-logins-list" class="mut">불러오는 중…</div>' + (D.openVault ? '<div style="margin-top:8px"><button type="button" class="btn" id="dsk-logins-open">관리 창 열기 (중심 기기·백업 설정)</button></div>' : '');
+    base.parentElement.insertBefore(box, base.nextSibling);
+    const o = document.getElementById('dsk-logins-open'); if (o) o.addEventListener('click', () => D.openVault());
+    return true;
+  }
+  async function refresh() {
+    if (!mount()) return;
+    const L = document.getElementById('dsk-logins-list'); let rows = null;
+    try { rows = await D.vaultList(); } catch (e) { /* 아래에서 안내 */ }
+    if (!rows) { L.textContent = '목록을 불러오지 못했습니다.'; return; }
+    if (!rows.length) { L.textContent = '아직 저장된 사이트가 없습니다. 도우미가 연 작업 창에서 로그인할 때 “저장”을 선택하시면 여기에 정리됩니다.'; return; }
+    L.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left">사이트</th><th style="text-align:left">아이디</th><th style="text-align:left">인증 방식</th><th style="text-align:left">비고</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr><td>' + esc(r.label || r.host) + '</td><td>' + esc(r.username || '—') + '</td><td>' + esc(r.methodLabel || '') + (r.hasSecret ? ' · 비밀번호 저장됨' : '') + '</td><td>' + (r.keypad ? '보안 키패드 사용 — 직접 입력 필요' : '') + '</td></tr>').join('') + '</tbody></table>';
+  }
+  const t = setInterval(() => { if (document.getElementById('cl-state')) { clearInterval(t); refresh(); } }, 800);
+  setTimeout(() => clearInterval(t), 60000);
+  window.addEventListener('focus', () => { if (document.getElementById('dsk-logins')) refresh(); });
+})();
