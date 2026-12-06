@@ -97,9 +97,15 @@
       '#hchat-head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--gov,#0B3B33);color:#fff;font-size:14px;font-weight:700}',
       '#hchat-head .sp{flex:1}',
       '#hchat-head #hchat-link{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}',
-      '#hchat-head #hchat-link .st{font-weight:800;opacity:.75}',
-      '#hchat-head #hchat-link.on{background:#1fb36b}',
-      '#hchat-head #hchat-link.on .st{opacity:1}',
+      // Material 스위치(ON/OFF 알약 스위치): 꺼짐=밝은 트랙·왼쪽 손잡이·회색 OFF, 켜짐=초록 트랙·오른쪽 손잡이·흰 ON
+      '#hchat-head #hchat-link{background:transparent;border:0;padding:2px 4px;gap:8px;font-weight:600}',
+      '#hchat-head #hchat-link .sw{position:relative;display:inline-block;width:58px;height:28px;border-radius:14px;background:#e3e5e8;box-shadow:inset 0 2px 4px rgba(0,0,0,.28);transition:background .2s}',
+      '#hchat-head #hchat-link .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}',
+      '#hchat-head #hchat-link .sw .st{position:absolute;top:0;bottom:0;right:7px;display:flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.3px;color:#8a8f96;opacity:1}',
+      '#hchat-head #hchat-link.on .sw{background:#1fb36b}',
+      '#hchat-head #hchat-link.on .sw::after{transform:translateX(30px)}',
+      '#hchat-head #hchat-link.on .sw .st{right:auto;left:8px;color:#fff}',
+      '#hchat-head #hchat-link:focus-visible .sw{outline:2px solid #fff;outline-offset:2px}',
       '#hchat-head{position:relative;min-height:36px}',
       '#hchat-agent{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;max-width:46%;pointer-events:none}',
       '#hchat-agent a{pointer-events:auto}',
@@ -231,9 +237,9 @@
   function setLink(on) {
     S.link = !!on;
     var b = S.els && S.els.panel.querySelector('#hchat-link'); if (!b) return;
-    b.setAttribute('aria-pressed', String(S.link)); b.classList.toggle('on', S.link);
-    b.querySelector('.st').textContent = S.link ? '켬' : '끔';
-    b.title = S.link ? '폰 연동 켬 — PC 대화창과 폰이 같은 대화를 합니다. 누르면 끕니다.' : '폰 연동 끔 — 누르면 PC 대화창과 폰을 동기화합니다.';
+    b.setAttribute('aria-pressed', String(S.link)); b.setAttribute('aria-checked', String(S.link)); b.classList.toggle('on', S.link);
+    b.querySelector('.st').textContent = S.link ? 'ON' : 'OFF';
+    b.title = S.link ? '폰 연동 ON — PC 대화창과 폰이 같은 대화를 합니다. 누르면 OFF.' : '폰 연동 OFF — 누르면 ON: PC 대화창과 폰을 동기화합니다.';
   }
   function flushSay() { var q = S.sayQ || []; while (q.length) { if (!post({ type: 'hondi-embed-say', text: q[0] })) break; q.shift(); } }
   /** 대화창 아래에 "잠시 기다려 주세요" 줄과 진행 막대를 보인다(모델 응답이 느려도 멈춘 것으로 보이지 않게). 응답이 오면 idle() 로 끈다. 안전장치로 maxMs 뒤에는 저절로 꺼진다. */
@@ -285,7 +291,7 @@
     var panel = doc.createElement('div');
     panel.id = 'hchat-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '나비웹 대화');
     panel.innerHTML =
-      '<div id="hchat-head"><button type="button" id="hchat-link" data-hchat="phonelink" aria-pressed="false">📱 폰 연동 <span class="st">끔</span></button><span class="sp"></span><span id="hchat-agent"></span><span class="sp"></span>' +
+      '<div id="hchat-head"><button type="button" id="hchat-link" data-hchat="phonelink" role="switch" aria-checked="false" aria-label="폰 연동"><span>폰 연동</span><span class="sw"><span class="st">OFF</span></span></button><span class="sp"></span><span id="hchat-agent"></span><span class="sp"></span>' +
       '<button type="button" data-hchat="popup" title="새 창으로 열기">↗ 새 창</button>' +
       '<button type="button" data-hchat="close" title="닫기(대화는 계속 받습니다)">닫기</button></div>' +
       '<iframe id="hchat-frame" title="나비웹 대화" allow="microphone; camera; clipboard-write; clipboard-read; notifications; autoplay; fullscreen"></iframe>' +
