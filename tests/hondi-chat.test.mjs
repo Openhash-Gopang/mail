@@ -102,6 +102,7 @@ test('clampGeo·resizeGeo: 사용자가 정한 위치·크기는 화면 안에, 
 
 test('새 창을 열면 앱 안의 대화창을 닫는다(새 창이 막히면 그대로 둔다)', () => {
   const j = readFileSync(new URL('../hondi-chat.js', import.meta.url), 'utf8');
-  assert.match(j, /w = root\.open\(S\.url, 'hondi-chat', 'popup=yes,width=440,height=780'\)/);
+  assert.match(j, /w = root\.open\(u, 'hondi-chat', 'popup=yes,width=440,height=780'\)/);
+  assert.match(j, /'embed=1'/);
   assert.match(j, /if \(w\) close\(\);/);
 });
