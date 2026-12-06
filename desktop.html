@@ -11081,6 +11081,11 @@ function _csEnabled() {
   return p === 'on' || (p !== 'off' && /(?:^|;\s*)hondi_pc=own(?:;|$)/.test(document.cookie || ''));
 }
 /** 폰 연동을 켠다/끈다(대화창 제목 막대의 "폰 연동" 단추, 2026-12-06). 켜면 이 PC 대화창과 폰이 같은 대화를 하고 폰 지시를 이 PC 가 실행한다. */
+/** 나비웹 데스크톱: 나비웹 로그인 토큰을 앱에 알린다(메모리에만 쓰임) — 앱이 사이트 로그인 정보를 다른 기기와 암호화해 맞출 때 서버 인증에 쓴다. */
+function _dskSession() {
+  try { const D = window.naviwebDesktop; if (!D || !D.setSession) return; const K = window.KAuth; D.setSession((K && K.getToken && K.getToken()) || ''); } catch (e) { /* 앱 기능만 영향 */ }
+}
+if (window.naviwebDesktop && window.naviwebDesktop.setSession) { setTimeout(_dskSession, 1500); setInterval(_dskSession, 5 * 60 * 1000); window.addEventListener('focus', _dskSession); }
 function _csStart() {
   if (!window.ChatSync || ChatSync.isOn()) return;
   ChatSync.start({ kind: 'pc', label: '내 PC', app: window.naviwebDesktop ? 'desktop' : '', host: {
