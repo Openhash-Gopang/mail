@@ -398,6 +398,65 @@ return '<button type="button" class="tk-link" data-act="back">← 과제 목록<
 '<div class="tk-btns tk-actions">' + actions + '<details class="tk-more"><summary aria-label="더보기">⋮</summary><div>' + more + '</div></details></div></div>' +
 '<div class="tk-detail"><div class="tk-main">' + tabsHtml(tabs) + subbarHtml(key, tab, kind) + '<div class="tk-body">' + body + '</div></div></div>';
 }
+
+  /** "## 절 이름" 아래 줄들: { 이름: [줄…] } (빈 줄 제외) */
+  function sectionsOf(text) {
+    var out = {}, cur = null;
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (l) {
+      var h = /^\s*##\s*(.*)$/.exec(l); if (h) { cur = h[1].trim(); out[cur] = out[cur] || []; return; }
+      if (cur && l.trim()) out[cur].push(l);
+    });
+    return out;
+  }
+  /** "## 수단" 한 줄: "- 이름 — 상태 · 기준일 YYYY-MM-DD · 근거" → {name, state, note} */
+  function meansOf(lines) {
+    return (lines || []).map(function (l) {
+      var m = /^\s*[-*]\s+(.*)$/.exec(l); if (!m) return null;
+      var a = m[1].split(/\s+[—–-]\s+/), name = a[0].trim(), rest = a.slice(1).join(' — '), st = (/^(검토|진행|제출|막힘|탈락|제외)/.exec(rest.trim()) || [])[1] || '';
+      return name ? { name: name, state: st, note: rest.replace(/^(검토|진행|제출|막힘|탈락|제외)\s*[·,]?\s*/, '').trim() } : null;
+    }).filter(Boolean);
+  }
+  /** 구글 플레이 콘솔 대시보드 모양의 계획서(2026-12-07, 주피터 지시): 큰 제목 · 구역 제목 · 그림 + 제목·설명·진행 막대("N / M 완료" 접기) + 세로선으로 이어진 단계 목록 */
+  var PD_ART = [
+    '<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="8" y="58" width="44" height="34" fill="#cfd8e3"/><path d="M8 92 30 52 52 92z" fill="#b8c6d6"/><circle cx="82" cy="70" r="22" fill="#9fb0c2"/><rect x="62" y="12" width="14" height="14" fill="#34a853"/><rect x="100" y="38" width="14" height="14" fill="#4285f4"/><rect x="4" y="34" width="14" height="14" fill="#fbbc04"/><circle cx="38" cy="38" r="8" fill="#9fb0c2"/><circle cx="62" cy="40" r="8" fill="#cfd8e3"/><circle cx="86" cy="38" r="8" fill="#9fb0c2"/></svg>',
+    '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M6 40 60 14l54 26z" fill="#cfd8e3"/><rect x="14" y="40" width="92" height="52" fill="#e4eaf1"/><rect x="26" y="52" width="22" height="40" rx="11" fill="#4285f4"/><rect x="60" y="52" width="16" height="16" fill="#b8c6d6"/><rect x="84" y="52" width="16" height="16" fill="#b8c6d6"/><circle cx="92" cy="26" r="7" fill="#fbbc04"/></svg>',
+    '<svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="50" r="34" fill="#e4eaf1"/><path d="M60 16a34 34 0 0 1 0 68z" fill="#cfd8e3"/><rect x="50" y="30" width="20" height="40" rx="4" fill="#fff" stroke="#9fb0c2" stroke-width="3"/><circle cx="60" cy="40" r="4" fill="#ea4335"/><rect x="54" y="50" width="12" height="3" fill="#9fb0c2"/><rect x="54" y="58" width="12" height="3" fill="#9fb0c2"/></svg>'
+  ];
+  var PD_STATE = { '검토': ['', '검토 중'], '진행': ['half', '진행 중'], '제출': ['done', '제출함'], '막힘': ['bad', '막힘'], '탈락': ['bad', '탈락'], '제외': ['off', '제외'] };
+  function pdStep(mark, cls, inner, tail) { return '<li class="pd-step ' + cls + '"><span class="pd-mk ' + mark + '" aria-hidden="true"></span><div class="pd-lb">' + inner + '</div>' + (tail || '') + '</li>'; }
+  function pdCard(art, title, desc, done, total, steps, open, countText) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    return '<div class="pd-card"><div class="pd-art">' + PD_ART[art % PD_ART.length] + '</div><div class="pd-main"><h4>' + esc(title) + '</h4><p>' + esc(desc) + '</p>' +
+      '<details class="pd-det"' + (open ? ' open' : '') + '><summary><span class="pd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></span><span class="pd-cnt">' + (countText || total + '개 중 ' + done + '개 완료') + '<b aria-hidden="true"></b></span></summary>' +
+      '<ol class="pd-steps">' + steps + '</ol></details></div></div>';
+  }
+  function planDashHtml(p, today, over) {
+    var t = p.text, sec = sectionsOf(t), todos = todosOf(t), means = meansOf(sec['수단']), risks = (sec['위험'] || []).map(function (l) { return l.replace(/^\s*[-*]\s*/, '').trim(); }).filter(Boolean), logs = logsOf(t).slice(0, 5);
+    var purpose = field(t, '목적'), crit = field(t, '성공 기준'), dl = field(t, '마감'), st = field(t, '상태'), verdict = field(t, '판정');
+    // ① 할 일 — 기한 있는 일을 앞에, 끝낸 일은 줄을 긋는다
+    var dated = todos.filter(function (x) { return !x.done && x.due; }).sort(function (a, b) { return a.due.localeCompare(b.due) || a.line - b.line; });
+    var other = todos.filter(function (x) { return !x.done && !x.due; }), fin = todos.filter(function (x) { return x.done; });
+    function todoStep(x) {
+      var d = x.due ? dday(x.due, today) : null, tail = d ? (x.done ? '<small class="pd-due">' + esc(x.due) + '</small>' : '<small class="pd-due ' + d.cls + '">' + esc(x.due) + ' · ' + esc(d.text) + '</small>') : '';
+      return pdStep(x.done ? 'done' : '', x.done ? 'is-done' : '', over ? '<span>' + esc(x.name) + '</span>' : '<button type="button" class="pd-go" data-act="todo" data-line="' + x.line + '" aria-label="' + esc(x.name) + (x.done ? ' — 완료함, 누르면 되돌림' : ' — 누르면 완료로 표시') + '">' + esc(x.name) + '<em aria-hidden="true">›</em></button>', tail);
+    }
+    var steps = '';
+    if (dated.length) steps += '<li class="pd-grp">기한이 정해진 일</li>' + dated.map(todoStep).join('');
+    if (other.length) steps += '<li class="pd-grp">그 밖의 할 일</li>' + other.map(todoStep).join('');
+    if (fin.length) steps += '<li class="pd-grp">끝낸 일</li>' + fin.map(todoStep).join('');
+    if (!todos.length) steps = pdStep('', '', '<span class="pd-none">할 일이 아직 없습니다. “할 일” 탭에서 추가하거나 일머리 SP와 이어 하면 정해 드립니다.</span>');
+    var s1 = pdCard(0, over ? '끝난 과제의 할 일' : '지금 시작하기', crit ? '성공 기준 — ' + crit : '이 과제를 끝내려면 아래 할 일을 하나씩 마칩니다.', fin.length, todos.length, steps, true);
+    // ② 수단 — 제출까지 간 수단이 완료
+    var msteps = means.length ? means.map(function (m) { var s = PD_STATE[m.state] || ['', m.state || '검토 중']; return pdStep(s[0] === 'half' ? 'half' : s[0], s[0] === 'done' ? 'is-done' : '', '<span>' + esc(m.name) + '</span>' + (m.note ? '<small class="pd-note">' + esc(m.note) + '</small>' : ''), '<small class="pd-st ' + s[0] + '">' + esc(s[1]) + '</small>'); }).join('') : pdStep('', '', '<span class="pd-none">정리된 수단이 아직 없습니다.</span>');
+    var s2 = pdCard(1, '수단 준비', '목적을 이룰 수 있는 길과, 각 길이 어디까지 왔는지입니다.', means.filter(function (m) { return m.state === '제출'; }).length, means.length, msteps, means.length > 0);
+    // ③ 위험과 기록
+    var rsteps = risks.length ? risks.map(function (r) { return pdStep('warn', '', '<span>' + esc(r) + '</span>'); }).join('') : pdStep('done', '', '<span class="pd-none">적어 둔 위험이 없습니다.</span>');
+    var s3 = pdCard(2, '위험 확인', '막히기 쉬운 곳입니다. 해결하면 계획서에서 지웁니다.', 0, risks.length, rsteps, risks.length > 0, risks.length ? '확인할 위험 ' + risks.length + '건' : '위험 없음');
+    var lg = logs.length ? '<section class="pd-sec"><h3 class="pd-h">최근 기록</h3><ol class="pd-steps pd-log">' + logs.map(function (l) { return pdStep('', '', '<span>' + esc(l.text) + '</span>', l.date ? '<small class="pd-due">' + esc(l.date) + '</small>' : ''); }).join('') + '</ol></section>' : '';
+    var meta = [['종류', field(t, '종류')], ['상태', st], ['마감', dl], ['성공 기준', crit], ['판정', verdict]].filter(function (x) { return x[1]; });
+    return '<div class="pd"><h3 class="pd-title">계획서</h3><p class="pd-lead">' + esc(purpose || p.title || '') + ' <details class="pd-more"><summary>자세히 보기</summary><dl>' + meta.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></details></p><hr class="pd-hr">' +
+      '<section class="pd-sec"><h3 class="pd-h">' + (over ? '결과' : '진행 상황') + '</h3>' + s1 + '</section><hr class="pd-hr"><section class="pd-sec"><h3 class="pd-h">계획 세우기</h3>' + s2 + s3 + '</section>' + (lg ? '<hr class="pd-hr">' + lg : '') + '</div>';
+  }
   function detailHtml(p) {
     var r = rowsNow().filter(function (x) { return x.key === 'guide:' + p.id; })[0] || guideRow(p), today = host().today(), body = '', kd = kindOf('guide:' + p.id);
     if (view.tab === 'log') {
@@ -405,7 +464,7 @@ return '<button type="button" class="tk-link" data-act="back">← 과제 목록<
         '<h4>직접 한 일 적기</h4>' +'<div class="tk-add"><input id="tk-log" maxlength="300" aria-label="기록 내용" placeholder="예: ' + esc(kd.profile.events[0] || '보정서 초안을 작성함') + '"><button type="button" class="btn btn-sm btn-primary" data-act="add-log">＋ 오늘 날짜로 기록</button></div>';
     } else if (view.tab === 'mail' || view.tab === 'docs') body = filesHtml(r.key, view.tab);
     else if (view.tab === 'card') body = cardHtml(r.key);
-    else if (view.tab === 'plan') body = kindInfoHtml(r.key) + (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + '<h4>계획서 원문</h4><pre class="tk-plan">' + esc(p.text) + '</pre>';
+    else if (view.tab === 'plan') body = kindInfoHtml(r.key) + (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + planDashHtml(p, today, isOver(r)) + '<details class="pd-raw"><summary>계획서 원문</summary><pre class="tk-plan">' + esc(p.text) + '</pre></details>';
     else {
       var td = todosOf(p.text);
       body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. 아래에서 추가하거나 “일머리 SP와 이어 하기”에서 정할 수 있습니다.</div>') + (isOver(r) ? '' : todoForm(kd));
