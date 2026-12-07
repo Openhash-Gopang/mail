@@ -141,7 +141,7 @@ window.addEventListener('load', () => {
 <script src="task-card.js?v=20261202a"></script>
 <script src="mail-campaigns.js?v=20261129w"></script>
 <script src="case-ui.js?v=20261202a"></script>
-<script src="task-home.js?v=20261202a"></script>
+<script src="task-home.js?v=20261207a"></script>
 <script src="hub.js?v=20261205a"></script>
 <script src="case-assist.js?v=20261101f"></script>
 <script src="https://hondi.net/lib/klaw-engine.js?v=20261102"></script>
@@ -1337,6 +1337,41 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-tl li{display:grid;grid-template-columns:100px 1fr;gap:12px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 14px;margin-bottom:6px;font-size:14px;line-height:1.6}
 .tk-tl li>div{white-space:pre-wrap;overflow-wrap:anywhere}
 .tk-tl time{font-size:12.5px;color:var(--hint);font-weight:700}
+/* 계획서 — 구글 플레이 콘솔 대시보드 모양(2026-12-07, 주피터 지시): 큰 제목 · 구역 제목 · 그림+제목·설명·진행 막대 · 세로선으로 이어진 단계 */
+.pd{background:var(--sur);padding:8px 4px 24px;color:var(--txt)}
+.pd-title{font-size:32px;line-height:40px;font-weight:400;margin:4px 0 6px;letter-spacing:0}
+.pd-lead{font-size:15px;line-height:24px;color:var(--txt2,#49505a);margin:0 0 14px;max-width:880px}
+.pd-more{display:inline}.pd-more>summary{display:inline;color:var(--pri);cursor:pointer;list-style:none}.pd-more>summary::-webkit-details-marker{display:none}
+.pd-more[open]>summary{display:block;margin-top:6px}.pd-more dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0 0;font-size:14px}.pd-more dt{color:var(--txt2,#49505a)}.pd-more dd{margin:0}
+.pd-hr{border:0;border-top:1px solid var(--bdr);margin:20px 0}
+.pd-sec{padding:4px 0 8px}
+.pd-h{font-size:28px;line-height:36px;font-weight:400;margin:0 0 20px}
+.pd-card{display:flex;gap:40px;align-items:flex-start;margin:0 0 28px}
+.pd-art{flex:none;width:148px}.pd-art svg{display:block;width:100%;height:auto}
+.pd-main{flex:1;min-width:0}
+.pd-main h4{font-size:20px;line-height:28px;font-weight:500;margin:0 0 6px}
+.pd-main>p{font-size:15px;line-height:24px;color:var(--txt2,#49505a);margin:0 0 18px}
+.pd-det>summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;min-height:32px}.pd-det>summary::-webkit-details-marker{display:none}
+.pd-bar{flex:0 1 250px;width:250px;height:6px;border-radius:3px;background:#b7e8c6;overflow:hidden}.pd-bar i{display:block;height:100%;background:#0d652d;border-radius:3px}
+.pd-cnt{font-size:15px;white-space:nowrap}.pd-cnt b{display:inline-block;width:8px;height:8px;margin:0 0 3px 14px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.pd-det[open] .pd-cnt b{transform:rotate(-135deg);margin-bottom:-2px}
+.pd-steps{list-style:none;margin:14px 0 0;padding:0 0 0 14px}
+.pd-step{position:relative;display:flex;align-items:flex-start;gap:20px;padding:0 0 22px 0;font-size:15px;line-height:22px}
+.pd-step::before{content:"";position:absolute;left:6px;top:20px;bottom:-4px;width:1px;background:var(--bdr)}.pd-step:last-child::before{display:none}
+.pd-mk{position:relative;flex:none;width:13px;height:13px;margin-top:5px;border:2px solid #5f6368;border-radius:50%;background:var(--sur);z-index:1}
+.pd-mk.done{border:0;background:none;width:13px}.pd-mk.done::after{content:"";position:absolute;left:3px;top:-2px;width:5px;height:10px;border:solid #1e8e3e;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pd-mk.half{background:linear-gradient(90deg,#f9ab00 50%,var(--sur) 50%);border-color:#f9ab00}.pd-mk.bad{border-color:#d93025;background:#d93025}.pd-mk.off{border-style:dashed;border-color:#9aa0a6}
+.pd-mk.warn{border:0;background:none;width:14px}.pd-mk.warn::after{content:"!";position:absolute;left:0;top:-3px;width:14px;height:14px;border-radius:50%;background:#f9ab00;color:#fff;font-size:11px;font-weight:700;line-height:14px;text-align:center}
+.pd-lb{display:flex;flex-direction:column;min-width:0}
+.pd-go{border:0;background:none;padding:0;font:inherit;color:var(--txt);cursor:pointer;text-align:left}.pd-go em{font-style:normal;margin-left:4px;color:var(--pri)}.pd-go:hover{text-decoration:underline}
+.pd-go:focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:4px}
+.pd-step.is-done .pd-lb,.pd-step.is-done .pd-go{text-decoration:line-through;color:#5f6368}
+.pd-grp{padding:2px 0 14px 0;font-size:15px;color:var(--txt);margin-left:-14px;padding-left:0;font-weight:500}
+.pd-due,.pd-st{margin-left:12px;font-size:13px;color:#5f6368;white-space:nowrap}.pd-due.late{color:#d93025;font-weight:600}.pd-due.soon{color:#b06000;font-weight:600}
+.pd-st.done{color:#1e8e3e}.pd-st.half{color:#b06000}.pd-st.bad{color:#d93025}
+.pd-note{display:block;font-size:13px;color:#5f6368;margin-top:2px}.pd-none{color:#5f6368}
+.pd-raw{margin-top:18px}.pd-raw>summary{cursor:pointer;color:var(--pri);font-size:14px}
+@media (max-width:720px){.pd-card{flex-direction:column;gap:14px}.pd-art{width:104px}.pd-bar{width:100%;flex:1 1 auto}.pd-det>summary{flex-wrap:wrap}.pd-title{font-size:26px}.pd-h{font-size:22px}}
 .tk-todos{list-style:none;margin:0;padding:0}
 .tk-todos li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:9px 12px;margin-bottom:6px;font-size:14px}
 .tk-todos label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.tk-todos .did{text-decoration:line-through;color:var(--hint)}
