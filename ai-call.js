@@ -1,0 +1,86 @@
+/* ai-call.js — SP 가 다른 SP 를 부르는 두 길을 화면에 잇는다 (2026-12-09, 주피터 지시)
+ *  ① 자문: SP 의 답변 끝 ~~~consult 블록 → "자문 요청" 카드 → [자문 받기]를 누르면 그 SP 에게 묻고(HondiChat.consult) 결과를 원래 SP 에 이어 준다.
+ *  ② 항목 호출: 일머리 계획서의 항목을 열고 "○○ AI에게 맡기기"를 누르면 그 항목의 사이트 칸에 적힌 AI(세무사 AI·변리사 AI·경영 지원 AI·시청 AI …)를 부른다.
+ * 목록·이름 풀이는 모두 ai-directory.js 에서 한다. 이 파일은 데스크톱 화면의 전역(_org, _orgActivate, _orgMd, _cmpAppendBubble, InfraHost …)을 호출 시점에만 쓴다.
+ * 전역: window.AICall = { spMsg, fromReply, consult, calls, callItem, _pure }
+ */
+(function (root) {
+  'use strict';
+  var lastQ = '';
+  function AD() { return root.AIDirectory; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /** 대상 → hondi-embed-sp 메시지(대화창이 부를 SP). 인프라는 인라인 SP, 전문직·정부는 SP id(정부 트리는 파일 경로). */
+  function spMsg(t) {
+    if (!t) return null;
+    if (t.kind === 'infra') { var c = root.InfraSP && root.InfraSP.has(t.id) ? root.InfraSP.cfg(t.id) : null; return c ? { type: 'hondi-embed-sp', sp: c.sp, spText: c.spText || undefined, label: c.label || t.name, greeting: '', role: '', context: '' } : null; }
+    if (t.kind === 'expert') return { type: 'hondi-embed-sp', sp: t.id, label: t.label || t.name, greeting: '', role: 'expert', context: '' };
+    if (t.kind === 'gov' && t.sp) return { type: 'hondi-embed-sp', sp: t.sp, label: t.name, greeting: '', role: '', context: '' };
+    return null;
+  }
+  function nameOf(t) { var n = String(t.label || t.name).replace(/\s*AI$/, ''); return n + (t.kind === 'web' ? '' : ' AI'); }
+
+  /** SP 답변에서 ~~~consult 를 떼어 낸다. 요청이 있으면 말풍선 아래에 카드를 붙이는 함수를 돌려준다. {text, attach(el)} */
+  function fromReply(reply, origQ) {
+    var cs = AD() ? AD().parseConsult(reply) : null;
+    if (!cs || !cs.requests.length) return { text: reply, attach: null };
+    var q0 = origQ || lastQ;
+    return {
+      text: cs.rest || '다른 SP 의 자문이 필요합니다.',
+      attach: function (host) {
+        cs.requests.forEach(function (r) {
+          var box = host.ownerDocument.createElement('div'); box.className = 'cs-card'; box.setAttribute('role', 'group');
+          var ok = !!(r.target && spMsg(r.target));
+          box.innerHTML = '<div class="cs-t"><b>자문 요청</b> · ' + (r.target ? esc(nameOf(r.target)) : esc(r.to) + ' (목록에 없음)') + '</div><div class="cs-q">' + esc(r.q) + '</div>' +
+            '<div class="cs-b">' + (ok ? '<button type="button" class="btn btn-sm btn-primary" data-cs="go">자문 받기</button>' : '') + '<button type="button" class="btn btn-sm btn-outline" data-cs="skip">건너뛰기</button></div><div class="cs-r" role="status"></div>';
+          box.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-cs]'); if (!b) return;
+            if (b.getAttribute('data-cs') === 'skip') { box.remove(); return; }
+            b.disabled = true; var rs = box.querySelector('.cs-r'); rs.textContent = nameOf(r.target) + '에게 묻는 중입니다…';
+            consult(r, q0).then(function (ans) { rs.innerHTML = '<details open><summary>' + esc(nameOf(r.target)) + '의 자문</summary><div>' + (root._orgMd ? root._orgMd(ans) : esc(ans)) + '</div></details>'; box.querySelector('.cs-b').remove(); }).catch(function (err) { rs.textContent = '자문을 받지 못했습니다: ' + (err && err.message || err); b.disabled = false; });
+          });
+          host.parentNode.insertBefore(box, host.nextSibling);
+        });
+      }
+    };
+  }
+  /** r = {to, q, target}: 대상 SP 에게 묻고 답(글)을 돌려준다. 원래 SP 에게 이어 주는 것은 호출한 쪽이 consultAsk 로 한다(사용자가 결과를 보고 정한다). */
+  function consult(r, origQ) {
+    if (!root.HondiChat || !root.HondiChat.consult) return Promise.reject(new Error('대화창을 쓸 수 없습니다'));
+    var m = spMsg(r.target); if (!m) return Promise.reject(new Error('부를 수 없는 대상입니다'));
+    return root.HondiChat.consult(m, r.q + (origQ ? '\n\n(이 자문은 다음 용무를 맡은 다른 SP 의 요청이다: ' + String(origQ).slice(0, 300).replace(/\s+/g, ' ') + ')' : ''), 90000);
+  }
+
+  /** 계획서 항목의 사이트 칸 → 부를 수 있는 곳들. [{label, target, kind}] — kind: ai | web */
+  function calls(item) {
+    var out = [], d = AD(); if (!d || !item) return out;
+    d.resolve((item.d && item.d['사이트']) || '').forEach(function (h) {
+      var t = d.target(h); if (!t || t.kind === 'doc') return;
+      if (t.kind === 'web') out.push({ kind: 'web', label: t.name + ' 열기', target: t });
+      else out.push({ kind: 'ai', label: nameOf(t) + '에게 맡기기', target: t, site: t.site || (h.kind === 'web' ? h : null) });
+    });
+    return out;
+  }
+  function briefing(plan, item, c) {
+    var d = item.d || {}, lines = ['[일머리 계획서에서 부른 용무]', '과제: ' + (plan.title || ''), plan.goal ? '목적: ' + plan.goal : '', '항목: ' + item.name + (item.due ? ' (기한 ' + item.due + ')' : ''), d['내용'] && '내용: ' + d['내용'], d['입력'] && '받는 것: ' + d['입력'], d['산출'] && '내야 할 것: ' + d['산출'], d['선행'] && d['선행'] !== '없음' && '먼저 끝난 일: ' + d['선행'], d['승인'] && '승인: ' + d['승인'], c.site ? '사용 사이트: ' + c.site.name : ''];
+    return lines.filter(Boolean).join('\n') + '\n\n이 항목을 진행해 주세요. 사용자 승인이 필요한 단계는 먼저 묻고, 제출·납부·서명은 사용자가 합니다.';
+  }
+  /** 항목 상세의 "맡기기" 단추: 그 AI 의 대화로 들어간다(짝이 되는 화면 코드는 desktop.html). */
+  function callItem(plan, item, c) {
+    var t = c.target; if (c.kind === 'web') { root.open(t.url, '_blank', 'noopener'); return true; }
+    var text = briefing(plan, item, c);
+    if (t.kind === 'infra') { if (!root.InfraSP || !root.InfraHost) return false; var cfg = root.InfraSP.cfg(t.id); if (!cfg) return false; root.InfraHost.enter(cfg); root.InfraHost.ask(text); return true; }
+    var m = spMsg(t); if (!m || typeof root._orgActivate !== 'function') return false;
+    var o = { key: (t.kind === 'gov' ? 'gov:' : 'exp:') + t.id, label: t.label || t.name, sp: m.sp, expert: t.kind === 'expert', group: t.kind === 'gov' ? 'gov' : '', context: '' };
+    root._orgActivate(o, (t.label || t.name) + ' AI입니다. 「' + (plan.title || '과제') + '」의 “' + item.name + '” 항목으로 불러 주셨습니다. 계획서의 내용을 받아 진행하겠습니다.');
+    if (typeof root._orgAskHidden === 'function') root._orgAskHidden(text);
+    return true;
+  }
+  function setLastQ(t) { lastQ = String(t || ''); }
+
+  var css = '.cs-card{margin:8px 0;padding:10px 14px;border:1px solid #c4c7c5;border-radius:12px;background:#f8fafd;font-size:14px;line-height:1.55}.cs-t{margin-bottom:4px}.cs-q{color:#444746;white-space:pre-wrap}.cs-b{display:flex;gap:8px;margin-top:8px}.cs-r{margin-top:6px}.cs-r details>div{margin-top:4px}';
+  if (typeof document !== 'undefined') { var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st); }
+
+  root.AICall = { spMsg: spMsg, fromReply: fromReply, consult: consult, calls: calls, callItem: callItem, briefing: briefing, setLastQ: setLastQ, _pure: { nameOf: nameOf } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.AICall;
+})(typeof window !== 'undefined' ? window : globalThis);

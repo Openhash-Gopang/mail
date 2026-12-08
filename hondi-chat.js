@@ -200,9 +200,40 @@
                        : '';   // 2026-11-16 기본 안내 문구 삭제(주피터 지시). 비면 줄도 숨긴다(#hchat-note:empty).
   }
   /** 패널 안 나비웹 페이지에 "이 화면의 기본 SP 로 AI 입력을 넘겨 달라"고 알린다(embed-delegate.js 규약). 페이지가 그 규약을 모르면 아무 일도 없다. */
+  var dirSeen = {}, dirKey = '';   // AI 목록(ai-directory.js)을 SP 한 번에 한 번만 붙이기 위한 기록. SP 가 바뀌면 비운다.
   function post(msg) {
     var f = S.els && S.els.frame; if (!f || !f.contentWindow) return false;
+    // 모든 SP 는 대화를 시작할 때 나비웹 AI 목록을 받는다(자기 말고 어떤 SP 가 있는지 안다). 첫 질문 앞에 붙이고, 목록의 판이 바뀌면 다시 붙인다.
+    if (msg && msg.type === 'hondi-embed-sp-ask' && root.AIDirectory && typeof msg.text === 'string') {
+      var cm = current(), k = cm && cm.sp || '';
+      if (k !== dirKey) { dirKey = k; dirSeen = {}; }
+      msg = Object.assign({}, msg, { text: root.AIDirectory.wrapAsk(msg.text, k, dirSeen, cm && cm.label || '') });
+    }
     try { f.contentWindow.postMessage(msg, originOf(S.url)); return true; } catch (e) { return false; }
+  }
+  /** 다른 SP 에게 한 번 묻고 답을 받아 온다(SP 끼리의 자문). 묻는 동안 대화창의 SP 를 그 SP 로 바꿨다가 끝나면 원래대로 돌린다. */
+  function consult(tmsg, text, ms) {
+    return new Promise(function (res, rej) {
+      if (S.consulting) { rej(new Error('다른 자문이 진행 중입니다')); return; }
+      if (!tmsg || !tmsg.sp) { rej(new Error('부를 SP 가 없습니다')); return; }
+      S.consulting = true;
+      var prev = S.spMsg, id = 'cn' + Date.now(), done = false, ready = false, timer;
+      function finish(err, val) {
+        if (done) return; done = true; clearTimeout(timer); root.removeEventListener('message', on); S.consulting = false;
+        try { S.spMsg = prev; send(); } catch (e) {}
+        if (err) rej(err); else res(val);
+      }
+      function ask() { if (!post({ type: 'hondi-embed-sp-ask', id: id, text: text })) finish(new Error('대화창을 열 수 없습니다')); }
+      function on(e) {
+        var d = e.data; if (!d || e.origin !== originOf(S.url)) return;
+        if (d.type === 'hondi-embed-sp-ready' && !ready) { ready = true; if (d.ok === false) finish(new Error(d.msg || 'SP 를 준비하지 못했습니다')); else ask(); }
+        else if (d.type === 'hondi-embed-sp-reply' && d.id === id) finish(null, String(d.text || ''));
+      }
+      root.addEventListener('message', on);
+      timer = setTimeout(function () { finish(new Error('자문 시간이 지났습니다')); }, ms || 90000);
+      setTimeout(function () { if (!ready && !done) { ready = true; ask(); } }, 6000);   // 준비 신호가 늦어도 묻는다
+      try { S.spMsg = tmsg; if (S.mounted) ensureLoaded(); send(); } catch (e) { finish(e); }
+    });
   }
   /** 전화 인증으로 로그인한 경우 — 나비웹 앱(hondi.net)은 다른 사이트라 이 사이트의 로그인 쿠키를 읽지 못한다. 그래서 토큰을 나비웹 앱 창에만(출처를 지정해서) 넘긴다. 테스트 아이디(tid-)는 ?testid= 로 이미 전달된다. */
   function postAuth() {
@@ -346,7 +377,7 @@
   }
 
   var API = {
-    mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, send: sendMsg, setLink: setLink, isLink: function () { return !!S.link; }, onLink: null, frameWindow: frameWindow, setSp: setSp, setPage: setPage, current: current, say: say, busy: busy, idle: idle,
+    mount: mount, open: open, close: close, toggle: toggle, isOpen: function () { return S.open; }, load: load, notify: notify, ready: ready, post: post, consult: consult, send: sendMsg, setLink: setLink, isLink: function () { return !!S.link; }, onLink: null, frameWindow: frameWindow, setSp: setSp, setPage: setPage, current: current, say: say, busy: busy, idle: idle,
     setOpacity: setOpacity, getOpacity: opacityGet,
     _pure: { clampOpacity: clampOpacity, clampGeo: clampGeo, resizeGeo: resizeGeo, panelBox: panelBox, isIncomingMessage: isIncomingMessage, originOf: originOf, testIdFromToken: testIdFromToken, panelUrl: panelUrl },
     _state: S,
