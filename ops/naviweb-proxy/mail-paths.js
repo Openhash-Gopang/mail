@@ -153,6 +153,7 @@ export const MAIL_FILES = new Set([
  "sp-drafts/SP-DRAFT-SIDOEDU.md",
  "sp-drafts/SP-DRAFT-SIGUNGU.md",
  "sp-drafts/SP-DRAFT-TAXOFF.md",
+ "sp-feedback.js",
  "stock-app.js",
  "stock.css",
  "task-account.js",

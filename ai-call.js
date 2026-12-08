@@ -16,7 +16,7 @@
     if (t.kind === 'infra') { var c = root.InfraSP && root.InfraSP.has(t.id) ? root.InfraSP.cfg(t.id) : null; return c ? { type: 'hondi-embed-sp', sp: c.sp, spText: c.spText || undefined, label: c.label || t.name, greeting: '', role: '', context: '' } : null; }
     if (t.kind === 'expert') return { type: 'hondi-embed-sp', sp: t.id, label: t.label || t.name, greeting: '', role: 'expert', context: '' };
     if (t.kind === 'author') return { type: 'hondi-embed-sp', sp: t.id, label: t.name, greeting: '', role: '', context: '' };
-    if (t.kind === 'gov' && t.draft) { var tx = AD() && AD().draftText(t.id); return tx ? { type: 'hondi-embed-sp', sp: 'inline:draft:' + t.id, spText: tx, label: t.name + (t.review === 'done' ? '' : '(초안·검수 전)'), greeting: '', role: '', context: '' } : null; }
+    if (t.kind === 'gov' && t.draft) { var tx = AD() && AD().draftText(t.id, t.instance); return tx ? { type: 'hondi-embed-sp', sp: 'inline:draft:' + t.id, spText: tx, label: t.name + (t.review === 'done' ? '' : '(초안·검수 전)'), greeting: '', role: '', context: '' } : null; }
     if (t.kind === 'gov' && t.sp) return { type: 'hondi-embed-sp', sp: t.sp, label: t.name, greeting: '', role: '', context: '' };
     return null;
   }
@@ -64,7 +64,7 @@
       else if (h.substitute) {   // 전용 SP 가 없는 곳 — 가까운 SP 는 임시로만 부르고, 전용 SP 작성도 요청할 수 있게 한다
         out.push({ kind: 'ai', label: h.wanted + ' — 전용 SP 없음, ' + nameOf(t) + '로 임시 연결', target: t, temp: h.wanted });
         out.push({ kind: 'author', label: h.wanted + ' 전용 SP 만들기', wanted: h.wanted, target: (d.resolve('SP 작성')[0] || null) });
-      } else out.push({ kind: 'ai', label: nameOf(t) + '에게 맡기기', target: t, site: t.site || (h.kind === 'web' ? h : null) });
+      } else out.push({ kind: 'ai', label: nameOf(t) + '에게 맡기기' + (h.instance && !(d.myInstances().some(function (x) { return x.name === h.instance.name; })) ? ' (처음이면 전용 SP를 새로 만듭니다)' : ''), target: t, site: t.site || (h.kind === 'web' ? h : null) });
     });
     d.unresolved(site).forEach(function (n) { out.push({ kind: 'author', label: n + ' 전용 SP 만들기', wanted: n, target: d.resolve('SP 작성')[0] || null }); });
     return out;
@@ -77,15 +77,23 @@
   function authorAsk(plan, item, c) {
     return '[SP 작성 요청]\n대상: ' + c.wanted + '\n요청 배경: 일머리 계획서 「' + (plan.title || '') + '」의 “' + item.name + '” 항목이 이 기관·부서(또는 직역)의 전용 SP 를 필요로 하나 나비웹 AI 목록에 없다.\n해야 할 일: 지침(SP 작성 절차)에 따라 근거 법령·소관·민원 업무를 조사해 전용 SP 초안을 작성한다. 모르는 사실은 지어내지 말고 확인 필요로 표시한다. 완성되면 사용자가 검수해 hondi 저장소에 등록해야 목록에 올라간다는 점을 마지막에 안내한다.';
   }
+  /** 개별 기관이면 첫 호출 때 전용 SP 를 만들고(목록에 올림), 공용 등록 요청을 제보 창구로 한 번 보낸다. 새로 만들었으면 true. */
+  function prepare(t) {
+    if (!t || !t.instance || !AD()) return false;
+    var r = AD().ensureInstance(t.instance);
+    if (r.isNew && root.NaviFeedback && root.NaviFeedback.send) { try { root.NaviFeedback.send('spnew', { label: t.instance.name, sp: 'gov:' + t.instance.type, type: 'idea', text: '첫 호출로 개인 전용 SP 생성 — 공용 SP 등록 요청' }, { screen: 'sp-first-call' }); } catch (e) {} }
+    return r.isNew;
+  }
   function callItem(plan, item, c) {
     var t = c.target; if (c.kind === 'web') { root.open(t.url, '_blank', 'noopener'); return true; }
     if (c.kind === 'doc') return typeof root._guideOpenDoc === 'function' ? root._guideOpenDoc(plan, item, briefing(plan, item, c)) : false;
+    var first = c.kind === 'ai' ? prepare(t) : false;
     var text = c.kind === 'author' ? authorAsk(plan, item, c) : briefing(plan, item, c);
     if (c.kind === 'author' && !t) return false;
     if (t.kind === 'infra') { if (!root.InfraSP || !root.InfraHost) return false; var cfg = root.InfraSP.cfg(t.id); if (!cfg) return false; root.InfraHost.enter(cfg); root.InfraHost.ask(text); return true; }
     var m = spMsg(t); if (!m || typeof root._orgActivate !== 'function') return false;
     var o = { key: (t.kind === 'gov' ? 'gov:' : t.kind === 'author' ? 'author:' : 'exp:') + t.id, label: t.label || t.name, sp: m.sp, spText: m.spText, expert: t.kind === 'expert', group: t.kind === 'gov' ? 'gov' : '', context: '' };
-    root._orgActivate(o, c.kind === 'author' ? c.wanted + ' 전용 SP를 새로 작성하겠습니다. 근거를 조사해 초안을 만듭니다.' : (t.label || t.name) + ' AI입니다.' + (t.draft && t.review !== 'done' ? ' (이 SP는 초안이며 검수 전이라 정확하지 않을 수 있습니다.)' : '') + (c.temp ? ' (' + c.temp + ' 전용 SP가 아직 없어 임시로 연결되었습니다. 정식 안내가 아닐 수 있습니다.)' : '') + ' 「' + (plan.title || '과제') + '」의 “' + item.name + '” 항목으로 불러 주셨습니다. 계획서의 내용을 받아 진행하겠습니다.');
+    root._orgActivate(o, c.kind === 'author' ? c.wanted + ' 전용 SP를 새로 작성하겠습니다. 근거를 조사해 초안을 만듭니다.' : (t.label || t.name) + ' AI입니다.' + (first ? ' 처음 부르셔서 「' + t.name + '」 전용 SP를 새로 만들었습니다.' : '') + (t.draft && t.review !== 'done' ? ' (이 SP는 초안이며 검수 전이라 정확하지 않을 수 있습니다.)' : '') + (c.temp ? ' (' + c.temp + ' 전용 SP가 아직 없어 임시로 연결되었습니다. 정식 안내가 아닐 수 있습니다.)' : '') + ' 「' + (plan.title || '과제') + '」의 “' + item.name + '” 항목으로 불러 주셨습니다. 계획서의 내용을 받아 진행하겠습니다.');
     if (typeof root._orgAskHidden === 'function') root._orgAskHidden(text);
     return true;
   }
@@ -94,6 +102,6 @@
   var css = '.cs-card{margin:8px 0;padding:10px 14px;border:1px solid #c4c7c5;border-radius:12px;background:#f8fafd;font-size:14px;line-height:1.55}.cs-t{margin-bottom:4px}.cs-q{color:#444746;white-space:pre-wrap}.cs-b{display:flex;gap:8px;margin-top:8px}.cs-r{margin-top:6px}.cs-r details>div{margin-top:4px}';
   if (typeof document !== 'undefined') { var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st); }
 
-  root.AICall = { spMsg: spMsg, fromReply: fromReply, consult: consult, calls: calls, callItem: callItem, briefing: briefing, setLastQ: setLastQ, _pure: { nameOf: nameOf } };
+  root.AICall = { spMsg: spMsg, fromReply: fromReply, consult: consult, calls: calls, callItem: callItem, prepare: prepare, briefing: briefing, setLastQ: setLastQ, _pure: { nameOf: nameOf } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.AICall;
 })(typeof window !== 'undefined' ? window : globalThis);

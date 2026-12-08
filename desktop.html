@@ -148,7 +148,7 @@ window.addEventListener('load', () => {
 <script src="verdict-host.js?v=20261102"></script>
 <script src="assist-launch.js?v=20261111c"></script>
 <script src="attach-catalog.js?v=20261109"></script>
-<script src="feedback-kit.js?v=20261109"></script>
+<script src="feedback-kit.js?v=202612091"></script>
 <script src="agent-bridge.js?v=20261127e"></script>
 <script src="doc-history.js?v=20261126"></script>
 <script src="task-flow.js?v=20261127b"></script>
@@ -6184,7 +6184,7 @@ window.addEventListener('message', (e) => {
   if (_org.foi) reply = _foiDocFromReply(reply);   // ~~~foi 블록은 말풍선이 아니라 아래 청구서 칸에 쓴다
   if (_org.guide) reply = _guideFromReply(reply);  // ~~~plan 블록은 아래 과제 계획서에 쓴다
   const _cs = window.AICall ? AICall.fromReply(reply) : null; if (_cs) reply = _cs.text;   // ~~~consult 블록(다른 SP 의 자문 요청)은 말풍선이 아니라 카드가 된다
-  el.classList.add('org-md'); el.innerHTML = _orgMd(reply); if (_cs && _cs.attach) _cs.attach(el.closest('.chat-bubble-row') || el); const th = document.getElementById('cmp-thread'); th.scrollTop = th.scrollHeight;
+  el.classList.add('org-md'); el.innerHTML = _orgMd(reply); if (_cs && _cs.attach) _cs.attach(el.closest('.chat-bubble-row') || el); if (window.SPFeedback) SPFeedback.footer(el.closest('.chat-bubble-row') || el, SPFeedback.refOf(_org, window.AIDirectory)); const th = document.getElementById('cmp-thread'); th.scrollTop = th.scrollHeight;
 });
 window.addEventListener('message', (e) => {
   const d = e.data; if (!d || d.type !== 'hondi-embed-sp-ready' || !_hcOrigin(e) || !_org) return;
@@ -12317,9 +12317,9 @@ function _agentEntryRefresh() {
 }
 window._agentEntryRefresh = _agentEntryRefresh;
 </script>
-<script src="ai-directory.js?v=20261209a"></script>
+<script src="ai-directory.js?v=20261209b"></script>
 <script src="hondi-chat.js?v=20261209a"></script><script src="display-clean.js?v=20261206a"></script><script src="device-intent.js?v=20261206a"></script><script src="navi-panel.js?v=20261206b"></script><script src="app-banner.js?v=20261206b"></script><script src="learn-sp.js?v=20261122a"></script><script src="learn-host.js?v=20261123a"></script><script src="infra-sp.js?v=20261123a"></script><script src="infra-host.js?v=20261209a"></script>
-<script src="ai-call.js?v=20261209a"></script>
+<script src="ai-call.js?v=20261209b"></script><script src="sp-feedback.js?v=202612091"></script>
 <script src="page-helpers.js?v=20261129w"></script>
 <script>
 /* 2026-11-23: #bank 처럼 해시로 직접 열거나 새로고침하면 위쪽 큰 스크립트가 InfraSP·InfraHost·HondiChat 보다 먼저 실행되어 _infraChatSync 가 조용히 건너뛰어졌다(우하단 대화창이 인프라 SP 가 아니라 기본 비서로 남음). 이 스크립트들이 모두 로드된 뒤, 지금 열려 있는 화면 이름으로 한 번 더 맞춘다. 모든 인프라 전용 화면에 공통으로 적용된다. */

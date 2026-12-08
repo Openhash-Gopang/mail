@@ -10,7 +10,7 @@
  * 주기 갱신: .github/workflows/ai-directory-refresh.yml 이 매주 hondi 를 받아 이 스크립트를 돌리고 바뀌면 PR 을 연다.
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
-import { INFRA_ROLE, EXP_ROLE, TIER_ROLE, CENTRAL_ROLE, DOC_AI, SUBSTITUTE, AUTHOR_AI } from './ai-roles.mjs';
+import { INFRA_ROLE, EXP_ROLE, TIER_ROLE, CENTRAL_ROLE, DOC_AI, SUBSTITUTE, AUTHOR_AI, INSTANCE_TYPES } from './ai-roles.mjs';
 import { join, relative, dirname } from 'node:path';
 import { UNIVERSE } from './sp-draft/universe.mjs';
 import { fileURLToPath } from 'node:url';
@@ -126,14 +126,14 @@ if (existsSync(DD)) for (const f of readdirSync(DD).filter((n) => /^SP-DRAFT-.+\
   if (done) body = body.replace(/<!--NOTICE-->[\s\S]*?<!--\/NOTICE-->\n*/, '');
   if (body.length > 7500) console.error('초안이 너무 깁니다(인라인 한도):', h.name, body.length);
   drafts[h.code] = body;
-  gov.push({ id: h.code, name: h.name, tier: done ? h.kind : '검수 전 초안', kindOf: h.kind, ministry: h.parent, sp: 'inline:' + h.code, draft: true, review: done ? 'done' : 'before' });
+  gov.push({ id: h.code, name: h.name, tier: done ? h.kind : '검수 전 초안', kindOf: h.kind, inst: h.instance === 'yes' || undefined, ministry: h.parent, sp: 'inline:' + h.code, draft: true, review: done ? 'done' : 'before' });
 }
 // 개편·약칭: 범위 목록의 옛 이름·약칭을 현행 SP 로 잇는다(이미 쓰는 이름이면 건드리지 않는다).
 for (const u of UNIVERSE) {
   const g = gov.find((x) => norm(x.name) === norm(u[0])); if (!g) continue;
   for (const a of u.slice(3)) if (!ALIAS[a] && !gov.some((x) => norm(x.name) === norm(a))) ALIAS[a] = 'gov:' + g.id;
 }
-const body = { infra, experts, gov, drafts, web: WEB, alias: ALIAS, doc: DOC_AI, author: AUTHOR_AI, substitutes: SUBSTITUTE, tierRole: TIER_ROLE };
+const body = { infra, experts, gov, drafts, web: WEB, alias: ALIAS, doc: DOC_AI, author: AUTHOR_AI, substitutes: SUBSTITUTE, instanceTypes: INSTANCE_TYPES, tierRole: TIER_ROLE };
 for (const n of SUBSTITUTE) { const hit = gov.find((g) => g.name === n || g.name.replace(/\s/g, '') === n.replace(/\s?AI$/, '')); if (hit) console.error('전용 SP 가 생겼습니다 — SUBSTITUTE·ALIAS 에서 빼세요:', n, hit.id); }
 const version = createHash('sha1').update(JSON.stringify(body)).digest('hex').slice(0, 8);
 const out = Object.assign({ version, counts: { infra: infra.length, experts: experts.length, expertSubs: experts.reduce((n, e) => n + (e.subs ? e.subs.length : 0), 0), gov: gov.length } }, body);
