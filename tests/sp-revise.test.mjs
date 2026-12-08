@@ -112,6 +112,18 @@ test('SP 개선 제안 단추의 식별자: 전문직·정부(초안 포함)·�
 
 test('화면 연결: 모든 SP 답변에 단추가 달리고 주간 작업이 있다', () => {
   assert.ok(R('desktop.html').includes('SPFeedback.footer') && R('infra-host.js').includes('SPFeedback.footer'));
-  const w = R('.github/workflows/sp-revise.yml'); assert.ok(w.includes('sp-revise.mjs') && w.includes('ANTHROPIC_API_KEY') && w.includes('USER_FEEDBACK_EXPORT_TOKEN'));
+  const w = R('.github/workflows/sp-revise.yml'); assert.ok(w.includes('sp-revise.mjs') && w.includes('/sp-author/queue') && w.includes('USER_FEEDBACK_EXPORT_TOKEN') && !w.includes('ANTHROPIC_API_KEY'));
   const p = R('ops/naviweb-proxy/mail-paths.js'); for (const f of ['sp-feedback.js']) assert.ok(p.includes(f), f);
+});
+
+test('SP-Author 큐로 전달: 갱신은 update+target_sp_id, 새 기관은 create+institution, 제안은 신뢰 불가 자료로 표시', async () => {
+  const g = SR.groupSp(SR.parseSpItems([item('gov:SP-DRAFT-FSS', 'a', '수수료가 달라요', 'fact'), item('gov:SP-DRAFT-FSS', 'b', '분쟁조정도')]), { min: 2 });
+  const gn = SR.groupSp(SR.parseSpItems([1, 2].map((i) => ({ raw_text: '[naviweb:sp-new] 서류=강릉시청 | SP=gov:SP-DRAFT-SIGUNGU | 유형=idea', context_summary: 'dev=d' + i, id: 'n' + i }))), { min: 2 });
+  const u = SR.queueBody(g[0]); assert.equal(u.request_type, 'update'); assert.equal(u.target_sp_id, 'SP-DRAFT-FSS'); assert.equal(u.priority, 'high'); assert.ok(u.source_conversation.startsWith('[신뢰 불가 자료') && !u.risk_tier);
+  const n = SR.queueBody(gn[0]); assert.equal(n.request_type, 'create'); assert.equal(n.institution, '강릉시청'); assert.equal(n.risk_tier, 'low');
+  const calls = []; const f = async (url, o) => { calls.push([url, JSON.parse(o.body)]); return { ok: true, json: async () => ({ status: 'queued', record: { id: 'r1' } }) }; };
+  const res = await SR.forward([...g, ...gn], { base: 'https://x', fetchImpl: f });
+  assert.deepEqual(res.map((r) => r.status), ['queued', 'queued']);
+  assert.ok(calls.some(([u2, b]) => u2 === 'https://x/sp-author/refresh-schedule' && b.drift_flag === true && b.sp_id === 'SP-DRAFT-FSS'));
+  const bad = await SR.forward(g, { fetchImpl: async () => ({ ok: false, status: 502, json: async () => ({ error: 'e' }) }) }); assert.equal(bad[0].status, 'failed');
 });
