@@ -75,13 +75,29 @@ test('사용법 맨 위에 "사람이 사이트를 돌아다니던 웹" 애니�
   assert.match(an, /naviAnimH/);
 });
 
+test('사용법 맨 위 다섯 탭(기존 웹·나비 + 기존 웹·나비웹·기존 AI·나비 + 전용 AI)과 애니메이션 배정', () => {
+  for (const n of ['기존 웹', '나비 + 기존 웹', '나비웹', '기존 AI', '나비 + 전용 AI']) assert.ok(doc.includes('>' + n + '</button>'), n);
+  assert.equal((doc.match(/data-ctab="/g) || []).length, 5);
+  const t = doc.indexOf('id="concept-tabs"'), p1 = doc.indexOf('id="cp-old"'), p2 = doc.indexOf('id="cp-navi-old"');
+  assert.ok(t > 0 && t < p1 && p1 < doc.indexOf('id="old-web-frame"') && doc.indexOf('id="old-web-frame"') < p2);
+  assert.ok(p2 < doc.indexOf('id="navi-old-web-frame"') && doc.indexOf('id="navi-old-web-frame"') < doc.indexOf('id="cp-navi"'));
+  assert.ok(doc.indexOf('id="cp-navi-ai"') < doc.indexOf('id="guide-tabs"'));
+});
+
 test('사용법 맨 위에 "나비 + 재래식 웹" 애니메이션이 재래식 웹 애니메이션 바로 아래에 있다', () => {
   const a = doc.indexOf('id="old-web-frame"'), b = doc.indexOf('id="navi-old-web-frame"'), c = doc.indexOf('id="guide-tabs"');
   assert.ok(a > 0 && a < b && b < c);
-  assert.match(doc, /<b>나비 \+ 재래식 웹<\/b>/);
+  assert.match(doc, /<b>나비 \+ 기존 웹<\/b>/);
   const an = readFileSync(new URL('../manual/navi-old-web-animation.html', import.meta.url), 'utf8');
   assert.match(an, /<title>나비 \+ 재래식 웹<\/title>/);
   assert.match(an, /prefers-reduced-motion/);
   assert.match(an, /data:image\/png;base64,/);   // 공식 로고
   assert.match(an, /승인은 사용자|사용자 승인/);   // 로그인·최종 확인은 사용자가
+});
+
+test('나비웹 탭에 나비끼리 소통하는 애니메이션이 있다', () => {
+  assert.ok(doc.indexOf('id="cp-navi"') < doc.indexOf('id="navi-web-frame"') && doc.indexOf('id="navi-web-frame"') < doc.indexOf('id="cp-ai"'));
+  const an = readFileSync(new URL('../manual/navi-web-animation.html', import.meta.url), 'utf8');
+  assert.match(an, /기관/); assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/);
+  assert.match(an, /data:image\/png;base64,/); assert.match(an, /승인과 최종 확인은 사용자/);
 });
