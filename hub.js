@@ -162,7 +162,7 @@
   }
   /** 예시(2026-12-09): 식당을 여는 일을 예로, 계획서를 작성하고 하나씩 처리하는 모습의 애니메이션. 이전 5탭 애니메이션(560px)보다 세로를 길게(740px) 둔다.
    *  manual/ilmeori-example-restaurant.html 은 가상 데이터만 쓰고 아무것도 저장·전송하지 않는다. */
-  var EXAMPLE_SRC = 'manual/ilmeori-example-restaurant.html?v=20261209c';
+  var EXAMPLE_SRC = 'manual/ilmeori-example-restaurant.html?v=20261209d';
   function openExample() {
     var ov = modal('예시: 식당 창업 계획서', '<iframe id="hub-ex-frame" src="' + EXAMPLE_SRC + '" title="' + esc(T('식당을 여는 사용자의 계획서를 작성하고 하나씩 처리하는 모습 애니메이션')) + '" style="display:block;width:100%;height:760px;max-height:calc(100vh - 120px);border:0;background:transparent"></iframe>');
     var dlg = ov.querySelector('.hub-dlg'); if (dlg) { dlg.style.maxWidth = '1040px'; dlg.style.padding = '12px 14px'; }
