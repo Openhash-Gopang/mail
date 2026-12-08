@@ -52,7 +52,7 @@ test('레일(naviweb-rail.js)이 "간단한 소개"를 "일머리" 바로 위 �
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   const a = rail.indexOf("byId('usage')"), b = rail.indexOf("byId('guidenav')");
   assert.ok(a > 0 && b > a, '간단한 소개를 일머리보다 먼저 main 에 붙인다');
-  assert.match(rail, /setIcon\(us, 'book', '간단한 소개'\)/);
+  assert.match(rail, /setIcon\(us, 'intro', '간단한 소개'\)/);
   assert.match(rail, /main\.appendChild\(us\)/);
 });
 
@@ -141,4 +141,10 @@ test('레일: "예시" 묶음이 네 묶음(금융과 경제·안전과 생활·
   for (const t of ['금융과 경제', '안전과 생활', '공공과 시민', '도움말과 소개']) assert.ok(rail.includes(t), t);
   const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
   assert.match(css, /\.nw-grp\.open>\.nw-grp-list\{display:block\}/);
+});
+
+test("좌측 메뉴 '간단한 소개' 아이콘은 악수·말풍선 아이콘(intro)이다", () => {
+  const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  assert.match(r, /setIcon\(us, 'intro', '간단한 소개'\)/);
+  assert.match(r, /P\.intro = '<path/);
 });

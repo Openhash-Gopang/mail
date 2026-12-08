@@ -19,7 +19,12 @@
     chev: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
     panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z'
   };
-  function ic(k) { return '<svg class="nw-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + P[k] + '"/></svg>'; }
+  // 선으로 그린 아이콘(악수와 말풍선 — 간단한 소개). 값이 '<' 로 시작하면 그 마크업을 그대로 쓴다.
+  P.intro = '<path d="M9.3 2.5h5.4c.7 0 1.2.5 1.2 1.2v2.4c0 .7-.5 1.2-1.2 1.2h-3.5L9.1 8.9V7.3h-.2c-.7 0-1.2-.5-1.2-1.2V3.7c0-.7.5-1.2 1.2-1.2z"/><path d="M2 10l3.7-1.2v7L2 14.5zM22 10l-3.7-1.2v7l3.7 1.2z"/><path d="M5.7 10.3l3.7-.9 2.8.8-2.4 2a1 1 0 0 0 1.3 1.5l2.6-2 2.3.2"/><path d="M18.3 10.3l-3-.9-3.1.8"/><path d="M5.7 15.2l3.1 3.1a1.1 1.1 0 0 0 1.6-1.5l1.3 1.4a1.1 1.1 0 0 0 1.6-1.5l.9.9a1.1 1.1 0 0 0 1.6-1.5l2.3-1.1c.4-.2.8-.7.9-1.1"/><g fill="currentColor" stroke="none"><circle cx="10.3" cy="4.9" r=".55"/><circle cx="12" cy="4.9" r=".55"/><circle cx="13.7" cy="4.9" r=".55"/></g>';
+  function ic(k) {
+    if (P[k].charAt(0) === '<') return '<svg class="nw-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
+    return '<svg class="nw-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + P[k] + '"/></svg>';
+  }
   var GROUPS = [
     { id: 'fin', k: 'money', t: '금융과 경제', ids: ['bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
     { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'] },
@@ -43,7 +48,7 @@
     var body = document.createElement('div'); body.id = 'nw-rail-body';
     var top = document.createElement('div'); top.className = 'nw-sec';
     var main = document.createElement('div'); main.className = 'nw-sec';
-    var us = byId('usage'); if (us) { setIcon(us, 'book', '간단한 소개'); main.appendChild(us); }   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
+    var us = byId('usage'); if (us) { setIcon(us, 'intro', '간단한 소개'); main.appendChild(us); }   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
