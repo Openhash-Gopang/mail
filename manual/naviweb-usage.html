@@ -48,6 +48,16 @@ a.ext small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
 :root{--hint:#5a6577}
 main{max-width:900px}
 h2.sec{font-size:20px;margin:34px 0 8px;padding-top:6px;border-top:2px solid var(--bdr)}
+.ctabs{margin:0 0 14px}
+.ctabs .seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--bdr);border-radius:14px;overflow:hidden;background:#fff}
+.ctabs button{flex:1 1 auto;padding:12px 10px;border:0;border-right:1px solid var(--bdr);background:#fff;color:var(--sub);font:700 15px/1.25 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ctabs button:last-child{border-right:0}
+.ctabs button[aria-selected="true"]{background:var(--pri);color:#fff}
+.ctabs button:focus-visible{outline:3px solid #7aa7f0;outline-offset:-3px}
+.cpanel[hidden]{display:none}
+.cpanel .soonbox{border:1.5px dashed var(--bdr);border-radius:14px;background:#fff;padding:44px 16px;text-align:center;color:var(--sub);font-size:15px}
+.cpanel .soonbox b{display:block;color:var(--ink,#1d2430);font-size:17px;margin-bottom:6px}
+@media (max-width:560px){.ctabs button{font-size:13.5px;padding:10px 6px;flex:1 1 33%}}
 .gtabs{position:sticky;top:0;z-index:5;background:#f6f8fb;padding:8px 0 10px;margin:0 0 6px}
 .gtabs .seg{display:flex;gap:0;border:1px solid var(--bdr);border-radius:14px;overflow:hidden;background:#fff}
 .gtabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px;border:0;background:#fff;color:var(--sub);font:600 15.5px/1.2 inherit;font-family:inherit;cursor:pointer;border-right:1px solid var(--bdr)}
@@ -110,17 +120,29 @@ svg.fg .dash{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:6 6;s
 <h1>간단한 사용법</h1>
 <p class="lead">처음 쓰는 분도 괜찮습니다. 지금 쓰는 <b>기기를 고르면</b> 가입부터 전문가 페르소나, 인프라 AI, AI 정부를 부르는 방법까지 그림과 함께 차근차근 안내합니다.</p>
 
+<div class="ctabs" id="concept-tabs"><div class="seg" role="tablist" aria-label="비교 보기"><button type="button" role="tab" id="ct-old" data-ctab="old" aria-selected="true" aria-controls="cp-old">기존 웹</button><button type="button" role="tab" id="ct-navi-old" data-ctab="navi-old" aria-selected="false" aria-controls="cp-navi-old">나비 + 기존 웹</button><button type="button" role="tab" id="ct-navi" data-ctab="navi" aria-selected="false" aria-controls="cp-navi">나비웹</button><button type="button" role="tab" id="ct-ai" data-ctab="ai" aria-selected="false" aria-controls="cp-ai">기존 AI</button><button type="button" role="tab" id="ct-navi-ai" data-ctab="navi-ai" aria-selected="false" aria-controls="cp-navi-ai">나비 + 전용 AI</button></div></div>
+<section class="cpanel" id="cp-old" role="tabpanel" aria-labelledby="ct-old">
 <figure class="fig" id="old-web" style="margin:0 0 14px">
   <figcaption><b>사람이 사이트를 일일이 돌아다니던 재래식 웹</b></figcaption>
-  <iframe id="old-web-frame" src="old-web-animation.html?v=20261208" title="사람이 사이트마다 로그인하고, 메뉴를 찾고, 칸을 채우고, 전화까지 하는 모습 애니메이션" style="display:block;width:100%;height:560px;border:0;background:transparent" loading="lazy"></iframe>
+  <iframe id="old-web-frame" src="old-web-animation.html?v=20261208b" title="사람이 사이트마다 로그인하고, 메뉴를 찾고, 칸을 채우고, 전화까지 하는 모습 애니메이션" style="display:block;width:100%;height:560px;border:0;background:transparent" loading="lazy"></iframe>
   <p class="fn">사이트 이름·전화번호·메뉴는 모두 예시입니다. 나비웹에서는 이 일을 나비가 대신합니다.</p>
 </figure>
+</section>
+<section class="cpanel" id="cp-navi-old" role="tabpanel" aria-labelledby="ct-navi-old" hidden>
 <figure class="fig" id="navi-old-web" style="margin:0 0 14px">
-  <figcaption><b>나비 + 재래식 웹</b></figcaption>
-  <iframe id="navi-old-web-frame" src="navi-old-web-animation.html?v=20261208" title="나비가 여러 사이트를 날아다니며 로그인 승인을 받고, 메뉴를 찾고, 칸을 채우고, 서류를 내려받아 사용자에게 가져다주는 모습 애니메이션" style="display:block;width:100%;height:560px;border:0;background:transparent" loading="lazy"></iframe>
+  <figcaption><b>나비 + 기존 웹</b></figcaption>
+  <iframe id="navi-old-web-frame" src="navi-old-web-animation.html?v=20261208b" title="나비가 여러 사이트를 날아다니며 로그인 승인을 받고, 메뉴를 찾고, 칸을 채우고, 서류를 내려받아 사용자에게 가져다주는 모습 애니메이션" style="display:block;width:100%;height:560px;border:0;background:transparent" loading="lazy"></iframe>
   <p class="fn">사이트 이름과 서류 이름은 예시입니다. 로그인 승인과 최종 확인은 사용자가 합니다.</p>
 </figure>
+</section>
+<section class="cpanel" id="cp-navi" role="tabpanel" aria-labelledby="ct-navi" hidden><div class="soonbox"><b>나비웹</b>이 탭의 애니메이션은 곧 추가됩니다.</div></section>
+<section class="cpanel" id="cp-ai" role="tabpanel" aria-labelledby="ct-ai" hidden><div class="soonbox"><b>기존 AI</b>이 탭의 애니메이션은 곧 추가됩니다.</div></section>
+<section class="cpanel" id="cp-navi-ai" role="tabpanel" aria-labelledby="ct-navi-ai" hidden><div class="soonbox"><b>나비 + 전용 AI</b>이 탭의 애니메이션은 곧 추가됩니다.</div></section>
 <script>addEventListener('message',function(e){var d=e.data;if(!d||typeof d.naviAnimH!=='number')return;['old-web-frame','navi-old-web-frame'].forEach(function(id){var f=document.getElementById(id);if(f&&e.source===f.contentWindow)f.style.height=d.naviAnimH+'px';});});</script>
+<script>(function(){var ks=['old','navi-old','navi','ai','navi-ai'];function show(k){ks.forEach(function(x){var on=x===k,b=document.getElementById('ct-'+x),p=document.getElementById('cp-'+x);b.setAttribute('aria-selected',on?'true':'false');p.hidden=!on;if(on){var f=p.querySelector('iframe');if(f){var u=f.getAttribute('src');f.setAttribute('src',u);}}});}
+document.getElementById('concept-tabs').addEventListener('click',function(e){var b=e.target.closest('[data-ctab]');if(b)show(b.getAttribute('data-ctab'));});
+document.getElementById('concept-tabs').addEventListener('keydown',function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;var c=document.activeElement&&document.activeElement.getAttribute('data-ctab');var i=ks.indexOf(c);if(i<0)return;var n=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length];show(n);document.getElementById('ct-'+n).focus();e.preventDefault();});})();</script>
+
 
 
 
