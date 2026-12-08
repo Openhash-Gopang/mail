@@ -12,6 +12,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { INFRA_ROLE, EXP_ROLE, TIER_ROLE, CENTRAL_ROLE, DOC_AI, SUBSTITUTE, AUTHOR_AI } from './ai-roles.mjs';
 import { join, relative, dirname } from 'node:path';
+import { UNIVERSE } from './sp-draft/universe.mjs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -111,10 +112,28 @@ const ALIAS = {
   '세무사 AI': 'expert:SP_tax-accountant', '회계사 AI': 'expert:SP_accountant', '변호사 AI': 'expert:SP_lawyer', '변리사 AI': 'expert:SP_patent-attorney', '법무사 AI': 'expert:SP_judicial-scrivener', '노무사 AI': 'expert:SP_labor-attorney',
   '행정사 AI': 'expert:SP_administrative-scrivener', '감정평가사 AI': 'expert:SP_appraiser', '공인중개사 AI': 'expert:SP_real-estate-agent', '건축사 AI': 'expert:SP_architect', '의사 AI': 'expert:SP_physician', '약사 AI': 'expert:SP_pharmacist',
   '세무 AI': 'infra:ktax', '회계 AI': 'infra:ktax', '법률 AI': 'infra:klaw', '법원 AI': 'gov:SP-01_klaw', '국세청 AI': 'gov:SP-07_ktax', '세무서': 'gov:SP-07_ktax', '법원': 'gov:SP-01_klaw', '국세청': 'gov:SP-07_ktax',
-  '시청 AI': 'gov:SP-10_kpublic', '도청 AI': 'gov:SP-10_kpublic', '시청': 'gov:SP-10_kpublic', '도청': 'gov:SP-10_kpublic', '구청': 'gov:SP-10_kpublic', '군청': 'gov:SP-10_kpublic', '읍면동': 'gov:SP-10_kpublic', '주민센터': 'gov:SP-10_kpublic',
-  '소방서': 'gov:SP-02_k119', '경찰서': 'gov:SP-03_kpolice', '보건소': 'gov:SP-04_khealth', '경찰 AI': 'gov:SP-03_kpolice', '경찰': 'gov:SP-03_kpolice', '교육청': 'gov:SP-09_kschool', '교육부': 'gov:SP-NAT-POLICY-MOE', '출입국·외국인청': 'gov:SP-NAT-POLICY-MOJ', '출입국관리사무소': 'gov:SP-NAT-POLICY-MOJ', '출입국': 'gov:SP-NAT-POLICY-MOJ', '신용회복위원회': 'gov:SP-NAT-POLICY-FSC', '금융위원회': 'gov:SP-NAT-POLICY-FSC', '특허청': 'expert:SP_patent-attorney', '특허청 AI': 'expert:SP_patent-attorney', '식약처': 'gov:SP-NAT-POLICY-MFDS', '공정위': 'gov:SP-NAT-POLICY-FTC', '고용부': 'gov:SP-NAT-POLICY-MOEL', '국토부': 'gov:SP-NAT-POLICY-MOLIT', '산업부': 'gov:SP-NAT-POLICY-MOTIE', '과기부': 'gov:SP-NAT-POLICY-MSIT', '과기정통부': 'gov:SP-NAT-POLICY-MSIT', '복지부': 'gov:SP-NAT-POLICY-MOHW', '환경부': 'gov:SP-NAT-POLICY-MOCEE', '행안부': 'gov:SP-NAT-POLICY-MOIS', '중기부': 'gov:SP-NAT-POLICY-MSS', '문체부': 'gov:SP-NAT-POLICY-MCST', '농식품부': 'gov:SP-NAT-POLICY-MAFRA', '해수부': 'gov:SP-NAT-POLICY-MOF', '국민권익위': 'gov:SP-NAT-POLICY-ACRC', '개인정보위': 'gov:SP-NAT-POLICY-PIPC', '서류 작성': 'doc:form', '서류 작성 AI': 'doc:form', '서류 SP': 'doc:form', '서류 도우미': 'doc:helper', '메일 SP': 'infra:kmail', '메일': 'infra:kmail'
+  '시청 AI': 'gov:SP-10_kpublic', '도청 AI': 'gov:SP-10_kpublic', '시청': 'gov:SP-10_kpublic', '도청': 'gov:SP-10_kpublic', 
+  '소방서': 'gov:SP-02_k119', '경찰서': 'gov:SP-03_kpolice', '보건소': 'gov:SP-04_khealth', '경찰 AI': 'gov:SP-03_kpolice', '경찰': 'gov:SP-03_kpolice', '교육부': 'gov:SP-NAT-POLICY-MOE', '금융위원회': 'gov:SP-NAT-POLICY-FSC', '식약처': 'gov:SP-NAT-POLICY-MFDS', '공정위': 'gov:SP-NAT-POLICY-FTC', '고용부': 'gov:SP-NAT-POLICY-MOEL', '국토부': 'gov:SP-NAT-POLICY-MOLIT', '산업부': 'gov:SP-NAT-POLICY-MOTIE', '과기부': 'gov:SP-NAT-POLICY-MSIT', '과기정통부': 'gov:SP-NAT-POLICY-MSIT', '복지부': 'gov:SP-NAT-POLICY-MOHW', '환경부': 'gov:SP-NAT-POLICY-MOCEE', '행안부': 'gov:SP-NAT-POLICY-MOIS', '중기부': 'gov:SP-NAT-POLICY-MSS', '문체부': 'gov:SP-NAT-POLICY-MCST', '농식품부': 'gov:SP-NAT-POLICY-MAFRA', '해수부': 'gov:SP-NAT-POLICY-MOF', '국민권익위': 'gov:SP-NAT-POLICY-ACRC', '개인정보위': 'gov:SP-NAT-POLICY-PIPC', '서류 작성': 'doc:form', '서류 작성 AI': 'doc:form', '서류 SP': 'doc:form', '서류 도우미': 'doc:helper', '메일 SP': 'infra:kmail', '메일': 'infra:kmail'
 };
-const body = { infra, experts, gov, web: WEB, alias: ALIAS, doc: DOC_AI, author: AUTHOR_AI, substitutes: SUBSTITUTE, tierRole: TIER_ROLE };
+// ── 초안 SP(검수 전): sp-drafts/*.md 를 읽어 목록에 자동 등록한다. review: done 이 되면 "초안·검수 전" 문구와 표시가 빠진다. ──
+const norm = (x) => String(x).replace(/\s|·/g, '');
+const drafts = {}; const DD = join(ROOT, 'sp-drafts');
+if (existsSync(DD)) for (const f of readdirSync(DD).filter((n) => /^SP-DRAFT-.+\.md$/.test(n)).sort()) {
+  const t = readFileSync(join(DD, f), 'utf8'), m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(t); if (!m) { console.error('머리글 없음', f); continue; }
+  const h = Object.fromEntries(m[1].split('\n').map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
+  if (gov.some((g) => !g.draft && norm(g.name) === norm(h.name))) { console.error('정식 SP 가 생겼습니다 — 초안을 빼세요:', h.name); continue; }
+  let body = m[2]; const done = h.review === 'done';
+  if (done) body = body.replace(/<!--NOTICE-->[\s\S]*?<!--\/NOTICE-->\n*/, '');
+  if (body.length > 7500) console.error('초안이 너무 깁니다(인라인 한도):', h.name, body.length);
+  drafts[h.code] = body;
+  gov.push({ id: h.code, name: h.name, tier: done ? h.kind : '검수 전 초안', kindOf: h.kind, ministry: h.parent, sp: 'inline:' + h.code, draft: true, review: done ? 'done' : 'before' });
+}
+// 개편·약칭: 범위 목록의 옛 이름·약칭을 현행 SP 로 잇는다(이미 쓰는 이름이면 건드리지 않는다).
+for (const u of UNIVERSE) {
+  const g = gov.find((x) => norm(x.name) === norm(u[0])); if (!g) continue;
+  for (const a of u.slice(3)) if (!ALIAS[a] && !gov.some((x) => norm(x.name) === norm(a))) ALIAS[a] = 'gov:' + g.id;
+}
+const body = { infra, experts, gov, drafts, web: WEB, alias: ALIAS, doc: DOC_AI, author: AUTHOR_AI, substitutes: SUBSTITUTE, tierRole: TIER_ROLE };
 for (const n of SUBSTITUTE) { const hit = gov.find((g) => g.name === n || g.name.replace(/\s/g, '') === n.replace(/\s?AI$/, '')); if (hit) console.error('전용 SP 가 생겼습니다 — SUBSTITUTE·ALIAS 에서 빼세요:', n, hit.id); }
 const version = createHash('sha1').update(JSON.stringify(body)).digest('hex').slice(0, 8);
 const out = Object.assign({ version, counts: { infra: infra.length, experts: experts.length, expertSubs: experts.reduce((n, e) => n + (e.subs ? e.subs.length : 0), 0), gov: gov.length } }, body);

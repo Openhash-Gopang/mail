@@ -16,10 +16,11 @@
     if (t.kind === 'infra') { var c = root.InfraSP && root.InfraSP.has(t.id) ? root.InfraSP.cfg(t.id) : null; return c ? { type: 'hondi-embed-sp', sp: c.sp, spText: c.spText || undefined, label: c.label || t.name, greeting: '', role: '', context: '' } : null; }
     if (t.kind === 'expert') return { type: 'hondi-embed-sp', sp: t.id, label: t.label || t.name, greeting: '', role: 'expert', context: '' };
     if (t.kind === 'author') return { type: 'hondi-embed-sp', sp: t.id, label: t.name, greeting: '', role: '', context: '' };
+    if (t.kind === 'gov' && t.draft) { var tx = AD() && AD().draftText(t.id); return tx ? { type: 'hondi-embed-sp', sp: 'inline:draft:' + t.id, spText: tx, label: t.name + (t.review === 'done' ? '' : '(초안·검수 전)'), greeting: '', role: '', context: '' } : null; }
     if (t.kind === 'gov' && t.sp) return { type: 'hondi-embed-sp', sp: t.sp, label: t.name, greeting: '', role: '', context: '' };
     return null;
   }
-  function nameOf(t) { var n = String(t.label || t.name).replace(/\s*AI$/, ''); return n + (t.kind === 'web' ? '' : ' AI'); }
+  function nameOf(t) { var n = String(t.label || t.name).replace(/\s*AI$/, ''); return n + (t.kind === 'web' ? '' : ' AI') + (t.draft && t.review !== 'done' ? '〔검수 전〕' : ''); }
 
   /** SP 답변에서 ~~~consult 를 떼어 낸다. 요청이 있으면 말풍선 아래에 카드를 붙이는 함수를 돌려준다. {text, attach(el)} */
   function fromReply(reply, origQ) {
@@ -83,8 +84,8 @@
     if (c.kind === 'author' && !t) return false;
     if (t.kind === 'infra') { if (!root.InfraSP || !root.InfraHost) return false; var cfg = root.InfraSP.cfg(t.id); if (!cfg) return false; root.InfraHost.enter(cfg); root.InfraHost.ask(text); return true; }
     var m = spMsg(t); if (!m || typeof root._orgActivate !== 'function') return false;
-    var o = { key: (t.kind === 'gov' ? 'gov:' : t.kind === 'author' ? 'author:' : 'exp:') + t.id, label: t.label || t.name, sp: m.sp, expert: t.kind === 'expert', group: t.kind === 'gov' ? 'gov' : '', context: '' };
-    root._orgActivate(o, c.kind === 'author' ? c.wanted + ' 전용 SP를 새로 작성하겠습니다. 근거를 조사해 초안을 만듭니다.' : (t.label || t.name) + ' AI입니다.' + (c.temp ? ' (' + c.temp + ' 전용 SP가 아직 없어 임시로 연결되었습니다. 정식 안내가 아닐 수 있습니다.)' : '') + ' 「' + (plan.title || '과제') + '」의 “' + item.name + '” 항목으로 불러 주셨습니다. 계획서의 내용을 받아 진행하겠습니다.');
+    var o = { key: (t.kind === 'gov' ? 'gov:' : t.kind === 'author' ? 'author:' : 'exp:') + t.id, label: t.label || t.name, sp: m.sp, spText: m.spText, expert: t.kind === 'expert', group: t.kind === 'gov' ? 'gov' : '', context: '' };
+    root._orgActivate(o, c.kind === 'author' ? c.wanted + ' 전용 SP를 새로 작성하겠습니다. 근거를 조사해 초안을 만듭니다.' : (t.label || t.name) + ' AI입니다.' + (t.draft && t.review !== 'done' ? ' (이 SP는 초안이며 검수 전이라 정확하지 않을 수 있습니다.)' : '') + (c.temp ? ' (' + c.temp + ' 전용 SP가 아직 없어 임시로 연결되었습니다. 정식 안내가 아닐 수 있습니다.)' : '') + ' 「' + (plan.title || '과제') + '」의 “' + item.name + '” 항목으로 불러 주셨습니다. 계획서의 내용을 받아 진행하겠습니다.');
     if (typeof root._orgAskHidden === 'function') root._orgAskHidden(text);
     return true;
   }

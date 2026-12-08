@@ -40,7 +40,7 @@ export const DOC_AI = [
 ];
 
 // 목록에 SP 가 없어 가장 가까운 SP 로 이어 둔 이름들. 전용 SP 가 생기면 여기서 빼고(생성기가 같은 이름의 정부 SP 를 찾으면 알려 준다) ALIAS 를 지운다.
-export const SUBSTITUTE = ['특허청', '특허청 AI', '신용회복위원회', '교육청', '출입국·외국인청', '출입국관리사무소', '출입국', '구청', '군청', '읍면동', '주민센터'];
+export const SUBSTITUTE = [];
 export const AUTHOR_AI = [
   { id: 'SP-AUTHOR', name: 'SP 작성', role: '목록에 없는 기관·부서의 전용 SP 를 새로 작성한다(근거 법령 조사 포함)' },
   { id: 'SP-AUTHOR-EXPERT', name: '전문직 SP 작성', role: '목록에 없는 직역(전문가)의 전용 SP 를 새로 작성한다' }
