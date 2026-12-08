@@ -42,3 +42,25 @@ test('레일(naviweb-rail.js)이 "간단한 소개"를 "일머리" 바로 위 �
   assert.match(rail, /setIcon\(us, 'book', '간단한 소개'\)/);
   assert.match(rail, /main\.appendChild\(us\)/);
 });
+
+test('사용법 문서 맨 위에 PC·폰·태블릿 탭이 있고 기기별 안내가 따로 있다', () => {
+  assert.match(doc, /id="guide-tabs"/);
+  for (const k of ['pc', 'phone', 'tablet']) {
+    assert.match(doc, new RegExp(`role="tab" id="t-${k}" data-tab="${k}"`), k);
+    assert.match(doc, new RegExp(`id="p-${k}" role="tabpanel"`), k);
+  }
+  assert.ok(doc.indexOf('id="guide-tabs"') < doc.indexOf('id="p-pc"'));
+  assert.ok(doc.indexOf('id="p-tablet"') < doc.indexOf('id="detail"'), '기존 일머리 설명은 기기별 안내 뒤에 둔다');
+});
+
+test('기기별 안내는 가입·로그인·전문가 페르소나·인프라 AI·AI 정부를 모두 다룬다', () => {
+  for (const w of ['가입', '숫자', '전문가 페르소나', '인프라 AI', 'AI 정부', '나비웹 도우미', '백업 키', '나비 숫자 코드'])
+    assert.ok(doc.includes(w), w);
+  assert.match(doc, /naviweb\.kr\/desktop/);
+});
+
+test('사용법의 그림 파일이 모두 실제로 있다', () => {
+  const imgs = [...doc.matchAll(/src="(manual-img\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(imgs.length >= 12, '화면 그림 12장 이상');
+  for (const f of imgs) assert.ok(existsSync(new URL('../manual/' + f, import.meta.url)), f);
+});
