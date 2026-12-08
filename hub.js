@@ -63,7 +63,7 @@
   /** 만들기 단추: 과제 화면은 새 과제 하나, 메일·서류는 그 화면의 것만 */
   var NEW = { mail: [['new-mail', '메일 쓰기'], ['new-campaign', '메일 캠페인']], docs: [['new-doc', '서류 작성'], ['othersite', '다른 사이트에 입력']] };
   function newHtml(active) {
-    if (!NEW[active]) return '<span class="hub-new"><button type="button" class="btn btn-sm btn-outline" data-hub-act="plan-db" title="' + esc(T('같은 일을 해 본 계획서를 찾아 봅니다')) + '">' + esc(T('계획서 DB')) + '</button> <button type="button" class="btn btn-sm btn-primary" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button></span>';
+    if (!NEW[active]) return '<span class="hub-new"><button type="button" class="btn btn-sm btn-outline" data-hub-act="example" title="' + esc(T('식당을 여는 일로, 계획서를 쓰고 하나씩 처리하는 모습을 봅니다')) + '">' + esc(T('예시')) + '</button> <button type="button" class="btn btn-sm btn-outline" data-hub-act="plan-db" title="' + esc(T('같은 일을 해 본 계획서를 찾아 봅니다')) + '">' + esc(T('계획서 DB')) + '</button> <button type="button" class="btn btn-sm btn-primary" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button></span>';
     return '<details class="tk-more hub-new"><summary class="btn btn-sm btn-primary">＋ ' + esc(T('새로 만들기')) + '</summary><div>' + NEW[active].map(function (x) { return '<button type="button" data-hub-act="' + x[0] + '">' + esc(T(x[1])) + '</button>'; }).join('') + '</div></details>';
   }
   function headerHtml(tab) {
@@ -94,6 +94,7 @@
   var modalEl = null, lastFocus = null;
   function closeModal() {
     if (!modalEl) return;
+    try { modalEl.dispatchEvent(new root.Event('hub-closed')); } catch (e) {}
     modalEl.remove(); modalEl = null;
     try { if (lastFocus) lastFocus.focus(); } catch (e) {}
   }
@@ -158,6 +159,19 @@
     return '<details class="pdb-card"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(p.title) + '</b> <small>' + esc(p.agency || '') + ' · 제' + esc(p.version) + '판 · 확인 ' + esc(p.verified_at || '미상') + '</small>' +
       (p.needs_recheck ? ' <span class="pdb-warn">공식 출처를 다시 확인한 뒤 쓰세요</span>' : '') + '</summary>' + planRowsHtml(p) +
       '<div class="hub-dlg-f"><button type="button" class="btn btn-sm btn-primary" data-pdb-use="' + i + '">이 계획서로 새 과제 만들기</button></div></details>';
+  }
+  /** 예시(2026-12-09): 식당을 여는 일을 예로, 계획서를 작성하고 하나씩 처리하는 모습의 애니메이션. 이전 5탭 애니메이션(560px)보다 세로를 길게(740px) 둔다.
+   *  manual/ilmeori-example-restaurant.html 은 가상 데이터만 쓰고 아무것도 저장·전송하지 않는다. */
+  var EXAMPLE_SRC = 'manual/ilmeori-example-restaurant.html?v=20261209';
+  function openExample() {
+    var ov = modal('예시: 식당 창업 계획서', '<iframe id="hub-ex-frame" src="' + EXAMPLE_SRC + '" title="' + esc(T('식당을 여는 사용자의 계획서를 작성하고 하나씩 처리하는 모습 애니메이션')) + '" style="display:block;width:100%;height:760px;max-height:calc(100vh - 120px);border:0;background:transparent"></iframe>');
+    var dlg = ov.querySelector('.hub-dlg'); if (dlg) { dlg.style.maxWidth = '1040px'; dlg.style.padding = '12px 14px'; }
+    var fr = ov.querySelector('#hub-ex-frame'), on = function (e) {
+      if (!fr || !e.data || typeof e.data.naviAnimH !== 'number' || e.source !== fr.contentWindow) return;
+      fr.style.height = Math.max(560, e.data.naviAnimH) + 'px';
+    };
+    root.addEventListener('message', on);
+    ov.addEventListener('hub-closed', function () { root.removeEventListener('message', on); });
   }
   function openPlanDb() {
     var H = host(); if (!H || !H.searchPlans) return;
@@ -341,7 +355,7 @@
     }
     var b = t.closest('[data-hub-act]'); if (!b || !host()) return;
     var act = b.getAttribute('data-hub-act');
-    if (act === 'new-task') openNewTask(); else if (act === 'plan-db') openPlanDb(); else host().act(act);
+    if (act === 'new-task') openNewTask(); else if (act === 'plan-db') openPlanDb(); else if (act === 'example') openExample(); else host().act(act);
   }
   function searchChanged(tab) {
     if (tab === 'tasks') { if (root.TaskHome) root.TaskHome.search(query.tasks); }
@@ -356,7 +370,7 @@
   }
   if (root.document && root.document.addEventListener) { root.document.addEventListener('click', onClick, true); root.document.addEventListener('input', onInput); }
 
-  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, openPlanDb: openPlanDb, planCardHtml: planCardHtml, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
+  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, openPlanDb: openPlanDb, openExample: openExample, planCardHtml: planCardHtml, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
     query: function (tab) { return query[tab] || ''; },
     _pure: { match: match, FIELDS: FIELDS, docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml, planCardHtml: planCardHtml } };
   root.Hub = api;

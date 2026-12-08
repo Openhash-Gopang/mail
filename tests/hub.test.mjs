@@ -64,7 +64,7 @@ test('새 과제: 역할에 따라 만들 수 있는 방법이 다르고, 과제
 });
 test('머리글: 탭 셋 아래에 탭별 검색창이 있고, 만들기·보관함 단추는 해당 탭에만 있다', () => {
   const acts = (tab) => [...H.headerHtml(tab).matchAll(/data-hub-act="([^"]+)"/g)].map((m) => m[1]).filter((a) => !a.startsWith('tab-'));
-  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'plan-db', 'new-task']);
+  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'example', 'plan-db', 'new-task']);
   assert.deepEqual(acts('mail'), ['contacts', 'sim', 'new-mail', 'new-campaign']);
   assert.deepEqual(acts('docs'), ['forms', 'sim', 'new-doc', 'othersite']);
   for (const tab of ['tasks', 'mail', 'docs']) {
@@ -115,4 +115,17 @@ test('계획서 DB: 계획서 카드는 단계 표(순번·사이트·행위·�
   for (const x of ['민사 소송', '제2판', '정부24', '전자소송', '주민등록등본', '선행 1', '나비 AI', '사람', '공식 출처를 다시 확인', 'data-pdb-use="0"']) assert.ok(h.includes(x), x);
   assert.ok(!H.planCardHtml({ ...p, needs_recheck: false }, 0).includes('다시 확인'));
   assert.ok(H.planCardHtml({ title: '<b>x</b>', steps: [] }, 1).includes('&lt;b&gt;x'), '제목은 이스케이프');
+});
+
+test('예시: 일머리 머리글의 \'예시\' 단추가 식당 창업 애니메이션 파일을 열고, 파일은 13개 작업과 5탭 애니메이션(560px)보다 큰 세로를 가진다', async () => {
+  const fs = await import('node:fs');
+  const hub = fs.readFileSync(new URL('../hub.js', import.meta.url), 'utf8');
+  assert.match(hub, /EXAMPLE_SRC = 'manual\/ilmeori-example-restaurant\.html/);
+  assert.match(hub, /act === 'example'\) openExample\(\)/);
+  const ex = fs.readFileSync(new URL('../manual/ilmeori-example-restaurant.html', import.meta.url), 'utf8');
+  assert.equal((ex.match(/\{ g: '/g) || []).length, 13);
+  const h = +/\.stage\{[^}]*height:(\d+)px/.exec(ex)[1];
+  assert.ok(h > 560, '세로 폭은 이전 애니메이션(560px)보다 길어야 한다: ' + h);
+  assert.match(ex, /naviAnimH/);
+  for (const t of ['매출·수익 목표', '초기 자본금', '가게 위치', '인구 조사', '소득 조사', '임대차 계약', '사업자 등록', '세무사 선정', '재무제표', '특허 출원', '상표 출원', '직원 채용', '위생 인허가']) assert.ok(ex.includes(t), t);
 });
