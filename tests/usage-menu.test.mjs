@@ -64,3 +64,13 @@ test('사용법의 그림 파일이 모두 실제로 있다', () => {
   assert.ok(imgs.length >= 12, '화면 그림 12장 이상');
   for (const f of imgs) assert.ok(existsSync(new URL('../manual/' + f, import.meta.url)), f);
 });
+
+test('사용법 맨 위에 "사람이 사이트를 돌아다니던 웹" 애니메이션이 들어 있다', () => {
+  assert.ok(doc.indexOf('id="old-web-frame"') > 0 && doc.indexOf('id="old-web-frame"') < doc.indexOf('id="guide-tabs"'));
+  assert.match(doc, /사람이 사이트를 일일이 돌아다니던 재래식 웹/);
+  assert.match(doc, /src="old-web-animation\.html/);
+  assert.ok(existsSync(new URL('../manual/old-web-animation.html', import.meta.url)));
+  const an = readFileSync(new URL('../manual/old-web-animation.html', import.meta.url), 'utf8');
+  assert.match(an, /prefers-reduced-motion/);
+  assert.match(an, /naviAnimH/);
+});

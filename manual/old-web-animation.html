@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사람이 사이트를 일일이 돌아다니던 재래식 웹</title>
+<meta name="claude:search" content="한 사람이 수많은 웹사이트를 차례로 돌아다니며 아이디·비밀번호·공동인증서로 로그인하고, 낯선 메뉴를 뒤지고, 입력칸을 채우고, 문의 전화로 안내원과 통화하는 모습을 보여 주는 단순한 반복 애니메이션입니다. 왼쪽에 사람, 오른쪽에 사이트들이 있고 다섯 장면이 자동으로 이어집니다. 일시정지와 다시 보기 단추가 있습니다. 기존 웹의 불편을 설명하는 인포그래픽·모션 그래픽 스타일입니다.">
+<style>
+:root{--pri:#0b57d0;--ink:#1d2430;--sub:#5a6577;--bdr:#c9d1de;--bg:#f6f8fb;--red:#d93025;--tint:#eef3fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:18px 14px 28px}
+h1{font-size:21px;margin:4px 0 2px}
+.lead{color:var(--sub);margin:0 0 12px;font-size:14px}
+.stage{background:#fff;border:1px solid var(--bdr);border-radius:14px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--bdr);background:#fff}
+.bar button{font:600 14px inherit;font-family:inherit;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:18px;padding:7px 16px;cursor:pointer}
+.bar button:hover{background:var(--tint)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:#d5dbe6;display:block}
+.dots i.on{background:var(--pri)}
+.note{color:var(--sub);font-size:12.5px;margin:8px 2px 0}
+body.emb{background:transparent}body.emb main{padding:0;max-width:none}body.emb h1,body.emb .lead,body.emb .note{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cv{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>사람이 사이트를 일일이 돌아다니던 재래식 웹</h1>
+<p class="lead">사이트마다 로그인하고, 메뉴를 뒤지고, 칸을 채우고, 안 되면 전화까지 합니다. 아래 그림은 이 과정을 단순하게 줄여 반복해서 보여 줍니다.</p>
+
+<div class="stage" id="stage">
+<svg id="svg" viewBox="0 0 960 540" role="img" aria-label="왼쪽의 사람이 오른쪽의 수많은 사이트를 차례로 돌아다니며 로그인하고, 메뉴를 찾고, 입력칸을 채우고, 문의 전화로 안내원과 통화하는 애니메이션">
+<style>
+svg text{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;fill:#1d2430}
+.st{fill:none;stroke:#1d2430;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.w{fill:#fff}.mu{fill:#eef3fd}.gy{fill:#e6eaf1}.pr{fill:#0b57d0}.rd{fill:#d93025}
+.sub{fill:#5a6577!important}
+.pw{fill:#fff!important}
+.sc{opacity:0;pointer-events:none}
+.sc.on{opacity:1}
+/* 공통 움직임 */
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
+@keyframes unpop{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.25)}}
+@keyframes rev{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes gr{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-10deg)}60%{transform:rotate(8deg)}75%{transform:rotate(0)}}
+@keyframes note{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(24px,-46px)}}
+@keyframes mag1{0%{transform:translate(0,0)}8%{transform:translate(0,0)}20%{transform:translate(0,34px)}32%{transform:translate(0,68px)}44%{transform:translate(0,102px)}52%{transform:translate(170px,40px)}60%{transform:translate(170px,74px)}68%{transform:translate(170px,108px)}78%{transform:translate(340px,72px)}90%{transform:translate(340px,106px)}100%{transform:translate(340px,106px)}}
+@keyframes pen{0%{transform:translate(0,0)}14%{transform:translate(0,0)}15%{transform:translate(0,44px)}29%{transform:translate(0,44px)}30%{transform:translate(0,88px)}44%{transform:translate(0,88px)}45%{transform:translate(0,132px)}59%{transform:translate(0,132px)}60%{transform:translate(0,176px)}74%{transform:translate(0,176px)}75%{transform:translate(0,220px)}100%{transform:translate(0,220px)}}
+@keyframes dash{to{stroke-dashoffset:-60}}
+@keyframes hl{0%,100%{stroke:#c9d1de;stroke-width:1.4}50%{stroke:#0b57d0;stroke-width:3.2}}
+@keyframes badge{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes walk{0%,100%{transform:translate(0,0)}25%{transform:translate(0,-6px)}50%{transform:translate(0,0)}75%{transform:translate(0,-6px)}}
+.a{animation:fi .45s ease both;animation-delay:var(--d,0s)}
+.rv{transform-box:fill-box;transform-origin:right center;animation:rev var(--t,.9s) steps(var(--s,8),end) both;animation-delay:var(--d,0s)}
+.gw{transform-box:fill-box;transform-origin:left center;animation:gr var(--t,.7s) ease-out both;animation-delay:var(--d,0s)}
+.sh{animation:shake .6s ease both;animation-delay:var(--d,0s)}
+.ph{transform-box:fill-box;transform-origin:50% 50%;animation:ring .8s ease-in-out infinite;animation-delay:var(--d,0s)}
+.nt{animation:note 2.2s ease-out infinite;animation-delay:var(--d,0s);opacity:0}
+.mg{animation:mag1 4s ease-in-out both;animation-delay:.2s}
+.pn{animation:pen 4s linear both;animation-delay:.2s}
+.hop{transform-box:fill-box;transform-origin:50% 100%;animation:bob .9s ease-in-out infinite}
+.walk{animation:walk .9s ease-in-out infinite}
+.hlw rect.box{animation:hl 1s ease-in-out infinite}
+.dashline{stroke-dasharray:8 8;animation:dash 1s linear infinite}
+.bg{transform-box:fill-box;transform-origin:50% 50%;animation:badge .4s ease-out both;animation-delay:var(--d,0s)}
+.paused *{animation-play-state:paused!important}
+#big{transform-origin:var(--ox,500px) var(--oy,200px)}
+#big.in{animation:pop .5s ease-out both}
+#big.out{animation:unpop .35s ease-in both}
+#big{opacity:0}
+.grid.dim{opacity:.22;transition:opacity .4s}
+.grid{transition:opacity .4s}
+</style>
+
+<!-- 배경 -->
+<rect width="960" height="540" fill="#fff"/>
+
+<!-- 오른쪽: 수많은 사이트 -->
+<g class="grid" id="grid"></g>
+
+<!-- 사람과 연결선 -->
+<path id="link" class="st dashline" d="M150 300 C210 300 230 200 300 150" style="stroke:#0b57d0;stroke-width:2.4"/>
+
+<!-- 큰 창: 장면 내용 -->
+<g id="big">
+  <rect class="w" x="290" y="40" width="600" height="400" rx="12" style="stroke:#7d8aa3;stroke-width:2;filter:drop-shadow(0 6px 14px rgba(20,30,60,.18))"/>
+  <path d="M290 52 a12 12 0 0 1 12 -12 h576 a12 12 0 0 1 12 12 v22 h-600z" style="fill:#e6eaf1"/>
+  <circle cx="308" cy="57" r="5" fill="#d93025"/><circle cx="324" cy="57" r="5" fill="#f4b400"/><circle cx="340" cy="57" r="5" fill="#34a853"/>
+  <rect x="362" y="47" width="400" height="20" rx="10" class="w"/>
+  <text id="url" x="376" y="62" font-size="12.5" class="sub">https://www.○○○.go.kr</text>
+
+  <!-- 장면 1 : 로그인 -->
+  <g class="sc" id="s1">
+    <text x="330" y="112" font-size="15" font-weight="700">로그인</text>
+    <g class="a" style="--d:.2s">
+      <text x="330" y="148" font-size="14">아이디</text><rect class="w st" x="430" y="128" width="250" height="30" rx="6" style="stroke-width:1.6"/>
+      <text x="442" y="148" font-size="14" class="sub">hong_gildong77</text><rect class="cv w rv" x="438" y="132" width="238" height="22" style="--d:.5s;--t:1s;--s:12"/>
+    </g>
+    <g class="a" style="--d:1.4s">
+      <text x="330" y="196" font-size="14">비밀번호</text><rect class="w st" x="430" y="176" width="250" height="30" rx="6" style="stroke-width:1.6"/>
+      <text x="442" y="197" font-size="14" class="sub" letter-spacing="3">●●●●●●●●●</text><rect class="cv w rv" x="438" y="180" width="238" height="22" style="--d:1.7s;--t:1s;--s:9"/>
+    </g>
+    <g class="a" style="--d:2.6s">
+      <text x="330" y="246" font-size="14">공동인증서</text>
+      <rect class="mu st" x="430" y="224" width="250" height="34" rx="6" style="stroke-width:1.6"/>
+      <rect class="w st" x="440" y="231" width="14" height="11" rx="2" style="stroke-width:1.8"/><path class="st" d="M443 231 v-4 a4 4 0 0 1 8 0 v4" style="stroke-width:1.8"/>
+      <text x="464" y="246" font-size="13.5">인증서 선택 · 암호 입력</text>
+    </g>
+    <g class="a" style="--d:3s">
+      <rect class="w st" x="470" y="276" width="270" height="108" rx="8" style="stroke-width:1.8;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))"/>
+      <text x="486" y="302" font-size="13.5" font-weight="700">보안 프로그램 설치 중…</text>
+      <rect class="gy" x="486" y="316" width="238" height="12" rx="6"/><rect class="pr gw" x="486" y="316" width="238" height="12" rx="6" style="--d:3.2s;--t:1.4s"/>
+      <text x="486" y="356" font-size="12.5" class="sub">인증서 암호는 대·소문자를 구분합니다.</text>
+    </g>
+    <g class="a sh" style="--d:4.6s">
+      <rect x="700" y="124" width="170" height="64" rx="10" style="fill:#fdeceb;stroke:#d93025;stroke-width:1.8"/>
+      <text x="715" y="150" font-size="13" font-weight="700" style="fill:#b3261e">비밀번호 오류</text><text x="715" y="170" font-size="12.5" style="fill:#b3261e">5회 중 3회 틀림</text>
+    </g>
+  </g>
+
+  <!-- 장면 2 : 메뉴 파악 -->
+  <g class="sc" id="s2">
+    <text x="330" y="112" font-size="15" font-weight="700">원하는 메뉴는 어디에?</text>
+    <g class="a" style="--d:.1s" id="m1"></g>
+    <g class="a" style="--d:1.5s" id="m2"></g>
+    <g class="a" style="--d:2.8s" id="m3"></g>
+    <g class="mg"><circle cx="360" cy="150" r="16" fill="rgba(255,255,255,.35)" class="st" style="stroke:#0b57d0;stroke-width:3.4"/><path class="st" d="M372 162 l16 16" style="stroke:#0b57d0;stroke-width:5"/></g>
+    <g class="a" style="--d:3.6s"><rect x="672" y="388" width="190" height="40" rx="20" class="w" style="stroke:#7d8aa3;stroke-width:1.6"/><text x="767" y="413" text-anchor="middle" font-size="14">여기도 아닌데…?</text></g>
+  </g>
+
+  <!-- 장면 3 : 입력칸 -->
+  <g class="sc" id="s3">
+    <text x="330" y="112" font-size="15" font-weight="700">신청서 작성</text>
+    <g id="fields"></g>
+    <g class="pn"><path d="M308 140 l10 -10 l22 22 l-10 10 l-14 4 z" fill="#f4b400" stroke="#1d2430" stroke-width="1.8" stroke-linejoin="round" transform="translate(0 -2)"/></g>
+    <g class="a" style="--d:3.6s"><rect x="680" y="300" width="190" height="52" rx="10" style="fill:#fdeceb;stroke:#d93025;stroke-width:1.8"/><text x="775" y="322" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#b3261e">입력 형식이 올바르지</text><text x="775" y="340" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#b3261e">않습니다</text></g>
+    <g class="a" style="--d:4s"><rect x="740" y="384" width="130" height="36" rx="18" class="pr"/><text x="805" y="408" text-anchor="middle" font-size="15" font-weight="700" class="pw">제출</text></g>
+  </g>
+
+  <!-- 장면 4 : 문의 전화 -->
+  <g class="sc" id="s4">
+    <g class="a" style="--d:0s">
+      <rect class="gy" x="330" y="96" width="260" height="10" rx="5"/><rect class="gy" x="330" y="116" width="200" height="10" rx="5"/><rect class="gy" x="330" y="136" width="240" height="10" rx="5"/><rect class="gy" x="330" y="156" width="180" height="10" rx="5"/>
+      <text x="330" y="196" font-size="13" class="sub">⋮ 아래로 끝까지 스크롤 ⋮</text>
+    </g>
+    <g class="a" style="--d:.5s">
+      <rect x="290" y="360" width="600" height="80" style="fill:#dfe5ee"/>
+      <text x="330" y="392" font-size="14" font-weight="700">고객센터 1588-0000</text><text x="330" y="414" font-size="12.5" class="sub">평일 09:00~18:00 · 점심시간 12:00~13:00 제외</text>
+      <g class="ph" style="--d:.8s"><circle cx="600" cy="400" r="26" class="pr"/><path d="M590 388 q-2 12 8 22 q10 10 22 8 l3 -8 l-9 -5 l-5 4 q-6 -3 -9 -9 l4 -5 l-5 -9 z" class="pw"/></g>
+    </g>
+    <!-- 안내원 -->
+    <g class="a" style="--d:1.6s">
+      <circle cx="740" cy="190" r="26" fill="#ffd9b8" class="st"/><path class="st" d="M710 188 a30 30 0 0 1 60 0" style="stroke-width:3.2"/><rect x="704" y="184" width="10" height="20" rx="4" class="pr"/><rect x="766" y="184" width="10" height="20" rx="4" class="pr"/><path class="st" d="M714 204 q4 20 26 20" style="stroke-width:2"/>
+      <path class="st" d="M700 262 q0 -34 40 -34 q40 0 40 34 z" class="mu" style="stroke:#1d2430;stroke-width:2.2"/>
+      <text x="740" y="286" text-anchor="middle" font-size="12.5" class="sub">기관 안내원(사람)</text>
+    </g>
+    <g class="a" style="--d:2.2s"><rect x="560" y="100" width="150" height="52" rx="12" class="mu st" style="stroke-width:1.6"/><text x="635" y="122" text-anchor="middle" font-size="12.5">ARS 1번… 2번… 9번</text><text x="635" y="140" text-anchor="middle" font-size="12.5">상담원 연결(대기 12분)</text></g>
+    <g class="a" style="--d:3.4s"><rect x="620" y="294" width="250" height="52" rx="12" class="w st" style="stroke-width:1.6"/><text x="745" y="316" text-anchor="middle" font-size="12.5">그 업무는 ○○과 소관입니다.</text><text x="745" y="334" text-anchor="middle" font-size="12.5">그쪽으로 다시 전화 주세요.</text></g>
+    <g fill="#5a6577" font-size="20"><text class="nt" style="--d:2.4s" x="660" y="250">♪</text><text class="nt" style="--d:3.2s" x="690" y="262">♫</text></g>
+  </g>
+
+  <!-- 장면 5 : 반복 -->
+  <g class="sc" id="s5"></g>
+</g>
+
+<!-- 사람 -->
+<g id="person" class="walk">
+  <circle cx="92" cy="268" r="27" fill="#ffd9b8" class="st"/>
+  <path class="st" d="M66 262 q4 -26 26 -26 q22 0 26 26" style="stroke-width:3"/>
+  <circle cx="83" cy="270" r="2.6" fill="#1d2430"/><circle cx="101" cy="270" r="2.6" fill="#1d2430"/><path class="st" d="M85 281 q7 5 14 0" style="stroke-width:1.8"/>
+  <path class="mu st" d="M52 372 q0 -72 40 -72 q40 0 40 72 z"/>
+  <path class="st" d="M62 330 l-14 30 M122 330 l16 22"/>
+  <text x="92" y="402" text-anchor="middle" font-size="16" font-weight="700">나</text>
+</g>
+<g id="pbub" class="a" style="--d:0s"><rect id="pbr" x="12" y="150" width="190" height="46" rx="14" class="w st" style="stroke-width:1.8"/><path class="w st" d="M60 196 l10 16 l14 -16" style="stroke-width:1.8"/><rect x="58" y="193" width="28" height="5" class="w"/><text id="pbt" x="107" y="179" text-anchor="middle" font-size="14">사이트가 정말 많네…</text></g>
+
+<!-- 자막 -->
+<rect x="0" y="470" width="960" height="70" fill="#fff"/><path d="M0 470 H960" class="st" style="stroke:#d5dbe6;stroke-width:1.5"/>
+<text id="cap" x="480" y="512" text-anchor="middle" font-size="22" font-weight="700">수많은 사이트</text>
+</svg>
+<div class="bar">
+  <button type="button" id="pp">일시정지</button>
+  <button type="button" id="rp">처음부터</button>
+  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+</div>
+<p class="note">단순화한 그림입니다. 사이트 이름과 전화번호, 메뉴 이름은 모두 예시입니다.</p>
+</main>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent, txt) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt != null) e.textContent = txt;
+    if (parent) parent.appendChild(e); return e;
+  }
+  // ---- 사이트 12개(작은 창) ----
+  var names = ['정부', '은행', '병원', '학교', '쇼핑', '통신', '세무', '보험', '법원', '구청', '카드', '증권'];
+  var grid = document.getElementById('grid'), cells = [];
+  for (var i = 0; i < 12; i++) {
+    var c = i % 3, r = Math.floor(i / 3), x = 300 + c * 200, y = 40 + r * 100;
+    var g = el('g', { class: 'mini' }, grid);
+    el('rect', { class: 'box', x: x, y: y, width: 186, height: 86, rx: 8, fill: '#fff', stroke: '#c9d1de', 'stroke-width': 1.4 }, g);
+    el('path', { d: 'M' + x + ' ' + (y + 8) + ' a8 8 0 0 1 8 -8 h170 a8 8 0 0 1 8 8 v12 h-186z', fill: '#e6eaf1' }, g);
+    [0, 1, 2].forEach(function (k) { el('circle', { cx: x + 12 + k * 11, cy: y + 10, r: 3, fill: ['#d93025', '#f4b400', '#34a853'][k] }, g); });
+    el('rect', { x: x + 14, y: y + 32, width: 90 - (i % 4) * 10, height: 7, rx: 3, fill: '#d5dbe6' }, g);
+    el('rect', { x: x + 14, y: y + 46, width: 130 - (i % 3) * 14, height: 7, rx: 3, fill: '#d5dbe6' }, g);
+    el('rect', { x: x + 14, y: y + 60, width: 70 + (i % 5) * 8, height: 7, rx: 3, fill: '#d5dbe6' }, g);
+    el('text', { x: x + 176, y: y + 80, 'text-anchor': 'end', 'font-size': 12, fill: '#5a6577', style: 'fill:#5a6577' }, g, names[i]);
+    cells.push({ g: g, x: x + 93, y: y + 43 });
+  }
+  // ---- 장면 2: 3단 메뉴 ----
+  function menu(id, x, items, y0) {
+    var g = document.getElementById(id);
+    items.forEach(function (t, i) {
+      el('rect', { x: x, y: y0 + i * 34, width: 160, height: 28, rx: 5, class: 'mu', style: 'stroke:#c9d1de;stroke-width:1.2' }, g);
+      el('text', { x: x + 10, y: y0 + 19 + i * 34, 'font-size': 13.5 }, g, t);
+      el('text', { x: x + 150, y: y0 + 19 + i * 34, 'font-size': 13, 'text-anchor': 'end', class: 'sub' }, g, '›');
+    });
+  }
+  menu('m1', 330, ['민원안내', '민원신청', '증명서 발급', '나의 민원', '정보공개', '고객센터', '사이트맵'], 132);
+  menu('m2', 500, ['신청 안내', '온라인 신청', '방문 신청', '수수료 안내', '서식 내려받기'], 166);
+  menu('m3', 670, ['개인', '법인', '외국인', '대리인', '기타 증명'], 200);
+  // ---- 장면 3: 입력칸 ----
+  var fl = document.getElementById('fields');
+  var labels = ['성명', '주민등록번호', '주소', '연락처', '신청 사유', '첨부 서류'];
+  labels.forEach(function (t, i) {
+    var y = 124 + i * 44, d = 0.2 + i * 0.6;
+    var g = el('g', { class: 'a', style: '--d:' + (d - 0.2) + 's' }, fl);
+    el('text', { x: 330, y: y + 20, 'font-size': 14 }, g, t);
+    el('text', { x: 418, y: y + 20, 'font-size': 14, fill: '#d93025', style: 'fill:#d93025' }, g, '*');
+    el('rect', { x: 440, y: y, width: 230, height: 30, rx: 6, class: 'w', style: 'stroke:#7d8aa3;stroke-width:1.5' }, g);
+    if (i < 5) el('rect', { x: 450, y: y + 10, width: 70 + ((i * 37) % 120), height: 10, rx: 4, fill: '#9fb4d8', class: 'gw', style: '--d:' + d + 's;--t:.5s' }, g);
+    else { el('rect', { x: 450, y: y + 6, width: 18, height: 18, rx: 3, fill: '#fff', style: 'stroke:#5a6577;stroke-width:1.6' }, g); el('text', { x: 476, y: y + 20, 'font-size': 12.5, class: 'sub' }, g, '주민등록등본.pdf'); }
+  });
+  // ---- 장면 5: 반복 ----
+  var s5 = document.getElementById('s5');
+  // (큰 창을 쓰지 않고 작은 창들 위에 배지를 올린다)
+  var badges = document.createElementNS(NS, 'g'); badges.id = 'badges'; document.getElementById('svg').insertBefore(badges, document.getElementById('big'));
+  cells.forEach(function (c, i) {
+    var o = el('g', { transform: 'translate(' + (c.x - 14) + ' ' + (c.y - 14) + ')' }, badges);
+    var b = el('g', { class: 'bg', style: '--d:' + (0.15 * i) + 's' }, o);
+    el('rect', { width: 28, height: 28, rx: 8, fill: '#fff', stroke: '#d93025', 'stroke-width': 2 }, b);
+    el('rect', { x: 8, y: 13, width: 12, height: 9, rx: 2, fill: '#d93025' }, b);
+    el('path', { d: 'M10 13 v-3 a4 4 0 0 1 8 0 v3', fill: 'none', stroke: '#d93025', 'stroke-width': 2 }, b);
+    c.badge = o; c.inner = b;
+  });
+
+  // ---- 시간표 ----
+  var P = [
+    { t: 3.0, cap: '수많은 사이트', bub: '사이트가 정말 많네…', cell: -1 },
+    { t: 6.4, cap: '① 사이트마다 아이디 · 비밀번호 · 공동인증서로 로그인', bub: '로그인부터 해야지', cell: 0, sc: 's1', url: 'https://www.○○○.go.kr' },
+    { t: 5.6, cap: '② 처음 보는 메뉴 속에서 원하는 기능 찾기', bub: '메뉴가 어디 있지?', cell: 4, sc: 's2', url: 'https://www.△△△.or.kr' },
+    { t: 5.8, cap: '③ 칸마다 직접 입력하고 서류 첨부', bub: '이걸 다 써야 해?', cell: 7, sc: 's3', url: 'https://www.□□□.co.kr' },
+    { t: 7.6, cap: '④ 안 풀리면 아래쪽 문의 전화로 통화', bub: '전화해 봐야겠다', cell: 10, sc: 's4', url: 'https://www.◇◇◇.kr' },
+    { t: 5.0, cap: '⑤ 이 과정을 사이트마다 처음부터 다시…', bub: '다음 사이트도 또…', cell: -2 }
+  ];
+  var total = P.reduce(function (a, p) { return a + p.t; }, 0);
+  var svg = document.getElementById('svg'), big = document.getElementById('big'), link = document.getElementById('link');
+  var cap = document.getElementById('cap'), pbt = document.getElementById('pbt'), url = document.getElementById('url');
+  var dots = document.querySelectorAll('#dots i');
+  var cur = -1, clock = 0, last = null, paused = false;
+  function restart(node) { node.classList.remove('in', 'out'); void node.getBoundingClientRect(); }
+  function enter(i) {
+    var p = P[i]; cur = i;
+    cap.textContent = p.cap; pbt.textContent = p.bub;
+    var pb = document.getElementById('pbub'); pb.style.animation = 'none'; void pb.getBoundingClientRect(); pb.style.animation = '';
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    document.querySelectorAll('.sc').forEach(function (s) { s.classList.remove('on'); });
+    // 연결선: 사람 → 선택한 사이트
+    if (p.cell >= 0) {
+      var c = cells[p.cell];
+      link.setAttribute('d', 'M150 300 C210 300 ' + (c.x - 70) + ' ' + (c.y + 40) + ' ' + (c.x - 94) + ' ' + c.y);
+      link.style.opacity = 1;
+    } else link.style.opacity = i === 0 ? 0.0 : 0;
+    cells.forEach(function (c, k) {
+      c.g.classList.toggle('hlw', k === p.cell);
+      c.badge.style.display = (p.cell === -2) ? '' : 'none';
+      c.inner.style.animation = 'none'; void c.inner.getBoundingClientRect(); c.inner.style.animation = '';
+    });
+    if (p.sc) {
+      var c2 = cells[p.cell];
+      big.style.setProperty('--ox', c2.x + 'px'); big.style.setProperty('--oy', c2.y + 'px');
+      url.textContent = p.url;
+      var s = document.getElementById(p.sc);
+      // 장면 안의 애니메이션을 처음부터 다시 시작
+      s.classList.remove('on'); s.style.display = 'none'; void s.getBoundingClientRect(); s.style.display = '';
+      s.classList.add('on');
+      restart(big); big.classList.add('in');
+      grid.classList.add('dim');
+    } else {
+      big.classList.remove('in'); big.style.opacity = 0; grid.classList.remove('dim');
+    }
+  }
+  function leave() { if (cur >= 0 && P[cur].sc) { restart(big); big.classList.add('out'); } }
+  function tick(ts) {
+    if (last == null) last = ts;
+    var dt = (ts - last) / 1000; last = ts;
+    if (!paused) {
+      clock += dt;
+      if (clock >= total) { clock = 0; cur = -1; }
+      var acc = 0, idx = 0;
+      for (var i = 0; i < P.length; i++) { if (clock < acc + P[i].t) { idx = i; break; } acc += P[i].t; }
+      if (idx !== cur) { if (cur >= 0) leave(); enter(idx); }
+      else if (cur >= 0 && P[cur].sc && clock > acc + P[cur].t - 0.4 && !big.classList.contains('out')) leave();
+    }
+    requestAnimationFrame(tick);
+  }
+  var pp = document.getElementById('pp'), rp = document.getElementById('rp');
+  pp.addEventListener('click', function () {
+    paused = !paused; svg.classList.toggle('paused', paused); pp.textContent = paused ? '계속 보기' : '일시정지';
+  });
+  rp.addEventListener('click', function () {
+    clock = 0; cur = -1; paused = false; svg.classList.remove('paused'); pp.textContent = '일시정지';
+  });
+  big.addEventListener('animationend', function (e) { if (e.animationName === 'unpop') { big.style.opacity = 0; } });
+  window.__setT = function (t) { clock = t; cur = -1; };   // 점검용
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(function () {
+  if (window.parent === window) return;
+  document.body.classList.add('emb');
+  function post() { try { parent.postMessage({ naviAnimH: Math.ceil(document.getElementById('stage').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+  addEventListener('load', post); addEventListener('resize', post); setTimeout(post, 300);
+})();
+</script>
+</body>
+</html>
