@@ -332,8 +332,13 @@ body.pnl-mode #tab-compose #cmp-thread,body.pnl-mode #tab-compose #cmp-loading,b
 #tab-whitepaper iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:480px;border:0;background:transparent}
 #tab-xokorea iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:480px;border:0;background:transparent;overflow:hidden}   /* 높이는 안쪽 문서가 알려 준 값으로 맞춘다(_xkSwitch 옆 message 처리) — 안쪽 스크롤 막대 없음 */
 #tab-expert100k .wp-tabs{position:sticky;top:0;z-index:2;background:var(--bg,#fff)}
-#tab-usage iframe,#tab-pricing iframe,#tab-feedback iframe,#tab-vault iframe,#tab-intro iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}
+#tab-pricing iframe,#tab-feedback iframe,#tab-vault iframe,#tab-intro iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}
 #tab-vault iframe{overflow:hidden}
+/* 간단한 소개 — 위쪽 빈 공간을 줄인다: 제목 줄 96px→56px, 본문 위 여백 26px→0 */
+main.content:has(> #tab-usage.active){padding-top:0}
+.content > #tab-usage{max-width:none;margin:0}
+main.content:has(> #tab-usage.active) #nw-pt{height:56px;margin-bottom:0}
+main.content:has(> #tab-usage.active) #nw-pt .nw-pt-t{padding-bottom:10px;font-size:24px}
 .doc-host-row{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 6px 0;font-size:13px;color:var(--hint)}
 #tab-compose[data-mode="doc"] .doc-host-row,#tab-compose[data-mode="default"] .doc-host-row,#tab-compose[data-mode="org"] .doc-host-row,#tab-compose[data-mode="verdict"] .doc-host-row{display:flex}
 .doc-combo{position:relative}
@@ -2777,7 +2782,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     </div>
     <iframe id="whitepaper-frame" title="Whitepaper" allow="clipboard-write"></iframe>
   </div>
-  <div id="tab-usage" class="tab-panel"><iframe id="usage-frame" title="나비웹 사용법" allow="clipboard-write"></iframe></div>
+  <div id="tab-usage" class="tab-panel"><div id="usage-root"></div></div>
   <div id="tab-vault" class="tab-panel"><iframe id="vault-frame" title="내 데이터 금고(PDV)" allow="clipboard-write" scrolling="no"></iframe></div>
   <div id="tab-xokorea" class="tab-panel">
     <div class="wp-tabs" role="tablist" aria-label="XO Korea">
@@ -7677,6 +7682,18 @@ window.addEventListener('navi-home-desktop', function (ev) {
     if (_cmpMode !== 'default' && !_docLocked()) _cmpSetMode('default', { force: true });   // 메일 화면에서 오면 직전 모드(캠페인·편지 등)가 남아 있을 수 있다
   } catch (e) { try { location.assign(location.pathname); } catch (x) {} }
 });
+// 간단한 소개 — usage-page.js 를 처음 열 때 불러와 문서를 #usage-root 에 바로 넣는다(iframe 없음). 다시 열면 보이는 탭의 애니메이션만 다시 튼다.
+let _usageMounted = false;
+function _usageShow() {
+  const host = document.getElementById('usage-root'); if (!host) return;
+  const go = () => {
+    if (_usageMounted) { const sl = host.querySelector('.cpanel:not([hidden]) .an-slot'); if (sl) NaviUsage.play(sl); return; }
+    _usageMounted = true;
+    NaviUsage.mount(host, 'manual/naviweb-usage.html?v=20261209b').catch(() => { _usageMounted = false; host.innerHTML = '<p style="padding:24px 4px;color:#444746">간단한 소개를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'; });
+  };
+  if (window.NaviUsage) { go(); return; }
+  const sc = document.createElement('script'); sc.src = 'usage-page.js?v=20261209a'; sc.onload = go; sc.onerror = () => { host.innerHTML = '<p style="padding:24px 4px;color:#444746">간단한 소개를 불러오지 못했습니다.</p>'; }; document.head.appendChild(sc);
+}
 function _switchTab(name) {
   if (window.NaviSim && window.NaviSim.close) window.NaviSim.close();   // 다른 화면으로 가면 시뮬레이션 패널은 닫는다
   if (!_scrRestoring) _scrUserNav = true;   // 사용자가 직접 화면을 옮겼다 — 늦게 도착한 새로 고침 복원이 이를 덮어쓰지 않게
@@ -7751,7 +7768,7 @@ function _switchTab(name) {
   if (name === 'settings') _settingsInit();
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
-  if (name === 'usage') { const f = document.getElementById('usage-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-usage.html?v=20261209'); }   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
+  if (name === 'usage') _usageShow(); else if (window.NaviUsage) NaviUsage.stop();   // 간단한 소개 — iframe 없이 usage-page.js 가 문서(manual/naviweb-usage.html)를 이 화면에 바로 그린다(2026-12-09). 다른 화면으로 가면 애니메이션을 멈춘다.   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
   _infraChatSync(name); if (name === 'bank') _bankShow(); if (name === 'stock') _stockShow(); if (name === 'insure') _insureShow(); if (name === 'emg') _emgShow(); if (name === 'pol') _polShow(); if (name === 'med') _medShow(); if (name === 'tax') _taxShow(); if (name === 'mkt') _mktShow(); if (name === 'trf') _trfShow(); if (name === 'lgs') _lgsShow(); if (name === 'pub') _pubShow(); if (name === 'dem') _demShow(); if (name === 'sch') _schShow(); if (name === 'biz') _bizShow(); if (name === 'plan') _planShow(); if (name === 'wch') _wchShow(); if (name === 'job') _jobShow(); if (name === 'jit') _jitShow(); if (name === 'cty') _ctyShow(); if (name === 'mtg') _mtgShow(); if (name === 'learn') { _learnShow(); if (window.LearnHost) LearnHost.enter(); } else if (window.LearnHost) LearnHost.leave(); if (name === 'pricing') { const f = document.getElementById('pricing-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'pricing.html?embed=mail'); }   // 요금제 — 같은 저장소의 pricing.html(환율은 열 때마다 새로 불러온다)
