@@ -127,3 +127,18 @@ test('SP-Author 큐로 전달: 갱신은 update+target_sp_id, 새 기관은 crea
   assert.ok(calls.some(([u2, b]) => u2 === 'https://x/sp-author/refresh-schedule' && b.drift_flag === true && b.sp_id === 'SP-DRAFT-FSS'));
   const bad = await SR.forward(g, { fetchImpl: async () => ({ ok: false, status: 502, json: async () => ({ error: 'e' }) }) }); assert.equal(bad[0].status, 'failed');
 });
+
+test('SP-Author 초안을 먼저 읽고, 없거나 실패하면 이 저장소 초안으로 돌아간다', async () => {
+  const t = () => AD.target(AD.resolve('금융감독원')[0]);
+  assert.ok(t().draft); const local = AC.spMsg(t()); assert.ok(local.spText.includes('금융감독원'));
+  const urls = []; globalThis.fetch = async (u) => { urls.push(String(u)); return { json: async () => ({ found: true, status: 'active_pending_review', reviewed: false, generated_content: '# SP-AUTHOR 가 만든 금융감독원 SP\n본문' }) }; };
+  await AC.warm(t()); await AC.warm(t());
+  assert.equal(urls.length, 1); assert.match(urls[0], /\/sp-author\/gov-draft\/lookup\?institution=%EA%B8%88/);
+  const m = AC.spMsg(t()); assert.ok(m.spText.startsWith('<!--NOTICE-->') && m.spText.includes('초안이며, 검수 전') && m.spText.includes('SP-AUTHOR 가 만든') && m.spText.length <= 8000 && m.label.includes('검수 전'));
+  for (const k of Object.keys(AC._auth)) delete AC._auth[k];
+  globalThis.fetch = async () => ({ json: async () => ({ found: true, status: 'approved', reviewed: true, generated_content: '승인본' }) }); await AC.warm(t());
+  const a = AC.spMsg(t()); assert.equal(a.spText, '승인본'); assert.ok(!a.label.includes('검수 전'));
+  for (const k of Object.keys(AC._auth)) delete AC._auth[k];
+  globalThis.fetch = async () => { throw new Error('net'); }; await AC.warm(t()); assert.equal(AC.spMsg(t()).spText, local.spText);
+  for (const k of Object.keys(AC._auth)) delete AC._auth[k]; delete globalThis.fetch;
+});
