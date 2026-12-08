@@ -45,3 +45,17 @@ export const AUTHOR_AI = [
   { id: 'SP-AUTHOR', name: 'SP 작성', role: '목록에 없는 기관·부서의 전용 SP 를 새로 작성한다(근거 법령 조사 포함)' },
   { id: 'SP-AUTHOR-EXPERT', name: '전문직 SP 작성', role: '목록에 없는 직역(전문가)의 전용 SP 를 새로 작성한다' }
 ];
+
+// 개별 기관 SP(첫 호출 시 생성): 이름이 아래 모양이면 유형 SP(sp-drafts 의 코드)를 바탕으로 그 기관 전용 SP 를 만든다. re 의 첫 묶음 = 지역·기관 이름.
+export const INSTANCE_TYPES = [
+  { type: 'SP-DRAFT-SIDOEDU', label: '시·도교육청', re: '^((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)[가-힣]{0,6}?)\\s*(?:시·도)?교육청$' },
+  { type: 'SP-DRAFT-EDUSUP', label: '교육지원청', re: '^([가-힣]{1,8})\\s*교육지원청$' },
+  { type: 'SP-DRAFT-SIGUNGU', label: '시·군·구청', re: '^([가-힣]{1,8}[시군구])\\s*청$' },
+  { type: 'SP-DRAFT-EMD', label: '읍·면·동 행정복지센터', re: '^([가-힣]{1,8}[읍면동])\\s*(?:행정복지센터|주민센터|사무소)$' },
+  { type: 'SP-DRAFT-TAXOFF', label: '세무서', re: '^([가-힣]{1,8})\\s*세무서$' },
+  { type: 'SP-DRAFT-REGOFF', label: '등기소', re: '^([가-힣]{1,10})\\s*등기소$' },
+  { type: 'SP-DRAFT-IMMIG', label: '출입국·외국인청', re: '^([가-힣]{1,8})\\s*출입국[·ㆍ]?외국인(?:청|사무소)$' },
+  { type: 'SP-DRAFT-BOHUN', label: '보훈지청', re: '^([가-힣]{1,8})\\s*보훈지청$' },
+  { type: 'SP-DRAFT-MMAOFF', label: '지방병무청', re: '^([가-힣]{1,8})\\s*병무청$' },
+  { type: 'SP-DRAFT-LABOR', label: '지방고용노동청', re: '^([가-힣]{1,8})\\s*(?:지방)?고용노동(?:청|지청)$' }
+];
