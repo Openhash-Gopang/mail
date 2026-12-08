@@ -148,3 +148,14 @@ test("좌측 메뉴 '간단한 소개' 아이콘은 원 안의 i 아이콘(intro
   assert.match(r, /setIcon\(us, 'intro', '간단한 소개'\)/);
   assert.match(r, /P\.intro = '<circle/);
 });
+
+test("좌측 메뉴 '나비 숫자 코드': 간단한 소개 아래, 카메라 앵글 속 노란 나비, 숫자 코드 대화를 연다", () => {
+  const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.ok(r.indexOf("main.appendChild(us)") < r.indexOf("nc.id = 'tab-btn-nabicode'") || r.indexOf("main.appendChild(us)") < r.indexOf("nc.setAttribute('onclick'"));
+  assert.match(r, /_switchTab\('home'\);_cmpNabiPick\(\)/);
+  assert.match(r, /icons\/navi-logo-mark\.png/);
+  assert.ok(existsSync(new URL('../icons/navi-logo-mark.png', import.meta.url)));
+  assert.match(css, /\.nw-vf\{[^}]*#F9B91C/);
+  assert.match(css, /\.nw-i\.nw-s\{fill:none/);
+});

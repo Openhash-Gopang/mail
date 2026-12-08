@@ -22,7 +22,7 @@
   // 선으로 그린 아이콘(원 안의 i — 간단한 소개). 값이 '<' 로 시작하면 그 마크업을 그대로 쓴다.
   P.intro = '<circle cx="12" cy="12" r="9.4"/><path d="M11 10.9l2.1-.4-1.5 5.9c-.1.5.2.7.7.5l.8-.3"/><circle cx="13.3" cy="7.6" r=".7" fill="currentColor" stroke="none"/>';
   function ic(k) {
-    if (P[k].charAt(0) === '<') return '<svg class="nw-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
+    if (P[k].charAt(0) === '<') return '<svg class="nw-i nw-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
     return '<svg class="nw-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + P[k] + '"/></svg>';
   }
   var GROUPS = [
@@ -48,7 +48,12 @@
     var body = document.createElement('div'); body.id = 'nw-rail-body';
     var top = document.createElement('div'); top.className = 'nw-sec';
     var main = document.createElement('div'); main.className = 'nw-sec';
-    var us = byId('usage'); if (us) { setIcon(us, 'intro', '간단한 소개'); main.appendChild(us); }   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
+    var us = byId('usage'); if (us) { setIcon(us, 'intro', '간단한 소개'); main.appendChild(us); }
+    // 나비 숫자 코드(2026-12-09): 간단한 소개 바로 아래. 로고는 폰 앱 머리글과 같은 '카메라 앵글 속 노란 나비'(나비를 크게).
+    var nc = document.createElement('button'); nc.type = 'button'; nc.id = 'tab-btn-nabicode'; nc.className = 'nav-btn nw-nabicode'; nc.setAttribute('data-label', '나비 숫자 코드');
+    nc.setAttribute('onclick', "_switchTab('home');_cmpNabiPick()");
+    nc.innerHTML = '<span class="nw-vf" aria-hidden="true"><img src="icons/navi-logo-mark.png?v=20261209" alt="" width="20" height="24"></span><span class="nl">나비 숫자 코드</span>';
+    main.appendChild(nc);   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
