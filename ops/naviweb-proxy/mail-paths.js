@@ -144,6 +144,7 @@ export const MAIL_FILES = new Set([
  "tax.css",
  "traffic-app.js",
  "traffic.css",
+ "usage-page.js",
  "user-name.css",
  "verdict-host.js",
  "watch-app.js",
