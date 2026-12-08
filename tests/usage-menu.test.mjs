@@ -12,10 +12,23 @@ test('"간단한 소개" 메뉴는 "일머리" 메뉴 바로 위에 있다', () 
   assert.match(html, /id="tab-btn-usage"[^>]*data-label="간단한 소개"[^>]*onclick="_switchTab\('usage'\)"/);
 });
 
-test('사용법 화면은 iframe 으로 문서를 처음 열 때 한 번 불러온다', () => {
-  assert.match(html, /<div id="tab-usage" class="tab-panel"><iframe id="usage-frame"/);
-  assert.match(html, /name === 'usage'[\s\S]{0,200}manual\/naviweb-usage\.html/);
-  assert.match(html, /#tab-usage iframe,/);
+test('사용법 화면은 iframe 없이 일반 HTML 로 문서를 처음 열 때 한 번 그린다', () => {
+  assert.match(html, /<div id="tab-usage" class="tab-panel"><div id="usage-root"><\/div><\/div>/);
+  assert.ok(!html.includes('id="usage-frame"'));
+  assert.match(html, /_usageShow\(\)/);
+  assert.match(html, /NaviUsage\.mount\(host, 'manual\/naviweb-usage\.html/);
+  assert.match(html, /usage-page\.js\?v=/);
+  assert.ok(!/#tab-usage iframe/.test(html));
+  assert.match(html, /main\.content:has\(> #tab-usage\.active\)\{padding-top:0\}/);   // 위쪽 빈 공간을 줄인다
+});
+
+test('사용법 문서에는 iframe 이 하나도 없고, 애니메이션은 usage-page.js 가 자리(an-slot)에 올린다', () => {
+  assert.ok(!doc.includes('<iframe'));
+  assert.equal((doc.match(/class="an-slot"/g) || []).length, 5);
+  assert.match(doc, /<script src="\.\.\/usage-page\.js/);
+  const js = readFileSync(new URL('../usage-page.js', import.meta.url), 'utf8');
+  assert.ok(!/createElement\(['"]iframe/.test(js));
+  assert.match(js, /NaviUsage = \{ mount/);
 });
 
 test('문서는 mail 원본(manual/)에 있고 핵심 내용과 링크가 들어 있다', () => {
@@ -66,9 +79,9 @@ test('사용법의 그림 파일이 모두 실제로 있다', () => {
 });
 
 test('사용법 맨 위에 "사람이 사이트를 돌아다니던 웹" 애니메이션이 들어 있다', () => {
-  assert.ok(doc.indexOf('id="old-web-frame"') > 0 && doc.indexOf('id="old-web-frame"') < doc.indexOf('id="guide-tabs"'));
+  assert.ok(doc.indexOf('id="old-web-slot"') > 0 && doc.indexOf('id="old-web-slot"') < doc.indexOf('id="guide-tabs"'));
   assert.match(doc, /사람이 사이트를 일일이 돌아다니던 재래식 웹/);
-  assert.match(doc, /src="old-web-animation\.html/);
+  assert.match(doc, /data-an="old-web-animation\.html/);
   assert.ok(existsSync(new URL('../manual/old-web-animation.html', import.meta.url)));
   const an = readFileSync(new URL('../manual/old-web-animation.html', import.meta.url), 'utf8');
   assert.match(an, /prefers-reduced-motion/);
@@ -79,13 +92,13 @@ test('사용법 맨 위 다섯 탭(기존 웹·나비 + 기존 웹·나비웹·�
   for (const n of ['기존 웹', '나비 + 기존 웹', '나비웹', '기존 AI', '나비 + 전용 AI']) assert.ok(doc.includes('>' + n + '</button>'), n);
   assert.equal((doc.match(/data-ctab="/g) || []).length, 5);
   const t = doc.indexOf('id="concept-tabs"'), p1 = doc.indexOf('id="cp-old"'), p2 = doc.indexOf('id="cp-navi-old"');
-  assert.ok(t > 0 && t < p1 && p1 < doc.indexOf('id="old-web-frame"') && doc.indexOf('id="old-web-frame"') < p2);
-  assert.ok(p2 < doc.indexOf('id="navi-old-web-frame"') && doc.indexOf('id="navi-old-web-frame"') < doc.indexOf('id="cp-navi"'));
+  assert.ok(t > 0 && t < p1 && p1 < doc.indexOf('id="old-web-slot"') && doc.indexOf('id="old-web-slot"') < p2);
+  assert.ok(p2 < doc.indexOf('id="navi-old-web-slot"') && doc.indexOf('id="navi-old-web-slot"') < doc.indexOf('id="cp-navi"'));
   assert.ok(doc.indexOf('id="cp-navi-ai"') < doc.indexOf('id="guide-tabs"'));
 });
 
 test('사용법 맨 위에 "나비 + 재래식 웹" 애니메이션이 재래식 웹 애니메이션 바로 아래에 있다', () => {
-  const a = doc.indexOf('id="old-web-frame"'), b = doc.indexOf('id="navi-old-web-frame"'), c = doc.indexOf('id="guide-tabs"');
+  const a = doc.indexOf('id="old-web-slot"'), b = doc.indexOf('id="navi-old-web-slot"'), c = doc.indexOf('id="guide-tabs"');
   assert.ok(a > 0 && a < b && b < c);
   assert.match(doc, /<b>나비 \+ 기존 웹<\/b>/);
   const an = readFileSync(new URL('../manual/navi-old-web-animation.html', import.meta.url), 'utf8');
@@ -96,14 +109,14 @@ test('사용법 맨 위에 "나비 + 재래식 웹" 애니메이션이 재래식
 });
 
 test('나비웹 탭에 나비끼리 소통하는 애니메이션이 있다', () => {
-  assert.ok(doc.indexOf('id="cp-navi"') < doc.indexOf('id="navi-web-frame"') && doc.indexOf('id="navi-web-frame"') < doc.indexOf('id="cp-ai"'));
+  assert.ok(doc.indexOf('id="cp-navi"') < doc.indexOf('id="navi-web-slot"') && doc.indexOf('id="navi-web-slot"') < doc.indexOf('id="cp-ai"'));
   const an = readFileSync(new URL('../manual/navi-web-animation.html', import.meta.url), 'utf8');
   assert.match(an, /기관/); assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/);
   assert.match(an, /data:image\/png;base64,/); assert.match(an, /승인과 최종 확인은 사용자/);
 });
 
 test('기존 AI 탭에 데이터가 AI로 건너가는 애니메이션이 있다', () => {
-  assert.ok(doc.indexOf('id="cp-ai"') < doc.indexOf('id="old-ai-frame"') && doc.indexOf('id="old-ai-frame"') < doc.indexOf('id="cp-navi-ai"'));
+  assert.ok(doc.indexOf('id="cp-ai"') < doc.indexOf('id="old-ai-slot"') && doc.indexOf('id="old-ai-slot"') < doc.indexOf('id="cp-navi-ai"'));
   const an = readFileSync(new URL('../manual/old-ai-animation.html', import.meta.url), 'utf8');
   assert.ok(an.startsWith('<!DOCTYPE html>'));
   for (const n of ['Claude', 'ChatGPT', 'Gemini', 'Grok', '카카오', '네이버']) assert.ok(an.includes(n), n);
@@ -111,7 +124,7 @@ test('기존 AI 탭에 데이터가 AI로 건너가는 애니메이션이 있다
 });
 
 test('나비 + 전용 AI 탭에 데이터 금고와 내 전용 AI 애니메이션이 있다', () => {
-  assert.ok(doc.indexOf('id="cp-navi-ai"') < doc.indexOf('id="navi-ai-frame"') && doc.indexOf('id="navi-ai-frame"') < doc.indexOf('id="guide-tabs"'));
+  assert.ok(doc.indexOf('id="cp-navi-ai"') < doc.indexOf('id="navi-ai-slot"') && doc.indexOf('id="navi-ai-slot"') < doc.indexOf('id="guide-tabs"'));
   assert.ok(!doc.includes('이 탭의 애니메이션은 곧 추가됩니다'));
   const an = readFileSync(new URL('../manual/navi-ai-animation.html', import.meta.url), 'utf8');
   assert.ok(an.startsWith('<!DOCTYPE html>'));
