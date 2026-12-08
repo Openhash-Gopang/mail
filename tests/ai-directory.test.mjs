@@ -27,7 +27,7 @@ function toPlan(line) {
 test('목록: 인프라·전문직·정부가 모두 있고 판이 있다', () => {
   assert.ok(DIR.version); assert.equal(DIR.infra.length, 27); assert.ok(DIR.experts.length >= 60); assert.ok(DIR.gov.length >= 400);
   const note = AD.note('변호사', '세금 신고');
-  assert.ok(note.includes('~~~consult') && note.includes('변호사') && note.length < 4000, 'note ' + note.length);
+  assert.ok(note.includes('~~~consult') && note.includes('변호사') && note.length < 6000, 'note ' + note.length);
 });
 
 test('목록 원천 동기: 화면의 전문직·정부·인프라 키가 목록에 모두 있다', () => {
@@ -66,6 +66,22 @@ test('hondi-chat 은 모든 질문 경로에서 목록을 붙이고 consult 를 
 test('SP 가 쓰는 파일이 프록시 허용 목록에 있다', () => {
   const p = R('ops/naviweb-proxy/mail-paths.js');
   for (const f of ['ai-directory.js', 'ai-directory.json', 'ai-call.js', 'plan-view.js']) assert.ok(p.includes(f), f);
+});
+
+test('모든 인프라·전문직·분야 총괄 AI 에 역할 문구가 있다', () => {
+  for (const o of DIR.infra) assert.ok(o.role, '인프라 ' + o.id);
+  for (const o of DIR.experts) assert.ok(o.role, '전문직 ' + o.id);
+  for (const o of DIR.gov.filter((g) => g.tier === '중앙 영역')) assert.ok(o.role, '분야 ' + o.id);
+  const n = AD.note('일머리', '특허 출원'); assert.ok(n.includes('변리사(특허·상표') && n.includes('SP 작성') && n.includes('서류 작성'));
+});
+
+test('전용 SP 없는 곳은 대체로 표시되고 SP 작성 요청이 붙는다', () => {
+  const h = AD.resolve('특허청')[0]; assert.equal(h.substitute, true); assert.equal(h.wanted, '특허청');
+  const c = AC.calls({ d: { '사이트': '특허청' } });
+  assert.deepEqual(c.map((x) => x.kind), ['ai', 'author']); assert.ok(c[0].label === '특허청 — 전용 SP 없음, 변리사 AI로 임시 연결', c[0].label); assert.ok(c[0].label.includes('전용 SP 없음') && c[1].target.id === 'SP-AUTHOR');
+  const u = AC.calls({ d: { '사이트': '기획재정부' } }); assert.deepEqual(u.map((x) => x.kind), ['author']);
+  assert.ok(AD.resolve('식약처').length && AD.resolve('식약처')[0].kind === 'gov');
+  assert.deepEqual(AC.calls({ d: { '사이트': '서류 작성' } }).map((x) => x.label), ['서류 작성에서 열기']);
 });
 
 test('호출 단추 이름에 AI 가 중복되지 않는다', () => {
