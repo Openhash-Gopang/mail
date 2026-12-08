@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import * as fsmod from 'node:fs';
+const require_ = () => fsmod;
 import { SCENARIOS } from './fixtures/guide-scenarios.mjs';
 const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const DIR = JSON.parse(R('ai-directory.json'));
@@ -75,13 +77,43 @@ test('모든 인프라·전문직·분야 총괄 AI 에 역할 문구가 있다'
   const n = AD.note('일머리', '특허 출원'); assert.ok(n.includes('변리사(특허·상표') && n.includes('SP 작성') && n.includes('서류 작성'));
 });
 
-test('전용 SP 없는 곳은 대체로 표시되고 SP 작성 요청이 붙는다', () => {
-  const h = AD.resolve('특허청')[0]; assert.equal(h.substitute, true); assert.equal(h.wanted, '특허청');
-  const c = AC.calls({ d: { '사이트': '특허청' } });
-  assert.deepEqual(c.map((x) => x.kind), ['ai', 'author']); assert.ok(c[0].label === '특허청 — 전용 SP 없음, 변리사 AI로 임시 연결', c[0].label); assert.ok(c[0].label.includes('전용 SP 없음') && c[1].target.id === 'SP-AUTHOR');
-  const u = AC.calls({ d: { '사이트': '기획재정부' } }); assert.deepEqual(u.map((x) => x.kind), ['author']);
-  assert.ok(AD.resolve('식약처').length && AD.resolve('식약처')[0].kind === 'gov');
+test('옛 이름은 현행 SP 로: 특허청→지식재산처, 통계청→국가데이터처, 기재부→재정경제부', () => {
+  for (const [old, now] of [['특허청', '지식재산처'], ['통계청', '국가데이터처'], ['기재부', '재정경제부'], ['기획재정부', '재정경제부']]) {
+    const h = AD.resolve(old)[0]; assert.ok(h, old); assert.equal(AD.target(h).kind, 'gov'); assert.equal(DIR.gov.find((g) => g.id === h.id).name, now, old);
+  }
+});
+
+test('목록에 없는 이름은 SP 작성 요청 대상이 되고, 서류 작성은 서류 화면이다', () => {
+  const u = AC.calls({ d: { '사이트': '가나다진흥원' } }); assert.deepEqual(u.map((x) => x.kind), ['author']); assert.equal(u[0].target.id, 'SP-AUTHOR');
   assert.deepEqual(AC.calls({ d: { '사이트': '서류 작성' } }).map((x) => x.label), ['서류 작성에서 열기']);
+  assert.ok(AD.resolve('식약처').length && AD.resolve('식약처')[0].kind === 'gov');
+});
+
+test('범위 목록의 모든 기관·부서에 전용 SP(정식 또는 초안)가 있다', async () => {
+  const { UNIVERSE } = await import('../scripts/sp-draft/universe.mjs'); const miss = [];
+  for (const u of UNIVERSE) { const h = AD.resolve(u[0])[0]; if (!h || AD.target(h).kind !== 'gov') miss.push(u[0]); for (const a of u.slice(3)) if (!AD.resolve(a).length) miss.push(u[0] + '←' + a); }
+  assert.deepEqual(miss, []);
+});
+
+test('초안 SP: 검수 전 표시·첫머리 문구·인라인 한도·자동 등록', () => {
+  const dr = DIR.gov.filter((g) => g.draft); assert.ok(dr.length >= 22);
+  for (const g of dr) {
+    const t = DIR.drafts[g.id]; assert.ok(t, g.id);
+    if (g.review === 'before') {
+      assert.ok(t.trimStart().startsWith('<!--NOTICE-->') && t.includes('초안이며, 검수 전'), g.id + ' 첫머리 문구');
+      assert.ok(t.includes('확인 필요') && t.includes('§LEGAL-BASIS') && t.includes('legal_basis_last_verified: 없음'), g.id);
+      assert.equal(g.tier, '검수 전 초안');
+    }
+    assert.ok(t.length < 7500, g.id + ' ' + t.length);
+  }
+  const n = AD.note('변호사', '출입국 체류 연장'); assert.ok(n.includes('검수 전 초안 SP') && n.includes('출입국·외국인청'));
+  const t = AD.target(AD.resolve('출입국')[0]); assert.equal(AC._pure.nameOf(t), '출입국·외국인청 AI〔검수 전〕');
+  const m = AC.spMsg(t); assert.ok(m.spText.includes('초안이며, 검수 전') && m.sp.startsWith('inline:draft:') && m.label.includes('검수 전'));
+});
+
+test('초안 파일(sp-drafts)과 목록이 같은 이름이다', () => {
+  const { readdirSync } = fsmod; const files = readdirSync(new URL('../sp-drafts/', import.meta.url)).filter((f) => /^SP-DRAFT-.*\.md$/.test(f));
+  assert.equal(files.length, DIR.gov.filter((g) => g.draft).length);
 });
 
 test('호출 단추 이름에 AI 가 중복되지 않는다', () => {
