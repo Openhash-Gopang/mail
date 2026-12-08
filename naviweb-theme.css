@@ -112,14 +112,17 @@ body #nw-rail-body .nav-btn .nw-i{width:24px;height:24px;flex:none;stroke:none;f
 .nw-grp-h .nw-i{width:24px;height:24px;flex:none;fill:currentColor}
 .nw-grp-t{flex:1;white-space:nowrap}
 .nw-chev .nw-i{width:20px;height:20px;transition:transform .2s}
-.nw-grp.open .nw-chev .nw-i{transform:rotate(180deg)}
+.nw-grp.open>.nw-grp-h .nw-chev .nw-i{transform:rotate(180deg)}
 .nw-grp-list{display:none;padding:0 8px 8px}
-.nw-grp.open .nw-grp-list{display:block}
+.nw-grp.open>.nw-grp-list{display:block}
+.nw-grp-list>.nw-grp{background:#fff;border-radius:16px;margin:6px 0}
+.nw-grp-list>.nw-grp>.nw-grp-h{min-height:48px;padding-left:14px}
+.nw-grp-list>.nw-grp>.nw-grp-list{padding:0 6px 6px}
 body .nw-grp-list .nav-btn{min-height:40px;padding-left:48px;border-radius:20px;font-weight:400}
 /* 접힌 레일에서는 묶음의 하위 메뉴·앱 카드 글자를 숨긴다(아이콘만) */
 @media (min-width:961px){
   .side-nav:not(.sn-open) .nw-grp-list,.side-nav:not(.sn-open) .nw-chev{display:none}
-  html[data-menu=open] .side-nav .nw-grp.open .nw-grp-list{display:block}
+  html[data-menu=open] .side-nav .nw-grp.open>.nw-grp-list{display:block}
   html[data-menu=open] .side-nav .nw-chev{display:block}
   .side-nav:not(.sn-open) .nw-app{padding:8px;background:none;justify-content:center}
   html[data-menu=open] .side-nav .nw-app{padding:8px 16px 8px 8px;background:var(--nw-group);justify-content:flex-start}

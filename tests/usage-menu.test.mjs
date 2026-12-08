@@ -119,3 +119,13 @@ test('나비 + 전용 AI 탭에 데이터 금고와 내 전용 AI 애니메이�
   assert.ok(!an.includes('웹 검색 엔진'));
   assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/); assert.match(an, /data:image\/png;base64,/);
 });
+
+test('레일: "예시" 묶음이 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다', () => {
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  assert.match(rail, /nw-grp-ex/);
+  assert.match(rail, />예시<\/span>/);
+  assert.match(rail, /GROUPS\.forEach\(function \(gr\) \{ exl\.appendChild\(mkGroup\(gr\)\); \}\)/);
+  for (const t of ['금융과 경제', '안전과 생활', '공공과 시민', '도움말과 소개']) assert.ok(rail.includes(t), t);
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.match(css, /\.nw-grp\.open>\.nw-grp-list\{display:block\}/);
+});

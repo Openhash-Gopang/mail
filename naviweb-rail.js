@@ -50,7 +50,7 @@
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
     body.appendChild(main);
-    GROUPS.forEach(function (gr) {
+    var mkGroup = function (gr) {
       var box = document.createElement('div'); box.className = 'nw-grp'; box.id = 'nw-grp-' + gr.id;
       var h = document.createElement('button'); h.type = 'button'; h.className = 'nw-grp-h'; h.setAttribute('aria-expanded', 'false');
       h.innerHTML = ic(gr.k) + '<span class="nl nw-grp-t">' + gr.t + '</span><span class="nl nw-chev">' + ic('chev') + '</span>';
@@ -63,8 +63,16 @@
       }
       gr.ids.forEach(function (n) { var b = byId(n); if (b) list.appendChild(b); });
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-      box.appendChild(h); box.appendChild(list); body.appendChild(box);
-    });
+      box.appendChild(h); box.appendChild(list); return box;
+    };
+    // 맨 아래 "예시" 묶음: 위의 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다(2026-12-09)
+    var ex = document.createElement('div'); ex.className = 'nw-grp nw-grp-ex'; ex.id = 'nw-grp-ex';
+    var exh = document.createElement('button'); exh.type = 'button'; exh.className = 'nw-grp-h'; exh.setAttribute('aria-expanded', 'false');
+    exh.innerHTML = ic('panel') + '<span class="nl nw-grp-t">예시</span><span class="nl nw-chev">' + ic('chev') + '</span>';
+    var exl = document.createElement('div'); exl.className = 'nw-grp-list';
+    GROUPS.forEach(function (gr) { exl.appendChild(mkGroup(gr)); });
+    exh.onclick = function () { var o = !ex.classList.contains('open'); ex.classList.toggle('open', o); exh.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+    ex.appendChild(exh); ex.appendChild(exl); body.appendChild(ex);
     // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 홈(맨 위 로고 — 올리면 홈 아이콘), 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업), 인프라(홈 입력창 아래 메뉴)
     var hid = document.createElement('div'); hid.hidden = true; ['home', 'feedback', 'settings', 'whitepaper', 'pricing', 'infra'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
@@ -80,7 +88,7 @@
     // 기본은 아이콘만 보이는 레일(마우스를 올리면 펼침). 먼저 "항상 펼침"으로 저장되었던 값은 한 번만 되돌린다.
     try { if (!localStorage.getItem('nw_rail_v2')) { localStorage.setItem('nw_rail_v2', '1'); var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (sk.menu === 'open') { _skinSet('menu', 'rail'); } } } catch (e) {}
     // 선택된 화면의 묶음은 펼친다
-    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; var gb = a.closest('.nw-grp'); if (gb && !gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } };
+    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; for (var gb = a.closest('.nw-grp'); gb; gb = gb.parentElement ? gb.parentElement.closest('.nw-grp') : null) { if (!gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } } };
     new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
