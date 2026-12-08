@@ -10,6 +10,7 @@
  * 주기 갱신: .github/workflows/ai-directory-refresh.yml 이 매주 hondi 를 받아 이 스크립트를 돌리고 바뀌면 PR 을 연다.
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { INFRA_ROLE, EXP_ROLE, TIER_ROLE, CENTRAL_ROLE, DOC_AI, SUBSTITUTE, AUTHOR_AI } from './ai-roles.mjs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -61,7 +62,7 @@ const P = join(HONDI, 'prompts');
 // 인프라
 const req = createRequire(import.meta.url); globalThis.window = globalThis; req(join(ROOT, 'infra-sp.js'));
 const I = globalThis.InfraSP;
-const infra = I.KEYS.map((k) => ({ id: k, name: I.name(k), role: ((I.build(k).match(/\[역할\][^\n]*|당신은[^\n]{0,80}/) || [''])[0] || '').slice(0, 60) }));
+const infra = I.KEYS.map((k) => { if (!INFRA_ROLE[k]) console.error('역할 없는 인프라 AI(ai-roles.mjs 에 더하세요):', k); return { id: k, name: I.name(k), role: INFRA_ROLE[k] || '' }; });
 
 // 전문직
 const files = readdirSync(P).filter((f) => /^SP_.+_v[\d_]+\.md$/.test(f));
@@ -70,7 +71,8 @@ const bases = [...slugs].filter((s) => ![...slugs].some((o) => o !== s && s.star
 const experts = bases.sort().map((s) => {
   const ko = EXP_KO[s]; if (!ko) console.error('이름 없는 직역(EXP_KO 에 한글 이름을 더하세요):', s);
   const subs = [...slugs].filter((x) => x.startsWith(s + '-')).sort().map((x) => { const k = x.slice(s.length + 1); return { id: 'SP_' + x, name: (SUB_KO[s] && SUB_KO[s][k]) || k }; });
-  const e = { id: 'SP_' + s, name: (ko || [s])[0], aliases: (ko || []).slice(1) };
+  const e = { id: 'SP_' + s, name: (ko || [s])[0], aliases: (ko || []).slice(1), role: EXP_ROLE[(ko || [s])[0]] || '' };
+  if (!e.role) console.error('역할 없는 전문직(ai-roles.mjs 에 더하세요):', e.name);
   if (subs.length > 60) e.subCount = subs.length; else if (subs.length) e.subs = subs;   // 교수(355)처럼 많은 세부분야는 개수만
   return e;
 });
@@ -78,7 +80,7 @@ const experts = bases.sort().map((s) => {
 // 정부
 const gov = [];
 const area = readdirSync(P).filter((f) => /^SP-\d{2}_.+_v[\d_.]+\.(md|txt)$/.test(f)).reduce((m, f) => { const c = f.replace(/_v[\d_.]+\.(md|txt)$/, ''); if (!m[c] || cmpVer(verOf(f), verOf(m[c])) > 0) m[c] = f; return m; }, {});
-for (const c of Object.keys(area).sort()) { const k = c.replace(/^SP-\d{2}_/, ''); if (AREA_KO[k]) gov.push({ id: c, name: AREA_KO[k], tier: '중앙 영역', sp: c }); }
+for (const c of Object.keys(area).sort()) { const k = c.replace(/^SP-\d{2}_/, ''); if (AREA_KO[k]) gov.push({ id: c, name: AREA_KO[k], tier: '중앙 영역', sp: c, role: CENTRAL_ROLE[c] || '' }); }
 for (const [dir, tier] of TIERS) {
   const base = join(P, dir); if (!existsSync(base)) continue;
   const best = {};
@@ -110,9 +112,10 @@ const ALIAS = {
   '행정사 AI': 'expert:SP_administrative-scrivener', '감정평가사 AI': 'expert:SP_appraiser', '공인중개사 AI': 'expert:SP_real-estate-agent', '건축사 AI': 'expert:SP_architect', '의사 AI': 'expert:SP_physician', '약사 AI': 'expert:SP_pharmacist',
   '세무 AI': 'infra:ktax', '회계 AI': 'infra:ktax', '법률 AI': 'infra:klaw', '법원 AI': 'gov:SP-01_klaw', '국세청 AI': 'gov:SP-07_ktax', '세무서': 'gov:SP-07_ktax', '법원': 'gov:SP-01_klaw', '국세청': 'gov:SP-07_ktax',
   '시청 AI': 'gov:SP-10_kpublic', '도청 AI': 'gov:SP-10_kpublic', '시청': 'gov:SP-10_kpublic', '도청': 'gov:SP-10_kpublic', '구청': 'gov:SP-10_kpublic', '군청': 'gov:SP-10_kpublic', '읍면동': 'gov:SP-10_kpublic', '주민센터': 'gov:SP-10_kpublic',
-  '소방서': 'gov:SP-02_k119', '경찰서': 'gov:SP-03_kpolice', '보건소': 'gov:SP-04_khealth', '경찰 AI': 'gov:SP-03_kpolice', '경찰': 'gov:SP-03_kpolice', '교육청': 'gov:SP-09_kschool', '교육부': 'gov:SP-NAT-POLICY-MOE', '출입국·외국인청': 'gov:SP-NAT-POLICY-MOJ', '출입국관리사무소': 'gov:SP-NAT-POLICY-MOJ', '출입국': 'gov:SP-NAT-POLICY-MOJ', '신용회복위원회': 'gov:SP-NAT-POLICY-FSC', '금융위원회': 'gov:SP-NAT-POLICY-FSC', '특허청': 'expert:SP_patent-attorney', '특허청 AI': 'expert:SP_patent-attorney', '서류 작성': 'doc:form', '서류 SP': 'doc:form', '메일 SP': 'infra:kmail', '메일': 'infra:kmail'
+  '소방서': 'gov:SP-02_k119', '경찰서': 'gov:SP-03_kpolice', '보건소': 'gov:SP-04_khealth', '경찰 AI': 'gov:SP-03_kpolice', '경찰': 'gov:SP-03_kpolice', '교육청': 'gov:SP-09_kschool', '교육부': 'gov:SP-NAT-POLICY-MOE', '출입국·외국인청': 'gov:SP-NAT-POLICY-MOJ', '출입국관리사무소': 'gov:SP-NAT-POLICY-MOJ', '출입국': 'gov:SP-NAT-POLICY-MOJ', '신용회복위원회': 'gov:SP-NAT-POLICY-FSC', '금융위원회': 'gov:SP-NAT-POLICY-FSC', '특허청': 'expert:SP_patent-attorney', '특허청 AI': 'expert:SP_patent-attorney', '식약처': 'gov:SP-NAT-POLICY-MFDS', '공정위': 'gov:SP-NAT-POLICY-FTC', '고용부': 'gov:SP-NAT-POLICY-MOEL', '국토부': 'gov:SP-NAT-POLICY-MOLIT', '산업부': 'gov:SP-NAT-POLICY-MOTIE', '과기부': 'gov:SP-NAT-POLICY-MSIT', '과기정통부': 'gov:SP-NAT-POLICY-MSIT', '복지부': 'gov:SP-NAT-POLICY-MOHW', '환경부': 'gov:SP-NAT-POLICY-MOCEE', '행안부': 'gov:SP-NAT-POLICY-MOIS', '중기부': 'gov:SP-NAT-POLICY-MSS', '문체부': 'gov:SP-NAT-POLICY-MCST', '농식품부': 'gov:SP-NAT-POLICY-MAFRA', '해수부': 'gov:SP-NAT-POLICY-MOF', '국민권익위': 'gov:SP-NAT-POLICY-ACRC', '개인정보위': 'gov:SP-NAT-POLICY-PIPC', '서류 작성': 'doc:form', '서류 작성 AI': 'doc:form', '서류 SP': 'doc:form', '서류 도우미': 'doc:helper', '메일 SP': 'infra:kmail', '메일': 'infra:kmail'
 };
-const body = { infra, experts, gov, web: WEB, alias: ALIAS };
+const body = { infra, experts, gov, web: WEB, alias: ALIAS, doc: DOC_AI, author: AUTHOR_AI, substitutes: SUBSTITUTE, tierRole: TIER_ROLE };
+for (const n of SUBSTITUTE) { const hit = gov.find((g) => g.name === n || g.name.replace(/\s/g, '') === n.replace(/\s?AI$/, '')); if (hit) console.error('전용 SP 가 생겼습니다 — SUBSTITUTE·ALIAS 에서 빼세요:', n, hit.id); }
 const version = createHash('sha1').update(JSON.stringify(body)).digest('hex').slice(0, 8);
 const out = Object.assign({ version, counts: { infra: infra.length, experts: experts.length, expertSubs: experts.reduce((n, e) => n + (e.subs ? e.subs.length : 0), 0), gov: gov.length } }, body);
 const text = JSON.stringify(out) + '\n';
