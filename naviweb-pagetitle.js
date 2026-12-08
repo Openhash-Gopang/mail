@@ -6,12 +6,17 @@
     var main = document.querySelector('main.content'); if (!main || document.getElementById('nw-pt')) return;
     var bar = document.createElement('div'); bar.id = 'nw-pt'; bar.hidden = true;
     var h = document.createElement('h1'); h.className = 'nw-pt-t'; bar.appendChild(h);
+    /* 일머리 화면: 제목 오른쪽의 "예시" 단추 — 일의 예시(식당 창업, 민사 소송 등)를 고르고 계획서가 처리되는 모습을 본다(2026-12-09) */
+    var ex = document.createElement('button'); ex.type = 'button'; ex.className = 'nw-pt-ex'; ex.id = 'nw-pt-ex'; ex.hidden = true; ex.textContent = '예시';
+    ex.title = '일머리가 계획서를 쓰고 하나씩 처리하는 모습을 예로 봅니다';
+    ex.addEventListener('click', function () { if (window.Hub && Hub.openExample) Hub.openExample(); });
+    bar.appendChild(ex);
     var row = main.querySelector('.user-row'); main.insertBefore(bar, row ? row.nextSibling : main.firstChild);
     function sync() {
       var b = document.querySelector('.side-nav .nav-btn.active'); var id = b ? b.id.replace('tab-btn-', '') : 'home';
       var label = b ? (b.getAttribute('data-label') || '').trim() : '';
       if (NO_TITLE[id] || !label) { bar.hidden = true; return; }
-      h.textContent = label; bar.hidden = false; onScroll();
+      h.textContent = label; ex.hidden = id !== 'guidenav'; bar.hidden = false; onScroll();
     }
     var small = false;
     function onScroll() {

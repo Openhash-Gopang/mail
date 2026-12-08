@@ -45,6 +45,12 @@ body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card
   display:flex;align-items:flex-end;height:96px;box-sizing:border-box;transition:height .22s ease,box-shadow .22s ease}
 #nw-pt .nw-pt-t{margin:0;padding:0 0 14px;font:400 32px/1.2 Pretendard,system-ui,sans-serif;color:var(--nw-title);
   letter-spacing:-.01em;transition:font-size .22s ease,padding .22s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 제목 오른쪽 "예시" 단추(일머리): 제목 글자 밑줄에 맞춘다 */
+#nw-pt .nw-pt-ex{margin:0 0 15px 16px;height:32px;padding:0 16px;border:1px solid var(--nw-line,#c4c7c5);border-radius:999px;background:#fff;color:#0b57d0;font:500 14px/1 Pretendard,system-ui,sans-serif;cursor:pointer;flex:none;transition:margin .22s ease,background .15s}
+#nw-pt .nw-pt-ex:hover{background:#e9eef6}
+#nw-pt .nw-pt-ex:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+#nw-pt .nw-pt-ex[hidden]{display:none}
+#nw-pt.nw-small .nw-pt-ex{margin-bottom:12px}
 #nw-pt.nw-small{height:56px;box-shadow:0 2px 4px rgba(60,64,67,.18)}
 #nw-pt.nw-small .nw-pt-t{font-size:18px;padding-bottom:16px}
 #nw-pt[hidden]{display:none}
