@@ -1,7 +1,11 @@
 # 개발 현황(desktop.html '개발 현황') 자동 갱신 — hondi·mail 저장소의 git 기록을 일자별로 묶어 devlog.json 으로 쓴다.
 # 3시간마다 확인해서 내용이 바뀌었을 때만 main 에 커밋한다(guide-videos 와 같은 방식).
+# 2026-12-09: 11월 28일 이후 예약 실행이 멈춰 열흘간 갱신되지 않았다. 예약만으로는 보장되지 않으므로 mail 의 main 에 병합될 때마다도 실행한다(devlog.json 만 바뀐 푸시는 제외).
 name: devlog
 on:
+  push:
+    branches: [main]
+    paths-ignore: ['devlog.json']
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
