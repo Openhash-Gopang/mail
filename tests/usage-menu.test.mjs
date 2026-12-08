@@ -143,8 +143,8 @@ test('레일: "예시" 묶음이 네 묶음(금융과 경제·안전과 생활·
   assert.match(css, /\.nw-grp\.open>\.nw-grp-list\{display:block\}/);
 });
 
-test("좌측 메뉴 '간단한 소개' 아이콘은 악수·말풍선 아이콘(intro)이다", () => {
+test("좌측 메뉴 '간단한 소개' 아이콘은 원 안의 i 아이콘(intro)이다", () => {
   const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   assert.match(r, /setIcon\(us, 'intro', '간단한 소개'\)/);
-  assert.match(r, /P\.intro = '<path/);
+  assert.match(r, /P\.intro = '<circle/);
 });
