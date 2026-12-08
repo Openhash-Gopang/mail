@@ -11,12 +11,29 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /** 대상 → hondi-embed-sp 메시지(대화창이 부를 SP). 인프라는 인라인 SP, 전문직·정부는 SP id(정부 트리는 파일 경로). */
+  /** hondi 의 SP-Author 가 만든 기관 SP 초안(있으면 그것이 먼저, 없으면 이 저장소의 초안). 첫 호출 때 한 번 읽어 둔다. */
+  var HONDI = 'https://hondi-proxy.tensor-city.workers.dev', AUTH = {};
+  function authored(j) {
+    var head = j.reviewed ? '' : '<!--NOTICE-->\n⚠ 이 SP는 **초안이며, 검수 전**입니다. SP 작성 SP가 만들었고 사람이 검토하지 않았습니다. 사용자에게 처음 답할 때 "이 SP는 초안이며 검수 전이라 정확하지 않을 수 있습니다"라고 한 번 밝히고, 법령 조항·수수료·서식·기한은 공식 누리집에서 확인하도록 안내한다. 확인되지 않은 것은 지어내지 말고 "확인 필요"라고 말한다.\n<!--/NOTICE-->\n\n';
+    return (head + String(j.generated_content)).slice(0, 8000);
+  }
+  function warm(t) {
+    if (!t || t.kind !== 'gov' || !t.draft || t.instance || AUTH[t.name] !== undefined || typeof root.fetch !== 'function') return Promise.resolve();
+    AUTH[t.name] = null;
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = ctl && setTimeout(function () { ctl.abort(); }, 4000);
+    return root.fetch(HONDI + '/sp-author/gov-draft/lookup?institution=' + encodeURIComponent(t.name), ctl ? { signal: ctl.signal } : undefined).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.found && j.generated_content) AUTH[t.name] = { text: authored(j), reviewed: !!j.reviewed };
+    }).catch(function () {}).then(function () { if (to) clearTimeout(to); });
+  }
   function spMsg(t) {
     if (!t) return null;
     if (t.kind === 'infra') { var c = root.InfraSP && root.InfraSP.has(t.id) ? root.InfraSP.cfg(t.id) : null; return c ? { type: 'hondi-embed-sp', sp: c.sp, spText: c.spText || undefined, label: c.label || t.name, greeting: '', role: '', context: '' } : null; }
     if (t.kind === 'expert') return { type: 'hondi-embed-sp', sp: t.id, label: t.label || t.name, greeting: '', role: 'expert', context: '' };
     if (t.kind === 'author') return { type: 'hondi-embed-sp', sp: t.id, label: t.name, greeting: '', role: '', context: '' };
-    if (t.kind === 'gov' && t.draft) { var tx = AD() && AD().draftText(t.id, t.instance); return tx ? { type: 'hondi-embed-sp', sp: 'inline:draft:' + t.id, spText: tx, label: t.name + (t.review === 'done' ? '' : '(초안·검수 전)'), greeting: '', role: '', context: '' } : null; }
+    if (t.kind === 'gov' && t.draft) {
+      var au = !t.instance && AUTH[t.name], tx = au ? au.text : AD() && AD().draftText(t.id, t.instance), rv = au ? au.reviewed : t.review === 'done';
+      return tx ? { type: 'hondi-embed-sp', sp: 'inline:draft:' + t.id, spText: tx, label: t.name + (rv ? '' : '(초안·검수 전)'), greeting: '', role: '', context: '' } : null;
+    }
     if (t.kind === 'gov' && t.sp) return { type: 'hondi-embed-sp', sp: t.sp, label: t.name, greeting: '', role: '', context: '' };
     return null;
   }
@@ -87,6 +104,7 @@
   function callItem(plan, item, c) {
     var t = c.target; if (c.kind === 'web') { root.open(t.url, '_blank', 'noopener'); return true; }
     if (c.kind === 'doc') return typeof root._guideOpenDoc === 'function' ? root._guideOpenDoc(plan, item, briefing(plan, item, c)) : false;
+    if (c.kind === 'ai' && t && t.kind === 'gov' && t.draft && !t.instance && AUTH[t.name] === undefined) { warm(t).then(function () { callItem(plan, item, c); }); return true; }
     var first = c.kind === 'ai' ? prepare(t) : false;
     var text = c.kind === 'author' ? authorAsk(plan, item, c) : briefing(plan, item, c);
     if (c.kind === 'author' && !t) return false;
@@ -102,6 +120,6 @@
   var css = '.cs-card{margin:8px 0;padding:10px 14px;border:1px solid #c4c7c5;border-radius:12px;background:#f8fafd;font-size:14px;line-height:1.55}.cs-t{margin-bottom:4px}.cs-q{color:#444746;white-space:pre-wrap}.cs-b{display:flex;gap:8px;margin-top:8px}.cs-r{margin-top:6px}.cs-r details>div{margin-top:4px}';
   if (typeof document !== 'undefined') { var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st); }
 
-  root.AICall = { spMsg: spMsg, fromReply: fromReply, consult: consult, calls: calls, callItem: callItem, prepare: prepare, briefing: briefing, setLastQ: setLastQ, _pure: { nameOf: nameOf } };
+  root.AICall = { spMsg: spMsg, fromReply: fromReply, consult: consult, calls: calls, callItem: callItem, prepare: prepare, warm: warm, _auth: AUTH, briefing: briefing, setLastQ: setLastQ, _pure: { nameOf: nameOf } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.AICall;
 })(typeof window !== 'undefined' ? window : globalThis);
