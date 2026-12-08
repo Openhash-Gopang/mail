@@ -109,3 +109,12 @@ test('기존 AI 탭에 데이터가 AI로 건너가는 애니메이션이 있다
   for (const n of ['Claude', 'ChatGPT', 'Gemini', 'Grok', '카카오', '네이버']) assert.ok(an.includes(n), n);
   assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/); assert.match(an, /서비스와 설정마다 다릅니다/);
 });
+
+test('나비 + 전용 AI 탭에 데이터 금고와 내 전용 AI 애니메이션이 있다', () => {
+  assert.ok(doc.indexOf('id="cp-navi-ai"') < doc.indexOf('id="navi-ai-frame"') && doc.indexOf('id="navi-ai-frame"') < doc.indexOf('id="guide-tabs"'));
+  assert.ok(!doc.includes('이 탭의 애니메이션은 곧 추가됩니다'));
+  const an = readFileSync(new URL('../manual/navi-ai-animation.html', import.meta.url), 'utf8');
+  assert.ok(an.startsWith('<!DOCTYPE html>'));
+  for (const n of ['나만의 데이터 금고', 'PDV', '내 전용 AI']) assert.ok(an.includes(n), n);
+  assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/); assert.match(an, /data:image\/png;base64,/);
+});

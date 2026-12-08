@@ -149,8 +149,14 @@ svg.fg .dash{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:6 6;s
   <p class="fn">개념을 단순화한 그림입니다. AI 이름은 예시이며, 실제 데이터 처리 방식은 서비스와 설정마다 다릅니다.</p>
 </figure>
 </section>
-<section class="cpanel" id="cp-navi-ai" role="tabpanel" aria-labelledby="ct-navi-ai" hidden><div class="soonbox"><b>나비 + 전용 AI</b>이 탭의 애니메이션은 곧 추가됩니다.</div></section>
-<script>addEventListener('message',function(e){var d=e.data;if(!d||typeof d.naviAnimH!=='number')return;['old-web-frame','navi-old-web-frame','navi-web-frame','old-ai-frame'].forEach(function(id){var f=document.getElementById(id);if(f&&e.source===f.contentWindow)f.style.height=d.naviAnimH+'px';});});</script>
+<section class="cpanel" id="cp-navi-ai" role="tabpanel" aria-labelledby="ct-navi-ai" hidden>
+<figure class="fig" id="navi-ai" style="margin:0 0 14px">
+  <figcaption><b>나비 + 전용 AI — 내 데이터는 내 금고에, 일은 내 전용 AI가</b></figcaption>
+  <iframe id="navi-ai-frame" src="navi-ai-animation.html?v=20261208" title="사용자의 데이터가 나만의 데이터 금고에 보관되고, 사용자의 나비가 승인을 받아 필요한 데이터만 꺼내 내 전용 AI에게 전달해 일을 처리한 결과를 가져오는 모습 애니메이션" style="display:block;width:100%;height:560px;border:0;background:transparent"></iframe>
+  <p class="fn">개념을 단순화한 그림입니다. 데이터와 서류 이름은 예시입니다. 금고를 여는 승인은 사용자가 합니다.</p>
+</figure>
+</section>
+<script>addEventListener('message',function(e){var d=e.data;if(!d||typeof d.naviAnimH!=='number')return;['old-web-frame','navi-old-web-frame','navi-web-frame','old-ai-frame','navi-ai-frame'].forEach(function(id){var f=document.getElementById(id);if(f&&e.source===f.contentWindow)f.style.height=d.naviAnimH+'px';});});</script>
 <script>(function(){var ks=['old','navi-old','navi','ai','navi-ai'];function show(k){ks.forEach(function(x){var on=x===k,b=document.getElementById('ct-'+x),p=document.getElementById('cp-'+x);b.setAttribute('aria-selected',on?'true':'false');p.hidden=!on;if(on){var f=p.querySelector('iframe');if(f){var u=f.getAttribute('src');f.setAttribute('src',u);}}});}
 document.getElementById('concept-tabs').addEventListener('click',function(e){var b=e.target.closest('[data-ctab]');if(b)show(b.getAttribute('data-ctab'));});
 document.getElementById('concept-tabs').addEventListener('keydown',function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;var c=document.activeElement&&document.activeElement.getAttribute('data-ctab');var i=ks.indexOf(c);if(i<0)return;var n=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length];show(n);document.getElementById('ct-'+n).focus();e.preventDefault();});})();</script>
