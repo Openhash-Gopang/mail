@@ -178,3 +178,17 @@ body .side-nav .side-logo.nw-home-on{background:var(--nw-select)}
   html:not([data-menu=open]) body #nw-rail-body .nav-btn{padding-left:8px!important;padding-right:8px!important}
   html:not([data-menu=open]) .nw-grp-h{padding-left:8px;padding-right:8px}
 }
+
+/* 나비 숫자 코드 메뉴 로고: 카메라 앵글(네 모서리 선) 속 노란 나비 — 나비가 틀을 거의 채우도록 크게 */
+.nw-vf{position:relative;width:26px;height:26px;flex:none;display:grid;place-items:center;color:#F9B91C}
+.nw-vf::before{content:"";position:absolute;inset:0;
+  background:
+   linear-gradient(currentColor,currentColor) 0 0/6px 1.6px,linear-gradient(currentColor,currentColor) 0 0/1.6px 6px,
+   linear-gradient(currentColor,currentColor) 100% 0/6px 1.6px,linear-gradient(currentColor,currentColor) 100% 0/1.6px 6px,
+   linear-gradient(currentColor,currentColor) 0 100%/6px 1.6px,linear-gradient(currentColor,currentColor) 0 100%/1.6px 6px,
+   linear-gradient(currentColor,currentColor) 100% 100%/6px 1.6px,linear-gradient(currentColor,currentColor) 100% 100%/1.6px 6px;
+  background-repeat:no-repeat}
+.nw-vf img{position:relative;height:21px;width:auto}
+body #nw-rail-body .nav-btn .nw-vf{width:26px;height:26px}
+/* 선으로 그린 아이콘(간단한 소개)은 채우지 않고 선으로 그린다 */
+body #nw-rail-body .nav-btn .nw-i.nw-s,.nw-i.nw-s{fill:none;stroke:currentColor}
