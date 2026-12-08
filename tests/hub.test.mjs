@@ -64,7 +64,7 @@ test('새 과제: 역할에 따라 만들 수 있는 방법이 다르고, 과제
 });
 test('머리글: 탭 셋 아래에 탭별 검색창이 있고, 만들기·보관함 단추는 해당 탭에만 있다', () => {
   const acts = (tab) => [...H.headerHtml(tab).matchAll(/data-hub-act="([^"]+)"/g)].map((m) => m[1]).filter((a) => !a.startsWith('tab-'));
-  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'example', 'plan-db', 'new-task']);
+  assert.deepEqual(acts('tasks'), ['notif', 'sim', 'plan-db', 'new-task']);
   assert.deepEqual(acts('mail'), ['contacts', 'sim', 'new-mail', 'new-campaign']);
   assert.deepEqual(acts('docs'), ['forms', 'sim', 'new-doc', 'othersite']);
   for (const tab of ['tasks', 'mail', 'docs']) {
@@ -117,15 +117,51 @@ test('계획서 DB: 계획서 카드는 단계 표(순번·사이트·행위·�
   assert.ok(H.planCardHtml({ title: '<b>x</b>', steps: [] }, 1).includes('&lt;b&gt;x'), '제목은 이스케이프');
 });
 
-test('예시: 일머리 머리글의 \'예시\' 단추가 식당 창업 애니메이션 파일을 열고, 파일은 13개 작업과 5탭 애니메이션(560px)보다 큰 세로를 가진다', async () => {
+test('예시: 제목 "일머리" 오른쪽에 예시 단추가 있고, 머리글 단추 줄에서는 빠졌다', async () => {
   const fs = await import('node:fs');
   const hub = fs.readFileSync(new URL('../hub.js', import.meta.url), 'utf8');
-  assert.match(hub, /EXAMPLE_SRC = 'manual\/ilmeori-example-restaurant\.html/);
-  assert.match(hub, /act === 'example'\) openExample\(\)/);
-  const ex = fs.readFileSync(new URL('../manual/ilmeori-example-restaurant.html', import.meta.url), 'utf8');
-  assert.equal((ex.match(/\{ g: '/g) || []).length, 13);
-  const h = +/\.stage\{[^}]*height:(\d+)px/.exec(ex)[1];
+  const pt = fs.readFileSync(new URL('../naviweb-pagetitle.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.ok(!/data-hub-act="example"/.test(hub), '머리글 단추 줄에는 예시가 없다');
+  assert.match(pt, /nw-pt-ex/); assert.match(pt, /id !== 'guidenav'/); assert.match(pt, /Hub\.openExample\(\)/);
+  assert.match(css, /#nw-pt \.nw-pt-ex\{/);
+  assert.match(hub, /act === 'example'\) openExample\(/);
+});
+
+test('예시: 12가지 시나리오(식당 창업 + 새 11가지)가 목록·파일·엔진에 모두 있고 형식이 맞다', async () => {
+  const fs = await import('node:fs');
+  const hub = fs.readFileSync(new URL('../hub.js', import.meta.url), 'utf8');
+  const list = H.EXAMPLES;
+  const names = ['식당 창업', '민사 소송', '진료 및 치료', '세무 고객', '특허 출원', '도시 재개발', '결혼 준비', '주택 구매와 이사', '생일 장보기', '고교 1년생 전공·입시', '고교 2년생 수학 성적 향상', '영어 어학연수'];
+  assert.deepEqual(list.map(x => x.name), names);
+  assert.match(hub, /EXAMPLE_SRC = 'manual\/ilmeori-example\.html/);
+  const eng = fs.readFileSync(new URL('../manual/ilmeori-example.html', import.meta.url), 'utf8');
+  assert.match(eng, /naviAnimH/); assert.match(eng, /ilmeori-sc-/);
+  const h = +/\.stage\{[^}]*height:(\d+)px/.exec(eng)[1];
   assert.ok(h > 560, '세로 폭은 이전 애니메이션(560px)보다 길어야 한다: ' + h);
-  assert.match(ex, /naviAnimH/);
+  for (const x of list) {
+    assert.match(x.id, /^[a-z0-9-]{1,40}$/); assert.ok(x.say.length >= 2, x.id + ' 말해 보기 예');
+    const w = {}; new Function('window', fs.readFileSync(new URL('../manual/ilmeori-sc-' + x.id + '.js', import.meta.url), 'utf8'))(w);
+    const sc = w.ILM_SC[x.id]; assert.ok(sc, x.id);
+    assert.equal(sc.name === x.name || x.name.startsWith(sc.name.slice(0, 2)), true, x.id + ' 이름');
+    for (const k of ['title', 'lead', 'pgs', 'note', 'fin']) assert.ok(sc[k] && sc[k].length, x.id + ' ' + k);
+    assert.equal(sc.lock.length, 4, x.id + ' lock');
+    assert.ok(sc.T.length >= 7, x.id + ' 작업 수 ' + sc.T.length);
+    assert.ok(sc.T.some(t => t.chg), x.id + ' 계획과 실제의 차이(chg) 한 곳 이상');
+    sc.T.forEach((t, i) => {
+      for (const k of ['g', 't', 'site', 'who', 'pre', 'i', 'o', 'd', 'a']) assert.ok(typeof t[k] === 'string' && t[k].length, x.id + '#' + i + ' ' + k);
+      assert.ok(t.f.length >= 3 && t.f.every(p => p.length === 2 && p[0] && p[1]), x.id + '#' + i + ' f');
+      assert.ok(t.r.length >= 2, x.id + '#' + i + ' r');
+      assert.ok(sc.BLK[t.g], x.id + '#' + i + ' 묶음 ' + t.g);
+    });
+    for (const k of Object.keys(sc.BLK)) assert.ok(sc.BLK[k][2] < sc.SEC.length, x.id + ' 구역 ' + k);
+  }
+  assert.equal(JSON.stringify(list.find(x => x.id === 'restaurant')).length > 0, true);
+});
+
+test('예시: 식당 창업 시나리오는 13개 작업을 그대로 가진다', async () => {
+  const fs = await import('node:fs');
+  const ex = fs.readFileSync(new URL('../manual/ilmeori-sc-restaurant.js', import.meta.url), 'utf8');
+  assert.equal((ex.match(/\{ g: '/g) || []).length, 13);
   for (const t of ['매출·수익 목표', '초기 자본금', '가게 위치', '인구 조사', '소득 조사', '임대차 계약', '사업자 등록', '세무사 AI·회계사 AI·변호사 AI 선정', '재무제표', '특허 출원', '상표 출원', '직원 채용', '위생 인허가']) assert.ok(ex.includes(t), t);
 });

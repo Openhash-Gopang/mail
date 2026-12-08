@@ -63,7 +63,7 @@
   /** 만들기 단추: 과제 화면은 새 과제 하나, 메일·서류는 그 화면의 것만 */
   var NEW = { mail: [['new-mail', '메일 쓰기'], ['new-campaign', '메일 캠페인']], docs: [['new-doc', '서류 작성'], ['othersite', '다른 사이트에 입력']] };
   function newHtml(active) {
-    if (!NEW[active]) return '<span class="hub-new"><button type="button" class="btn btn-sm btn-outline" data-hub-act="example" title="' + esc(T('식당을 여는 일로, 계획서를 쓰고 하나씩 처리하는 모습을 봅니다')) + '">' + esc(T('예시')) + '</button> <button type="button" class="btn btn-sm btn-outline" data-hub-act="plan-db" title="' + esc(T('같은 일을 해 본 계획서를 찾아 봅니다')) + '">' + esc(T('계획서 DB')) + '</button> <button type="button" class="btn btn-sm btn-primary" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button></span>';
+    if (!NEW[active]) return '<span class="hub-new"><button type="button" class="btn btn-sm btn-outline" data-hub-act="plan-db" title="' + esc(T('같은 일을 해 본 계획서를 찾아 봅니다')) + '">' + esc(T('계획서 DB')) + '</button> <button type="button" class="btn btn-sm btn-primary" data-hub-act="new-task">＋ ' + esc(T('새 과제')) + '</button></span>';
     return '<details class="tk-more hub-new"><summary class="btn btn-sm btn-primary">＋ ' + esc(T('새로 만들기')) + '</summary><div>' + NEW[active].map(function (x) { return '<button type="button" data-hub-act="' + x[0] + '">' + esc(T(x[1])) + '</button>'; }).join('') + '</div></details>';
   }
   function headerHtml(tab) {
@@ -160,16 +160,48 @@
       (p.needs_recheck ? ' <span class="pdb-warn">공식 출처를 다시 확인한 뒤 쓰세요</span>' : '') + '</summary>' + planRowsHtml(p) +
       '<div class="hub-dlg-f"><button type="button" class="btn btn-sm btn-primary" data-pdb-use="' + i + '">이 계획서로 새 과제 만들기</button></div></details>';
   }
-  /** 예시(2026-12-09): 식당을 여는 일을 예로, 계획서를 작성하고 하나씩 처리하는 모습의 애니메이션. 이전 5탭 애니메이션(560px)보다 세로를 길게(740px) 둔다.
-   *  manual/ilmeori-example-restaurant.html 은 가상 데이터만 쓰고 아무것도 저장·전송하지 않는다. */
-  var EXAMPLE_SRC = 'manual/ilmeori-example-restaurant.html?v=20261209d';
-  function openExample() {
-    var ov = modal('예시: 식당 창업 계획서', '<iframe id="hub-ex-frame" src="' + EXAMPLE_SRC + '" title="' + esc(T('식당을 여는 사용자의 계획서를 작성하고 하나씩 처리하는 모습 애니메이션')) + '" style="display:block;width:100%;height:760px;max-height:calc(100vh - 120px);border:0;background:transparent"></iframe>');
+  /** 예시(2026-12-09): 일을 예로, 계획서를 작성하고 하나씩 처리하는 모습의 애니메이션. "예시" 단추는 페이지 제목 "일머리" 오른쪽에 있다(naviweb-pagetitle.js).
+   *  종류는 대화창 위의 목록에서 고른다. manual/ilmeori-example.html?s=<id> 가 manual/ilmeori-sc-<id>.js 의 시나리오를 읽어 보여 준다.
+   *  시나리오는 가상 데이터만 쓰고 아무것도 저장·전송하지 않는다. 이전 5탭 애니메이션(560px)보다 세로를 길게(740px) 둔다.
+   *  say = 사용자가 처음에 이렇게 말해 볼 수 있는 예(2026-12-09). */
+  var EXAMPLE_SRC = 'manual/ilmeori-example.html?v=20261209e';
+  var EXAMPLES = [
+    { id: 'restaurant', name: '식당 창업', say: ['식당을 열고 싶어요', '노형동에 국수집을 내려고 해요'] },
+    { id: 'civil', name: '민사 소송', say: ['빌려준 돈을 못 받고 있어요', '대여금 소송을 하고 싶어요'] },
+    { id: 'treatment', name: '진료 및 치료', say: ['무릎이 아파서 병원에 가려고 해요', '진료 예약부터 보험 청구까지 챙겨 주세요'] },
+    { id: 'taxclient', name: '세무 고객', say: ['세금 신고를 세무사에게 맡기고 싶어요', '카페 장부와 부가세 신고를 맡길 곳을 찾아 주세요'] },
+    { id: 'patent', name: '특허 출원', say: ['이 아이디어를 특허로 내고 싶어요', '특허를 낼 만한지 먼저 알아봐 주세요'] },
+    { id: 'redevelop', name: '도시 재개발', say: ['우리 동네가 재개발된대요, 어떻게 해야 해요?', '조합원 동의서를 받았는데 서명해도 되는지 모르겠어요'] },
+    { id: 'wedding', name: '결혼 준비', say: ['내년 봄에 결혼해요', '예식장 계약서부터 혼인신고까지 챙겨 주세요'] },
+    { id: 'housing', name: '주택 구매와 이사', say: ['내 집을 사서 이사하고 싶어요', '4억 이하 아파트를 사려는데 순서를 알려 주세요'] },
+    { id: 'birthday', name: '생일 장보기', say: ['토요일 가족 생일상 장을 보려고요', '여섯 명 생일 저녁 메뉴와 장보기 목록을 만들어 주세요'] },
+    { id: 'major', name: '고교 1년생 전공·입시', say: ['무슨 전공을 가야 할지 모르겠어요', '고1인데 대학 입시를 어떻게 준비해야 해요?'] },
+    { id: 'math', name: '고교 2년생 수학 성적 향상', say: ['수학 성적을 올리고 싶어요', '기말고사까지 6주 남았는데 수학 계획을 짜 주세요'] },
+    { id: 'abroad', name: '영어 어학연수', say: ['어학연수를 가고 싶은데 어느 나라가 좋을까요?', '12주 영어 연수를 예산 1,800만 원으로 알아봐 주세요'] }
+  ];
+  function exampleOf(id) { for (var i = 0; i < EXAMPLES.length; i++) if (EXAMPLES[i].id === id) return EXAMPLES[i]; return EXAMPLES[0]; }
+  function exampleSrc(id) { return EXAMPLE_SRC + '&s=' + encodeURIComponent(id); }
+  function exampleSayHtml(ex) { return esc(T('이렇게 말해 보세요')) + ' — ' + ex.say.map(function (x) { return '“' + esc(T(x)) + '”'; }).join(' · '); }
+  function openExample(id) {
+    var ex = exampleOf(id);
+    var opts = EXAMPLES.map(function (x) { return '<option value="' + x.id + '"' + (x.id === ex.id ? ' selected' : '') + '>' + esc(T(x.name)) + '</option>'; }).join('');
+    var ov = modal('예시: ' + ex.name,
+      '<div class="hub-ex-pick" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px"><label for="hub-ex-sel" style="font-size:13.5px;color:var(--sub)">' + esc(T('예시 종류')) + '</label>' +
+      '<select id="hub-ex-sel" style="border:1px solid var(--bdr);border-radius:8px;padding:7px 8px;font:inherit;font-size:14px;background:var(--sur);color:var(--txt);max-width:100%">' + opts + '</select>' +
+      '<span id="hub-ex-say" style="font-size:13px;color:var(--sub)">' + exampleSayHtml(ex) + '</span></div>' +
+      '<iframe id="hub-ex-frame" src="' + exampleSrc(ex.id) + '" title="' + esc(T('사용자의 계획서를 작성하고 하나씩 처리하는 모습 애니메이션')) + '" style="display:block;width:100%;height:760px;max-height:calc(100vh - 170px);border:0;background:transparent"></iframe>');
     var dlg = ov.querySelector('.hub-dlg'); if (dlg) { dlg.style.maxWidth = '1040px'; dlg.style.padding = '12px 14px'; }
-    var fr = ov.querySelector('#hub-ex-frame'), on = function (e) {
+    var fr = ov.querySelector('#hub-ex-frame'), sel = ov.querySelector('#hub-ex-sel'), on = function (e) {
       if (!fr || !e.data || typeof e.data.naviAnimH !== 'number' || e.source !== fr.contentWindow) return;
       fr.style.height = Math.max(560, e.data.naviAnimH) + 'px';
     };
+    sel.addEventListener('change', function () {
+      var x = exampleOf(sel.value);
+      fr.src = exampleSrc(x.id);
+      var h = ov.querySelector('.hub-dlg-h h3'); if (h) h.textContent = '예시: ' + x.name;
+      var say = ov.querySelector('#hub-ex-say'); if (say) say.innerHTML = exampleSayHtml(x);
+      var d = ov.querySelector('.hub-dlg'); if (d) d.setAttribute('aria-label', '예시: ' + x.name);
+    });
     root.addEventListener('message', on);
     ov.addEventListener('hub-closed', function () { root.removeEventListener('message', on); });
   }
@@ -355,7 +387,7 @@
     }
     var b = t.closest('[data-hub-act]'); if (!b || !host()) return;
     var act = b.getAttribute('data-hub-act');
-    if (act === 'new-task') openNewTask(); else if (act === 'plan-db') openPlanDb(); else if (act === 'example') openExample(); else host().act(act);
+    if (act === 'new-task') openNewTask(); else if (act === 'plan-db') openPlanDb(); else if (act === 'example') openExample(b.getAttribute('data-ex')); else host().act(act);
   }
   function searchChanged(tab) {
     if (tab === 'tasks') { if (root.TaskHome) root.TaskHome.search(query.tasks); }
@@ -370,9 +402,9 @@
   }
   if (root.document && root.document.addEventListener) { root.document.addEventListener('click', onClick, true); root.document.addEventListener('input', onInput); }
 
-  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, openPlanDb: openPlanDb, openExample: openExample, planCardHtml: planCardHtml, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
+  var api = { match: match, taskText: taskText, FIELDS: FIELDS, fillHeaders: fillHeaders, fillBack: fillBack, openNewTask: openNewTask, openPlanDb: openPlanDb, openExample: openExample, EXAMPLES: EXAMPLES, planCardHtml: planCardHtml, pick: pick, choose: choose, showDocsOf: function (task) { docView.task = task; docView.chip = 'all'; docView.agency = 'all'; }, linkButton: linkButton, renderDocs: renderDocs, modal: modal, closeModal: closeModal,
     query: function (tab) { return query[tab] || ''; },
-    _pure: { match: match, FIELDS: FIELDS, docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml, planCardHtml: planCardHtml } };
+    _pure: { match: match, FIELDS: FIELDS, docRows: docRows, nextAction: nextAction, moreActions: moreActions, filterDocs: filterDocs, newTaskChoices: newTaskChoices, headerHtml: headerHtml, planCardHtml: planCardHtml, EXAMPLES: EXAMPLES } };
   root.Hub = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
