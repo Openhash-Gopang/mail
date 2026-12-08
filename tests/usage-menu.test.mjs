@@ -101,3 +101,10 @@ test('나비웹 탭에 나비끼리 소통하는 애니메이션이 있다', () 
   assert.match(an, /기관/); assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/);
   assert.match(an, /data:image\/png;base64,/); assert.match(an, /승인과 최종 확인은 사용자/);
 });
+
+test('기존 AI 탭에 데이터가 AI로 건너가는 애니메이션이 있다', () => {
+  assert.ok(doc.indexOf('id="cp-ai"') < doc.indexOf('id="old-ai-frame"') && doc.indexOf('id="old-ai-frame"') < doc.indexOf('id="cp-navi-ai"'));
+  const an = readFileSync(new URL('../manual/old-ai-animation.html', import.meta.url), 'utf8');
+  for (const n of ['Claude', 'ChatGPT', 'Gemini', 'Grok', '카카오', '네이버']) assert.ok(an.includes(n), n);
+  assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/); assert.match(an, /서비스와 설정마다 다릅니다/);
+});
