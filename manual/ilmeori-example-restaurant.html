@@ -4,116 +4,189 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>일머리 예시 — 식당 창업 계획서</title>
-<meta name="claude:search" content="일머리 예시: 식당을 열려는 사용자의 13개 계획서를 작업 목록 대시보드에서 작성하고 하나씩 처리하는 애니메이션">
+<meta name="claude:search" content="일머리 예시: 식당을 열려는 사용자의 13개 계획서를 Play Console 대시보드 형식의 작업 목록에서 작성하고 하나씩 처리하는 애니메이션">
 <style>
-:root{--pri:#0b57d0;--ink:#1d2430;--sub:#5a6577;--bdr:#c9d1de;--bg:#f6f8fb;--tint:#eef3fd;--ok:#188038;--warn:#b06000;--yel:#f4b400}
+/* 색·치수는 Play Console 앱 대시보드(2026-12-09 실측)를 따른다.
+   배경 #f8fafd · 본문 카드 #fff(왼쪽 위 16px 둥근 모서리) · 제목 #1f1f1f · 보조 #444746
+   선택 항목 #c2e7ff/#004a77 · 진행 막대 #0f5223 / 트랙 #c4eed0 · 체크 #146c2e · 레일 칩 #f0f4f9 */
+:root{--bg:#f8fafd;--ink:#1f1f1f;--sub:#444746;--line:#c4c7c5;--sel:#c2e7ff;--seltx:#004a77;--ok:#146c2e;--bar:#0f5223;--track:#c4eed0;--chipbg:#f0f4f9;--pri:#0b57d0;--out:#747775}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:14px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:16px 14px 24px}
-h1{font-size:20px;margin:2px 0 2px}
-.lead{color:var(--sub);margin:0 0 10px;font-size:13.5px}
-/* 무대: 이전 5탭 애니메이션(560px)보다 세로를 길게 — 계획서 작성 모습이 보이도록 740px */
-.stage{background:#fff;border:1px solid var(--bdr);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:740px}
-.top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bdr);background:#fff}
-.top .logo{width:26px;height:26px;border-radius:50%;background:var(--yel);display:grid;place-items:center;font-size:15px}
-.top b{font-size:15px}
-.top .goal{color:var(--sub);font-size:12.5px;margin-left:4px}
-.top .ex{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--warn);background:#fff4e0;border-radius:99px;padding:2px 10px}
-.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr}
-.list{border-right:1px solid var(--bdr);background:#fafbfd;overflow:auto;padding:12px 10px}
-.prog{margin:0 4px 10px}
-.prog .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
-.prog .bar0{height:7px;border-radius:9px;background:#dfe5ef;margin-top:5px;overflow:hidden}
-.prog .bar0 i{display:block;height:100%;width:0;background:var(--ok);transition:width .5s}
-.grp{font-size:11.5px;font-weight:800;color:var(--sub);margin:12px 6px 4px;letter-spacing:.02em}
-.row{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:10px;padding:7px 8px;cursor:pointer}
-.row:hover{background:var(--tint)}
-.row.cur{background:var(--tint);border-color:#a9c3f5}
-.row .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b9c2d3;background:#fff;margin-top:1px;display:grid;place-items:center;font-size:12px;color:#fff;font-weight:900}
-.row.run .ck{border-color:var(--pri);border-top-color:transparent;animation:spin 1s linear infinite}
-.row.done .ck{background:var(--ok);border-color:var(--ok)}
-.row.wait .ck{border-color:var(--warn)}
-.row .nm{font-size:13.5px;font-weight:600;line-height:1.35}
-.row .sb{display:block;font-size:11.5px;color:var(--sub);font-weight:400}
+h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0}
+.lead{color:var(--sub);margin:0 0 10px}
+.mi{display:block;flex:none}
+/* 무대: 이전 5탭 애니메이션(560px)보다 세로를 길게 — 740px */
+.stage{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:740px;position:relative}
+.hdr{height:64px;flex:none;display:flex;align-items:center}
+.logo{width:72px;display:grid;place-items:center}
+.hdr .sp{flex:1}
+.hdr .ex{font-size:12px;font-weight:500;color:#5c4300;background:#ffdf99;border-radius:99px;padding:2px 10px;margin-right:12px}
+.notif{height:40px;border-radius:9999px;background:var(--sel);color:var(--seltx);display:flex;align-items:center;gap:8px;padding:0 20px 0 16px;font-weight:500}
+.hbtn{height:40px;border-radius:9999px;background:#e9eef6;display:flex;align-items:center;gap:2px;padding:0 6px 0 10px;margin-left:12px;color:var(--sub)}
+.avatar{width:32px;height:32px;border-radius:50%;background:#fbbc04;color:#3c2a00;display:grid;place-items:center;font-weight:700;margin:0 16px 0 14px}
+.shell{flex:1;min-height:0;display:flex}
+.rail{width:72px;flex:none;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.ri{width:56px;height:48px;border-radius:20px;display:grid;place-items:center;color:var(--sub);flex:none}
+.ri.gap{margin-top:8px}.ri.gap2{margin-top:6px}
+.ri.sel{background:var(--sel);color:var(--seltx)}
+.ri.chip{height:56px;background:var(--chipbg);color:var(--ink);border-radius:16px;margin-top:4px}
+.ri.chip.gap2{margin-top:10px}
+.ri.app{height:56px}
+.appic{width:40px;height:40px;border-radius:12px;background:#e1e3e1;color:#444746;display:grid;place-items:center;position:relative}
+.appic .bdg{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:#0b57d0;border:2px solid #f8fafd}
+.appic .bdg::after{content:"";position:absolute;left:5px;top:3px;border-left:5px solid #fff;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+.card{flex:1;min-width:0;background:#fff;border-radius:16px 0 0 0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 28px 28px 32px}
+/* 대시보드 */
+.pgt{font:400 32px/40px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:20px 0 6px}
+.pgs{color:var(--sub);margin:0 0 14px}
+.pgs a{color:var(--pri);text-decoration:none;cursor:default}
+.sumbox{background:var(--track);color:#0f5223;border-radius:16px;padding:14px 18px;margin:0 0 14px;font-size:14px}
+.sumbox b{font-weight:500}
+.sumbox[hidden]{display:none}
+.sec{border-top:1px solid var(--line);padding-top:6px}
+.sec:first-of-type{margin-top:6px}
+.sec h2{font:400 24px/32px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:14px 0 6px}
+.blk{display:grid;grid-template-columns:182px 1fr;column-gap:0;padding:20px 0 22px}
+.blk+.blk{border-top:1px solid var(--line)}
+.art{width:140px;height:110px}
+.bt{font:500 16px/24px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0 8px}
+.bd{color:var(--sub);margin:0 0 18px}
+.pr{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--sub);font-weight:500}
+.track{width:200px;height:6px;border-radius:3px;background:var(--track);overflow:hidden;flex:none}
+.track i{display:block;height:100%;width:0;background:var(--bar);border-radius:3px;transition:width .5s}
+.pr .mi{margin-left:-6px}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl::before{content:"";position:absolute;left:13px;top:20px;bottom:20px;width:1px;background:var(--line)}
+.it{position:relative;display:flex;align-items:center;height:44px;padding-left:44px;cursor:default}
+.it .mk{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:11px;height:11px;display:grid;place-items:center;background:#fff;color:var(--ok)}
+.it .mk::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--sub);background:#fff}
+.it .nm{color:var(--ink)}
+.it .nm::after{content:" ›";color:var(--ink)}
+.it .who{margin-left:12px;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.it.done .mk::before{display:none}
+.it.done .mk{width:18px;height:18px;left:5px}
+.it.done .mk svg{display:block}
+.it .mk svg{display:none}
+.it.done .nm{text-decoration:line-through}
+.it.done .nm::after{content:""}
+.it.run .mk::before{border-color:var(--pri);border-top-color:transparent;width:12px;height:12px;animation:spin 1s linear infinite}
+.it.cur .nm{color:var(--pri);font-weight:500}
+.it.cur::after{content:"";position:absolute;left:36px;right:0;top:2px;bottom:2px;border-radius:12px;background:var(--sel);opacity:.45;z-index:-1}
+.it.tap::after{opacity:.95}
+.it.wait .mk::before{border-color:#b06000}
+.lk{display:flex;align-items:center;gap:12px;color:var(--sub)}
+.lk b{font-weight:500;color:var(--sub)}
+.lk .vt{display:flex;align-items:center;gap:4px;margin-left:12px;font-weight:500}
 @keyframes spin{to{transform:rotate(360deg)}}
-.dt{padding:14px 18px;overflow:auto;min-width:0}
-.crumb{font-size:12px;color:var(--sub)}
-.dt h2{font-size:19px;margin:2px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.chip{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:#e8eaed;color:#3c4043}
-.chip.draft{background:#e8f0fe;color:#174ea6}.chip.wait{background:#fff4e0;color:var(--warn)}.chip.run{background:#e8f0fe;color:var(--pri)}.chip.done{background:#e6f4ea;color:var(--ok)}
-.desc{margin:0 0 10px;color:var(--sub);font-size:13px}
-.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--bdr);border-radius:10px;background:#fafbfd;font-size:12.5px}
-.meta span{color:var(--sub)}.meta b{font-weight:700}
-table.f{border-collapse:collapse;width:100%;font-size:13px;margin:0 0 10px}
-table.f th{width:34%;text-align:left;font-weight:600;color:var(--sub);vertical-align:top;border-bottom:1px solid #e3e7ee;padding:6px 8px 6px 0}
-table.f td{border-bottom:1px solid #e3e7ee;padding:6px 0;min-height:30px}
-table.f td.v{font-weight:600}
-.cur-c::after{content:"";display:inline-block;width:2px;height:1em;background:var(--pri);vertical-align:-2px;margin-left:1px;animation:bl .8s steps(1) infinite}
+/* 상세 화면 */
+.det{display:none}
+.card.in-det .dash{display:none}.card.in-det .det{display:block}
+.back{display:flex;align-items:center;gap:6px;margin:16px 0 0;color:var(--sub);font-size:14px}
+.back .ibtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin-left:-8px}
+.dt{font:400 28px/36px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:6px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{font:500 12px/16px "Google Sans Text",Roboto,"Noto Sans KR",sans-serif;border-radius:8px;padding:6px 10px;background:#e9eef6;color:var(--ink)}
+.pill.run{background:var(--sel);color:var(--seltx)}.pill.wait{background:#ffdf99;color:#5c4300}.pill.done{background:var(--track);color:#0f5223}
+.dd{color:var(--sub);margin:0 0 14px;max-width:640px}
+.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 24px;margin:0 0 20px;padding:14px 18px;border-radius:16px;background:var(--chipbg);font-size:13px}
+.meta span{display:block;color:var(--sub);font-size:12px}
+.meta b{font-weight:500}
+.fh{font:500 16px/24px "Google Sans Text",Roboto,"Noto Sans KR",sans-serif;margin:0 0 10px}
+.flds{display:grid;gap:12px;max-width:640px;margin:0 0 18px}
+.fld{border:1px solid var(--out);border-radius:4px;padding:8px 14px 8px;min-height:56px;background:#fff}
+.fld label{display:block;font-size:12px;line-height:16px;color:var(--sub)}
+.fld .v{font-size:16px;line-height:24px;min-height:24px;color:var(--ink)}
+.cur-c::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--pri);vertical-align:-3px;margin-left:1px;animation:bl .8s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
-.chg{margin:0 0 10px;border:1px solid #f0d9a8;background:#fffaf0;border-radius:10px;padding:8px 11px;font-size:12.5px}
-.chg b{color:var(--warn)}
-.appr{margin:0 0 10px;border:1px solid #a9c3f5;background:var(--tint);border-radius:10px;padding:9px 11px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.note2{max-width:640px;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:13px;background:#fff4d6;color:#5c4300}
+.note2 b{font-weight:500}
+.appr{max-width:640px;border-radius:16px;padding:14px 16px;margin:0 0 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#e9eef6}
 .appr .q{flex:1 1 240px}
-.appr button{font:700 13px inherit;font-family:inherit;border:0;background:var(--pri);color:#fff;border-radius:18px;padding:7px 18px;cursor:default}
+.appr button{font:500 14px/20px inherit;font-family:inherit;height:40px;border:0;background:var(--pri);color:#fff;border-radius:20px;padding:0 24px;cursor:default}
 .appr button.press{transform:scale(.93);filter:brightness(.88)}
-.appr[hidden],.chg[hidden],.sumbox[hidden]{display:none}
-.log{font-size:12.5px;color:var(--sub);margin:0;padding:0;list-style:none}
-.log li{padding:2px 0 2px 16px;position:relative}
-.log li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--yel)}
-.log li.ok::before{background:var(--ok)}
-.sumbox{border:1px solid #b7dfc2;background:#f1faf4;border-radius:12px;padding:12px 14px;font-size:13.5px}
-.sumbox b{color:var(--ok)}
-.bar{display:flex;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--bdr);background:#fff;flex-wrap:wrap}
-.bar button{font:600 13.5px inherit;font-family:inherit;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:18px;padding:6px 14px;cursor:pointer}
-.bar button:hover{background:var(--tint)}
+.appr[hidden],.note2[hidden]{display:none}
+.log{margin:0 0 8px;padding:0;list-style:none;max-width:640px;position:relative}
+.log li{display:flex;align-items:center;gap:12px;height:36px;color:var(--sub)}
+.log li .dot{width:18px;height:18px;display:grid;place-items:center}
+.log li .dot::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--sub);animation:spin 1s linear infinite;border-top-color:transparent;width:12px;height:12px}
+.log li.ok{color:var(--ink)}
+.log li.ok .dot::before{display:none}
+.log li.ok .dot svg{display:block;color:var(--ok)}
+.log li .dot svg{display:none}
+.foot{flex:none;border-top:1px solid var(--line);background:#fff;display:none;align-items:center;gap:12px;padding:10px 28px 10px 32px}
+.card.in-det .foot{display:flex}
+.foot .sp{flex:1}.foot .tx{color:var(--sub);font-size:13px}
+.btn{height:40px;border-radius:20px;padding:0 24px;font:500 14px/40px "Google Sans Text",Roboto,"Noto Sans KR",sans-serif;border:0;background:transparent;color:var(--pri)}
+.btn.fill{background:var(--pri);color:#fff}.btn.dis{background:#e1e3e1;color:#8e918f}
+/* 시연 조작줄(Play Console 화면 밖) */
+.bar{display:flex;gap:8px;align-items:center;padding:9px 2px 0;flex-wrap:wrap}
+.bar button{font:500 14px/20px inherit;font-family:inherit;border:1px solid var(--out);color:var(--pri);background:#fff;border-radius:20px;height:36px;padding:0 16px;cursor:pointer}
+.bar button:hover{background:#e9eef6}
 .bar .sp{flex:1}
-.bar select{font:inherit;font-size:13px;border:1px solid var(--bdr);border-radius:8px;padding:4px 6px}
-.dots{display:flex;gap:5px;flex-wrap:wrap}
-.dots i{width:9px;height:9px;border-radius:50%;background:#d5dbe6;display:block}
-.dots i.on{background:var(--pri)}.dots i.dn{background:var(--ok)}
+.bar select{font:inherit;font-size:13px;border:1px solid var(--out);border-radius:8px;padding:4px 6px}
+.bar label{font-size:12.5px;color:var(--sub)}
 .note{color:var(--sub);font-size:12px;margin:8px 2px 0}
-body.emb{background:transparent}body.emb main{padding:0;max-width:none}body.emb h1,body.emb .lead,body.emb .note{display:none}
-@media (max-width:700px){.body{grid-template-columns:1fr;grid-template-rows:200px 1fr}.list{border-right:0;border-bottom:1px solid var(--bdr)}.meta{grid-template-columns:1fr}.stage{height:820px}}
+body.emb{background:transparent}body.emb main{padding:0;max-width:none}body.emb h1.pg,body.emb .lead,body.emb .note{display:none}
+@media (max-width:700px){.stage{height:820px}.blk{grid-template-columns:1fr}.art{display:none}.meta{grid-template-columns:1fr}.rail{width:56px}.logo{width:56px}.ri{width:44px}.it .who{display:none}.hdr .ex{display:none}.notif span{display:none}.notif{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>일머리 예시 — 식당 창업 계획서</h1>
+<h1 class="pg">일머리 예시 — 식당 창업 계획서</h1>
 <p class="lead">식당을 열려는 사용자가 목표를 말하면, 나비(일머리 SP)가 계획서를 먼저 내고, 사용자가 승인하면 하나씩 처리합니다.</p>
 <div class="stage" id="stage">
-  <div class="top"><span class="logo" aria-hidden="true">🦋</span><b>일머리 · 과제</b><span class="goal">식당 창업 — “한라 국수집”(가상)</span><span class="ex">예시</span></div>
-  <div class="body">
-    <nav class="list" id="list" aria-label="계획서 작업 목록">
-      <div class="prog"><div class="t"><span>계획서 작업</span><span id="pt">0 / 13 완료</span></div><div class="bar0"><i id="pb"></i></div></div>
-    </nav>
-    <section class="dt" id="dt" aria-live="polite">
-      <div class="crumb" id="crumb"></div>
-      <h2><span id="ttl"></span><span class="chip" id="chip"></span></h2>
-      <p class="desc" id="desc"></p>
-      <div class="meta" id="meta"></div>
-      <table class="f"><tbody id="form"></tbody></table>
-      <div class="chg" id="chg" hidden></div>
-      <div class="appr" id="appr" hidden><div class="q" id="aq"></div><button type="button" id="abtn">승인</button></div>
-      <ul class="log" id="log"></ul>
-      <div class="sumbox" id="sum" hidden></div>
-    </section>
-  </div>
-  <div class="bar">
-    <button type="button" id="bplay">⏸ 멈춤</button>
-    <button type="button" id="bnext">다음 작업 ▶</button>
-    <button type="button" id="brest">처음부터</button>
+  <div class="hdr">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset="1" stop-color="#1a73e8"/></linearGradient></defs><path d="M5 3.5c0-1.3 1.4-2.1 2.5-1.4l17 9.8c1.1.7 1.1 2.3 0 3L7.5 24.7C6.4 25.4 5 24.6 5 23.3z" fill="url(#lg)"/><path d="M8 14.5h3l1.6-3.2 2.4 6 1.8-2.8H20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <span class="sp"></span>
-    <label style="font-size:12.5px;color:var(--sub)">속도 <select id="spd" aria-label="속도"><option value="1">보통</option><option value="2">빠르게</option><option value="0.6">천천히</option></select></label>
-    <div class="dots" id="dots" aria-hidden="true"></div>
+    <span class="ex">예시</span>
+    <div class="notif"><svg class="mi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6zM7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42z"/></svg><span>읽지 않은 알림</span></div>
+    <div class="hbtn"><svg class="mi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M14 12h4v1.5h-4zm0 3h4v1.5h-4z"/><path d="M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-9 0V4h2v5h-2V7zm9 13H4V9h5c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2h5v11z"/><circle cx="9" cy="13.5" r="1.5"/><path d="M11.08 16.18c-.64-.28-1.34-.43-2.08-.43s-1.44.15-2.08.43c-.56.24-.92.78-.92 1.39V18h6v-.43c0-.61-.36-1.15-.92-1.39z"/></svg> <svg class="mi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></div>
+    <div class="avatar" aria-hidden="true">J</div>
+  </div>
+  <div class="shell">
+    <nav class="rail" aria-hidden="true"><div class="ri"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></div><div class="ri"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M14 12h4v1.5h-4zm0 3h4v1.5h-4z"/><path d="M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-9 0V4h2v5h-2V7zm9 13H4V9h5c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2h5v11z"/><circle cx="9" cy="13.5" r="1.5"/><path d="M11.08 16.18c-.64-.28-1.34-.43-2.08-.43s-1.44.15-2.08.43c-.56.24-.92.78-.92 1.39V18h6v-.43c0-.61-.36-1.15-.92-1.39z"/></svg></div><div class="ri app gap"><span class="appic"><svg class="mi " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="m17.6 9.48 1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><i class="bdg"></i></span></div><div class="ri sel gap2"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z"/></svg></div><div class="ri"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M4 9h4v11H4zm12 4h4v7h-4zm-6-9h4v16h-4z"/></svg></div><div class="ri ov"><svg class="mi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v7.1a6.5 6.5 0 0 0-2-.07V5H5v14h6.1a6.5 6.5 0 0 0 .6 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4h8v2H7zm0 4h8v2H7zm0 4h4v2H7zm10.5-2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm0 1.6a.8.8 0 0 0-.8.8v2.7l2 1.2.8-1.3-1.2-.7v-1.9a.8.8 0 0 0-.8-.8z" transform="scale(.95)"/></svg></div><div class="ri"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z"/></svg></div><div class="ri chip gap2"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M6 15c-.83 0-1.58.34-2.12.88C2.7 17.06 2 22 2 22s4.94-.7 6.12-1.88A2.996 2.996 0 0 0 6 15zm.71 3.71c-.28.28-2.17.76-2.17.76s.47-1.88.76-2.17c.17-.19.42-.3.7-.3a1.003 1.003 0 0 1 .71 1.71zm10.71-5.06c6.36-6.36 4.24-11.31 4.24-11.31S16.71.22 10.35 6.58l-2.49-.5a2.03 2.03 0 0 0-1.81.55L2 10.69l5 2.14L11.17 17l2.14 5 4.05-4.05c.47-.47.68-1.15.55-1.81l-.49-2.49zM7.41 10.83l-1.91-.82 1.97-1.97 1.44.29c-.57.83-1.08 1.7-1.5 2.5zm6.58 7.67-.82-1.91c.8-.42 1.67-.93 2.49-1.5l.29 1.44-1.96 1.97zM16 12.24c-1.32 1.32-3.38 2.4-4.04 2.73l-2.93-2.93c.32-.65 1.4-2.71 2.73-4.04 4.68-4.68 8.23-3.99 8.23-3.99s.69 3.55-3.99 8.23zM15 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg></div><div class="ri chip"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v3h2V6h16v3h2V6c0-1.1-.9-2-2-2zm0 14H4v-3H2v3c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-3h-2v3z"/><path d="M14.89 7.55c-.34-.68-1.45-.68-1.79 0L10 13.76l-1.11-2.21A.988.988 0 0 0 8 11H2v2h5.38l1.72 3.45c.18.34.52.55.9.55s.72-.21.89-.55L14 10.24l1.11 2.21c.17.34.51.55.89.55h6v-2h-5.38l-1.73-3.45z"/></svg></div><div class="ri chip"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M19.88 18.47c.44-.7.7-1.51.7-2.39 0-2.49-2.01-4.5-4.5-4.5s-4.5 2.01-4.5 4.5 2.01 4.5 4.49 4.5c.88 0 1.7-.26 2.39-.7L21.58 23 23 21.58l-3.12-3.11zm-3.8.11a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5zm-.36-8.5c-.74.02-1.45.18-2.1.45l-.55-.83-3.8 6.18-3.01-3.52-3.63 5.81L1 17l5-8 3 3.5L13 6l2.72 4.08zm2.59.5c-.64-.28-1.33-.45-2.05-.49L21.38 2 23 3.18l-4.69 7.4z"/></svg></div><div class="ri chip"><svg class="mi " viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83zM12.83 20 4 11.17V4h7.17L20 12.83 12.83 20z"/><circle cx="6.5" cy="6.5" r="1.5"/></svg></div></nav>
+    <div class="card" id="card">
+      <div class="scroll" id="scr">
+        <div class="dash" id="dash">
+          <div class="pgt">대시보드</div>
+          <p class="pgs">식당 창업 “한라 국수집”(가상) 준비를 시작해 보세요. <a>더 보기</a> · 전체 <b id="pt">0 / 13</b> 완료</p>
+          <div class="sumbox" id="sum" hidden></div>
+          <div id="secs"></div>
+        </div>
+        <div class="det" id="det">
+          <div class="back"><span class="ibtn"><svg class="mi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span id="crumb"></span></div>
+          <div class="dt"><span id="ttl"></span><span class="pill" id="chip"></span></div>
+          <p class="dd" id="desc"></p>
+          <div class="meta" id="meta"></div>
+          <div class="fh">계획서 내용</div>
+          <div class="flds" id="form"></div>
+          <div class="note2" id="chg" hidden></div>
+          <div class="appr" id="appr" hidden><div class="q" id="aq"></div><button type="button" id="abtn">승인</button></div>
+          <ul class="log" id="log"></ul>
+        </div>
+      </div>
+      <div class="foot"><span class="tx" id="ftx">자동 저장됨</span><span class="sp"></span><span class="btn">취소</span><span class="btn fill dis" id="fsave">저장</span></div>
+    </div>
   </div>
 </div>
-<p class="note">식당 이름·금액·기관 절차는 모두 예시입니다. 실제 서류와 절차는 계획서 DB와 기관 안내에 따라 다릅니다. 승인·로그인·납부·서명은 사용자가 합니다.</p>
+<div class="bar">
+  <button type="button" id="bplay">⏸ 멈춤</button>
+  <button type="button" id="bnext">다음 작업 ▶</button>
+  <button type="button" id="brest">처음부터</button>
+  <span class="sp"></span>
+  <label>속도 <select id="spd" aria-label="속도"><option value="1">보통</option><option value="2">빠르게</option><option value="0.6">천천히</option></select></label>
+</div>
+<p class="note">화면 구성은 Play Console 앱 대시보드를 따랐습니다. 식당 이름·금액·기관 절차는 모두 예시입니다. 실제 서류와 절차는 계획서 DB와 기관 안내에 따라 다릅니다. 승인·로그인·납부·서명은 사용자가 합니다.</p>
 </main>
 <script>
 (function () {
 'use strict';
 var AI = '나비 AI', ME = '사용자';
+var ICONS = {"home": "<path d=\"m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z\"/>", "badge": "<path d=\"M14 12h4v1.5h-4zm0 3h4v1.5h-4z\"/><path d=\"M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-9 0V4h2v5h-2V7zm9 13H4V9h5c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2h5v11z\"/><circle cx=\"9\" cy=\"13.5\" r=\"1.5\"/><path d=\"M11.08 16.18c-.64-.28-1.34-.43-2.08-.43s-1.44.15-2.08.43c-.56.24-.92.78-.92 1.39V18h6v-.43c0-.61-.36-1.15-.92-1.39z\"/>", "dashboard": "<path d=\"M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z\"/>", "bar_chart": "<path d=\"M4 9h4v11H4zm12 4h4v7h-4zm-6-9h4v16h-4z\"/>", "shield": "<path d=\"M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z\"/>", "rocket_launch": "<path d=\"M6 15c-.83 0-1.58.34-2.12.88C2.7 17.06 2 22 2 22s4.94-.7 6.12-1.88A2.996 2.996 0 0 0 6 15zm.71 3.71c-.28.28-2.17.76-2.17.76s.47-1.88.76-2.17c.17-.19.42-.3.7-.3a1.003 1.003 0 0 1 .71 1.71zm10.71-5.06c6.36-6.36 4.24-11.31 4.24-11.31S16.71.22 10.35 6.58l-2.49-.5a2.03 2.03 0 0 0-1.81.55L2 10.69l5 2.14L11.17 17l2.14 5 4.05-4.05c.47-.47.68-1.15.55-1.81l-.49-2.49zM7.41 10.83l-1.91-.82 1.97-1.97 1.44.29c-.57.83-1.08 1.7-1.5 2.5zm6.58 7.67-.82-1.91c.8-.42 1.67-.93 2.49-1.5l.29 1.44-1.96 1.97zM16 12.24c-1.32 1.32-3.38 2.4-4.04 2.73l-2.93-2.93c.32-.65 1.4-2.71 2.73-4.04 4.68-4.68 8.23-3.99 8.23-3.99s.69 3.55-3.99 8.23zM15 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z\"/>", "monitor_heart": "<path d=\"M20 4H4c-1.1 0-2 .9-2 2v3h2V6h16v3h2V6c0-1.1-.9-2-2-2zm0 14H4v-3H2v3c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-3h-2v3z\"/><path d=\"M14.89 7.55c-.34-.68-1.45-.68-1.79 0L10 13.76l-1.11-2.21A.988.988 0 0 0 8 11H2v2h5.38l1.72 3.45c.18.34.52.55.9.55s.72-.21.89-.55L14 10.24l1.11 2.21c.17.34.51.55.89.55h6v-2h-5.38l-1.73-3.45z\"/>", "query_stats": "<path d=\"M19.88 18.47c.44-.7.7-1.51.7-2.39 0-2.49-2.01-4.5-4.5-4.5s-4.5 2.01-4.5 4.5 2.01 4.5 4.49 4.5c.88 0 1.7-.26 2.39-.7L21.58 23 23 21.58l-3.12-3.11zm-3.8.11a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5zm-.36-8.5c-.74.02-1.45.18-2.1.45l-.55-.83-3.8 6.18-3.01-3.52-3.63 5.81L1 17l5-8 3 3.5L13 6l2.72 4.08zm2.59.5c-.64-.28-1.33-.45-2.05-.49L21.38 2 23 3.18l-4.69 7.4z\"/>", "sell": "<path d=\"m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83zM12.83 20 4 11.17V4h7.17L20 12.83 12.83 20z\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"1.5\"/>", "lock": "<path d=\"M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z\"/>", "expand_more": "<path d=\"M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6-1.41-1.41z\"/>", "expand_less": "<path d=\"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14l-6-6z\"/>", "check": "<path d=\"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z\"/>", "chevron_right": "<path d=\"M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6z\"/>", "notifications_active": "<path d=\"M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6zM7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42z\"/>", "more_vert": "<path d=\"M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z\"/>", "android": "<path d=\"m17.6 9.48 1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z\"/>", "description": "<path d=\"M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z\"/>", "arrow_back": "<path d=\"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z\"/>"};
+function ic(n, sz) { return '<svg class="mi" viewBox="0 0 24 24" width="' + (sz || 24) + '" height="' + (sz || 24) + '" fill="currentColor" aria-hidden="true">' + ICONS[n] + '</svg>'; }
 /* 13개 작업 — 선행 단계가 있는 것은 pre 로 표시한다. 금액은 모두 가상의 예시 값. */
 var T = [
  { g: '1. 목표와 자금', t: '매출·수익 목표 정하기', site: '일머리 계획서', who: AI + ' 초안 → ' + ME + ' 확정', pre: '없음', i: '희망 업종·규모', o: '손익 목표표',
@@ -170,86 +243,136 @@ var T = [
    f: [['모집', '주방 1명, 홀 2명 (가상)'], ['구인공고', '나비가 초안 작성 → 사용자 확인 후 게시'], ['계약', '근로계약서 (임금·근로시간 명시)'], ['입사 후', '4대 보험 취득 신고']],
    a: '공고 게시를 승인하고, 면접과 계약 서명은 직접 해 주세요.', r: ['구인공고 초안 작성', '근로계약서 양식 준비', '입사 후 보험 신고 일정 등록'] }
 ];
+/* 블록(묶음) 설명과 구역 */
+var BLK = {
+  '1. 목표와 자금': ['목표와 자금', '얼마를 벌고, 얼마가 드는지 숫자로 정합니다', 0],
+  '2. 입지 조사': ['입지 조사', '어디에서 열지 공공 자료로 확인합니다', 0],
+  '3. 계약과 허가': ['계약과 허가', '가게를 계약하고 영업에 필요한 허가·등록을 마칩니다', 0],
+  '4. 세무와 재무': ['세무와 재무', '세무사를 정하고 개업 재무제표를 만듭니다', 1],
+  '5. 권리 보호': ['권리 보호', '특허와 상표로 지킬 것을 따져 봅니다', 1],
+  '6. 사람': ['사람', '함께 일할 직원을 뽑을 준비를 합니다', 1]
+};
+var SEC = ['개업 준비', '운영 준비'];
+var ARTS = [
+  '<circle cx="34" cy="40" r="13" fill="#c4c7c5"/><rect x="62" y="22" width="22" height="22" fill="#34a853"/><rect x="84" y="46" width="20" height="20" fill="#4285f4"/><rect x="20" y="62" width="22" height="22" fill="#fbbc04"/><path d="M50 90l22-34 22 34z" fill="#dadce0"/>',
+  '<rect x="16" y="52" width="56" height="44" fill="#c4c7c5"/><path d="M16 52l28-24 28 24z" fill="#dadce0"/><rect x="38" y="70" width="14" height="26" fill="#4285f4"/><circle cx="96" cy="64" r="9" fill="#dadce0"/><circle cx="96" cy="88" r="6" fill="#c4c7c5"/><path d="M62 52l16-20 6 20z" fill="#fbbc04"/>',
+  '<rect x="18" y="18" width="40" height="30" rx="15" fill="#fff" stroke="#4285f4" stroke-width="3"/><circle cx="70" cy="60" r="26" fill="#e1e3e1" stroke="#c4c7c5" stroke-width="2"/><circle cx="70" cy="60" r="7" fill="#34a853"/><circle cx="98" cy="84" r="9" fill="#fbbc04"/><rect x="14" y="84" width="42" height="20" rx="10" fill="#fff" stroke="#34a853" stroke-width="3"/>',
+  '<circle cx="40" cy="30" r="12" fill="#fbbc04"/><rect x="58" y="38" width="30" height="30" rx="8" fill="#34a853"/><path d="M26 96l24-40 24 40z" fill="#4285f4" opacity=".85"/><circle cx="96" cy="50" r="10" fill="#dadce0"/><rect x="14" y="60" width="16" height="36" rx="8" fill="#c4c7c5"/>',
+  '<path d="M20 20l22 22M96 96L74 74" stroke="#fbbc04" stroke-width="3"/><circle cx="58" cy="58" r="18" fill="#fff" stroke="#4285f4" stroke-width="3"/><circle cx="58" cy="58" r="6" fill="#34a853"/><rect x="82" y="20" width="22" height="30" rx="4" fill="#c4c7c5" transform="rotate(35 93 35)"/><rect x="14" y="74" width="22" height="30" rx="4" fill="#c4c7c5" transform="rotate(35 25 89)"/>',
+  '<circle cx="42" cy="38" r="14" fill="#dadce0"/><rect x="26" y="56" width="32" height="40" rx="16" fill="#c4c7c5"/><circle cx="84" cy="48" r="11" fill="#fbbc04"/><rect x="70" y="62" width="28" height="34" rx="14" fill="#4285f4" opacity=".85"/>'
+];
 var $ = function (id) { return document.getElementById(id); };
 var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 var st = T.map(function () { return 'todo'; });   // todo | run | wait | done
-var cur = -1, tok = 0, paused = false, spd = 1, sumShown = false;
-var sleepT = null;
+var cur = -1, tok = 0, paused = false, spd = 1;
+var sleepT = null, blocks = [];
 function sleep(ms) { return new Promise(function (res) { if (reduce) { res(); return; } var left = ms / spd; (function tick() { if (paused) { sleepT = setTimeout(tick, 120); return; } if (left <= 0) { res(); return; } left -= 60; sleepT = setTimeout(tick, 60); })(); }); }
 
-function buildList() {
-  var L = $('list'), last = '';
-  T.forEach(function (x, i) {
-    if (x.g !== last) { last = x.g; var h = document.createElement('div'); h.className = 'grp'; h.textContent = x.g; L.appendChild(h); }
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.id = 'r' + i;
-    b.innerHTML = '<span class="ck" aria-hidden="true"></span><span class="nm"></span>';
-    b.querySelector('.nm').textContent = x.t;
-    var s = document.createElement('span'); s.className = 'sb'; s.textContent = x.who; b.querySelector('.nm').appendChild(s);
-    b.addEventListener('click', function () { play(i); });
-    L.appendChild(b);
+function buildDash() {
+  var host = $('secs'); host.innerHTML = '';
+  var order = [], bmap = {};
+  T.forEach(function (x, i) { if (!bmap[x.g]) { bmap[x.g] = { g: x.g, idx: [] }; order.push(bmap[x.g]); } bmap[x.g].idx.push(i); });
+  blocks = order;
+  var secEl = [];
+  SEC.forEach(function (s) { var d = document.createElement('section'); d.className = 'sec'; d.innerHTML = '<h2></h2>'; d.querySelector('h2').textContent = s; host.appendChild(d); secEl.push(d); });
+  order.forEach(function (b, bi) {
+    var meta = BLK[b.g], blk = document.createElement('div'); blk.className = 'blk'; b.el = blk;
+    var art = document.createElement('div'); art.innerHTML = '<svg class="art" viewBox="0 0 120 110" aria-hidden="true">' + ARTS[bi % ARTS.length] + '</svg>';
+    var col = document.createElement('div');
+    col.innerHTML = '<div class="bt"></div><p class="bd"></p><div class="pr"><span class="track"><i></i></span><span class="pc"></span>' + ic('expand_less', 20) + '</div><ul class="tl"></ul>';
+    col.querySelector('.bt').textContent = meta[1] ? meta[0] : '';
+    col.querySelector('.bd').textContent = meta[1];
+    var tl = col.querySelector('.tl');
+    b.idx.forEach(function (i) {
+      var li = document.createElement('li'); li.className = 'it'; li.id = 'r' + i;
+      li.innerHTML = '<span class="mk">' + ic('check', 18) + '</span><span class="nm"></span><span class="who"></span>';
+      li.querySelector('.nm').textContent = T[i].t; li.querySelector('.who').textContent = T[i].who;
+      li.addEventListener('click', function () { play(i); });
+      tl.appendChild(li);
+    });
+    b.bar = col.querySelector('.track i'); b.pc = col.querySelector('.pc');
+    blk.appendChild(art.firstChild); blk.appendChild(col); secEl[meta[2]].appendChild(blk);
   });
-  var d = $('dots'); T.forEach(function (_, i) { var e = document.createElement('i'); e.id = 'd' + i; d.appendChild(e); });
+  var fin = document.createElement('div'); fin.className = 'blk'; fin.id = 'lockblk';
+  fin.innerHTML = '<svg class="art" viewBox="0 0 120 110" aria-hidden="true"><path d="M20 20l22 22M96 96L74 74" stroke="#fbbc04" stroke-width="3"/><circle cx="58" cy="58" r="18" fill="#fff" stroke="#4285f4" stroke-width="3"/><circle cx="58" cy="58" r="6" fill="#34a853"/></svg><div><div class="bt">가게 문 열기</div><p class="bd">모든 계획서를 마친 뒤, 실제 영업을 시작합니다</p><div class="lk" id="lk">' + ic('lock', 20) + '<span>먼저 앞선 계획서를 모두 마치세요</span><span class="vt">작업 보기 ' + ic('expand_more', 20) + '</span></div></div>';
+  secEl[1].appendChild(fin);
 }
 function paintRow(i) {
   var r = $('r' + i); if (!r) return;
-  r.className = 'row' + (i === cur ? ' cur' : '') + (st[i] === 'done' ? ' done' : st[i] === 'run' ? ' run' : st[i] === 'wait' ? ' wait' : '');
-  r.querySelector('.ck').textContent = st[i] === 'done' ? '✓' : '';
-  $('d' + i).className = st[i] === 'done' ? 'dn' : (i === cur ? 'on' : '');
+  r.className = 'it' + (i === cur ? ' cur' : '') + (st[i] === 'done' ? ' done' : st[i] === 'run' ? ' run' : st[i] === 'wait' ? ' wait' : '');
 }
-function counts() { var n = st.filter(function (s) { return s === 'done'; }).length; $('pt').textContent = n + ' / ' + T.length + ' 완료'; $('pb').style.width = (n / T.length * 100) + '%'; return n; }
-function chip(kind, text) { var c = $('chip'); c.className = 'chip ' + kind; c.textContent = text; }
-function post() { try { parent.postMessage({ naviAnimH: Math.ceil($('stage').getBoundingClientRect().height) + 2, id: 'ilmeori-example' }, '*'); } catch (e) {} }
+function counts() {
+  var n = st.filter(function (s) { return s === 'done'; }).length;
+  $('pt').textContent = n + ' / ' + T.length;
+  blocks.forEach(function (b) { var d = b.idx.filter(function (i) { return st[i] === 'done'; }).length; b.bar.style.width = (d / b.idx.length * 100) + '%'; b.pc.textContent = d + ' / ' + b.idx.length + ' 완료'; });
+  return n;
+}
+function pill(kind, text) { var c = $('chip'); c.className = 'pill ' + kind; c.textContent = text; }
+function post() { try { parent.postMessage({ naviAnimH: Math.ceil($('stage').getBoundingClientRect().height) + 50, id: 'ilmeori-example' }, '*'); } catch (e) {} }
+function showDet(on) { $('card').classList.toggle('in-det', !!on); $('scr').scrollTop = 0; }
+function scrollToRow(i) { var S = $('scr'), r = $('r' + i); if (S && r) { var y = 0, e = r; while (e && e !== S) { y += e.offsetTop; e = e.offsetParent; } S.scrollTop = y < S.clientHeight * 0.75 ? 0 : Math.max(0, y - S.clientHeight / 2 + 22); } }
 
-async function type(td, text, my) {
-  if (reduce) { td.textContent = text; return; }
-  td.classList.add('cur-c');
-  for (var i = 1; i <= text.length; i++) { if (my !== tok) return; td.textContent = text.slice(0, i); await sleep(text.length > 40 ? 12 : 22); }
-  td.classList.remove('cur-c');
+async function type(el, text, my) {
+  if (reduce) { el.textContent = text; return; }
+  el.classList.add('cur-c');
+  for (var i = 1; i <= text.length; i++) { if (my !== tok) return; el.textContent = text.slice(0, i); await sleep(text.length > 40 ? 12 : 22); }
+  el.classList.remove('cur-c');
 }
 async function play(i) {
-  var my = ++tok; cur = i; sumShown = false;
+  var my = ++tok; cur = i;
   var x = T[i];
   T.forEach(function (_, k) { if (st[k] !== 'done') st[k] = 'todo'; });
-  st[i] = 'done' === st[i] ? 'done' : 'todo';
   T.forEach(function (_, k) { paintRow(k); });
   $('sum').hidden = true; $('chg').hidden = true; $('appr').hidden = true; $('abtn').classList.remove('press');
-  $('crumb').textContent = '식당 창업 (예시) › 계획서 ' + (i + 1) + ' / ' + T.length;
-  $('ttl').textContent = x.t; chip('draft', '초안 작성 중'); $('desc').textContent = x.d;
+  $('fsave').className = 'btn fill dis'; $('ftx').textContent = '자동 저장됨';
+  showDet(false); counts(); post();
+  scrollToRow(i);
+  await sleep(600); if (my !== tok) return;
+  var row = $('r' + i); if (row) row.classList.add('tap');
+  await sleep(450); if (my !== tok) return;
+  if (row) row.classList.remove('tap');
+  $('crumb').textContent = '대시보드 › 계획서 ' + (i + 1) + ' / ' + T.length;
+  $('ttl').textContent = x.t; pill('', '초안 작성 중'); $('desc').textContent = x.d;
   $('meta').innerHTML = '';
   [['하는 곳', x.site], ['하는 주체', x.who], ['선행 단계', x.pre], ['받는 서류 → 내는 서류', x.i + ' → ' + x.o]].forEach(function (m) {
-    var d = document.createElement('div'); var s = document.createElement('span'); s.textContent = m[0] + ' '; var b = document.createElement('b'); b.textContent = m[1]; d.appendChild(s); d.appendChild(b); $('meta').appendChild(d);
+    var d = document.createElement('div'); var s = document.createElement('span'); s.textContent = m[0]; var b = document.createElement('b'); b.textContent = m[1]; d.appendChild(s); d.appendChild(b); $('meta').appendChild(d);
   });
-  var tb = $('form'); tb.innerHTML = ''; var lg = $('log'); lg.innerHTML = '';
-  var cells = x.f.map(function (p) { var tr = document.createElement('tr'); var th = document.createElement('th'); th.textContent = p[0]; var td = document.createElement('td'); td.className = 'v'; tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr); return td; });
-  (function () { var L = $('list'), r = $('r' + i); if (L && r) { L.scrollTop = Math.max(0, r.offsetTop - L.clientHeight / 2 + r.offsetHeight / 2); } })();   // 현재 작업이 목록 가운데 보이게
-  post();
-  await sleep(500); if (my !== tok) return;
+  var fm = $('form'); fm.innerHTML = ''; var lg = $('log'); lg.innerHTML = '';
+  var cells = x.f.map(function (p) { var d = document.createElement('div'); d.className = 'fld'; var l = document.createElement('label'); l.textContent = p[0]; var v = document.createElement('div'); v.className = 'v'; d.appendChild(l); d.appendChild(v); fm.appendChild(d); return v; });
+  showDet(true); post();
+  await sleep(400); if (my !== tok) return;
   for (var k = 0; k < x.f.length; k++) { await type(cells[k], x.f[k][1], my); if (my !== tok) return; await sleep(180); }
   if (x.chg) { var c = $('chg'); c.hidden = false; c.innerHTML = '<b>계획과 실제의 차이</b> '; c.appendChild(document.createTextNode(x.chg)); }
-  chip('wait', '승인 대기'); st[i] = st[i] === 'done' ? 'done' : 'wait'; paintRow(i);
-  $('aq').textContent = '승인 필요: ' + x.a; $('appr').hidden = false; post();
+  pill('wait', '승인 대기'); st[i] = st[i] === 'done' ? 'done' : 'wait'; paintRow(i);
+  $('aq').textContent = '승인 필요: ' + x.a; $('appr').hidden = false; $('scr').scrollTop = $('scr').scrollHeight; post();
   await sleep(1500); if (my !== tok) return;
   $('abtn').classList.add('press'); await sleep(350); if (my !== tok) return; $('abtn').classList.remove('press'); $('appr').hidden = true;
-  chip('run', '나비가 진행 중'); st[i] = 'run'; paintRow(i);
-  for (var j = 0; j < x.r.length; j++) { var li = document.createElement('li'); li.textContent = x.r[j]; lg.appendChild(li); await sleep(650); if (my !== tok) return; li.className = 'ok'; }
-  chip('done', '완료'); st[i] = 'done'; paintRow(i); var n = counts(); post();
-  await sleep(1100); if (my !== tok) return;
+  pill('run', '나비가 진행 중'); st[i] = 'run'; paintRow(i);
+  for (var j = 0; j < x.r.length; j++) {
+    var li = document.createElement('li'); li.innerHTML = '<span class="dot">' + ic('check', 18) + '</span><span></span>'; li.lastChild.textContent = x.r[j]; lg.appendChild(li);
+    $('scr').scrollTop = $('scr').scrollHeight;
+    await sleep(650); if (my !== tok) return; li.className = 'ok';
+  }
+  pill('done', '완료'); $('fsave').className = 'btn fill'; $('ftx').textContent = '변경사항이 저장되었습니다';
+  await sleep(700); if (my !== tok) return;
+  st[i] = 'done'; showDet(false); paintRow(i); counts(); scrollToRow(i); post();
+  await sleep(1000); if (my !== tok) return;
   if (i + 1 < T.length) { play(i + 1); } else { finish(); }
 }
 function finish() {
   cur = -1; T.forEach(function (_, k) { paintRow(k); });
-  $('crumb').textContent = '식당 창업 (예시) › 모든 계획서 완료'; $('ttl').textContent = '13개 계획서를 모두 마쳤습니다'; chip('done', '과제 완료');
-  $('desc').textContent = ''; $('meta').innerHTML = ''; $('form').innerHTML = ''; $('log').innerHTML = ''; $('chg').hidden = true; $('appr').hidden = true;
+  showDet(false); counts();
   var s = $('sum'); s.hidden = false;
-  s.innerHTML = '<b>정리</b><br>· 계획서 13건 중 계획과 달라진 곳 1건(위생 인허가: 위생교육 수료증 단계 추가)이 개정 이력으로 남았습니다.<br>· 사용자가 동의하면, 개인 정보를 뺀 차이만 계획서 DB에 올라 다음 사용자의 계획서가 더 정확해집니다. 동의하지 않으면 올라가지 않습니다.<br>· 서류와 기록은 모두 사용자의 데이터 금고(PDV)에 보관됩니다.';
-  post();
+  s.innerHTML = '<b>13개 계획서를 모두 마쳤습니다.</b><br>· 계획과 달라진 곳 1건(위생 인허가: 위생교육 수료증 단계 추가)이 개정 이력으로 남았습니다.<br>· 사용자가 동의하면, 개인 정보를 뺀 차이만 계획서 DB에 올라 다음 사용자의 계획서가 더 정확해집니다. 동의하지 않으면 올라가지 않습니다.<br>· 서류와 기록은 모두 사용자의 데이터 금고(PDV)에 보관됩니다.';
+  var lk = $('lk'); if (lk) { lk.innerHTML = '<span style="color:var(--ok)">' + ic('check', 20) + '</span><span>모든 계획서를 마쳤습니다. 이제 문을 열 수 있습니다.</span>'; }
+  $('scr').scrollTop = 0; post();
 }
 function toggle() { paused = !paused; $('bplay').textContent = paused ? '▶ 이어서' : '⏸ 멈춤'; }
 $('bplay').addEventListener('click', toggle);
 $('bnext').addEventListener('click', function () { var n = cur < 0 ? 0 : cur; if (cur >= 0) { st[n] = 'done'; } counts(); if (n + 1 < T.length) play(n + 1); else { tok++; finish(); } });
-$('brest').addEventListener('click', function () { tok++; st = T.map(function () { return 'todo'; }); counts(); paused = false; $('bplay').textContent = '⏸ 멈춤'; play(0); });
+$('brest').addEventListener('click', function () { tok++; st = T.map(function () { return 'todo'; }); buildDash(); counts(); paused = false; $('bplay').textContent = '⏸ 멈춤'; play(0); });
 $('spd').addEventListener('change', function () { spd = parseFloat($('spd').value) || 1; });
-buildList(); counts();
+buildDash(); counts();
 if (window.parent !== window) document.body.classList.add('emb');
 window.addEventListener('resize', post);
 play(0);
