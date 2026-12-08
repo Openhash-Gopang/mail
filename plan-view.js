@@ -89,6 +89,7 @@
     '.pv-f dt{color:var(--pv-ink2);background:#f8fafd}' +
     '.pv .pv-ok{display:inline-flex;align-items:center;min-height:36px;padding:0 18px;border:0;border-radius:999px;background:var(--pv-blue);color:#fff;cursor:pointer}' +
     '.pv .pv-ok.undo{background:none;border:1px solid var(--pv-line);color:inherit}' +
+    '.pv .pv-call{display:inline-flex;align-items:center;min-height:36px;margin:0 8px 8px 0;padding:0 16px;border:1px solid var(--pv-blue);border-radius:999px;background:#fff;color:var(--pv-blue);cursor:pointer}.pv .pv-call:hover{background:#e9eef6}.pv-calls{margin:0 0 4px}' +
     '.pv-more h5{margin:14px 0 4px;font-size:14px;font-weight:500}.pv-more ul{margin:0;padding-left:20px}';
 
   function due(d, done) {
@@ -136,7 +137,7 @@
   }
 
   /** 항목 상세 */
-  function detHtml(P, line) {
+  function detHtml(P, line, calls) {
     var x = null, g = null;
     P.groups.forEach(function (gg) { gg.items.forEach(function (it) { if (it.line === line) { x = it; g = gg; } }); });
     if (!x) return dashHtml(P);
@@ -146,6 +147,8 @@
     if (x.d['내용']) out += '<p class="pv-desc">' + esc(x.d['내용']) + '</p>';
     var f = FIELDS.filter(function (k) { return x.d[k]; });
     if (f.length) out += '<dl class="pv-f">' + f.map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(x.d[k]) + '</dd>'; }).join('') + '</dl>';
+    var cl = calls ? calls(x) : [];
+    if (cl.length) out += '<div class="pv-calls">' + cl.map(function (c, i) { return '<button type="button" class="pv-call" data-pv-call="' + i + '" data-pv-line="' + x.line + '">' + esc(c.label) + '</button>'; }).join('') + '</div>';
     out += '<button type="button" class="pv-ok' + (x.done ? ' undo' : '') + '" data-pv-chk="' + x.line + '" data-pv-stay="1">' + (x.done ? '완료 취소' : '완료로 표시') + '</button>';
     return out;
   }
@@ -166,12 +169,13 @@
     el._pv = el._pv || { open: null }; el._pvText = text; el._pvOpts = opts || {};
     var P = parse(text);
     if (el._pv.open != null && !allItems(P).some(function (x) { return x.line === el._pv.open; })) el._pv.open = null;
-    el.innerHTML = '<div class="pv">' + (el._pv.open != null ? detHtml(P, el._pv.open) : dashHtml(P)) + '</div>';
+    el.innerHTML = '<div class="pv">' + (el._pv.open != null ? detHtml(P, el._pv.open, el._pvOpts.calls) : dashHtml(P)) + '</div>';
     if (!el._pvBound) {
       el._pvBound = true;
       el.addEventListener('click', function (e) {
-        var t = e.target && e.target.closest ? e.target.closest('[data-pv-open],[data-pv-chk],[data-pv-back]') : null; if (!t || !el.contains(t)) return;
+        var t = e.target && e.target.closest ? e.target.closest('[data-pv-open],[data-pv-chk],[data-pv-back],[data-pv-call]') : null; if (!t || !el.contains(t)) return;
         if (t.hasAttribute('data-pv-back')) { el._pv.open = null; paint(el, el._pvText, el._pvOpts); el.scrollTop = 0; return; }
+        if (t.hasAttribute('data-pv-call')) { if (el._pvOpts.onCall) el._pvOpts.onCall(+t.getAttribute('data-pv-line'), +t.getAttribute('data-pv-call')); return; }
         if (t.hasAttribute('data-pv-open')) { el._pv.open = +t.getAttribute('data-pv-open'); paint(el, el._pvText, el._pvOpts); el.scrollTop = 0; return; }
         var line = +t.getAttribute('data-pv-chk');
         if (!t.hasAttribute('data-pv-stay')) el._pv.open = null;   // 상세에서 누른 완료 표시는 상세에 머문다(바뀐 모습을 바로 본다)

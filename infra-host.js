@@ -110,7 +110,8 @@ window.addEventListener('message', function (e) {   // SP 의 답 — 나비웹 
   if (d.type !== 'hondi-embed-sp-reply' || !_ih.pending[d.id]) return;
   var it = _ih.pending[d.id]; delete _ih.pending[d.id]; _ih.busy = false;
   var txt = String(d.text || '').trim() || '답변을 받지 못했습니다. 다시 말씀해 주세요.';
-  it.el.innerHTML = _orgMd(txt); var h = _ih.hist[it.key] = _ih.hist[it.key] || []; h.push({ r: 'assistant', t: txt.slice(0, 4000) }); if (h.length > 40) h.splice(0, h.length - 40);
+  var cs = window.AICall ? AICall.fromReply(txt) : null; if (cs) txt = cs.text;   // ~~~consult: 다른 SP 의 자문 요청은 카드로
+  it.el.innerHTML = _orgMd(txt); if (cs && cs.attach) cs.attach(it.el); var h = _ih.hist[it.key] = _ih.hist[it.key] || []; h.push({ r: 'assistant', t: txt.slice(0, 4000) }); if (h.length > 40) h.splice(0, h.length - 40);
   var th = _el('ichat-thread'); if (th) th.scrollTop = th.scrollHeight;
 });
 /** 화면 안의 '묻기' 단추 — 대화창을 열고 말을 채워 준다(보내지는 않는다). */

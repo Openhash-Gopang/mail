@@ -1,0 +1,25 @@
+name: ai-directory-refresh
+# 나비웹 AI 목록(ai-directory.json)을 매주 원천(hondi 저장소)에서 다시 뽑는다. 바뀐 것이 있으면 PR 을 연다.
+on:
+  schedule: [{ cron: '17 18 * * 0' }]
+  workflow_dispatch: {}
+permissions: { contents: write, pull-requests: write }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: Openhash-Gopang/hondi, path: _hondi }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/gen-ai-directory.mjs _hondi
+      - name: PR
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if git diff --quiet -- ai-directory.json; then echo "변경 없음"; exit 0; fi
+          b="auto/ai-directory-$(date +%Y%m%d)"
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout -b "$b"; git add ai-directory.json; git commit -m "chore: 나비웹 AI 목록 주간 갱신"
+          git push origin "$b"
+          gh pr create --base main --head "$b" --title "chore: 나비웹 AI 목록 주간 갱신" --body "scripts/gen-ai-directory.mjs 로 원천에서 다시 뽑은 목록입니다."
