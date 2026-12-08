@@ -83,7 +83,7 @@
 function addTodo(text, name, due) {
 var lines = String(text || '').replace(/\r/g, '').split('\n'), entry = '- [ ] ' + String(name).replace(/[|\n]/g, ' ').trim() + (due ? ' | ' + due : ''), last = -1, at = -1, i;
 for (i = 0; i < lines.length; i++) if (/^\s*[-*]\s*\[( |x|X)\]/.test(lines[i])) last = i;
-if (last >= 0) { lines.splice(last + 1, 0, entry); return lines.join('\n'); }
+if (last >= 0) { while (last + 1 < lines.length && /^\s+[·•\-*]\s*[^:：\s][^:：]{0,5}\s*[:：]/.test(lines[last + 1])) last++; lines.splice(last + 1, 0, entry); return lines.join('\n'); }   // 구조형 계획서: 마지막 항목의 세부 줄(  · 사이트: …) 뒤에 넣는다
 for (i = 0; i < lines.length; i++) if (/^\s*##\s*할 일\s*$/.test(lines[i])) { at = i; break; }
 if (at < 0) return String(text || '').replace(/\s+$/, '') + '\n\n## 할 일\n' + entry + '\n';
 var end = at + 1; while (end < lines.length && !/^\s*##\s/.test(lines[end])) end++;
