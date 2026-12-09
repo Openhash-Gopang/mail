@@ -71,7 +71,9 @@ async function callClaude(env, key, p, signal) {
   if (p.klaw) system.push({ type: 'text', text: await klawText(env), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
   const model = env.KLAW_MODEL || 'claude-opus-5-5';
-  const body = { model, max_tokens: p.max_tokens, stream: true, messages: [{ role: 'user', content: p.user }] };
+  // 모델의 추론(생각)도 출력 한도에 포함된다. 본문이 비지 않도록 긴 호출은 요청 한도의 2배(최대 32000)를 준다. 짧은 호출(800 이하)은 요청대로.
+  const max = p.max_tokens <= 800 ? p.max_tokens : Math.min(32000, p.max_tokens * 2);
+  const body = { model, max_tokens: max, stream: true, messages: [{ role: 'user', content: p.user }] };
   if (system.length) body.system = system;
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal,
