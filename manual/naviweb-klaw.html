@@ -72,6 +72,13 @@ li.done .sb{text-decoration:none}
 .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .row label{margin:0;font-weight:400}
 .hint{color:var(--sub);font-size:12px;margin-top:4px}
+.ovtools{display:flex;align-items:center;gap:6px;margin-top:6px}
+.ovtools .ib{width:36px;height:36px;border:1px solid var(--line2);border-radius:50%;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ovtools .ib:hover{background:#f1f3f4}.ovtools .ib:disabled{opacity:.4;cursor:default}
+.ovtools .ib svg{width:20px;height:20px;fill:currentColor}
+.ovtools .ib.rec{background:#d93025;border-color:#d93025;color:#fff;animation:blink 1s step-end infinite}
+.ovtools .hint{margin:0 0 0 6px}
+
 .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .btn{height:40px;padding:0 24px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -171,7 +178,15 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
       <ul class="keys" id="keys"></ul>
       <label for="ov">사건 개요</label>
       <textarea id="ov" placeholder="당사자, 사실관계(시간순), 원고의 청구, 피고의 주장·항변, 다툼 있는 쟁점, 증거를 적어 주세요."></textarea>
-      <div class="hint" id="ovLen">0자</div>
+      <div class="ovtools">
+        <button class="ib" id="ovFile" type="button" title="파일 첨부(txt·md·csv·json·html·docx)" aria-label="파일 첨부"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg></button>
+        <button class="ib" id="ovMic" type="button" title="음성으로 입력" aria-label="음성 입력"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+        <button class="ib" id="ovCam" type="button" title="사진 촬영·이미지 첨부(글자를 읽어 개요에 넣습니다)" aria-label="카메라"><svg viewBox="0 0 24 24"><path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button>
+        <input type="file" id="ovImg" accept="image/*" capture="environment" multiple hidden>
+        <input type="file" id="ovPick" accept=".txt,.md,.csv,.json,.html,.htm,.docx,text/*" multiple hidden>
+        <div class="hint" id="ovLen">0자</div>
+      </div>
+      <div class="hint" id="ovMsg" aria-live="polite"></div>
       <details class="alt"><summary>고급 설정</summary>
         <div class="row" style="margin-top:10px">
           <label>재작성·합의 라운드 상한 <input type="number" id="maxr" min="3" max="20" step="1" style="width:84px;display:inline-block;margin-left:6px"></label>
@@ -198,7 +213,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209d"></script>
+<script src="klaw-court-engine.js?v=20261209e"></script>
 <script>
 (function () {
 'use strict';
@@ -456,6 +471,75 @@ function init() {
   $('#tok').value = token(); $('#ov').value = S.overview; $('#maxr').value = S.maxRounds; $('#jk').checked = !!S.judgeKlaw; $('#cv').checked = S.crossVerify !== false;
   $('#ovLen').textContent = S.overview.length.toLocaleString() + '자';
   $('#ov').addEventListener('input', function () { S.overview = this.value; $('#ovLen').textContent = this.value.length.toLocaleString() + '자'; save(); render(); });
+  // 파일 첨부(텍스트·docx를 읽어 개요에 덧붙임)와 음성 입력
+  function ovAdd(t) { var e = $('#ov'); if (e.readOnly) return; var v = e.value; e.value = (v && !/\s$/.test(v) ? v + '\n' : v) + t; e.dispatchEvent(new Event('input')); }
+  function ovNote(m) { $('#ovMsg').textContent = m || ''; }
+  async function docxText(buf) {
+    var u = new Uint8Array(buf), dv = new DataView(buf), i = u.length - 22;
+    while (i >= 0 && dv.getUint32(i, true) !== 0x06054b50) i--;
+    if (i < 0) throw new Error('docx 형식이 아닙니다.');
+    var n = dv.getUint16(i + 10, true), p = dv.getUint32(i + 16, true);
+    for (var k = 0; k < n; k++) {
+      var m = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      var name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+      if (name === 'word/document.xml') {
+        var st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(st, st + cs), xml;
+        if (m === 0) xml = new TextDecoder().decode(data);
+        else { var ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')); xml = await new Response(ds).text(); }
+        return xml.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<w:br[^>]*\/>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
+      }
+      p += 46 + nl + el + cl;
+    }
+    throw new Error('docx 본문을 찾지 못했습니다.');
+  }
+  $('#ovFile').onclick = function () { if (!$('#ov').readOnly) $('#ovPick').click(); };
+  $('#ovPick').addEventListener('change', async function () {
+    var fs = Array.prototype.slice.call(this.files || []); this.value = ''; var done = [], bad = [];
+    for (var f of fs) {
+      try {
+        if (f.size > 3e6) throw new Error('3MB 초과');
+        var t = /\.docx$/i.test(f.name) ? await docxText(await f.arrayBuffer()) : /\.(pdf|hwp|hwpx|xlsx?|pptx?)$/i.test(f.name) ? null : await f.text();
+        if (t == null) throw new Error('지원하지 않는 형식(pdf·hwp 등은 텍스트로 변환해 올려 주세요)');
+        if (/\.html?$/i.test(f.name)) t = t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ');
+        if (!t.trim()) throw new Error('읽을 텍스트가 없음');
+        ovAdd('\n[첨부: ' + f.name + ']\n' + t.trim() + '\n'); done.push(f.name);
+      } catch (e) { bad.push(f.name + ' (' + (e.message || e) + ')'); }
+    }
+    ovNote((done.length ? done.length + '개 파일을 개요에 덧붙였습니다. ' : '') + (bad.length ? '읽지 못함: ' + bad.join(', ') : ''));
+  });
+  var ocrLib = null;
+  function loadOcr() { return ocrLib || (ocrLib = new Promise(function (res, rej) { if (window.Tesseract) return res(window.Tesseract); var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = function () { res(window.Tesseract); }; sc.onerror = function () { ocrLib = null; rej(new Error('글자 인식 모듈을 불러오지 못했습니다')); }; document.head.appendChild(sc); })); }
+  $('#ovCam').onclick = function () { if (!$('#ov').readOnly) $('#ovImg').click(); };
+  $('#ovImg').addEventListener('change', async function () {
+    var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return;
+    var b = $('#ovCam'), ok = 0, bad = []; b.disabled = true;
+    try {
+      ovNote('글자 인식 모듈을 준비하는 중입니다(처음에는 시간이 걸립니다)…');
+      var T = await loadOcr();
+      for (var i = 0; i < fs.length; i++) {
+        try {
+          ovNote('사진 ' + (i + 1) + '/' + fs.length + ' 글자를 읽는 중입니다…');
+          var r = await T.recognize(fs[i], 'kor+eng');
+          var t = ((r && r.data && r.data.text) || '').trim();
+          if (!t) throw new Error('읽을 글자가 없음');
+          ovAdd('\n[사진 글자 인식: ' + (fs[i].name || '촬영') + ' — 오인식이 있을 수 있으니 확인하세요]\n' + t + '\n'); ok++;
+        } catch (e) { bad.push((fs[i].name || '사진') + ' (' + (e.message || e) + ')'); }
+      }
+    } catch (e) { bad.push(e.message || String(e)); }
+    b.disabled = false;
+    ovNote((ok ? ok + '장의 글자를 개요에 덧붙였습니다. 오인식을 확인해 고치세요. ' : '') + (bad.length ? '읽지 못함: ' + bad.join(', ') : ''));
+  });
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+  if (!SR) { $('#ovMic').disabled = true; $('#ovMic').title = '이 브라우저는 음성 입력을 지원하지 않습니다'; }
+  $('#ovMic').onclick = function () {
+    var b = this; if ($('#ov').readOnly) return;
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = function (ev) { for (var i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) ovAdd(ev.results[i][0].transcript.trim() + ' '); };
+    rec.onerror = function (ev) { ovNote(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? '마이크 사용이 허용되지 않았습니다. 주소창의 마이크 권한을 허용해 주세요.' : '음성 입력 오류: ' + ev.error); };
+    rec.onend = function () { rec = null; b.classList.remove('rec'); b.setAttribute('aria-label', '음성 입력'); };
+    try { rec.start(); b.classList.add('rec'); b.setAttribute('aria-label', '음성 입력 중지'); ovNote('듣는 중입니다. 다시 누르면 멈춥니다.'); } catch (e) { rec = null; }
+  };
   $('#maxr').addEventListener('change', function () { var v = Math.max(3, Math.min(20, parseInt(this.value, 10) || 8)); this.value = v; S.maxRounds = v; save(); render(); });
   $('#jk').addEventListener('change', function () { S.judgeKlaw = this.checked; save(); });
   $('#cv').addEventListener('change', function () { if (Object.keys(S.t).some(function (k) { return /^[pd]v\d$/.test(k); })) { this.checked = S.crossVerify !== false; return; } S.crossVerify = this.checked; save(); });
