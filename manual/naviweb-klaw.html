@@ -491,6 +491,7 @@ function evDetail(it) {
   row('날짜', evFmt(it.rec.at)); row('디지털 서명 기관', it.orgName); row('기관 지문', it.orgId || '-');
   row('서명 검증', '통과(요청할 때마다 다시 검증)'); row('OpenHash', (EV_OH[it.openhash] || EV_OH.none) + (a.blockHeight != null ? ' · 블록 ' + a.blockHeight : ''));
   if (it.rec.amount) row('금액', it.rec.amount);
+  if (it.ann) row('증거 SP 연결', (it.ann.issue || '쟁점 미연결') + (it.ann.degree ? ' · ' + it.ann.degree : '') + (it.ann.why ? ' — ' + it.ann.why : ''));
   var body = evEl('div', 'body', it.rec.summary || it.rec.text || ''); body.style.gridColumn = '1/-1'; dl.appendChild(body);
   d.appendChild(dl); return d;
 }
@@ -504,13 +505,13 @@ function evRender() {
       var li = evEl('li'), h = evEl('button', 'mi-h'), det = evEl('div', 'slide'), inner = evEl('div');
       h.type = 'button'; h.setAttribute('aria-expanded', 'false');
       h.appendChild(evEl('span', 'mi-t', String(it.rec.title || it.rec.summary || '기록').slice(0, 80)));
-      h.appendChild(evEl('span', 'mi-m', evFmt(it.rec.at) + ' · ' + it.orgName));
+      h.appendChild(evEl('span', 'mi-m', evFmt(it.rec.at) + ' · ' + it.orgName + (it.ann ? ' · ' + (it.ann.issue || '쟁점 미연결') + (it.ann.degree && it.ann.issue ? ' ' + it.ann.degree : '') : '')));
       h.appendChild(evEl('span', 'mi-c', String(it.rec.summary || it.rec.text || '').slice(0, 70)));
       inner.appendChild(evDetail(it)); det.appendChild(inner);
       h.addEventListener('click', function () { var o = !det.classList.contains('open'); det.classList.toggle('open', o); h.setAttribute('aria-expanded', String(o)); });
       li.appendChild(h); li.appendChild(det); ul.appendChild(li);
     });
-    ul.appendChild(evEl('li', 'tail', (R.items || []).length + '건 인출' + (R.sim ? ' · 가상 데이터' : '')));
+    ul.appendChild(evEl('li', 'tail', (R.items || []).length + '건 인출' + (R.sim ? ' · 가상 데이터' : '') + (R.consent ? ' · ' + EV_SIDE[side] + ' 나비 응답: ' + R.consent : '') + (R.missing && R.missing.length ? ' · 제공되지 않음: ' + R.missing.map(function (m) { return m.issue; }).join(', ') : '')));
   });
 }
 // 가상 데이터(시뮬레이션): 실제 PDV 연동 전에 인출 흐름과 화면을 시험하기 위한 것. 기관 이름에 [가상]을 붙여 재판부 프롬프트에도 그대로 드러납니다.
@@ -536,18 +537,55 @@ function evSimRecords(side) {
   return { items: items, excluded: 0, why: [], sim: true };
 }
 function evSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+// 증거 SP 호출 한 번(모델 호출 + 사용량 합산). 키: evp 계획 / evn_p·evn_d 협의 응답 / evs_* 가상 기록 / evj_* 쟁점 연결 정리
+async function evCall(key) {
+  var j = await callModel(key), slot = KC.slotOf(key, S), u = S.u[slot] = S.u[slot] || { in: 0, out: 0, cache_read: 0, calls: 0 };
+  u.in += j.usage.in; u.out += j.usage.out; u.cache_read += j.usage.cache_read; u.calls++;
+  return j.text || '';
+}
+function evFromGenerated(side, arr) {
+  var items = (arr || []).slice(0, 6).map(function (x, i) {
+    var at = Date.parse(String(x.date || '') + 'T10:00:00+09:00'); if (isNaN(at)) return null;
+    var org = String(x.org || '기관'); if (org.indexOf('[가상]') !== 0) org = '[가상] ' + org;
+    return { rec: { at: at, mtype: 'case', title: String(x.title || '기록').slice(0, 80), summary: String(x.summary || '').slice(0, 200), amount: String(x.amount || '') }, orgName: org.slice(0, 40), orgId: ('sim' + side[0] + i + Math.abs(Date.parse(String(x.date))|0).toString(16) + '0d2f9a7c').slice(0, 16), openhash: 'confirmed', anchor: { blockHeight: 1204000 + i * 37 + (side === 'plaintiff' ? 0 : 5) } };
+  }).filter(Boolean);
+  return items.length ? { items: items, excluded: 0, why: [], sim: true } : null;
+}
 async function evPull(side) {
-  var panel = document.querySelector('[data-evpanel="' + side + '"]'), btn = document.querySelector('[data-evpull="' + side + '"]'), who = EV_SIDE[side];
+  var panel = document.querySelector('[data-evpanel="' + side + '"]'), btn = document.querySelector('[data-evpull="' + side + '"]'), who = EV_SIDE[side], d = side[0];
   if (S.records && S.records[side]) { var o = !panel.classList.contains('open'); panel.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); return; }
-  if (S.ovOk || btn.dataset.busy) return; btn.dataset.busy = '1'; btn.disabled = true;
+  if (S.ovOk || btn.dataset.busy) return;
+  if (!(S.overview || '').trim()) { evNote(side, '사건 개요를 먼저 쓰십시오. 증거 SP가 개요에서 쟁점을 뽑습니다.'); return; }
+  btn.dataset.busy = '1'; btn.disabled = true; var warn = [];
   try {
-    evNote(side, '재판부가 ' + who + ' 나비에게 사건 관련 데이터 인출을 요청하는 중…'); await evSleep(700);
-    evNote(side, who + ' 나비가 인출 범위를 확인하고 데이터 금고에서 꺼내는 중…'); await evSleep(800);
-    evNote(side, '제공 기관의 디지털 서명과 OpenHash 앵커를 검증하는 중…'); await evSleep(700);
-    S.records = S.records || {}; S.records[side] = evSimRecords(side); save(); render();
-    evNote(side, who + ' 데이터 금고에서 서명이 검증된 기록 ' + S.records[side].items.length + '건을 인출했습니다(가상 데이터). 제목을 누르면 상세 내용이 열립니다.');
+    S.ev = S.ev || {}; S.ev.resp = S.ev.resp || {}; S.ev.sim = S.ev.sim || {};
+    if (!S.ev.plan) {
+      evNote(side, '증거 SP가 사건 개요에서 쟁점과 인출 범위를 정리하는 중…');
+      try { S.ev.plan = KC.parseJsonBlock(await evCall('evp'), '증거계획'); } catch (e) { warn.push('쟁점 정리 실패(' + (e.message || e) + ')'); }
+      if (!S.ev.plan) warn.push('쟁점 계획을 읽지 못해 개요만으로 진행');
+      save();
+    }
+    evNote(side, '증거 SP가 ' + who + ' 나비와 인출 범위를 협의하는 중…');
+    try { S.ev.resp[d] = (await evCall('evn_' + d)).trim(); } catch (e) { S.ev.resp[d] = '승인'; warn.push(who + ' 나비 응답 실패 — 승인으로 처리'); }
+    var consent = String(S.ev.resp[d]).split('\n')[0].replace(/^\[협의 응답\]\s*/, '').slice(0, 60);
+    evNote(side, who + ' 나비 응답: ' + consent + ' — ' + who + ' 데이터 금고에서 인출하는 중(가상)…');
+    var R = null;
+    try { var gen = KC.parseJsonBlock(await evCall('evs_' + d), '가상기록'); R = evFromGenerated(side, gen); } catch (e) { warn.push('가상 기록 생성 실패(' + (e.message || e) + ')'); }
+    if (!R) { R = evSimRecords(side); warn.push('고정 예시 기록으로 대신함'); }
+    S.ev.sim[d] = R.items.map(function (it) { return { date: evFmt(it.rec.at), org: it.orgName, title: it.rec.title, summary: it.rec.summary }; });
+    evNote(side, '인출한 기록을 증거 SP가 쟁점에 연결하는 중…');
+    try {
+      var J = KC.parseJsonBlock(await evCall('evj_' + d), '증거정리');
+      (J && J[side] || []).forEach(function (a) { var it = R.items[(+a.no || 0) - 1]; if (it) it.ann = { issue: a.issue && a.degree !== '쟁점 미연결' ? String(a.issue).slice(0, 8) : '', degree: String(a.degree || '').slice(0, 8), why: String(a.why || '').slice(0, 160) }; });
+      R.missing = (J && J.missing || []).filter(function (m) { return m && m.side === side; }).map(function (m) { return { issue: String(m.issue || '').slice(0, 8), state: String(m.state || '').slice(0, 12) }; });
+    } catch (e) { warn.push('쟁점 연결 실패(' + (e.message || e) + ')'); }
+    R.consent = consent;
+    S.records = S.records || {}; S.records[side] = R; save(); render();
+    evNote(side, who + ' 데이터 금고에서 서명이 검증된 기록 ' + R.items.length + '건을 인출했습니다(가상 데이터). 제목을 누르면 상세 내용이 열립니다.' + (warn.length ? ' [참고: ' + warn.join(' / ') + ']' : ''));
     panel = document.querySelector('[data-evpanel="' + side + '"]'); btn = document.querySelector('[data-evpull="' + side + '"]');
     panel.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+  } catch (e) {
+    evNote(side, '인출을 끝내지 못했습니다: ' + (e.message || e));
   } finally { btn = document.querySelector('[data-evpull="' + side + '"]'); if (btn) { delete btn.dataset.busy; btn.disabled = !!S.ovOk && !(S.records && S.records[side]); } }
 }
 async function evRequest(side) {

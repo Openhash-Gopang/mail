@@ -17,6 +17,7 @@ export const SLOTS = {
   verify_deepseek: { secret: 'DEEPSEEK_VERIFY_KEY', provider: 'deepseek' },
 };
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
+const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_1.md';
 const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_1.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -97,10 +98,22 @@ async function klawText(env) {
   return text;
 }
 
+let evCache = { text: '', at: 0 };
+async function evidenceText(env) {
+  if (evCache.text && Date.now() - evCache.at < 3600e3) return evCache.text;
+  const r = await fetch(env.EVIDENCE_SP_URL || DEFAULT_EVIDENCE_SP_URL, { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw Object.assign(new Error('증거 SP 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'evidence_sp_unavailable' });
+  const text = await r.text();
+  if (text.length < 3000) throw Object.assign(new Error('증거 SP 본문이 비정상적으로 짧습니다'), { status: 502, code: 'evidence_sp_unavailable' });
+  evCache = { text, at: Date.now() };
+  return text;
+}
+
 // ---- Claude (스트리밍으로 받아 한 덩어리로 돌려준다) -------------------------------
 async function callClaude(env, key, p, signal, slotName) {
   const system = [];
   if (p.klaw) system.push({ type: 'text', text: await klawText(env), cache_control: { type: 'ephemeral' } });
+  if (p.evidence) system.push({ type: 'text', text: await evidenceText(env), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
   // 근거 검증기는 본문을 쓰지 않고 판정만 하므로 더 빠른 모델을 쓴다(KLAW_VERIFY_MODEL 로 바꿀 수 있다).
   const model = slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
@@ -146,7 +159,7 @@ async function callDeepSeek(env, key, p, signal, slotName) {
   // 스트리밍으로 받는다: 긴 추론 동안 연결이 끊기지 않고, 본문과 추론을 나눠 셀 수 있다.
   // thinkingOff 는 추론(생각) 단계를 끄는 재시도용 — 추론이 출력 한도를 다 써서 본문이 빈 경우에만 쓴다.
   const run = async (withKlaw, thinkingOff) => {
-    const sys = [withKlaw ? await klawText(env) : '', p.system || ''].filter(Boolean).join('\n\n');
+    const sys = [withKlaw ? await klawText(env) : '', p.evidence ? await evidenceText(env) : '', p.system || ''].filter(Boolean).join('\n\n');
     const messages = []; if (sys) messages.push({ role: 'system', content: sys }); messages.push({ role: 'user', content: p.user });
     const body = { model, messages, max_tokens: max, stream: true, stream_options: { include_usage: true } };
     if (thinkingOff) body.thinking = { type: 'disabled' };
@@ -238,7 +251,7 @@ export default {
       if (bad) return json({ error: bad }, 400, c.headers);
       const slot = SLOTS[req.slot], key = env[slot.secret];
       if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
-      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
       const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
       const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal, req.slot) : await callDeepSeek(env, key, p, signal, req.slot);
       return json({ ok: true, slot: req.slot, ...out }, 200, c.headers);
