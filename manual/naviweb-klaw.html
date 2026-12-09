@@ -266,7 +266,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209l"></script>
+<script src="klaw-court-engine.js?v=20261209m"></script>
 <script>
 (function () {
 'use strict';
@@ -278,7 +278,7 @@ var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health
 var USE_NAME = { plaintiff: '원고 나비', defendant: '피고 나비', verify_claude: '검증기(Claude)', verify_deepseek: '검증기(DeepSeek)', judge_claude: 'Claude 재판관', judge_deepseek: 'DeepSeek 재판관' };
 
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false;   // 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
+function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false; /* 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) */ S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } pdvQueue(); }
 // ── 내 데이터 금고(PDV) 기록 ──
 // 가상 재판의 전 과정(사건 개요·각 단계 산출물·합의·판결문·호출 사용량)을 로그인한 사용자의 PDV 에 사건 1건(kind='history')으로 보관한다.
