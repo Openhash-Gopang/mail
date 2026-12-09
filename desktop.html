@@ -335,6 +335,7 @@ body.pnl-mode #tab-compose #cmp-thread,body.pnl-mode #tab-compose #cmp-loading,b
 #tab-expert100k .wp-tabs{position:sticky;top:0;z-index:2;background:var(--bg,#fff)}
 #tab-pricing iframe,#tab-feedback iframe,#tab-vault iframe,#tab-intro iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}
 #tab-vault iframe{overflow:hidden}
+#tab-nabicode iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}   /* 나비 숫자 코드 — 높이는 안쪽 문서가 알려 준 값(naviAnimH)으로 맞춘다 */
 /* 간단한 소개 — 위쪽 빈 공간을 줄인다: 제목 줄 96px→56px, 본문 위 여백 26px→0 */
 main.content:has(> #tab-usage.active){padding-top:0}
 .content > #tab-usage{max-width:none;margin:0}
@@ -2319,9 +2320,9 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 #set-sec-profile .pf-side{gap:16px}
 #set-sec-profile .pf-fields{padding:20px 24px 18px}
 #set-sec-profile .pf-fields-head{gap:10px;margin-bottom:12px}
-#set-sec-profile #pf-rows,#set-sec-profile #pf-biz-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:26px 22px;padding-top:12px}
-#set-sec-profile #pf-rows .pf-row,#set-sec-profile #pf-biz-rows .pf-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;position:relative;padding:0;border:0}
-#set-sec-profile #pf-rows .pf-row.wide,#set-sec-profile #pf-biz-rows .pf-row.wide{grid-column:1/-1}
+#set-sec-profile #pf-rows,#set-sec-profile #pf-biz-rows,#set-sec-profile #pf-ac-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:26px 22px;padding-top:12px}
+#set-sec-profile #pf-rows .pf-row,#set-sec-profile #pf-biz-rows .pf-row,#set-sec-profile #pf-ac-rows .pf-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;position:relative;padding:0;border:0}
+#set-sec-profile #pf-rows .pf-row.wide,#set-sec-profile #pf-biz-rows .pf-row.wide,#set-sec-profile #pf-ac-rows .pf-row.wide{grid-column:1/-1}
 #set-sec-profile .pf-row .pf-lab{position:absolute;left:12px;top:-9px;z-index:1;padding:0 4px;background:#fff;font-size:12px;font-weight:500;color:var(--sub);line-height:16px;pointer-events:none}
 #set-sec-profile .pf-row:focus-within .pf-lab{color:var(--pri)}
 #set-sec-profile .pf-row .pf-lab-in{grid-column:1/-1;border:0;border-bottom:1px dashed var(--bdr);border-radius:0;padding:0 0 4px;font-size:12px;font-weight:600;background:transparent;box-shadow:none}
@@ -2336,7 +2337,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 .pf-ov-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--bdr)}
 .pf-ov-bar b{font-size:16px}.pf-ov-sp{flex:1}
 .pf-ov .pf-frame{flex:1;width:100%;height:auto;min-height:0;border:0;border-radius:0;background:#fff;max-width:960px;margin:0 auto;box-shadow:0 0 0 1px var(--bdr)}
-@media (max-width:640px){#set-sec-profile .pf-fields{padding:16px}#set-sec-profile #pf-rows,#set-sec-profile #pf-biz-rows{grid-template-columns:1fr}.pf-ov-bar{padding:8px 12px}}
+@media (max-width:640px){#set-sec-profile .pf-fields{padding:16px}#set-sec-profile #pf-rows,#set-sec-profile #pf-biz-rows,#set-sec-profile #pf-ac-rows{grid-template-columns:1fr}.pf-ov-bar{padding:8px 12px}}
 .md-card{background:#fff;border:1px solid var(--bdr);border-radius:12px;margin:10px 0;overflow:hidden}
 .md-card h4{margin:0;padding:14px 16px 4px;font-size:16px;font-weight:700}
 .md-item{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 16px;border-top:1px solid var(--bdr);font-size:14px}
@@ -2445,6 +2446,16 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
             <div class="pf-biz-title">주문·예약·배송·방문 안내</div>
             <div class="pf-sub" data-notice="profile-page">이 페이지는 손님(사람)과 손님의 나비(AI 비서)가 주문·예약·문의·리뷰로 내 나비를 만나는 곳입니다. 화면에서 결제를 바로 받는 기능은 준비 중이므로, 지금은 손님이 어떻게 주문·예약하는지 여기에 적거나 링크를 넣어 안내하세요. 적은 안내는 공개로 시작하지만, 위치가 드러날 수 있는 <b>찾아가는 길·지도 링크</b>는 비공개로 시작합니다. 소비자 평가는 직접 쓰는 항목이 아니며, 후기가 있는 곳의 주소를 <b>후기 보기 링크</b>에 적어 두세요.</div>
             <div id="pf-biz-rows"></div>
+          </div>
+          <div class="pf-fields" id="pf-acbox">
+            <div class="pf-fields-head"><b>내 AI 비서 추가 지침</b><span id="pf-account" class="pf-count"></span></div>
+            <div class="pf-fields-note" data-notice="profile-ac">나만의 AI 비서(나비)는 두 부분으로 되어 있습니다. <b>고정 부분</b>(안전·정직·개인정보 보호·사람의 승인 같은 기본 규칙)은 나비웹이 정하며 <b>바꿀 수 없습니다</b>. <b>내가 덧붙이는 부분</b>(호칭·말투, 내 일, 자주 부탁하는 일, 꼭 지켜 줄 일, 하지 말아 줄 일)은 아래에 적습니다. 덧붙인 내용은 고정 부분을 약하게 만들 수 없고, 어긋나면 고정 부분이 먼저입니다. 이 칸은 <b>항상 나만 보며</b> 프로필 페이지·저장한 HTML 에 들어가지 않습니다.</div>
+            <div id="pf-ac-rows"></div>
+            <div class="pf-add">
+              <input type="text" id="pf-ac-add-label" maxlength="20" placeholder="새 지침 이름 (예: 회의 전 준비)" aria-label="새 지침 이름" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();_profAddAcField();}">
+              <select id="pf-ac-add-type" aria-label="새 지침 형식"><option value="text">글 한 줄</option><option value="long">긴 글</option><option value="list">목록</option></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="_profAddAcField()">지침 추가</button>
+            </div>
           </div>
           </div>
         </div>
@@ -2784,6 +2795,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     <iframe id="whitepaper-frame" title="Whitepaper" allow="clipboard-write"></iframe>
   </div>
   <div id="tab-usage" class="tab-panel"><div id="usage-root"></div></div>
+  <div id="tab-nabicode" class="tab-panel"><iframe id="nabicode-frame" title="나비 숫자 코드" scrolling="no"></iframe></div>
   <div id="tab-vault" class="tab-panel"><iframe id="vault-frame" title="내 데이터 금고(PDV)" allow="clipboard-write" scrolling="no"></iframe></div>
   <div id="tab-xokorea" class="tab-panel">
     <div class="wp-tabs" role="tablist" aria-label="XO Korea">
@@ -7825,6 +7837,7 @@ function _switchTab(name) {
   if (name === 'settings') _settingsInit();
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
+  if (name === 'nabicode') { const f = document.getElementById('nabicode-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-numcode.html?emb=1&v=20261209e'); }   // 나비 숫자 코드 — 애니메이션 5탭 + 초보자 설명(2026-12-09)
   if (name === 'usage') _usageShow(); else if (window.NaviUsage) NaviUsage.stop();   // 간단한 소개 — iframe 없이 usage-page.js 가 문서(manual/naviweb-usage.html)를 이 화면에 바로 그린다(2026-12-09). 다른 화면으로 가면 애니메이션을 멈춘다.   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
@@ -8679,6 +8692,12 @@ const _PROF_TPL = [
   { id: 'directions', label: '찾아가는 길', type: 'long', grp: 'biz', sens: true },
   { id: 'mapUrl', label: '지도 링크', type: 'link', grp: 'biz', sens: true },
   { id: 'reviewUrl', label: '후기 보기 링크', type: 'link', grp: 'biz', pub: true },
+  // 내 AI 비서 추가 지침(grp: 'ac') — 나비웹이 정한 고정 부분은 손댈 수 없고, 사용자가 덧붙이는 부분만 여기에 적는다. 페이지·저장한 HTML 에는 절대 들어가지 않는다(항상 비공개).
+  { id: 'acCall', label: '비서 호칭·말투', type: 'text', grp: 'ac' },
+  { id: 'acWork', label: '비서가 알아 둘 내 일', type: 'long', grp: 'ac' },
+  { id: 'acOften', label: '자주 부탁하는 일', type: 'list', grp: 'ac' },
+  { id: 'acMust', label: '꼭 지켜 줄 일', type: 'list', grp: 'ac' },
+  { id: 'acNever', label: '하지 말아 줄 일', type: 'list', grp: 'ac' },
 ];
 const _PROF_SP = '당신은 나비웹의 "프로필 작성" 도우미다. 사용자와 짧게 대화하며 사용자 본인의 소개 웹페이지에 들어갈 값을 채우고, 모인 내용을 깔끔하고 단순한 한 페이지로 정리한다.\n\n' +
   '[말하기 규칙] 답은 짧게(2~4문장), 한 번에 질문은 하나만. 장황한 설명·면책 문구 금지. 존댓말.\n\n' +
@@ -8711,9 +8730,9 @@ function _profRestore(a) {
   a.forEach(x => {
     if (!x || typeof x !== 'object') return;
     const t = F.find(b => b.tpl && b.id === x.id);
-    if (t) { t.value = String(x.value == null ? '' : x.value).slice(0, 1200); t.pub = !!x.pub; }
+    if (t) { t.value = String(x.value == null ? '' : x.value).slice(0, 1200); t.pub = t.grp === 'ac' ? false : !!x.pub; }
     else if (x.tpl === false && F.length < _PROF_MAXF && _PROF_TYPES.includes(x.type) && typeof x.label === 'string' && x.label.trim())
-      F.push({ id: _profNewId(), label: x.label.trim().slice(0, 20), type: x.type, value: String(x.value == null ? '' : x.value).slice(0, 2400), pub: !!x.pub, tpl: false, sens: false, grp: '' });
+      F.push({ id: _profNewId(), label: x.label.trim().slice(0, 20), type: x.type, value: String(x.value == null ? '' : x.value).slice(0, 2400), pub: x.grp === 'ac' ? false : !!x.pub, tpl: false, sens: false, grp: x.grp === 'ac' ? 'ac' : '' });
   });
   return F;
 }
@@ -8830,7 +8849,7 @@ function _profSendText(text, withCtx, inp) {
   const wb = _profBubble('assistant', '<span class="org-wait" role="status" aria-live="polite"><i aria-hidden="true">⏳</i><span>답변 준비 중<span class="org-dots"></span></span></span>');
   let ask = text;
   if (withCtx || !_prof.firstSent) {   // 이미 채운 값을 이어서 고친다. 주소·이메일·나이·성별·찾아가는 길·지도 링크는 대화창으로 보내지 않는다
-    const cur = _prof.fields.filter(f => !f.sens && String(f.value).trim()).map(f => ({ label: f.label, type: f.type, value: f.type === 'list' ? String(f.value).split('\n') : f.value }));
+    const cur = _prof.fields.filter(f => !f.sens && f.grp !== 'ac' && String(f.value).trim()).map(f => ({ label: f.label, type: f.type, value: f.type === 'list' ? String(f.value).split('\n') : f.value }));
     const offs = (_prof.offers || []).filter(o => o.name).map(o => ({ name: o.name, kind: o.kind, desc: o.desc, price: o.price, unit: o.unit, stock: o.stock, qty: o.qty, reserve: o.reserve }));
     if (cur.length || offs.length) ask = '[현재 프로필(JSON)]\n' + JSON.stringify({ fields: cur, offerings: offs }) + '\n\n[사용자 말]\n' + text;
   }
@@ -8945,8 +8964,9 @@ function _profRefresh() {
   _prof.rt = setTimeout(() => {
     if (!_prof.fields) return;
     const ov = _pfEl('pf-prev-ov'), fr = _pfEl('pf-frame'); if (fr && ov && !ov.hidden) fr.srcdoc = _profPage();   // 미리 보기 창이 열려 있을 때만 다시 그린다
-    const n = _prof.fields.filter(f => f.pub && _profNormVal(f.type, f.value)).length, c = _pfEl('pf-count');
-    if (c) c.textContent = '공개 ' + n + ' · 전체 ' + _prof.fields.length;
+    const PF = _prof.fields.filter(f => f.grp !== 'ac'), n = PF.filter(f => f.pub && _profNormVal(f.type, f.value)).length, c = _pfEl('pf-count');
+    if (c) c.textContent = '공개 ' + n + ' · 전체 ' + PF.length;
+    const ac = _pfEl('pf-account'); if (ac) ac.textContent = '채움 ' + _prof.fields.filter(f => f.grp === 'ac' && _profNormVal(f.type, f.value)).length + ' · 전체 ' + _prof.fields.filter(f => f.grp === 'ac').length;
     const O = _prof.offers || [], oc = _pfEl('pf-offcount');
     if (oc) oc.textContent = O.length ? '공개 ' + O.filter(o => o.pub && o.name).length + ' · 전체 ' + O.length : '';
     try { localStorage.setItem(_profStoreKey(), JSON.stringify({ v: 3, fields: _prof.fields, offers: _prof.offers || [] })); } catch (x) {}
@@ -8961,8 +8981,8 @@ async function _profToggleVis(f, btn) {
   f.pub = !f.pub; _profVisPaint(btn, f); _profRefresh();
 }
 function _profRenderRows() {
-  const main = _pfEl('pf-rows'), biz = _pfEl('pf-biz-rows'); if (!main || !biz || !_prof.fields) return;
-  main.textContent = ''; biz.textContent = '';
+  const main = _pfEl('pf-rows'), biz = _pfEl('pf-biz-rows'), acr = _pfEl('pf-ac-rows'); if (!main || !biz || !acr || !_prof.fields) return;
+  main.textContent = ''; biz.textContent = ''; acr.textContent = '';
   _prof.fields.forEach(f => {
     const row = document.createElement('div'); row.className = 'pf-row';
     let lab;
@@ -8975,11 +8995,12 @@ function _profRenderRows() {
     inp.placeholder = f.type === 'list' ? '한 줄에 하나씩' : f.type === 'link' ? 'https://로 시작하는 주소' : '';
     inp.value = f.value; inp.setAttribute('aria-label', f.label);
     inp.oninput = () => { f.value = inp.value; _profRefresh(); };
-    const vis = document.createElement('button'); vis.type = 'button'; vis.className = 'pf-vis'; _profVisPaint(vis, f); vis.onclick = () => _profToggleVis(f, vis);
-    row.append(lab, inp, vis);
+    const isAc = f.grp === 'ac';
+    if (isAc) { row.append(lab, inp); }   // 비서 지침은 공개 단추가 없다 — 항상 나만 본다
+    else { const vis = document.createElement('button'); vis.type = 'button'; vis.className = 'pf-vis'; _profVisPaint(vis, f); vis.onclick = () => _profToggleVis(f, vis); row.append(lab, inp, vis); }
     if (f.tpl) row.classList.add('tpl');
     else { const del = document.createElement('button'); del.type = 'button'; del.className = 'pf-del'; del.textContent = '삭제'; del.onclick = () => { _prof.fields = _prof.fields.filter(x => x !== f); _profRenderRows(); _profRefresh(); }; row.append(del); }
-    (f.grp === 'biz' ? biz : main).appendChild(row);
+    (f.grp === 'ac' ? acr : f.grp === 'biz' ? biz : main).appendChild(row);
   });
 }
 function _profRenderOffers() {
@@ -9020,6 +9041,16 @@ function _profAddField() {
   li.value = ''; _profRenderRows(); _profRefresh();
   const rows = _pfEl('pf-rows').querySelectorAll('.pf-row'), last = rows[rows.length - 1], inp = last && last.querySelector('input:not(.pf-lab-in),textarea'); if (inp) inp.focus();
 }
+function _profAddAcField() {
+  if (!_prof.fields) { _profLoad(); _profRenderRows(); _profRenderOffers(); }
+  const li = _pfEl('pf-ac-add-label'), ty = _pfEl('pf-ac-add-type'), label = li.value.trim().slice(0, 20);
+  if (!label) { li.focus(); return; }
+  if (_prof.fields.length >= _PROF_MAXF) { _drToast('항목은 최대 ' + _PROF_MAXF + '개까지 둘 수 있습니다.'); return; }
+  if (_prof.fields.some(f => f.label === label)) { _drToast('같은 이름의 항목이 이미 있습니다.'); return; }
+  _prof.fields.push({ id: _profNewId(), label, type: ty.value === 'long' || ty.value === 'list' ? ty.value : 'text', value: '', pub: false, tpl: false, sens: false, grp: 'ac' });   // 비서 지침은 항상 비공개
+  li.value = ''; _profRenderRows(); _profRefresh();
+  const rows = _pfEl('pf-ac-rows').querySelectorAll('.pf-row'), last = rows[rows.length - 1], inp = last && last.querySelector('input:not(.pf-lab-in),textarea'); if (inp) inp.focus();
+}
 function _profOpen() {
   if (!_prof.fields) { _profLoad(); _profRenderRows(); _profRenderOffers(); }
   const u = URL.createObjectURL(new Blob([_profPage()], { type: 'text/html;charset=utf-8' }));
@@ -9030,8 +9061,13 @@ function _profDownload() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([_profPage()], { type: 'text/html;charset=utf-8' }));   // 공개 항목만 들어간다
   a.download = '내 프로필.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+window.addEventListener('message', (e) => {   // 나비 숫자 코드 문서가 알려 준 높이로 틀을 맞춘다(이중 스크롤 방지)
+  const f = document.getElementById('nabicode-frame'), d = e.data;
+  if (!f || !d || e.source !== f.contentWindow || d.id !== 'numcode' || typeof d.naviAnimH !== 'number') return;
+  f.style.height = Math.max(520, Math.min(8000, Math.ceil(d.naviAnimH))) + 'px';
+});
 async function _profReset() {
-  if (!await (window.mpConfirm||confirm)('채운 항목·상품·서비스와 대화를 모두 지우고 기본 상태(개인 정보는 이름만 공개)로 되돌릴까요?')) return;
+  if (!await (window.mpConfirm||confirm)('채운 항목·상품·서비스·AI 비서 추가 지침과 대화를 모두 지우고 기본 상태(개인 정보는 이름만 공개)로 되돌릴까요?')) return;
   _prof.fields = _profTplFields(); _prof.offers = []; _prof.firstSent = false; _prof.pending = {}; _prof.busy = false; clearTimeout(_prof.timer);
   try { localStorage.removeItem(_profStoreKey()); } catch (x) {}
   _pfEl('pf-thread').innerHTML = ''; _pfEl('pf-box').classList.remove('pf-started'); _pfEl('pf-live').hidden = true;

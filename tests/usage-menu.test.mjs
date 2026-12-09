@@ -153,9 +153,29 @@ test("좌측 메뉴 '나비 숫자 코드': 간단한 소개 아래, 카메라 �
   const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
   assert.ok(r.indexOf("main.appendChild(us)") < r.indexOf("nc.id = 'tab-btn-nabicode'") || r.indexOf("main.appendChild(us)") < r.indexOf("nc.setAttribute('onclick'"));
-  assert.match(r, /_switchTab\('home'\);_cmpNabiPick\(\)/);
+  assert.match(r, /_switchTab\('nabicode'\)/);
   assert.match(r, /icons\/navi-logo-mark\.png/);
   assert.ok(existsSync(new URL('../icons/navi-logo-mark.png', import.meta.url)));
   assert.match(css, /\.nw-vf\{[^}]*#F9B91C/);
   assert.match(css, /\.nw-i\.nw-s\{fill:none/);
+});
+
+test('나비 숫자 코드 메뉴: 전용 화면(iframe) + 안내 문서(애니메이션 5탭·초보자 설명 3개)', async () => {
+  const fs = await import('node:fs');
+  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('id="tab-nabicode"') && h.includes('id="nabicode-frame"'));
+  assert.ok(h.includes("name === 'nabicode'") && h.includes('manual/naviweb-numcode.html'));
+  const d = fs.readFileSync(new URL('../manual/naviweb-numcode.html', import.meta.url), 'utf8');
+  for (const t of ['취지', '나비웹 - 기관', '나비웹 - 개인', '나비 기능 개선', '집단 지성']) assert.ok(d.includes('>' + t + '</button>'), t);
+  for (const t of ['폰으로 나비 숫자 코드 읽기', '프로필 작성하기', '나만의 AI 비서 갱신하기']) assert.ok(d.includes(t), t);
+  assert.ok(d.includes("id:'numcode'"), '높이 알림');
+});
+
+test('프로필: 내 AI 비서 추가 지침은 항상 비공개이고 페이지·프로필 대화에 나가지 않는다', async () => {
+  const fs = await import('node:fs');
+  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('id="pf-acbox"') && h.includes('id="pf-ac-rows"'));
+  assert.ok(h.includes("grp: 'ac'"));
+  assert.ok(h.includes("t.pub = t.grp === 'ac' ? false : !!x.pub"), '되살릴 때 공개로 바뀌지 않는다');
+  assert.ok(h.includes("f.grp !== 'ac' && String(f.value).trim()"), '프로필 대화로 보내지 않는다');
 });
