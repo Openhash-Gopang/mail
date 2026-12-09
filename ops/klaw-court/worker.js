@@ -102,7 +102,9 @@ async function callClaude(env, key, p, signal) {
 // ---- DeepSeek (OpenAI 호환) ---------------------------------------------------------
 async function callDeepSeek(env, key, p, signal) {
   const model = env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
-  const max = Math.min(p.max_tokens, Number(env.DEEPSEEK_MAX_TOKENS || 16000));
+  // 추론(생각)도 출력 한도에 포함되므로 긴 글은 화면이 요청한 값(16000)보다 넉넉히 준다. 짧은 호출(800 이하)은 요청대로.
+  const cap = Number(env.DEEPSEEK_MAX_TOKENS || 32000);
+  const max = p.max_tokens <= 800 ? p.max_tokens : cap;
   // 스트리밍으로 받는다: 긴 추론 동안 연결이 끊기지 않고, 본문과 추론을 나눠 셀 수 있다.
   // thinkingOff 는 추론(생각) 단계를 끄는 재시도용 — 추론이 출력 한도를 다 써서 본문이 빈 경우에만 쓴다.
   const run = async (withKlaw, thinkingOff) => {
