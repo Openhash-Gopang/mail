@@ -1954,7 +1954,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <button id="tab-btn-settings" class="nav-btn" data-label="설정" onclick="_switchTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.53 4.81 L9.92 2.22 L14.08 2.22 L14.47 4.81 A7.6 7.6 0 0 1 16.99 6.26 L19.43 5.31 L21.51 8.91 L19.46 10.55 A7.6 7.6 0 0 1 19.46 13.45 L21.51 15.09 L19.43 18.69 L16.99 17.74 A7.6 7.6 0 0 1 14.47 19.19 L14.08 21.78 L9.92 21.78 L9.53 19.19 A7.6 7.6 0 0 1 7.01 17.74 L4.57 18.69 L2.49 15.09 L4.54 13.45 A7.6 7.6 0 0 1 4.54 10.55 L2.49 8.91 L4.57 5.31 L7.01 6.26 A7.6 7.6 0 0 1 9.53 4.81 Z"/><circle cx="12" cy="12" r="3.1"/></svg>설정</button>
     </div>
   </nav>
-<script src="naviweb-rail.js?v=20261209i"></script>
+<script src="naviweb-rail.js?v=20261209j"></script>
 <script>setTimeout(function(){var n=document.querySelector('.side-nav');if(n)n.classList.add('nw-rail-on');},6000)</script><!-- 레일 스크립트가 실패해도 옛 메뉴가 영영 가려지지 않게 -->
 
 <main class="content">
@@ -7841,8 +7841,8 @@ function _switchTab(name) {
   if (name === 'settings') _settingsInit();
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
-  if (name === 'nabicode') { const f = document.getElementById('nabicode-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-numcode.html?emb=1&v=20261209q'); }   // 나비 숫자 코드 — 애니메이션 5탭 + 초보자 설명(2026-12-09)
-  if (name === 'myai') { const f = document.getElementById('myai-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-myai.html?emb=1&v=20261209q'); }   // 나만의 AI — SP Author 와 나비의 관계 설명(2026-12-09)
+  if (name === 'nabicode') { const f = document.getElementById('nabicode-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-numcode.html?emb=1&v=20261209r'); }   // 나비 숫자 코드 — 애니메이션 5탭 + 초보자 설명(2026-12-09)
+  if (name === 'myai') { const f = document.getElementById('myai-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-myai.html?emb=1&v=20261209r'); }   // 나만의 AI — SP Author 와 나비의 관계 설명(2026-12-09)
   if (name === 'usage') _usageShow(); else if (window.NaviUsage) NaviUsage.stop();   // 간단한 소개 — iframe 없이 usage-page.js 가 문서(manual/naviweb-usage.html)를 이 화면에 바로 그린다(2026-12-09). 다른 화면으로 가면 애니메이션을 멈춘다.   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html

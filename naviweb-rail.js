@@ -70,7 +70,7 @@
     var pn = document.getElementById('tab-aigov'), f = document.getElementById('aigov-frame'); if (!pn || !f) return;
     pn.setAttribute('data-part', part);
     pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-part') === part ? 'true' : 'false'); });
-    var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209q';
+    var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209r';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }
   window._aigovOpen = function () { aigovPanel(true); if (typeof _switchTab === 'function') _switchTab('aigov'); };
