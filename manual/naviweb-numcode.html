@@ -39,6 +39,7 @@ body.emb{background:transparent}body.emb main{padding:0;max-width:800px}body.emb
 .guide ol.st>li::after{content:"";position:absolute;left:14px;top:34px;bottom:2px;width:1px;background:var(--bdr)}
 .guide ol.st>li:last-child::after{display:none}
 .guide li b.t{display:block;font-size:14px;font-weight:700;margin:2px 0 2px}
+.guide .fig{margin:10px 0 0}.guide .fig svg{stroke:none;display:block;width:100%;max-width:380px;height:auto}.guide .fig svg text{stroke:none}.guide .fig figcaption{font-size:12px;color:var(--sub);margin-top:4px}
 .guide .ex{background:var(--tint);border-radius:12px;padding:10px 14px;margin:8px 0 0}
 .guide .tip{background:#f0f4f9;border-radius:12px;padding:10px 14px;margin:12px 0 0;color:var(--sub)}
 .guide table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}
@@ -429,14 +430,50 @@ svg text{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;fill:#1d
 <p class="note">나비 숫자 코드는 전화번호에서 만들어지는 번호이며, 카메라로 읽거나 직접 입력해 상대와 연결합니다. 연결 전에는 항상 확인 창이 먼저 뜹니다.</p>
 
 <section class="guide" id="guide" aria-label="초보자 설명">
-<h2 id="g-read">1. 폰으로 나비 숫자 코드 읽기</h2>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8z" fill="#d93025"/></marker><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8z" fill="#f4b400"/></marker></defs></svg><h2 id="g-read">1. 폰으로 나비 숫자 코드 읽기</h2>
 <p class="sub">종이·간판·명함에 인쇄된 숫자 코드를 폰 카메라로 비추면 그곳의 나비(AI 비서)와 연결됩니다. 아래 순서대로 하면 됩니다.</p>
 <ol class="st">
 <li><b class="t">나비웹 앱을 열고 로그인합니다</b>폰에 설치한 나비웹 앱을 엽니다. 이미 로그인되어 있으면 그대로 두면 됩니다.</li>
-<li><b class="t">화면 위쪽의 노란 나비 로고를 누릅니다</b>카메라 모양 테두리 안에 노란 나비가 있는 그림입니다. 누르면 카메라가 열립니다. 처음에는 “카메라 사용을 허용할까요?”라고 물으니 <b>허용</b>을 누르세요.</li>
+<li><b class="t">화면 위쪽의 노란 나비 로고를 누릅니다</b>카메라 모양 테두리 안에 노란 나비가 있는 그림입니다. 누르면 카메라가 열립니다. 처음에는 “카메라 사용을 허용할까요?”라고 물으니 <b>허용</b>을 누르세요.<figure class="fig"><svg viewBox="0 0 380 216" role="img" aria-label="폰 화면 위쪽에 있는 카메라 앵글 모양의 노란 나비 로고">
+<rect x="20" y="14" width="190" height="190" rx="26" fill="#f8fafd" stroke="#1d2430" stroke-width="2.2"/>
+<rect x="88" y="22" width="54" height="7" rx="3.5" fill="#c4c7c5"/>
+<rect x="34" y="42" width="162" height="46" rx="12" fill="#fff" stroke="#dadce0"/>
+<text x="48" y="70" font-size="14" font-weight="700" style="fill:#1d2430">나비웹</text>
+<g transform="translate(138,47)"><path d="M0 9 V0 H9 M27 0 H36 V9 M0 27 V36 H9 M27 36 H36 V27" fill="none" stroke="#f4b400" stroke-width="3" stroke-linecap="round"/><use href="#bfm" transform="translate(6,5) scale(0.15)"/></g>
+<circle cx="156" cy="65" r="26" fill="none" stroke="#d93025" stroke-width="2.4" stroke-dasharray="5 4"/>
+<rect x="34" y="100" width="162" height="12" rx="6" fill="#eef1f6"/><rect x="34" y="122" width="120" height="12" rx="6" fill="#eef1f6"/><rect x="34" y="144" width="140" height="12" rx="6" fill="#eef1f6"/>
+<path d="M232 66 H190" stroke="#d93025" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+<text x="238" y="62" font-size="14" font-weight="700" style="fill:#d93025">카메라 앵글 모양의</text><text x="238" y="82" font-size="14" font-weight="700" style="fill:#d93025">노란 나비 로고</text><text x="238" y="106" font-size="13" style="fill:#444746">여기를 누르면</text><text x="238" y="124" font-size="13" style="fill:#444746">카메라가 열립니다</text>
+</svg><figcaption>① 화면 위쪽의 로고를 누릅니다</figcaption></figure></li>
 <li><b class="t">인쇄된 숫자 코드를 찾습니다</b>숫자 코드는 <b>노란 나비 그림 블록</b>이 맨 앞에 있고, 그 오른쪽에 숫자 칸이 이어집니다.<div class="ex">예: [노란 나비] 0 6 4 9 8 0 1 2 3 4 — 지역번호를 포함한 전화번호 10자리</div></li>
-<li><b class="t">노란 나비가 화면 안에 들어오게 비춥니다</b>카메라는 이 노란 나비 로고를 <b>기준점</b>으로 삼아 그 오른쪽 숫자를 읽습니다. 숫자만 비추지 말고 로고까지 함께 넣어 주세요. 번호가 짧은 경우(일련번호 등)는 뒤쪽 칸이 비어 있어도 정상입니다.</li>
-<li><b class="t">확인 창에서 상대를 확인하고 승인합니다</b>번호가 읽히면 “이곳과 연결할까요?”라는 확인 창이 먼저 뜹니다. 상대 이름이 맞는지 보고 <b>승인</b>을 누르세요. 승인하기 전에는 아무것도 연결되지 않습니다.</li>
+<li><b class="t">노란 나비가 화면 안에 들어오게 비춥니다</b>카메라는 이 노란 나비 로고를 <b>기준점</b>으로 삼아 그 오른쪽 숫자를 읽습니다. 숫자만 비추지 말고 로고까지 함께 넣어 주세요. 번호가 짧은 경우(일련번호 등)는 뒤쪽 칸이 비어 있어도 정상입니다.<figure class="fig"><svg viewBox="0 0 380 300" role="img" aria-label="폰 카메라로 인쇄된 나비 숫자 코드를 비추는 화면">
+<rect x="20" y="8" width="150" height="284" rx="24" fill="#fff" stroke="#1d2430" stroke-width="2.2"/>
+<rect x="30" y="26" width="130" height="248" rx="14" fill="#2b2f36"/>
+<rect x="68" y="14" width="54" height="6" rx="3" fill="#c4c7c5"/>
+<rect x="38" y="120" width="114" height="60" rx="6" fill="#fff"/>
+<g transform="translate(44,138)"><use href="#lgm" transform="scale(0.6)"/><rect x="0" y="0" width="29.4" height="24" rx="2" fill="none" stroke="#1d2430" stroke-width="1.2"/><rect x="33" y="0" width="9" height="24" rx="2" fill="#fff" stroke="#1d2430" stroke-width="1.2"/><text x="37.5" y="17" text-anchor="middle" font-size="11" font-weight="700">0</text><rect x="45" y="0" width="9" height="24" rx="2" fill="#fff" stroke="#1d2430" stroke-width="1.2"/><text x="49.5" y="17" text-anchor="middle" font-size="11" font-weight="700">6</text><rect x="57" y="0" width="9" height="24" rx="2" fill="#fff" stroke="#1d2430" stroke-width="1.2"/><text x="61.5" y="17" text-anchor="middle" font-size="11" font-weight="700">4</text><rect x="69" y="0" width="9" height="24" rx="2" fill="#fff" stroke="#1d2430" stroke-width="1.2"/><text x="73.5" y="17" text-anchor="middle" font-size="11" font-weight="700">9</text><rect x="81" y="0" width="9" height="24" rx="2" fill="#fff" stroke="#1d2430" stroke-width="1.2"/><text x="85.5" y="17" text-anchor="middle" font-size="11" font-weight="700">8</text><rect x="93" y="0" width="9" height="24" rx="2" fill="#fff" stroke="#1d2430" stroke-width="1.2"/><text x="97.5" y="17" text-anchor="middle" font-size="11" font-weight="700">0</text></g>
+<path d="M42 126 V112 H56 M134 112 H148 V126 M42 174 V188 H56 M134 188 H148 V174" fill="none" stroke="#f4b400" stroke-width="3.5" stroke-linecap="round"/>
+<text x="95" y="226" text-anchor="middle" font-size="12" style="fill:#fff">로고와 숫자를 네모 안에</text>
+<text x="195" y="60" font-size="14" font-weight="700" style="fill:#1d2430">종이·간판·명함</text>
+<rect x="195" y="72" width="170" height="86" rx="8" fill="#fff" stroke="#1d2430" stroke-width="1.8"/>
+<text x="280" y="94" text-anchor="middle" font-size="12" font-weight="700" style="fill:#1d2430">○○ 구청 민원실</text>
+<g transform="translate(205,104)"><use href="#lgm" transform="scale(0.7)"/><rect x="0" y="0" width="34" height="28" rx="2" fill="none" stroke="#1d2430" stroke-width="1.2"/><rect x="38" y="0" width="11" height="28" rx="3" fill="#fff" stroke="#1d2430" stroke-width="1.4"/><text x="43.5" y="20.16" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1d2430">0</text><rect x="52" y="0" width="11" height="28" rx="3" fill="#fff" stroke="#1d2430" stroke-width="1.4"/><text x="57.5" y="20.16" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1d2430">6</text><rect x="66" y="0" width="11" height="28" rx="3" fill="#fff" stroke="#1d2430" stroke-width="1.4"/><text x="71.5" y="20.16" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1d2430">4</text><rect x="80" y="0" width="11" height="28" rx="3" fill="#fff" stroke="#1d2430" stroke-width="1.4"/><text x="85.5" y="20.16" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1d2430">9</text><rect x="94" y="0" width="11" height="28" rx="3" fill="#fff" stroke="#1d2430" stroke-width="1.4"/><text x="99.5" y="20.16" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1d2430">8</text><rect x="108" y="0" width="11" height="28" rx="3" fill="#fff" stroke="#1d2430" stroke-width="1.4"/><text x="113.5" y="20.16" text-anchor="middle" font-size="14" font-weight="700" style="fill:#1d2430">0</text></g>
+<text x="205" y="148" font-size="11" style="fill:#444746">로고(기준점) + 오른쪽 숫자 칸</text>
+<path d="M280 160 C 250 185 200 185 158 162" fill="none" stroke="#f4b400" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah2)"/>
+<text x="195" y="214" font-size="13" font-weight="700" style="fill:#d93025">노란 나비 로고가</text><text x="195" y="232" font-size="13" font-weight="700" style="fill:#d93025">화면 안에 들어오게</text><text x="195" y="256" font-size="12" style="fill:#444746">1~2초 가만히 비춥니다</text>
+</svg><figcaption>④ 로고와 숫자를 함께 비춥니다</figcaption></figure></li>
+<li><b class="t">확인 창에서 상대를 확인하고 승인합니다</b>번호가 읽히면 “이곳과 연결할까요?”라는 확인 창이 먼저 뜹니다. 상대 이름이 맞는지 보고 <b>승인</b>을 누르세요. 승인하기 전에는 아무것도 연결되지 않습니다.<figure class="fig"><svg viewBox="0 0 380 270" role="img" aria-label="폰 화면의 연결 확인 창">
+<rect x="20" y="8" width="150" height="254" rx="24" fill="#fff" stroke="#1d2430" stroke-width="2.2"/>
+<rect x="30" y="26" width="130" height="218" rx="14" fill="#f8fafd"/>
+<rect x="68" y="14" width="54" height="6" rx="3" fill="#c4c7c5"/>
+<rect x="40" y="86" width="110" height="102" rx="12" fill="#fff" stroke="#dadce0" stroke-width="1.5"/>
+<text x="95" y="108" text-anchor="middle" font-size="11" font-weight="700" style="fill:#1d2430">이곳과 연결할까요?</text>
+<rect x="52" y="118" width="86" height="22" rx="6" fill="#e8f0fe"/><text x="95" y="133" text-anchor="middle" font-size="11" style="fill:#0b57d0">○○ 구청 민원실</text>
+<rect x="48" y="154" width="42" height="24" rx="12" fill="#fff" stroke="#747775"/><text x="69" y="170" text-anchor="middle" font-size="11" style="fill:#1d2430">거절</text>
+<rect x="98" y="154" width="42" height="24" rx="12" fill="#0b57d0"/><text x="119" y="170" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">승인</text>
+<circle cx="119" cy="166" r="20" fill="none" stroke="#d93025" stroke-width="2.2" stroke-dasharray="5 4"/>
+<text x="190" y="120" font-size="14" font-weight="700" style="fill:#1d2430">① 상대 이름이 맞는지 보고</text><text x="190" y="150" font-size="14" font-weight="700" style="fill:#d93025">② 승인을 누릅니다</text><text x="190" y="180" font-size="12" style="fill:#444746">승인 전에는 아무것도</text><text x="190" y="197" font-size="12" style="fill:#444746">연결되지 않습니다</text>
+</svg><figcaption>⑤ 확인 창에서 승인합니다</figcaption></figure></li>
 <li><b class="t">상대의 나비가 먼저 인사합니다</b>연결되면 그곳의 나비가 인사하고 용건을 묻습니다. 부탁하고 싶은 일을 말하면 나의 나비와 상대의 나비가 대화해 처리합니다.</li>
 </ol>
 <div class="tip"><b>잘 안 읽힐 때</b> — 밝은 곳에서 숫자 코드를 화면 가운데에 놓고, 손을 멈춘 채 1~2초 비춰 보세요. 구겨지거나 가려진 종이는 펴서 비추세요. 숫자를 직접 입력해 연결할 수도 있고, PC에서는 아래 단추로 전화번호를 숫자 코드로 바꿔 볼 수 있습니다.<br><button type="button" class="go" id="go-code" hidden>전화번호를 숫자 코드로 바꿔 보기</button></div>
