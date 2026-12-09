@@ -4,7 +4,7 @@
 //
 // 접속 확인: 나비웹 로그인(X-Navi-Token) → AUTH_VERIFY_URL 로 사용자 식별자를 얻고, KLAW_OPERATORS(쉼표 구분 식별자)에 있는 사용자만 쓸 수 있다.
 //            KLAW_TOKEN(Bearer)은 로그인 없이 쓰는 예비 수단이며, 비워 두면 꺼진다.
-// 비밀값: KLAW_OPERATORS, KLAW_TOKEN(선택), KLAW_KEY_PLAINTIFF(Claude, 원고), KLAW_KEY_DEFENDANT(DeepSeek, 피고), KLAW_KEY_JUDGE(Claude, 판사), DEEPSEEK_API_KEY(DeepSeek, 판사)
+// 비밀값: KLAW_OPERATORS, KLAW_TOKEN(선택), KLAW_KEY_PLAINTIFF(Claude, 원고 나비), KLAW_KEY_DEFENDANT(DeepSeek, 피고 나비), KLAW_KEY_JUDGE(Claude, 재판관), DEEPSEEK_API_KEY(DeepSeek, 재판관), CLAUDE_VERIFY_KEY·DEEPSEEK_VERIFY_KEY(근거 검증기)
 // 변수:   AUTH_VERIFY_URL, 서비스 바인딩 HONDI_PROXY(로그인 확인 때 hondi-proxy 를 부른다)
 // 변수:   KLAW_MODEL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, KLAW_SP_URL, ALLOWED_ORIGINS, CALL_TIMEOUT_MS
 
@@ -13,9 +13,11 @@ export const SLOTS = {
   defendant: { secret: 'KLAW_KEY_DEFENDANT', provider: 'deepseek' },   // 피고 = DeepSeek (원고 = Claude)
   judge_claude: { secret: 'KLAW_KEY_JUDGE', provider: 'claude' },
   judge_deepseek: { secret: 'DEEPSEEK_API_KEY', provider: 'deepseek' },
+  verify_claude: { secret: 'CLAUDE_VERIFY_KEY', provider: 'claude' },        // 제출 전 근거 검증기(K-Law v18.0 0-8 9항) — 본 재판 키와 따로 써서 비용을 따로 센다
+  verify_deepseek: { secret: 'DEEPSEEK_VERIFY_KEY', provider: 'deepseek' },
 };
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
-const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/klaw/main/klaw_v17_3.md';
+const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_0.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
@@ -56,9 +58,9 @@ let spCache = { text: '', at: 0 };
 async function klawText(env) {
   if (spCache.text && Date.now() - spCache.at < 3600e3) return spCache.text;
   const r = await fetch(env.KLAW_SP_URL || DEFAULT_SP_URL, { cf: { cacheTtl: 3600 } });
-  if (!r.ok) throw Object.assign(new Error('K-Law v17.3 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
+  if (!r.ok) throw Object.assign(new Error('K-Law v18.0 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
-  if (text.length < 20000) throw Object.assign(new Error('K-Law v17.3 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
+  if (text.length < 20000) throw Object.assign(new Error('K-Law v18.0 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
   spCache = { text, at: Date.now() };
   return text;
 }
@@ -164,7 +166,7 @@ async function health(env) {
   for (const [slot, s] of Object.entries(SLOTS)) have[slot] = !!env[s.secret];
   // 두 Claude 키(원고·판사)가 서로 다른 키인지(값은 내보내지 않고 해시 앞부분만 비교한다)
   const hs = [];
-  for (const s of ['plaintiff', 'judge_claude']) {
+  for (const s of ['plaintiff', 'judge_claude', 'verify_claude']) {
     const v = env[SLOTS[s].secret]; if (!v) continue;
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
     hs.push([...new Uint8Array(d)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join(''));

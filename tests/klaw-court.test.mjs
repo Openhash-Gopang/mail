@@ -10,8 +10,12 @@ const KC = require('../manual/klaw-court-engine.js');
 const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
 
-const filled = (keys, extra = {}) => { const S = KC.fresh(); S.overview = '사건 개요 본문입니다 열 글자 이상'; keys.forEach((k) => { S.t[k] = '글 ' + k; }); Object.assign(S.t, extra); return S; };
-const upto4 = ['p1', 'd1', 'p2', 'd2', 'p3', 'd3', 'jc4', 'jd4'];
+const filled = (keys, extra = {}) => { const S = KC.fresh(); S.overview = '사건 개요 본문입니다 열 글자 이상'; S.ovOk = true; keys.forEach((k) => { S.t[k] = '글 ' + k; }); Object.assign(S.t, extra); return S; };
+const V0 = '===검증===\n오류: 0\n미검증: 0\n=====', V1 = '===검증===\n오류: 1\n미검증: 2\n=====';
+const REV = (sanction = '없음', nt = '아니오') => '심사 본문\n===심사===\n정의이탈: 없음\n카드: 없음\n제재패소: ' + sanction + '\n신규유형: ' + nt + '\n=====';
+const AGREE = '===동의===\n동의: 예\n유형: 없음\n사유: 균형점 수용\n=====', OBJ = (ty) => '===동의===\n동의: 아니오\n유형: ' + ty + '\n사유: 금액 이견\n=====';
+const clean = ['p0', 'd0', 'pv1', 'dv1', 'px', 'dx'];
+const cleanT = { pv1: V0, dv1: V0 };
 
 test('레일: "나만의 AI" 바로 아래에 K-Law 메뉴', () => {
   const i = rail.indexOf("mk('myai'"), j = rail.indexOf("mk('klawcourt'"), k = rail.indexOf("mk('stats'");
@@ -20,48 +24,97 @@ test('레일: "나만의 AI" 바로 아래에 K-Law 메뉴', () => {
   assert.match(rail, /manual\/naviweb-klaw\.html/);
 });
 
-test('진행: 1·2·3라운드는 원고·피고가 함께, 4라운드는 판사 둘이 함께', () => {
-  assert.deepEqual(KC.nextStage(KC.fresh()), { round: 1, keys: ['p1', 'd1'] });
-  assert.deepEqual(KC.nextStage(filled(['p1', 'd1'])), { round: 2, keys: ['p2', 'd2'] });
-  assert.deepEqual(KC.nextStage(filled(['p1', 'd1', 'p2', 'd2'])), { round: 3, keys: ['p3', 'd3'] });
-  assert.deepEqual(KC.nextStage(filled(['p1', 'd1', 'p2', 'd2', 'p3', 'd3'])), { round: 4, keys: ['jc4', 'jd4'] });
-  assert.deepEqual(KC.nextStage(filled(['p1', 'd1', 'p2', 'd2', 'p3', 'd3', 'jc4'])), { round: 4, keys: ['jd4'] });   // 한쪽만 끝났으면 남은 쪽만
+test('진행: 개요 입력 뒤 법리 개발 → 사전 검증 → (지적이 있을 때만) 자체 수정·재점검', () => {
+  assert.deepEqual(KC.nextStage(KC.fresh()), { step: 'dev', keys: ['p0', 'd0'] });
+  assert.deepEqual(KC.nextStage(filled(['p0', 'd0'])), { step: 'dev', keys: ['pv1', 'dv1'] });
+  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pf1'] }, '지적이 있는 쪽만 수정');
+  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1', 'pf1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pv2'] });
+  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: V1 })), { step: 'dev', keys: ['pf2'] }, '2회차에도 오류가 남으면 한 번 더 고친다');
+  const ok2 = filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: '===검증===\n오류: 0\n미검증: 1\n=====' });
+  assert.deepEqual(KC.nextStage(ok2), { step: 'x', keys: ['px', 'dx'] }, '오류가 없으면(미검증만) 재수정 없이 다음 단계');
+  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1'], cleanT)), { step: 'x', keys: ['px', 'dx'] });
 });
 
-test('진행: 일치하면 최종 판결문, 불일치하면 다시 쓰고 라운드가 늘어난다', () => {
-  assert.deepEqual(KC.nextStage(filled(upto4)), { round: 5, keys: ['m5'] });
-  assert.deepEqual(KC.nextStage(filled(upto4, { m5: { match: true } })), { round: 5, keys: ['final'] });
-  assert.equal(KC.nextStage(filled(upto4, { m5: { match: true }, final: 'x' })), null);
-  const no5 = filled(upto4, { m5: { match: false } });
-  assert.deepEqual(KC.nextStage(no5), { round: 5, keys: ['jc5', 'jd5'] });
-  const s6 = filled([...upto4, 'jc5', 'jd5'], { m5: { match: false } });
-  assert.deepEqual(KC.nextStage(s6), { round: 6, keys: ['m6'] });
-  s6.t.m6 = { match: false }; assert.deepEqual(KC.nextStage(s6), { round: 6, keys: ['jc6', 'jd6'] });
+test('진행: 상대 근거 검증 → 재판부 1차 심사 → 판결안 → 일치 판정 → 통합 판결안', () => {
+  assert.deepEqual(KC.nextStage(filled(clean, cleanT)), { step: 'review', keys: ['jc1', 'jd1'] });
+  const rv = { ...cleanT, jc1: REV(), jd1: REV() }, K = [...clean, 'jc1', 'jd1'];
+  assert.deepEqual(KC.nextStage(filled(K, rv)), { step: 'bal', keys: ['bc1', 'bd1'] });
+  assert.deepEqual(KC.nextStage(filled([...K, 'bc1', 'bd1'], rv)), { step: 'bal', keys: ['bm1'] });
+  assert.deepEqual(KC.nextStage(filled([...K, 'bc1', 'bd1', 'bm1'], { ...rv, bm1: { match: false } })), { step: 'bal', keys: ['bc2', 'bd2'] }, '불일치면 다시 쓴다');
+  assert.deepEqual(KC.nextStage(filled([...K, 'bc1', 'bd1', 'bm1'], { ...rv, bm1: { match: true } })), { step: 'bal', keys: ['prop'] });
 });
 
-test('진행: 상한에 닿으면 멈춘다(무한 반복·비용 폭주 방지)', () => {
-  const S = filled(upto4, { m5: { match: false } }); S.maxRounds = 5;
-  assert.deepEqual(KC.nextStage(S), { capped: true, round: 5 });
-  S.maxRounds = 6; assert.deepEqual(KC.nextStage(S), { round: 5, keys: ['jc5', 'jd5'] });
+test('진행: 허위 근거 제재 패소는 두 재판관이 같은 쪽일 때만 — 마지막에 sanc 만 남는다', () => {
+  const K = [...clean, 'jc1', 'jd1'];
+  assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('피고'), jd1: REV('피고') })), { step: 'close', keys: ['sanc'] });
+  assert.equal(KC.nextStage(filled([...K, 'sanc'], { ...cleanT, jc1: REV('피고'), jd1: REV('피고') })), null);
+  assert.equal(KC.outcomeOf(filled([...K, 'sanc'], { ...cleanT, jc1: REV('피고'), jd1: REV('피고') })), 'sanction');
+  assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('피고'), jd1: REV('원고') })), { step: 'bal', keys: ['bc1', 'bd1'] }, '재판관이 엇갈리면 확인 수단 없는 카드는 부과하지 않는다');
+  assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('피고'), jd1: REV() })), { step: 'bal', keys: ['bc1', 'bd1'] });
 });
 
-test('호출 배정: 원고=Claude, 피고=DeepSeek, 판사 Claude·DeepSeek 가 서로 다른 슬롯', () => {
+test('진행: 신규 유형은 두 재판관이 모두 예일 때만 인간 법원 이첩', () => {
+  const K = [...clean, 'jc1', 'jd1'];
+  assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('없음', '예'), jd1: REV('없음', '예') })), { step: 'close', keys: ['ref'] });
+  assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('없음', '예'), jd1: REV() })), { step: 'bal', keys: ['bc1', 'bd1'] });
+});
+
+const toProp = [...clean, 'jc1', 'jd1', 'bc1', 'bd1', 'bm1', 'prop'], propT = { ...cleanT, jc1: REV(), jd1: REV(), bm1: { match: true } };
+test('진행: 양측이 모두 동의해야 확정(호출 없이 동의 기록을 붙인다)', () => {
+  assert.deepEqual(KC.nextStage(filled(toProp, propT)), { step: 'c1', keys: ['pc1', 'dc1'] });
+  const both = filled([...toProp, 'pc1', 'dc1'], { ...propT, pc1: AGREE, dc1: AGREE });
+  assert.deepEqual(KC.nextStage(both), { step: 'c1', keys: [], local: 'final' });
+  both.t.final = KC.finalize(both);
+  assert.equal(KC.nextStage(both), null); assert.equal(KC.outcomeOf(both), 'final');
+  assert.match(both.t.final, /\[동의 기록\]/); assert.match(both.t.final, /글 prop/); assert.match(both.t.final, /법적 효력이 없다/);
+  const one = filled([...toProp, 'pc1', 'dc1'], { ...propT, pc1: AGREE, dc1: OBJ('②') });
+  assert.deepEqual(KC.nextStage(one), { step: 'c2', keys: ['tj1'] }, '한쪽이라도 반대하면 확정되지 않는다');
+  assert.equal(KC.consentOf('동의 없음').ok, false, '읽지 못하면 동의하지 않은 것으로');
+});
+
+test('진행: ①② 는 합의 라운드를 더하고 ③ 은 이첩, 상한에 닿으면 중단·보존', () => {
+  const base = { ...propT, pc1: AGREE, dc1: OBJ('②'), tj1: '===유형===\n유형: ②\n=====' };
+  const K1 = [...toProp, 'pc1', 'dc1', 'tj1'];
+  assert.deepEqual(KC.nextStage(filled(K1, base)), { step: 'c2', keys: ['jr2'] });
+  assert.deepEqual(KC.nextStage(filled([...K1, 'jr2'], base)), { step: 'c2', keys: ['pc2', 'dc2'] });
+  assert.deepEqual(KC.nextStage(filled(K1, { ...base, tj1: '===유형===\n유형: ③\n=====' })), { step: 'close', keys: ['ref'] });
+  assert.equal(KC.typeOf('형식이 깨진 응답'), '②', '모르면 이첩이 아니라 합의 라운드');
+  const S3 = filled([...K1, 'jr2', 'pc2', 'dc2', 'tj2'], { ...base, pc2: AGREE, dc2: OBJ('②'), tj2: '===유형===\n유형: ②\n=====' });
+  S3.maxRounds = 2; const nx = KC.nextStage(S3);
+  assert.equal(nx.capped, true); assert.match(nx.reason, /상한/); assert.ok(S3.t.pc2 && S3.t.tj2, '결과는 보존');
+  S3.maxRounds = 5; assert.deepEqual(KC.nextStage(S3), { step: 'c3', keys: ['jr3'] }, '상한을 늘리면 이어서');
+});
+
+test('진행: 재판관 두 판결안이 계속 다르면 상한에서 멈춘다(비용 폭주 방지)', () => {
+  const K = [...clean, 'jc1', 'jd1', 'bc1', 'bd1', 'bm1'], T = { ...cleanT, jc1: REV(), jd1: REV(), bm1: { match: false } };
+  const S = filled(K, T); S.maxRounds = 1;
+  assert.equal(KC.nextStage(S).capped, true);
+  S.maxRounds = 3; assert.deepEqual(KC.nextStage(S), { step: 'bal', keys: ['bc2', 'bd2'] });
+});
+
+test('호출 배정: 원고=Claude, 피고=DeepSeek, 검증기는 교차(원고 근거는 DeepSeek 검증기)', () => {
   assert.equal(SLOTS.plaintiff.provider, 'claude'); assert.equal(SLOTS.defendant.provider, 'deepseek'); assert.equal(SLOTS.judge_claude.provider, 'claude'); assert.equal(SLOTS.judge_deepseek.provider, 'deepseek');
-  assert.equal(KC.slotOf('p2'), 'plaintiff'); assert.equal(KC.slotOf('d3'), 'defendant');
-  assert.equal(KC.slotOf('jc4'), 'judge_claude'); assert.equal(KC.slotOf('m5'), 'judge_claude'); assert.equal(KC.slotOf('final'), 'judge_claude');
-  assert.equal(KC.slotOf('jd7'), 'judge_deepseek');
-  const sec = new Set(Object.values(SLOTS).map((s) => s.secret)); assert.equal(sec.size, 4);
+  assert.equal(SLOTS.verify_claude.provider, 'claude'); assert.equal(SLOTS.verify_deepseek.provider, 'deepseek');
+  assert.equal(KC.slotOf('p0'), 'plaintiff'); assert.equal(KC.slotOf('pf1'), 'plaintiff'); assert.equal(KC.slotOf('px'), 'plaintiff'); assert.equal(KC.slotOf('pc2'), 'plaintiff');
+  assert.equal(KC.slotOf('d0'), 'defendant'); assert.equal(KC.slotOf('dc1'), 'defendant');
+  const S = KC.fresh();
+  assert.equal(KC.slotOf('pv1', S), 'verify_deepseek'); assert.equal(KC.slotOf('dv2', S), 'verify_claude');
+  S.crossVerify = false; assert.equal(KC.slotOf('pv1', S), 'verify_claude'); assert.equal(KC.slotOf('dv1', S), 'verify_deepseek');
+  for (const k of ['jc1', 'bc1', 'bm2', 'prop', 'tj1', 'jr2', 'ref', 'sanc', 'final']) assert.equal(KC.slotOf(k), 'judge_claude', k);
+  for (const k of ['jd1', 'bd3']) assert.equal(KC.slotOf(k), 'judge_deepseek', k);
+  const sec = new Set(Object.values(SLOTS).map((s) => s.secret)); assert.equal(sec.size, 6);
 });
 
-test('질문 내용: 2라운드는 상대 1차 법리를, 재작성은 상대 판결문을 담는다', () => {
-  const S = filled(upto4, { m5: { match: false } });
-  assert.match(KC.build(S, 'p2').user, /글 d1/); assert.match(KC.build(S, 'p2').user, /글 p1/);
-  assert.match(KC.build(S, 'd3').user, /글 p2/);
-  const jc5 = KC.build(S, 'jc5'); assert.match(jc5.user, /글 jd4/); assert.equal(jc5.slot, 'judge_claude');
-  const jd5 = KC.build(S, 'jd5'); assert.match(jd5.user, /글 jc4/); assert.equal(jd5.slot, 'judge_deepseek');
-  assert.equal(KC.build(S, 'p2').klaw, true);
-  S.judgeKlaw = false; assert.equal(KC.build(S, 'jc5').klaw, false);
-  const m5 = KC.build(S, 'm5'); assert.equal(m5.klaw, false); assert.match(m5.user, /글 jc4/);
+test('질문 내용: 검증기는 점검만, 수정은 지적을 담고, 동의는 판결안과 내 제출물을 담는다', () => {
+  const S = filled([...toProp, 'pc1', 'dc1', 'tj1', 'jr2', 'pv1', 'pf1'], { ...propT, pc1: OBJ('②'), dc1: AGREE, tj1: '===유형===\n유형: ②\n=====', pv1: V1 });
+  const pv = KC.build(S, 'pv1'); assert.equal(pv.slot, 'verify_deepseek'); assert.equal(pv.klaw, false); assert.match(pv.user, /글 p0/); assert.match(pv.system, /판정자가 아니며/);
+  const pf = KC.build(S, 'pf1'); assert.match(pf.user, /글 p0/); assert.match(pf.user, /오류: 1/);
+  const px = KC.build(S, 'px'); assert.match(px.user, /글 d0/); assert.match(px.user, /\[사전 검증 기록\]/, '상대 제출물에 사전 검증 기록이 붙는다'); assert.equal(px.klaw, true);
+  assert.match(KC.build(S, 'dx').user, /글 pf1/, '원고 제출물은 수정본(최신)이다');
+  const jc = KC.build(S, 'jc1'); assert.equal(jc.slot, 'judge_claude'); assert.match(jc.user, /글 px/); assert.match(jc.user, /===심사===/); assert.match(jc.system, /K-Law v18\.0/);
+  const bd2 = KC.build(filled([...toProp, 'bc2', 'bd2'], propT), 'bd2'); assert.match(bd2.user, /글 bc1/);
+  const pc2 = KC.build(S, 'pc2'); assert.match(pc2.user, /글 jr2/); assert.match(pc2.user, /금액 이견/); assert.match(pc2.user, /===동의===/);
+  S.judgeKlaw = false; assert.equal(KC.build(S, 'jc1').klaw, false); assert.equal(KC.build(S, 'p0').klaw, true);
 });
 
 test('일치 판정 응답: JSON 이 아니면 불일치(안전한 쪽)', () => {
@@ -70,11 +123,21 @@ test('일치 판정 응답: JSON 이 아니면 불일치(안전한 쪽)', () => 
   assert.equal(KC.parseMatch('{"match": "true"}').match, false);
 });
 
-test('화면: 라운드 5~는 일치 판정이 나온 뒤에만 단계가 늘어난다', () => {
-  const ids = (S) => KC.rounds(S).map((r) => r.n + ':' + r.steps.map((s) => s.key).join(','));
-  assert.deepEqual(ids(KC.fresh()), ['1:p1,d1', '2:p2,d2', '3:p3,d3', '4:jc4,jd4', '5:m5']);
-  assert.equal(ids(filled(upto4, { m5: { match: false } })).slice(-2)[0], '5:m5,jc5,jd5');
-  assert.equal(ids(filled(upto4, { m5: { match: true } })).pop(), '5:m5,final');
+test('화면 구성: 모든 단계가 처음부터 보이고 합의 라운드·후속 처리는 필요할 때만 늘어난다', () => {
+  const ids = (S) => KC.sections(S).map((r) => r.n + ':' + r.id).join(',');
+  assert.equal(ids(KC.fresh()), '2:dev,3:x,4:review,5:bal,6:c1');
+  assert.match(ids(filled(toProp, propT)), /6:c1$/);
+  assert.match(ids(filled([...toProp, 'pc1', 'dc1'], { ...propT, pc1: OBJ('②'), dc1: AGREE })), /6:c1,7:c2$/);
+  assert.match(ids(filled([...clean, 'jc1', 'jd1'], { ...cleanT, jc1: REV('원고'), jd1: REV('원고') })), /close$/);
+});
+
+test('화면: 한 단계씩 직접 시작 — 다음 단계는 파란 깜박임, 떠 있는 진행 지도', () => {
+  assert.match(page, /@keyframes blink/); assert.match(page, /\.nb\{color:var\(--pri\)!important;animation:blink/);
+  assert.match(page, /id="map"/); assert.match(page, /position:fixed/); assert.match(page, /prefers-reduced-motion/);
+  assert.match(page, /단계 시작/); assert.match(page, /사건 개요 확정/); assert.match(page, /async function runStep/);
+  assert.doesNotMatch(page, /function run\(\)/, '재판 전체를 한 번에 자동으로 돌리는 진입점은 없다');
+  assert.match(page, /st\.step !== id/, '누른 단계가 끝나면 멈춘다');
+  assert.match(page, /naviweb_klaw_court_v2/);
 });
 
 test('화면: Play Console 대시보드와 같은 구성(구역 제목·진행 막대·세로선 단계)', () => {
@@ -106,7 +169,7 @@ test('워커: 토큰 비교·거부 규칙', async () => {
   assert.equal((await worker.fetch(req({ origin: 'https://evil.example', authorization: 'Bearer t0k' }), env)).status, 403);
   assert.equal((await worker.fetch(req({ origin: 'https://naviweb.kr' }), env)).status, 401);
   const h = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k' }), { ...env, KLAW_KEY_PLAINTIFF: 'a', KLAW_KEY_JUDGE: 'a' });
-  const j = await h.json(); assert.equal(h.status, 200); assert.equal(j.claude_keys_distinct, false, '원고·판사 Claude 키가 같으면 알린다'); assert.equal(j.keys.plaintiff, true); assert.equal(j.keys.defendant, false);
+  const j = await h.json(); assert.equal(h.status, 200); assert.equal(j.claude_keys_distinct, false, '원고·판사 Claude 키가 같으면 알린다'); assert.equal(j.keys.plaintiff, true); assert.equal(j.keys.defendant, false); assert.equal(j.keys.verify_claude, false);
   assert.ok(!JSON.stringify(j).includes('"a"'), '키 값은 응답에 없다');
   const miss = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k', 'content-type': 'application/json' }, '/v1/call', 'POST'), env);
   assert.equal(miss.status, 400);
