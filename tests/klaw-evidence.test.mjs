@@ -83,15 +83,17 @@ test('recordsText: 원고·피고 PDV 섹션과 확인 상태가 개요 뒤에 �
   assert.ok(u.indexOf('[사건 개요]') < u.indexOf('[사건 관련 기록'));
 });
 
-test('방법론 v18.1: 0-A(사건 관련 기록)가 본문에 있고 워커·엔진이 v18.1 을 가리킨다', async () => {
+test('방법론 v18.2: 0-A(사건 관련 기록)는 기록의 취급만 담고 인출 절차는 증거 SP로 넘어갔으며 워커·엔진이 v18.2 를 가리킨다', async () => {
   const { readFileSync } = await import('node:fs');
-  const sp = readFileSync(new URL('../ops/klaw-court/klaw_v18_1.md', import.meta.url), 'utf8');
-  assert.ok(sp.startsWith('# K-Law 판결 방법론 v18.1'));
+  const sp = readFileSync(new URL('../ops/klaw-court/klaw_v18_2.md', import.meta.url), 'utf8');
+  assert.ok(sp.startsWith('# K-Law 판결 방법론 v18.2'));
+  const a0 = sp.slice(sp.indexOf('**0-A.'), sp.indexOf('**0-1.'));
+  assert.ok(a0.includes('증거 SP')); assert.ok(!a0.includes('일회용 번호')); assert.ok(!a0.includes('③PDV가 요청마다'));
   for (const k of ['**0-A. 사건 관련 기록', '디지털 서명', 'OpenHash', '수정·삭제할 수 없고', '[사건 관련 기록 충돌]', 'OpenHash 확인 못함']) assert.ok(sp.includes(k), k);
   assert.ok(sp.length > 20000);
-  assert.ok(readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8').includes('klaw_v18_1.md'));
-  assert.ok(readFileSync(new URL('../ops/klaw-court/wrangler.toml', import.meta.url), 'utf8').includes('klaw_v18_1.md'));
-  assert.equal(KC.VER, 'K-Law v18.1');
+  assert.ok(readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8').includes('klaw_v18_2.md'));
+  assert.ok(readFileSync(new URL('../ops/klaw-court/wrangler.toml', import.meta.url), 'utf8').includes('klaw_v18_2.md'));
+  assert.equal(KC.VER, 'K-Law v18.2');
 });
 
 test('worker: GET /court-key 는 로그인 없이(허용된 출처에서) 공개키만 준다', async () => {
