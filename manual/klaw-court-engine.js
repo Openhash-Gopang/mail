@@ -12,6 +12,8 @@
   // 호출 슬롯. 키: p0/pf1/px/pc1 원고 나비, d… 피고 나비, pv1/dv1 사전 검증기, jc1/jd1 심사, bc/bd 판결안, bm 일치 판정, prop 통합 판결안,
   //   tj 불합의 유형, jr 수정 판결안, ref 이첩 보고서, sanc 제재 판결문, final 확정(화면에서 부기만 하므로 호출 없음)
   function slotOf(key, S) {
+    var em = /^ev([pnsj])(?:_([pd]))?$/.exec(key);
+    if (em) return (em[1] === 'n') ? (em[2] === 'p' ? 'plaintiff' : 'defendant') : 'verify_claude';   // 증거 SP·가상 PDV·정리는 빠른 검증 슬롯, 협의 응답은 당사자 나비 슬롯
     var m = SIDE_RE.exec(key);
     if (m) {
       if (m[2][0] === 'v') { var cross = !S || S.crossVerify !== false; return m[1] === 'p' ? (cross ? 'verify_deepseek' : 'verify_claude') : (cross ? 'verify_claude' : 'verify_deepseek'); }
@@ -21,7 +23,7 @@
   }
   function numOf(key) { var m = /(\d+)$/.exec(key); return m ? +m[1] : 0; }
 
-  function fresh() { return { overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, records: null, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
+  function fresh() { return { overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, records: null, ev: null, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
 
   // ---- 기계가 읽는 결론 블록 ===이름=== 키: 값 ... ====
   function parseBlock(text, name) {
@@ -168,7 +170,7 @@
     parts.forEach(function (p) {
       var r = R[p[0]], items = r.items || [];
       out += '\n■ ' + p[1] + ' PDV — ' + items.length + '건' + (r.excluded ? ' (검증 실패·제외 ' + r.excluded + '건)' : '');
-      items.forEach(function (it, i) { out += '\n' + (i + 1) + '. ' + ts(it.rec.at) + ' · 제공 기관: ' + it.orgName + ' · ' + (OH[it.openhash] || OH.none) + '\n   ' + recBody(it.rec); });
+      items.forEach(function (it, i) { out += '\n' + (i + 1) + '. ' + ts(it.rec.at) + ' · 제공 기관: ' + it.orgName + ' · ' + (OH[it.openhash] || OH.none) + (it.ann ? ' · 증거 SP 연결: ' + (it.ann.issue || '쟁점 미연결') + ' ' + (it.ann.degree || '') : '') + '\n   ' + recBody(it.rec); });
       if (!items.length) out += '\n(인출된 기록 없음)';
     });
     return out;
@@ -176,7 +178,29 @@
   function head(S) { var ck = S.t && S.t.ck && !/^\s*모순 없음/.test(S.t.ck) ? '\n\n[개요 정합성 점검(재판부)]\n' + S.t.ck.trim() + '\n(개요에 없는 사실은 만들지 말고, 위 모순·빠진 정보는 법리에서 가정·쟁점으로 다루십시오.)' : ''; return '[사건 개요]\n' + S.overview.trim() + recordsText(S.records) + ck; }
   function who(S, s) { return SIDE[s] + ' 나비'; }
 
+
+  // ── 증거 SP(SP-KLAW-EVIDENCE) 호출: 쟁점·범위 계획(evp) → 당사자 나비 협의 응답(evn_p/evn_d) → 가상 PDV 기록(evs_*) → 쟁점 연결 정리(evj_*) ──
+  var EVN = { p: '원고', d: '피고' }, EVK = { p: 'plaintiff', d: 'defendant' };
+  function parseJsonBlock(text, name) {
+    var m = new RegExp('===' + name + '===\\s*([\\s\\S]*?)\\s*=====').exec(String(text || '')); if (!m) return null;
+    try { return JSON.parse(m[1]); } catch (e) { return null; }
+  }
+  function evPlanText(S, d) {
+    var P = S.ev && S.ev.plan; if (!P) return '(쟁점 계획 없음 — 개요만으로 판단)';
+    var rg = (P.ranges && P.ranges[EVK[d]]) || [];
+    return '쟁점: ' + JSON.stringify(P.issues || []) + '\n' + EVN[d] + ' 몫 인출 범위 제안: ' + JSON.stringify(rg);
+  }
+  function evBuild(S, key) {
+    var m = /^ev([pnsj])(?:_([pd]))?$/.exec(key), k = m[1], d = m[2], ov = '[사건 개요]\n' + S.overview.trim(), ev = S.ev || {};
+    if (k === 'p') return { slot: 'verify_claude', klaw: false, evidence: true, system: '귀하는 증거 SP입니다. 시스템에 있는 증거 SP 본문(v0.1)의 절차와 한계를 그대로 따릅니다.', user: ov + '\n\n증거 SP 2-1·2-2에 따라 쟁점(E1…, 6개 이내)과 원고·피고 각각의 인출 범위를 만드십시오. 4항의 ===증거계획=== 블록 형식을 정확히 지키고, 개요에 없는 사실로 쟁점을 만들지 마십시오. 블록 밖 설명은 두 줄 이내로 쓰십시오.', max_tokens: 2500 };
+    if (k === 'n') return { slot: EVK[d], klaw: false, system: '귀하는 ' + EVN[d] + ' 나비입니다. 증거 SP가 ' + EVN[d] + '의 데이터 금고(PDV)에서 사건 관련 기록을 꺼내려고 협의를 제안했습니다. ' + EVN[d] + '의 이익을 위해 복무하되 사회 통념·상식·법의 기본 정신 안에서 답합니다. 개요에 없는 사실은 만들지 않습니다.', user: ov + '\n\n[증거 SP 협의 제안]\n' + evPlanText(S, d) + '\n\n첫 줄에 [협의 응답] 승인 / 일부 승인(범위) / 제외(이유) / 추가 제안(범위·쟁점) 중 하나를 쓰고, 둘째 줄부터 이유를 3줄 이내로 쓰십시오. 자기 주장을 뒷받침하려고 더 인출하고 싶은 기록이 있으면 추가 제안에 쓰십시오.', max_tokens: 900 };
+    if (k === 's') return { slot: 'verify_claude', klaw: false, system: '귀하는 가상 PDV 시뮬레이터입니다. 실제 기록이 아니라 화면 시험용 가상 기록만 만듭니다. 모든 기록은 가상이며 기관 이름 앞에 "[가상]"을 붙입니다.', user: ov + '\n\n[' + EVN[d] + ' 몫 인출 범위]\n' + evPlanText(S, d) + '\n[' + EVN[d] + ' 나비 협의 응답]\n' + String((ev.resp && ev.resp[d]) || '승인').slice(0, 600) + '\n\n' + EVN[d] + '의 데이터 금고에 있을 법한 가상 기록 3~5건을 만드십시오. 개요의 사실과 모순되지 않게 하고, 협의 응답에서 제외한 범위는 빼며, 유불리를 가리지 말고 현실적으로 만드십시오. 아래 형식만 쓰십시오.\n===가상기록===\n[{"date":"YYYY-MM-DD","title":"제목","org":"[가상] 제공 기관","summary":"내용 한두 문장(120자 이내)","amount":""}]\n=====', max_tokens: 2500 };
+    var recs = (ev.sim && ev.sim[d]) || [], list = recs.map(function (r, i) { return (i + 1) + '. ' + r.date + ' · ' + r.org + ' · ' + r.title + ' — ' + r.summary; }).join('\n');
+    return { slot: 'verify_claude', klaw: false, evidence: true, system: '귀하는 증거 SP입니다. 시스템에 있는 증거 SP 본문(v0.1)의 2-4·2-5와 한계를 그대로 따릅니다. 기록의 진위·증명력·유불리는 쓰지 않습니다.', user: ov + '\n\n' + evPlanText(S, d) + '\n\n[' + EVN[d] + ' PDV에서 인출된 기록(번호 = 화면 순서)]\n' + (list || '(없음)') + '\n\n2-4·2-5에 따라 ===증거정리=== 블록을 쓰십시오. 키는 "' + EVK[d] + '"와 "missing"만 쓰고, no는 위 번호입니다. 블록 밖에는 아무것도 쓰지 마십시오.', max_tokens: 2000 };
+  }
+
   function build(S, key) {
+    if (/^ev[pnsj](?:_[pd])?$/.test(key)) return evBuild(S, key);
     var t = S.t, slot = slotOf(key, S), m = SIDE_RE.exec(key), side, own, other, user, system, kind, r, pr;
     var klawJ = !!S.judgeKlaw;
     if (key === 'ck') return { slot: 'judge_claude', klaw: false, system: '귀하는 재판부 나비입니다. 재판을 시작하기 전에 사건 개요의 내적 정합성만 점검합니다. 법적 판단·승패 예측·법리 개발은 하지 않습니다.', user: '[사건 개요]\n' + S.overview.trim() + '\n\n날짜·기간·금액·당사자·증거 사이의 모순, 법리 판단에 꼭 필요한데 빠진 정보를 항목으로 쓰십시오(8줄 이내). 문제가 없으면 첫 줄에 "모순 없음"이라고만 쓰십시오.', max_tokens: 1500 };
@@ -357,6 +381,6 @@
 
   var api = { slotOf: slotOf, numOf: numOf, fresh: fresh, walk: walk, nextStage: nextStage, build: build, finalize: finalize, submission: submission,
     parseMatch: parseMatch, parseBlock: parseBlock, issuesOf: issuesOf, reviewOf: reviewOf, consentOf: consentOf, typeOf: typeOf, conclusionOf: conclusionOf,
-    sections: sections, badge: badge, labelOf: labelOf, outcomeOf: outcomeOf, cappedOf: cappedOf, currentProposal: currentProposal, recordsText: recordsText, VER: VER };
+    sections: sections, badge: badge, labelOf: labelOf, outcomeOf: outcomeOf, cappedOf: cappedOf, currentProposal: currentProposal, recordsText: recordsText, parseJsonBlock: parseJsonBlock, VER: VER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KlawCourt = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
