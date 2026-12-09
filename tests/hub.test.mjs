@@ -132,7 +132,7 @@ test('예시: 12가지 시나리오(식당 창업 + 새 11가지)가 목록·파
   const fs = await import('node:fs');
   const hub = fs.readFileSync(new URL('../hub.js', import.meta.url), 'utf8');
   const list = H.EXAMPLES;
-  const names = ['식당 창업', '민사 소송', '진료 및 치료', '세무 고객', '특허 출원', '도시 재개발', '결혼 준비', '주택 구매와 이사', '생일 장보기', '고교 1년생 전공·입시', '고교 2년생 수학 성적 향상', '영어 어학연수'];
+  const names = ['식당 창업', '민사 압류 소송', '진료 및 치료', '세무 고객', '특허 출원', '도시 재개발', '결혼 준비', '주택 구매와 이사', '생일 장보기', '고교 1년생 전공·입시', '고교 2년생 수학 성적 향상', '영어 어학연수'];
   assert.deepEqual(list.map(x => x.name), names);
   assert.match(hub, /EXAMPLE_SRC = 'manual\/ilmeori-example\.html/);
   const eng = fs.readFileSync(new URL('../manual/ilmeori-example.html', import.meta.url), 'utf8');

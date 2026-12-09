@@ -345,7 +345,7 @@ function start(sc) {
 /* 시나리오는 ?s=<id> 로 고른다. 파일은 ilmeori-sc-<id>.js (id 는 영소문자·숫자·붙임표만). */
 var sid = (/[?&]s=([a-z0-9-]{1,40})/.exec(location.search) || [0, 'restaurant'])[1];
 function load(id, fallback) {
-  var el = document.createElement('script'); el.src = 'ilmeori-sc-' + id + '.js?v=20261209e';
+  var el = document.createElement('script'); el.src = 'ilmeori-sc-' + id + '.js?v=20261209f';
   el.onload = function () { var sc = (window.ILM_SC || {})[id]; if (sc) start(sc); else if (fallback) load('restaurant', false); };
   el.onerror = function () { if (fallback) load('restaurant', false); };
   document.head.appendChild(el);

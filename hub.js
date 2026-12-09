@@ -164,10 +164,10 @@
    *  종류는 대화창 위의 목록에서 고른다. manual/ilmeori-example.html?s=<id> 가 manual/ilmeori-sc-<id>.js 의 시나리오를 읽어 보여 준다.
    *  시나리오는 가상 데이터만 쓰고 아무것도 저장·전송하지 않는다. 이전 5탭 애니메이션(560px)보다 세로를 길게(740px) 둔다.
    *  say = 사용자가 처음에 이렇게 말해 볼 수 있는 예(2026-12-09). */
-  var EXAMPLE_SRC = 'manual/ilmeori-example.html?v=20261209e';
+  var EXAMPLE_SRC = 'manual/ilmeori-example.html?v=20261209f';
   var EXAMPLES = [
     { id: 'restaurant', name: '식당 창업', say: ['식당을 열고 싶어요', '노형동에 국수집을 내려고 해요'] },
-    { id: 'civil', name: '민사 소송', say: ['빌려준 돈을 못 받고 있어요', '대여금 소송을 하고 싶어요'] },
+    { id: 'civil', name: '민사 압류 소송', say: ['빌려준 돈을 못 받고 있어요', '대여금 소송을 하고 상대 은행 계좌를 압류하고 싶어요', '법원에서 보정명령이 왔어요'] },
     { id: 'treatment', name: '진료 및 치료', say: ['무릎이 아파서 병원에 가려고 해요', '진료 예약부터 보험 청구까지 챙겨 주세요'] },
     { id: 'taxclient', name: '세무 고객', say: ['세금 신고를 세무사에게 맡기고 싶어요', '카페 장부와 부가세 신고를 맡길 곳을 찾아 주세요'] },
     { id: 'patent', name: '특허 출원', say: ['이 아이디어를 특허로 내고 싶어요', '특허를 낼 만한지 먼저 알아봐 주세요'] },
