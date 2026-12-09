@@ -17,6 +17,7 @@ svg{display:block;width:100%;height:auto}
 .tabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .tab{font:500 14px inherit;font-family:inherit;border:1px solid var(--bdr);background:#fff;color:var(--ink);border-radius:18px;padding:8px 18px;cursor:pointer}
 .tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.cap .num{display:inline-block;min-width:34px;margin-right:10px;padding:1px 8px;border-radius:10px;background:#e8f0fe;color:#0b57d0;font-size:12px;font-weight:700;text-align:center;vertical-align:1px}
 .cap{padding:10px 16px;border-top:1px solid var(--bdr);font-size:14px;font-weight:600;min-height:46px;background:#fff}
 .bar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--bdr);background:#fff}
 .bar button{font:600 14px inherit;font-family:inherit;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:18px;padding:7px 16px;cursor:pointer}
@@ -508,7 +509,7 @@ var LEN=5200,tab=0,cur=-1,paused=false,timer=null;
 var sc=[].slice.call(document.querySelectorAll('.sc')),cap=document.getElementById('cap'),dots=document.getElementById('dots');
 function build(){dots.innerHTML='';TABS[tab].ids.forEach(function(_,i){var d=document.createElement('i');d.onclick=function(){go(i)};dots.appendChild(d)})}
 function next(){go((cur+1)%TABS[tab].ids.length)}
-function go(i){var T=TABS[tab];cur=i;sc.forEach(function(s){s.classList.remove('on')});void document.getElementById('svg').getBoundingClientRect();sc[T.ids[i]].classList.add('on');cap.textContent=T.cap[i];[].forEach.call(dots.children,function(d,k){d.className=k===i?'on':''});clearTimeout(timer);if(!paused)timer=setTimeout(next,LEN)}
+function go(i){var T=TABS[tab];cur=i;sc.forEach(function(s){s.classList.remove('on')});void document.getElementById('svg').getBoundingClientRect();sc[T.ids[i]].classList.add('on');cap.textContent='';var nb=document.createElement('span');nb.className='num';nb.textContent=(i+1)+'/'+T.ids.length;cap.appendChild(nb);cap.appendChild(document.createTextNode(T.cap[i]));[].forEach.call(dots.children,function(d,k){d.className=k===i?'on':''});clearTimeout(timer);if(!paused)timer=setTimeout(next,LEN)}
 function setTab(t){tab=t;[0,1,2,3,4].forEach(function(k){var b=document.getElementById('tb'+k);b.classList.toggle('on',k===t);b.setAttribute('aria-selected',k===t?'true':'false')});build();go(0)}
 document.getElementById('tb0').onclick=function(){setTab(0)};document.getElementById('tb1').onclick=function(){setTab(1)};document.getElementById('tb2').onclick=function(){setTab(2)};document.getElementById('tb3').onclick=function(){setTab(3)};document.getElementById('tb4').onclick=function(){setTab(4)};
 document.getElementById('pause').onclick=function(){paused=!paused;this.textContent=paused?'계속':'일시정지';clearTimeout(timer);if(!paused)timer=setTimeout(next,LEN)};
