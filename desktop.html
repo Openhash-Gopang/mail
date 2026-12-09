@@ -7842,7 +7842,7 @@ function _switchTab(name) {
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
   if (name === 'nabicode') { const f = document.getElementById('nabicode-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-numcode.html?emb=1&v=20261209h'); }   // 나비 숫자 코드 — 애니메이션 5탭 + 초보자 설명(2026-12-09)
-  if (name === 'myai') { const f = document.getElementById('myai-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-myai.html?emb=1&v=20261209f'); }   // 나만의 AI — SP Author 와 나비의 관계 설명(2026-12-09)
+  if (name === 'myai') { const f = document.getElementById('myai-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-myai.html?emb=1&v=20261209g'); }   // 나만의 AI — SP Author 와 나비의 관계 설명(2026-12-09)
   if (name === 'usage') _usageShow(); else if (window.NaviUsage) NaviUsage.stop();   // 간단한 소개 — iframe 없이 usage-page.js 가 문서(manual/naviweb-usage.html)를 이 화면에 바로 그린다(2026-12-09). 다른 화면으로 가면 애니메이션을 멈춘다.   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
