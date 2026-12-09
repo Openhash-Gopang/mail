@@ -13,3 +13,7 @@ test('AI 정부 상세의 갱신 제안 단추는 같은 출처의 페이지를 
   assert.ok(aigov.includes("data-propose") && aigov.includes("window.open('/agency-proposal.html?code="));
   assert.ok(!aigov.includes('hondi.net/pages/agency-proposal'));
 });
+test('Material 2: 앱 바·아웃라인 필드·스낵바·3줄 목록(구분선·키보드 이동)', () => {
+  for (const k of ['class="appbar"', '.tf label', 'class="snack"', 'min-height:88px', 'width:40px;height:40px', '.dvr{height:1px;margin:0 0 0 72px', 'rgba(var(--ov),.04)', 'rgba(var(--ov),.12)', "e.key === 'ArrowDown'", "role=\"list\"", 'aria-expanded']) assert.ok(page.includes(k), k);
+  assert.ok(page.includes('작성자') && page.includes('제출 <b>') && page.includes('검토 <b>') && page.includes('갱신 <b>'));   // 날짜 네 가지가 목록 줄마다 보인다
+});
