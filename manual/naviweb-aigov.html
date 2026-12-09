@@ -33,8 +33,8 @@ main{display:flex;flex-direction:column;gap:24px;padding:8px 8px 40px}
 .row .s{flex:none;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:#146c2e}.row .s.t{color:#5f6368}.row .s.c{color:#5f6368;font-weight:400}
 .none{padding:32px 20px;color:#5f6368;font-size:15px}
 .det{flex:0 1 400px;min-width:300px;border:1px solid #c4c7c5;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px;background:#fff}
-.dg{display:flex;gap:4px}.dg span{flex:1;height:48px;display:grid;place-items:center;border-radius:8px;background:#f0f4f9;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.dg span.e{background:repeating-linear-gradient(135deg,#f0f4f9 0 6px,#e8edf3 6px 12px);color:#9aa0a6}
+/* 나비 숫자 코드 그림 — 저장소 hondi-digit-core.js 의 V3 규격 그대로(노란 로고 블록 + 칸 62×98, 피치 76). 패널 폭에 맞춰 통째로 비율 축소 */
+.cg{display:block;width:100%;height:auto;background:#fff;border-radius:8px}
 .det h2{margin:0;font-size:22px;line-height:30px;font-weight:700}.det .kd{font-size:14px;color:#5f6368}
 dl{margin:0;display:grid;grid-template-columns:96px 1fr;gap:12px 16px;font-size:14px;line-height:22px}
 dt{color:#5f6368}dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}dd a{color:#0b57d0;text-decoration:none}dd a:hover{text-decoration:underline}
@@ -66,6 +66,14 @@ var emb=/[?&]emb=1/.test(location.search),KIND=(location.search.match(/[?&]part=
 var GHB='https://github.com/Openhash-Gopang/hondi/blob/main/';
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var V3={w:916,h:122,bx:12,by:12,bw:120,bh:98,fx:158,pitch:76,boxW:62,boxH:98},INN={x1:.058,x2:.942,y1:.071,y2:.929};
+var SEGP={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};
+var SEGB={a:[.2,.8,0,.1],g:[.2,.8,.45,.55],d:[.2,.8,.9,1],f:[0,.22,.08,.44],b:[.78,1,.08,.44],e:[0,.22,.56,.92],c:[.78,1,.56,.92]};
+function codeSvg(c){var lw=Math.max(1,Math.round(V3.boxW*.03)),o='<svg class="cg" viewBox="0 0 '+V3.w+' '+V3.h+'" role="img" aria-label="나비 숫자 코드 '+c+'"><rect width="'+V3.w+'" height="'+V3.h+'" fill="#fff"/><image href="../assets/navi-code-logo.png" x="'+V3.bx+'" y="'+V3.by+'" width="'+V3.bw+'" height="'+V3.bh+'"/>';
+ c.split('').slice(0,10).forEach(function(ch,i){var x=V3.fx+i*V3.pitch,y=V3.by,ix=x+INN.x1*V3.boxW,iy=y+INN.y1*V3.boxH,iw=(INN.x2-INN.x1)*V3.boxW,ih=(INN.y2-INN.y1)*V3.boxH;
+  o+='<rect x="'+(x+lw/2)+'" y="'+(y+lw/2)+'" width="'+(V3.boxW-lw)+'" height="'+(V3.boxH-lw)+'" fill="none" stroke="#000" stroke-width="'+lw+'"/>';
+  SEGP[ch].split('').forEach(function(k){var b=SEGB[k];o+='<rect x="'+(ix+b[0]*iw)+'" y="'+(iy+b[2]*ih)+'" width="'+((b[1]-b[0])*iw)+'" height="'+((b[3]-b[2])*ih)+'" fill="#000"/>'});});
+ return o+'</svg>'}
 function fmt(c){return c.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')}
 function post(){if(!emb||!parent||parent===window)return;try{parent.postMessage({naviAnimH:Math.ceil(document.documentElement.scrollHeight),id:'myai',part:'aigov'},'*')}catch(e){}}
 window.addEventListener('resize',post);setTimeout(post,300);setTimeout(post,1500);
@@ -84,18 +92,18 @@ function drawList(){rows();if(SEL>=view.length)SEL=0;
 function drawDet(){var e=view[SEL],d=$('det');if(!e){d.innerHTML='<div class="none">왼쪽에서 하나를 고르세요.</div>';return}
  var digits='',phone,navi,sp,acts;
  if(KIND==='central'){
-  digits=e.c.split('').map(function(v){return '<span>'+v+'</span>'}).join('');
+  digits=codeSvg(e.c);
   phone='<span class="warn">확인 필요</span> — 대표번호를 확인한 뒤 적습니다.';
   navi=fmt(e.c)+' (임시)';
   sp=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.id)+'</a>':'아직 없음';
   acts='<button type="button" class="btn p" data-call="1">나비 호출</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+(e.sp?GHB+encodeURI(e.sp):'#')+'" target="_blank" rel="noopener">SP 문서 보기</a>'}
  else{
-  if(e.c)digits=e.c.split('').map(function(v){return '<span>'+v+'</span>'}).join('');else digits=new Array(11).join('<span class="e">·</span>');
+  digits=e.c?codeSvg(e.c):'<div class="none" style="padding:20px">번호 확인 후 코드가 만들어집니다</div>';
   phone=e.t?esc(e.t)+(e.ts?' <span class="kd">· '+esc(SRC[e.ts]||'')+'</span>':''):'<span class="warn">확인 필요</span>';
   navi=e.c?fmt(e.c)+(e.tmp?' (임시)':' (전화번호 그대로)'):'번호 확인 후 할당';
   sp=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.sp.split('/').pop())+'</a>':'아직 없음 — SP Author에서 작성';
   acts='<button type="button" class="btn p" data-call="1"'+(e.c?'':' disabled')+'>나비 호출</button><button type="button" class="btn" data-how="1">폰으로 읽는 법</button>'}
- d.innerHTML='<div class="dg" aria-label="나비 번호">'+digits+'</div><div><h2>'+esc(e.n)+'</h2><span class="kd">'+esc(e.kind)+'</span></div><dl><dt>대표 전화</dt><dd>'+phone+'</dd>'+(e.a?'<dt>주소</dt><dd>'+esc(e.a)+'</dd>':'')+'<dt>나비 번호</dt><dd>'+navi+'</dd><dt>기본 SP</dt><dd>'+sp+'</dd></dl><div class="acts">'+acts+'</div><p class="note">'+(KIND==='central'?'안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 사실은 \'확인 필요\'로 표시합니다.':'폰의 나비 앱으로 위 코드를 비추면 같은 프로필과 나비가 열립니다. 임시 코드는 실제 전화번호를 확인하면 교체됩니다.')+'</p>'}
+ d.innerHTML='<div aria-label="나비 번호">'+digits+'</div><div><h2>'+esc(e.n)+'</h2><span class="kd">'+esc(e.kind)+'</span></div><dl><dt>대표 전화</dt><dd>'+phone+'</dd>'+(e.a?'<dt>주소</dt><dd>'+esc(e.a)+'</dd>':'')+'<dt>나비 번호</dt><dd>'+navi+'</dd><dt>기본 SP</dt><dd>'+sp+'</dd></dl><div class="acts">'+acts+'</div><p class="note">'+(KIND==='central'?'안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 사실은 \'확인 필요\'로 표시합니다.':'폰의 나비 앱으로 위 코드를 비추면 같은 프로필과 나비가 열립니다. 임시 코드는 실제 전화번호를 확인하면 교체됩니다.')+'</p>'}
 function drawChips(){$('chips').innerHTML=CHIPS.map(function(c){return '<button type="button" class="chip" data-f="'+c[0]+'" aria-pressed="'+(FILT===c[0])+'">'+esc(c[1])+'</button>'}).join('')}
 
 $('chips').addEventListener('click',function(ev){var b=ev.target.closest('.chip');if(!b)return;FILT=b.dataset.f;SEL=0;drawChips();drawList()});
