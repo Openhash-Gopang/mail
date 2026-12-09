@@ -18,9 +18,19 @@ main{display:flex;flex-direction:column;gap:24px;padding:8px 8px 40px}
 .sb{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-radius:28px;background:#e9eef6;color:#444746}
 .sb svg{flex:none}.sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px inherit;font-family:inherit;color:#1f1f1f}
 .sb:focus-within{box-shadow:0 0 0 2px #0b57d0;background:#fff}
-.rg{display:flex;flex-direction:column;gap:4px;max-width:320px}.rg label{font-size:12px;line-height:16px;color:#444746;padding-left:16px}
-.rg select{height:56px;padding:0 16px;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:400 16px inherit;font-family:inherit}
-.rg select:hover{border-color:#1f1f1f}.rg select:focus{outline:0;border:2px solid #0b57d0;padding:0 15px}
+.rg{position:relative;display:flex;flex-direction:column;gap:4px;max-width:320px}.rg>label{font-size:12px;line-height:16px;color:#444746;padding-left:16px}
+.rgb{display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;padding:0 12px 0 16px;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:400 16px inherit;font-family:inherit;text-align:left;width:100%}
+.rgb:hover{border-color:#1f1f1f}.rgb:focus-visible,.rgb[aria-expanded=true]{outline:0;border:2px solid #0b57d0;padding:0 11px 0 15px}
+.rgb svg{flex:none;fill:#444746;transition:transform .15s}.rgb[aria-expanded=true] svg{transform:rotate(180deg)}
+.rgp{position:absolute;z-index:20;left:0;right:0;top:76px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);overflow:hidden}
+.rgp[hidden]{display:none}
+.rgq{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-bottom:1px solid #e0e3e1;color:#444746}
+.rgq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px inherit;font-family:inherit;color:#1f1f1f}
+.rgl{list-style:none;margin:0;padding:8px 0;max-height:264px;overflow-y:auto}
+.rgl li{display:flex;align-items:center;min-height:48px;padding:0 16px;font-size:16px;cursor:pointer}
+.rgl li:hover{background:rgba(31,31,31,.04)}.rgl li.act{background:rgba(11,87,208,.12)}.rgl li[aria-selected=true]{color:#0b57d0;font-weight:600}
+.rgl li[aria-selected=true]::after{content:"\2713";margin-left:auto}
+.rgl .em{padding:12px 16px;color:#5f6368;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;border:1px solid #747775;background:transparent;color:#444746;font-size:14px}
 .chip:hover{background:rgba(11,87,208,.08)}
@@ -56,7 +66,9 @@ dt{color:#5f6368}dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}dd a{col
 <p class="lead" id="lead"></p>
 <section class="stats" aria-label="요약"><div class="st"><div class="k" id="k1"></div><div class="v" id="v1"></div></div><div class="st"><div class="k" id="k2"></div><div class="v g" id="v2"></div></div><div class="st"><div class="k" id="k3"></div><div class="v m" id="v3"></div></div></section>
 <section class="find">
-<div class="rg" id="rgw" hidden><label for="rg">광역자치단체</label><select id="rg" aria-label="광역자치단체"></select></div>
+<div class="rg" id="rgw" hidden><label id="rgl-l">광역자치단체</label>
+<button type="button" class="rgb" id="rg" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rgl-l rg"><span id="rgv"></span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>
+<div class="rgp" id="rgp" hidden><div class="rgq"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="rgq" type="text" role="combobox" aria-expanded="true" aria-controls="rgl" aria-autocomplete="list" aria-label="광역자치단체 검색" autocomplete="off" placeholder="검색 (예: ㅂ, 부산)"></div><ul class="rgl" id="rgl" role="listbox" aria-label="광역자치단체"></ul></div></div>
 <label class="sb"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="q" type="search" autocomplete="off" aria-label="찾기"></label>
 <div class="chips" id="chips" role="group" aria-label="종류"></div>
 </section>
@@ -133,29 +145,56 @@ if(KIND==='central'){
  var CUR='제주특별자치도',MAP={do:'do',agy:'do',comm:'do',city:'city',emd:'emd',org:'org',nat:'nat'};
  try{var sv=localStorage.getItem('aigov_region');if(sv&&REG.indexOf(sv)>-1)CUR=sv}catch(x){}
  $('rgw').hidden=false;
- $('rg').innerHTML=REG.map(function(n){return '<option value="'+esc(n)+'"'+(n===CUR?' selected':'')+'>'+esc(n)+'</option>'}).join('');
+ var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUN='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JON=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+ function jamo(t){return String(t).replace(/\s/g,'').split('').map(function(c){var n=c.charCodeAt(0)-0xAC00;if(n<0||n>11171)return c;return CHO[Math.floor(n/588)]+JUN[Math.floor(n%588/28)]+JON[n%28]}).join('')}
+ function initials(t){return String(t).split('').map(function(c){var n=c.charCodeAt(0)-0xAC00;return n<0||n>11171?c:CHO[Math.floor(n/588)]}).join('')}
+ /* 실시간 검색: 'ㅂ'(초성)·'부'(글자)·'부ㅅ'(쓰는 중)·'산'(일부) 모두 찾는다. 앞부분이 맞는 것을 먼저 보인다 */
+ function rgFind(q){q=q.replace(/\s/g,'');if(!q)return REG.slice();var qj=jamo(q),onlyCho=/^[ㄱ-ㅎ]+$/.test(q);
+  var pre=[],mid=[];REG.forEach(function(n){if(jamo(n).indexOf(qj)===0||(onlyCho&&initials(n).indexOf(q)===0))pre.push(n);else if(n.indexOf(q)>-1)mid.push(n)});return pre.concat(mid)}
+ var RGL=[],RGI=0;
+ function rgDraw(){var l=$('rgl');RGL=rgFind($('rgq').value);if(RGI>=RGL.length)RGI=0;
+  l.innerHTML=RGL.length?RGL.map(function(n,i){return '<li role="option" id="rgo'+i+'" data-n="'+esc(n)+'" aria-selected="'+(n===CUR)+'"'+(i===RGI?' class="act"':'')+'>'+esc(n)+'</li>'}).join(''):'<li class="em" role="presentation">찾는 광역자치단체가 없습니다</li>';
+  $('rgq').setAttribute('aria-activedescendant',RGL.length?'rgo'+RGI:'');var a=l.querySelector('.act');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'});post()}
+ function rgOpen(){$('rgp').hidden=false;$('rg').setAttribute('aria-expanded','true');$('rgq').value='';RGI=Math.max(0,REG.indexOf(CUR));rgDraw();$('rgq').focus()}
+ function rgClose(back){$('rgp').hidden=true;$('rg').setAttribute('aria-expanded','false');if(back)$('rg').focus();post()}
+ function rgPick(n){if(!n)return;rgClose(true);if(n===CUR)return;CUR=n;$('rgv').textContent=CUR;try{localStorage.setItem('aigov_region',CUR)}catch(x){}region()}
+ $('rgv').textContent=CUR;
+ $('rg').addEventListener('click',function(){$('rgp').hidden?rgOpen():rgClose(true)});
+ $('rg').addEventListener('keydown',function(ev){if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();rgOpen()}});
+ $('rgq').addEventListener('input',function(){RGI=0;rgDraw()});
+ $('rgq').addEventListener('keydown',function(ev){var k=ev.key;
+  if(k==='ArrowDown'){ev.preventDefault();if(RGL.length){RGI=(RGI+1)%RGL.length;rgDraw()}}
+  else if(k==='ArrowUp'){ev.preventDefault();if(RGL.length){RGI=(RGI-1+RGL.length)%RGL.length;rgDraw()}}
+  else if(k==='Enter'){ev.preventDefault();rgPick(RGL[RGI])}
+  else if(k==='Escape'){ev.preventDefault();rgClose(true)}
+  else if(k==='Tab'){rgClose(false)}});
+ $('rgl').addEventListener('mousedown',function(ev){ev.preventDefault()});
+ $('rgl').addEventListener('click',function(ev){var li=ev.target.closest('li[data-n]');if(li)rgPick(li.dataset.n)});
+ document.addEventListener('click',function(ev){if(!$('rgp').hidden&&!ev.target.closest('#rgw'))rgClose(false)});
+ var DIRS={'제주특별자치도':'jeju-sp-directory.json?v=20261209t','부산광역시':'busan-sp-directory.json?v=20261210a'};   /* 목록이 있는 지역 — 제주를 모형으로 하나씩 늘린다 */
  function region(){
   ALL=[];FILT='all';Q='';SEL=0;$('q').value='';
-  var jeju=CUR==='제주특별자치도';
+  var jeju=CUR==='제주특별자치도',me=CUR;
   $('lead').textContent=CUR+' 소재 기관과 부서마다 기본 나비가 있습니다. 코드를 폰으로 비추거나 눌러서, 그 기관의 프로필과 나비를 불러 보세요.';
   $('q').placeholder='기관·부서 이름이나 전화번호로 찾기';
   CHIPS=jeju?[['all','전체'],['do','도 본청·직속기관'],['city','시청'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']]
    :[['all','전체'],['do','본청·직속기관'],['city','시·군·구'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']];
-  if(!jeju){
+  if(!DIRS[CUR]){
    stats(['전체 기관·부서','0곳'],['실제 전화번호 코드','0곳'],['임시 코드(번호 확인 중)','0곳']);
    $('foot').textContent=CUR+'의 기관·부서 나비는 제주특별자치도를 모형으로 순차 구성합니다. 아직 확인된 목록이 없어 비어 있으며, 확인되지 않은 번호나 기관을 지어서 채우지 않습니다. 안내용이며 정부 공식 서비스가 아닙니다.';
    drawChips();drawList();return}
-  fetch('jeju-sp-directory.json?v=20261209t').then(function(r){return r.json()}).then(function(d){
-   if(CUR!=='제주특별자치도')return;
+  $('lst').innerHTML='<div class="none">불러오는 중…</div>';
+  fetch(DIRS[CUR]).then(function(r){return r.json()}).then(function(d){
+   if(CUR!==me)return;
    d.cats.forEach(function(c){var f=MAP[c.id]||'nat';
     c.items.forEach(function(e){ALL.push(Object.assign({f:f,kind:c.name},e,{tmp:!!e.tmp}))});
     if(c.sub)c.sub.items.forEach(function(e){ALL.push(Object.assign({f:c.id==='nat'?'court':f,kind:c.sub.name},e,{tmp:!!e.tmp}))})});
    var tmp=ALL.filter(function(e){return e.tmp}).length,real=ALL.filter(function(e){return e.c&&!e.tmp}).length;
    stats(['전체 기관·부서',ALL.length+'곳'],['실제 전화번호 코드',real+'곳'],['임시 코드(번호 확인 중)',tmp+'곳']);
-   $('foot').textContent='안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 번호는 임시 코드나 \'확인 필요\'로 표시합니다. 제주 소재 대학교·초중고·단체의 SP는 아직 없습니다.';
-   drawChips();drawList()}).catch(function(){$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
+   $('foot').textContent=jeju?'안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 번호는 임시 코드나 \'확인 필요\'로 표시합니다. 제주 소재 대학교·초중고·단체의 SP는 아직 없습니다.'
+    :CUR+'는 본청 실·국·과, 직속기관·사업소, 구·군청을 먼저 구성했습니다. 읍·면·동, 출자·출연기관, 국가기관, 법원은 아직 없습니다. 구·군청 번호는 부산시 누리집에서 확인했고 나머지는 임시 코드이며, 조직은 개편되면 달라질 수 있습니다. 안내용이며 정부 공식 서비스가 아닙니다.';
+   drawChips();drawList()}).catch(function(){if(CUR===me)$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
  }
- $('rg').addEventListener('change',function(){CUR=this.value;try{localStorage.setItem('aigov_region',CUR)}catch(x){}region()});
  region();
 }
 })();

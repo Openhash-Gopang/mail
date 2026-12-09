@@ -263,3 +263,19 @@ test('AI 정부 - 지방: 광역자치단체 17곳을 가나다순 드롭다운�
   assert.equal(list.length, 17);
   assert.deepEqual([...list].sort((a, b) => a.localeCompare(b, 'ko')).slice(0, 3), ['강원특별자치도', '경기도', '경상남도']);
 });
+
+test('AI 정부 - 지방: 검색형 드롭다운(초성·글자 실시간 검색)과 부산 목록', () => {
+  const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
+  assert.ok(d.includes('role="combobox"') && d.includes('function rgFind') && d.includes("busan-sp-directory.json"));
+  const b = JSON.parse(readFileSync(new URL('../manual/busan-sp-directory.json', import.meta.url), 'utf8'));
+  const all = b.cats.flatMap((c) => [...c.items, ...(c.sub ? c.sub.items : [])]);
+  assert.equal(all.length, b.meta.total);
+  assert.equal(new Set(all.map((e) => e.c)).size, all.length, '코드는 서로 달라야 한다');
+  const gu = b.cats.find((c) => c.id === 'city').items;
+  assert.equal(gu.length, 16);
+  for (const e of all) {
+    if (e.tmp) assert.match(e.c, /^0993\d{6}$/);
+    else assert.equal(e.c, e.t.replace(/\D/g, ''), '확인된 번호만 코드가 된다');
+  }
+  assert.ok(all.filter((e) => !e.tmp).every((e) => e.ts === 'official'));
+});
