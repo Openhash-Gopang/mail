@@ -192,3 +192,18 @@ test('좌측 메뉴: 일머리 바로 아래 나만의 AI — SP Author 와 나�
   for (const t of ['SP Author', 'Profile SP', '공통 SP', '내 보완 사항', '도청 공통 SP', '변호사 공통 SP', '의사 공통 SP', '지금은 이런 상태입니다']) assert.ok(d.includes(t), t);
   assert.ok(d.includes("id:'myai'"), '높이 알림');
 });
+
+test('나만의 AI: SP 계층도(AC 위치)·제주 SP 목록·예시 SP 페이지', async () => {
+  const fs = await import('node:fs');
+  const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
+  for (const t of ['나의 나비(AC)는 여기에 있습니다', 'naviweb-sp-example.html?id=doctor-hong', 'naviweb-sp-example.html?id=lawyer-lim', 'id="jeju-dir"', '배정 예정', '제주 소재 대학교, 초·중·고등학교, 각종 단체의 SP가 없습니다']) assert.ok(d.includes(t), t);
+  const j = JSON.parse(fs.readFileSync(new URL('../manual/jeju-sp-directory.json', import.meta.url), 'utf8'));
+  assert.ok(j.meta.total > 300 && j.meta.withPhone > 0);
+  for (const c of j.cats) for (const e of c.items.concat(c.sub ? c.sub.items : [])) {
+    assert.ok(e.n, '이름');
+    if (e.c) assert.match(e.c, /^064\d{7}$/, '나비 번호는 064로 시작하는 10자리');
+    if (e.c) assert.ok(e.ts, '번호에는 출처 표시');
+  }
+  const x = fs.readFileSync(new URL('../manual/naviweb-sp-example.html', import.meta.url), 'utf8');
+  assert.ok(x.includes('doctor-hong') && x.includes('lawyer-lim') && x.includes('가상 인물'));
+});
