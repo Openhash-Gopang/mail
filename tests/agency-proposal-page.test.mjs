@@ -17,3 +17,9 @@ test('Material 2: 앱 바·아웃라인 필드·스낵바·3줄 목록(구분선
   for (const k of ['class="appbar"', '.tf label', 'class="snack"', 'min-height:88px', 'width:40px;height:40px', '.dvr{height:1px;margin:0 0 0 72px', 'rgba(var(--ov),.04)', 'rgba(var(--ov),.12)', "e.key === 'ArrowDown'", "role=\"list\"", 'aria-expanded']) assert.ok(page.includes(k), k);
   assert.ok(page.includes('작성자') && page.includes('제출 <b>') && page.includes('검토 <b>') && page.includes('갱신 <b>'));   // 날짜 네 가지가 목록 줄마다 보인다
 });
+
+test('제재 안내와 이의 신청: 제출 차단 응답에서 안내를 다시 띄운다', () => {
+  const h = readFileSync(new URL('../agency-proposal.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('/agency-proposals/my-sanctions') && h.includes('/agency-proposals/appeal'));
+  assert.ok(h.includes("j.code === 'SANCTIONED'") && h.includes('id="sanc"'));
+});
