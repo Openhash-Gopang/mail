@@ -103,25 +103,44 @@ async function callClaude(env, key, p, signal) {
 async function callDeepSeek(env, key, p, signal) {
   const model = env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
   const max = Math.min(p.max_tokens, Number(env.DEEPSEEK_MAX_TOKENS || 16000));
-  const run = async (withKlaw) => {
+  // 스트리밍으로 받는다: 긴 추론 동안 연결이 끊기지 않고, 본문과 추론을 나눠 셀 수 있다.
+  // thinkingOff 는 추론(생각) 단계를 끄는 재시도용 — 추론이 출력 한도를 다 써서 본문이 빈 경우에만 쓴다.
+  const run = async (withKlaw, thinkingOff) => {
     const sys = [withKlaw ? await klawText(env) : '', p.system || ''].filter(Boolean).join('\n\n');
     const messages = []; if (sys) messages.push({ role: 'system', content: sys }); messages.push({ role: 'user', content: p.user });
-    return fetch('https://api.deepseek.com/chat/completions', {
-      method: 'POST', signal,
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model, messages, max_tokens: max, stream: false }),
-    });
+    const body = { model, messages, max_tokens: max, stream: true, stream_options: { include_usage: true } };
+    if (thinkingOff) body.thinking = { type: 'disabled' };
+    return fetch('https://api.deepseek.com/chat/completions', { method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify(body) });
+  };
+  const collect = async (r) => {   // SSE → { text, reasoning, finish, usage }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', reasoning = 0, finish = '', usage = {};
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue; const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
+        let j; try { j = JSON.parse(d); } catch { continue; }
+        if (j.usage) usage = j.usage;
+        const c = j.choices && j.choices[0]; if (!c) continue;
+        if (c.delta) { if (c.delta.content) text += c.delta.content; if (c.delta.reasoning_content) reasoning += c.delta.reasoning_content.length; }
+        if (c.finish_reason) finish = c.finish_reason;
+      }
+    }
+    return { text, reasoning, finish, usage };
   };
   let applied = !!p.klaw;
-  let r = await run(applied);
-  if (!r.ok && applied && r.status === 400) { applied = false; r = await run(false); }   // 문맥 한도를 넘으면 K-Law 없이 한 번 더 — 화면에 "미적용"으로 표시된다
+  let r = await run(applied, false);
+  if (!r.ok && applied && r.status === 400) { applied = false; r = await run(false, false); }   // 문맥 한도를 넘으면 K-Law 없이 한 번 더 — 화면에 "미적용"으로 표시된다
   if (!r.ok) throw upstream(r.status, await r.text().catch(() => ''));
-  const j = await r.json();
-  const c = j.choices && j.choices[0];
-  const text = c && c.message && c.message.content;
-  if (!text) throw upstream(502, '빈 응답');
-  const u = j.usage || {};
-  return { text, model, usage: { in: u.prompt_tokens || 0, out: u.completion_tokens || 0, cache_read: u.prompt_cache_hit_tokens || 0, cache_write: 0 }, truncated: c.finish_reason === 'length', klaw_applied: applied };
+  let o = await collect(r), thinkingOff = false;
+  if (!o.text.trim() && o.reasoning > 0) {   // 추론이 한도를 다 써서 본문이 빈 경우 — 추론 없이 한 번 더
+    const r2 = await run(applied, true);
+    if (r2.ok) { o = await collect(r2); thinkingOff = true; }
+  }
+  if (!o.text.trim()) throw upstream(502, '빈 응답' + (o.reasoning ? '(추론이 출력 한도를 모두 사용)' : ''));
+  const u = o.usage || {};
+  return { text: o.text, model, usage: { in: u.prompt_tokens || 0, out: u.completion_tokens || 0, cache_read: u.prompt_cache_hit_tokens || 0, cache_write: 0 }, truncated: o.finish === 'length', klaw_applied: applied, thinking_off: thinkingOff };
 }
 
 function upstream(status, body) {
