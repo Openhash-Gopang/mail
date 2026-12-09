@@ -135,3 +135,19 @@ test('화면: 로그인 기반 접속 확인(토큰 입력 불필요)', () => {
   assert.ok(html.includes("'x-navi-token'") && html.includes('hondi_pvt') && html.includes('/whoami'));
   assert.ok(html.includes('id="who"') && !/<label for="tok">/.test(html), '운영 토큰 입력칸이 기본 화면에서 사라졌다');
 });
+
+test('워커: DeepSeek 스트리밍 수집과 추론이 한도를 다 쓴 경우의 재시도', async () => {
+  const sse = (...evs) => new Response(evs.map((e) => 'data: ' + JSON.stringify(e) + '\n\n').join('') + 'data: [DONE]\n\n', { status: 200 });
+  const seen = []; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body); seen.push(body);
+    if (!body.thinking) return sse({ choices: [{ delta: { reasoning_content: '생각'.repeat(50) } }] }, { choices: [{ delta: {}, finish_reason: 'length' }], usage: { prompt_tokens: 10, completion_tokens: 16000 } });
+    return sse({ choices: [{ delta: { content: '주문: ' } }] }, { choices: [{ delta: { content: '기각' } }] }, { choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5 } });
+  };
+  try {
+    const env = { ALLOWED_ORIGINS: 'https://naviweb.kr', KLAW_OPERATORS: 'ceo', KLAW_KEY_DEFENDANT: 'k', HONDI_PROXY: { fetch: async () => new Response(JSON.stringify({ mail_id: 'ceo' }), { status: 200 }) } };
+    const r = await worker.fetch(new Request('https://w.example/v1/call', { method: 'POST', headers: { origin: 'https://naviweb.kr', 'x-navi-token': 'abc', 'content-type': 'application/json' }, body: JSON.stringify({ slot: 'defendant', user: '가', klaw: false, max_tokens: 1000 }) }), env);
+    const j = await r.json();
+    assert.equal(r.status, 200); assert.equal(j.text, '주문: 기각'); assert.equal(j.thinking_off, true); assert.equal(seen.length, 2); assert.equal(seen[0].stream, true);
+  } finally { globalThis.fetch = realFetch; }
+});
