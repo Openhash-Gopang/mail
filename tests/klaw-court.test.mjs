@@ -242,3 +242,8 @@ test('거절 처리: 워커는 refusal 을 따로 알리고 화면은 재시도�
   const w = readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8');
   assert.match(w, /code: 'refusal'/); assert.match(page, /error === 'refusal'/); assert.match(page, /모델 거절/);
 });
+
+test('심사 블록: 선택지를 그대로 베낀 줄은 하나로 읽지 않는다', () => {
+  const r = KC.reviewOf('===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: 없음\n제재패소: 원고 | 피고\n신규유형: 예 | 아니오\n=====');
+  assert.deepEqual([r.justice, r.sanction, r.newType], ['없음', '없음', '아니오']);
+});
