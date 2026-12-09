@@ -129,7 +129,7 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .jd[open]>summary::before{transform:rotate(45deg)}
 .jd .cnt{color:var(--sub);font-weight:400;font-size:14px}
 .jd details.jd{margin-left:22px}
-.jr{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(150px,1fr) minmax(170px,1fr);gap:4px 16px;align-items:center;min-height:40px;padding:4px 0 4px 26px;border-top:1px solid #eceff1}
+.jr{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(130px,1fr) max-content;gap:4px 16px;align-items:center;min-height:40px;padding:4px 0 4px 26px;border-top:1px solid #eceff1}
 .jr:first-of-type{border-top:0}
 .jr a{color:var(--pri);text-decoration:none}.jr a:hover{text-decoration:underline}
 .jr .tel{color:var(--sub);font-variant-numeric:tabular-nums}
@@ -137,6 +137,22 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .jr .cd{font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .jr .cd i{font-style:normal;font-size:12px;color:var(--sub);margin-left:6px;letter-spacing:0}
 .jr .pn{color:var(--sub);font-size:13px}
+.jr{flex-wrap:wrap}
+.cdb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px 3px 5px;cursor:pointer;font:inherit;color:var(--txt,#1f1f1f)}
+.cdb:hover,.cdb[aria-expanded=true]{background:var(--chipbg);border-color:var(--pri)}
+.cdb img{width:16px;height:20px;display:block}
+.cdb .ce{display:inline-flex;gap:2px}.cdb .ce b{width:15px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid #9aa0a6;border-radius:3px;font:700 13px/1 ui-monospace,Menlo,monospace;background:#fff}
+.cdb .ce b.z{color:#9aa0a6}
+.jp{grid-column:1/-1;margin:2px 0 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.jp .big{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.jp .big img{width:36px;height:44px}
+.jp .big .ce{display:flex;gap:5px}.jp .big .ce b{width:30px;height:42px;display:flex;align-items:center;justify-content:center;border:2px solid #3c4043;border-radius:6px;font:700 24px/1 ui-monospace,Menlo,monospace;background:#fff;color:#1d2430}
+.jp .big .ce b.z{color:#9aa0a6}
+.jp dl{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;margin:0 0 10px;font-size:14px}.jp dt{color:var(--sub)}.jp dd{margin:0}
+.jp .act{display:flex;gap:8px;flex-wrap:wrap}
+.jp button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--pri)}
+.jp button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+.jp .tip{margin:8px 0 0;font-size:13px;color:var(--sub)}
 @media (max-width:700px){.jr{grid-template-columns:1fr;padding-left:8px}}
 .stage.doc{height:auto}.stage.doc .scroll{overflow:visible}
 
@@ -189,7 +205,7 @@ body.emb{background:transparent}body.emb main{padding:0;max-width:800px}
 </div>
 <div class="sec" id="jeju-dir"><h2>제주 예시 — 제주의 모든 SP와 나비 번호</h2>
 <p class="pgs">저장소에 있는 제주 SP를 모두 모았습니다. 이름을 누르면 SP 문서가 열리고, 번호는 전화번호를 그대로 나비 번호로 씁니다(지역번호 포함 10자리).</p>
-<div class="hint"><b>읽는 법</b> — 번호는 공식 자료로 확인된 곳에만 적었고, 확인하지 못한 곳은 “확인 필요”로 두었습니다. 나비 번호는 <b>배정 예정</b>입니다. 기관이 폰으로 소유 인증을 마치기 전에는 코드를 인쇄·부착하지 않습니다(선점 방지).</div>
+<div class="hint"><b>읽는 법</b> — 이 목록은 나비웹이 기관·부서마다 만들어 주는 <b>기본 SP와 나비 번호(전화번호)</b>의 예시입니다. 번호 칸의 <b>노란 나비 + 10칸 숫자</b>를 폰 나비 앱의 카메라로 비추면 그 기관의 프로필과 나비가 열립니다. 번호를 누르면 큰 코드와 기본 프로필이 펼쳐지고, <b>나비 호출</b>로 이 화면에서 바로 불러 볼 수 있습니다. 전화번호를 공식 자료로 확인하지 못한 곳은 “확인 필요”로 두었습니다.</div>
 <div class="hint" id="jd-gap"><b>없는 것</b> — 저장소에는 제주 소재 대학교, 초·중·고등학교, 각종 단체의 SP가 없습니다. 제주대학교병원만 기타공공기관 SP로 있습니다. 이들은 SP가 만들어지는 대로 이 목록에 더합니다.</div>
 <div class="jd-bar"><input id="jd-q" type="search" placeholder="기관 이름 찾기 (예: 법원, 한림읍)" aria-label="기관 이름 찾기"><span id="jd-n" class="jd-n"></span></div>
 <div id="jd-list"></div>
@@ -223,10 +239,14 @@ var box=document.getElementById('jd-list');if(!box)return;
 var SRC={official:'공식 누리집',secondary:'참고 자료',repo:'저장소 자료'};
 var GHB='https://github.com/Openhash-Gopang/hondi/blob/main/';
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function row(e){var nm=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.n)+'</a>':'<span>'+esc(e.n)+' <span class="pn">(SP 없음)</span></span>';
+var BF='../icons/navi-logo-mark.png';
+function cells(c){var lead=true;return '<span class="ce" aria-label="나비 숫자 코드 '+c+'">'+c.split('').map(function(ch){var z=lead&&ch==='0';if(ch!=='0')lead=false;return '<b'+(z?' class="z"':'')+'>'+ch+'</b>'}).join('')+'</span>'}
+function row(e){var nm=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.n)+'</a>':'<span>'+esc(e.n)+'</span>';
  var tel=e.t?'<span class="tel" title="'+esc(e.tn||'')+'">'+esc(e.t)+' <span class="pn">'+esc(SRC[e.ts]||'')+'</span></span>':'<span class="no">전화번호 확인 필요</span>';
- var cd=e.c?'<span class="cd">'+e.c.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1 $2 $3')+'<i>배정 예정</i></span>':'<span class="no">나비 번호 미정</span>';
+ var cd=e.c?'<button type="button" class="cdb" data-c="'+e.c+'" aria-expanded="false" title="눌러서 큰 코드와 프로필 보기"><img src="'+BF+'" alt="">'+cells(e.c)+'</button>':'<span class="no">번호 확인 후 할당</span>';
  return '<div class="jr" data-k="'+esc(e.n)+'">'+nm+tel+cd+'</div>'}
+function panel(e){var fmt=e.c.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3');
+ return '<div class="jp"><div class="big"><img src="'+BF+'" alt="">'+cells(e.c)+'</div><dl><dt>기관·부서</dt><dd>'+esc(e.n)+'</dd><dt>대표 전화</dt><dd>'+esc(e.t)+'</dd>'+(e.a?'<dt>주소</dt><dd>'+esc(e.a)+'</dd>':'')+'<dt>나비 번호</dt><dd>'+fmt+' (전화번호 그대로 · 기본 할당)</dd><dt>기본 SP</dt><dd>'+(e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">SP 문서 열기</a>':'—')+'</dd></dl><div class="act"><button type="button" class="p" data-call="'+e.c+'">나비 호출</button><button type="button" data-how="1">폰으로 읽는 법</button></div><p class="tip">폰의 나비 앱에서 카메라로 위의 코드를 비추면 같은 프로필과 나비가 열립니다. 이 번호는 예시 문서의 기본 할당이며, 실제 기관이 소유 인증을 마치면 그 기관의 번호로 확정됩니다.</p></div>'}
 function grp(name,items,open,nested){var n=items.length,k=items.filter(function(e){return e.c}).length;
  return '<details class="jd"'+(open?' open':'')+'><summary>'+esc(name)+' <span class="cnt">'+n+'곳 · 번호 확인 '+k+'곳</span></summary>'+items.map(row).join('')+'</details>'}
 var D=null;
@@ -240,7 +260,12 @@ function render(q){var h='',shown=0,total=0;q=(q||'').trim();
  box.innerHTML=h||'<p class="pgs">찾는 기관이 없습니다.</p>';
  document.getElementById('jd-n').textContent=q?(shown+'건 찾음'):('전체 '+D.meta.total+'곳 · 번호 확인 '+D.meta.withPhone+'곳');
  if(window.__post)window.__post()}
-fetch('jeju-sp-directory.json?v=20261209a').then(function(r){return r.json()}).then(function(d){D=d;render('');
+var BYC={};
+fetch('jeju-sp-directory.json?v=20261209b').then(function(r){return r.json()}).then(function(d){D=d;d.cats.forEach(function(c){c.items.concat(c.sub?c.sub.items:[]).forEach(function(e){if(e.c)BYC[e.c]=e})});render('');
+ box.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var P=window.parent;
+  if(t.classList.contains('cdb')){var r=t.closest('.jr'),nx=r.nextElementSibling,open=nx&&nx.classList.contains('jp');if(open){nx.remove();t.setAttribute('aria-expanded','false')}else{r.insertAdjacentHTML('afterend',panel(BYC[t.dataset.c]));t.setAttribute('aria-expanded','true')}if(window.__post)window.__post();return}
+  if(t.dataset.call){var e=BYC[t.dataset.call];try{P.postMessage({naviCodeCall:{code:e.c,name:e.n,sp:e.sp,phone:e.t}},'*')}catch(x){}return}
+  if(t.dataset.how){try{P._switchTab('nabicode')}catch(x){}}});
  var qi=document.getElementById('jd-q');qi.addEventListener('input',function(){render(qi.value)});
  box.addEventListener('toggle',function(){if(window.__post)window.__post()},true)}).catch(function(){box.innerHTML='<p class="pgs">목록을 불러오지 못했습니다.</p>'});
 })();
