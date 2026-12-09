@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-Law 가상 재판</title>
+<meta name="description" content="사건 개요를 넣으면 원고·피고 AI가 K-Law v17.1로 법리를 겨루고, 판사 AI 둘이 판결문을 쓰며, 두 판결문이 일치할 때까지 라운드를 늘립니다.">
+<style>
+/* 배치·치수는 Play Console 앱 대시보드(Dashboard)를 그대로 따른다(2026-12-09 실측).
+   머리글 32px → 구분선 → 구역 제목 24px(위아래 48px) → 카드(제목 16/500, 설명 14, 진행 막대 200×4 + "n/m 완료" 14/500, 세로선으로 이어진 단계 44px 줄)
+   카드 본문은 구역 제목보다 182px 안쪽에서 시작한다. 색: 제목 #1f1f1f · 보조 #444746 · 진행 막대 #0f5223 / 트랙 #c4eed0 · 체크 #146c2e */
+:root{--ink:#1f1f1f;--sub:#444746;--line:#e1e3e1;--line2:#c4c7c5;--ok:#146c2e;--bar:#0f5223;--track:#c4eed0;--pri:#0b57d0;--bg:#f8fafd;--err:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:14px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:0 32px 64px}
+.stick{position:sticky;top:0;z-index:5;background:#fff;height:56px;display:flex;align-items:center;font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;opacity:0;pointer-events:none;transition:opacity .15s;margin:0 -32px;padding:0 32px}
+.stick.on{opacity:1;box-shadow:0 1px 3px rgba(60,64,67,.3)}
+h1.pg{font:400 32px/40px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:-24px 0 4px;padding-top:0}
+.lead{margin:0 0 20px;color:var(--sub)}
+.lead a{color:var(--pri);text-decoration:underline;cursor:pointer}
+.more{margin:0 0 20px;padding:12px 16px;background:var(--bg);border-radius:12px;color:var(--sub)}
+.more p{margin:0 0 6px}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+section.sec{padding:48px 0}
+h2{font:400 24px/30px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 46px}
+.card{margin-left:182px;max-width:760px}
+.card h3{font:500 16px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0}
+.card .ds{color:var(--sub);margin:16px 0 0}
+.prog{display:flex;align-items:center;gap:12px;margin-top:24px}
+.bar{width:200px;height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar)}
+.cnt{display:flex;align-items:center;gap:2px;border:0;background:none;padding:0;font:500 14px/20px inherit;font-family:inherit;color:var(--sub);cursor:pointer}
+.cnt svg{width:20px;height:20px;fill:currentColor;transition:transform .15s}
+.cnt.col svg{transform:rotate(180deg)}
+.tls{margin-top:26px}
+.tls.hide{display:none}
+ol.tl{list-style:none;margin:0 0 0;padding:0}
+.grp{margin:28px 0 8px;color:var(--sub);font-size:14px}
+.tls .grp:first-child{margin-top:0}
+ol.tl li{position:relative;min-height:44px;padding-left:44px;display:flex;flex-wrap:wrap;align-items:center;align-content:center}
+ol.tl li::after{content:"";position:absolute;left:14px;top:34px;bottom:-10px;width:1px;background:var(--line2)}
+ol.tl li:last-child::after{display:none}
+ol.tl li .mk{position:absolute;left:10px;top:14px;width:9px;height:9px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+ol.tl li.done .mk{border:0;width:16px;height:16px;left:6px;top:11px;background:none}
+ol.tl li.done .mk svg{width:16px;height:16px;fill:var(--ok);display:block}
+ol.tl li.run .mk{border-color:var(--pri);border-right-color:transparent;animation:sp .8s linear infinite}
+ol.tl li.err .mk{border-color:var(--err);background:var(--err)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tx{font:400 14px/20px inherit;font-family:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:default}
+li.done .tx{text-decoration:line-through;color:var(--sub)}
+li.err .tx{color:var(--err)}
+li.can .tx{cursor:pointer}
+.sb{color:var(--sub);margin-left:10px;font-size:12px;text-decoration:none}
+li.done .sb{text-decoration:none}
+.lk{margin-left:12px;color:var(--pri);font-size:13px;cursor:pointer;background:none;border:0;padding:0;font-family:inherit;text-decoration:none}
+.out{flex-basis:100%;margin:6px 0 10px;padding:12px 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.out .hd{display:flex;gap:12px;align-items:center;color:var(--sub);font-size:12px;margin-bottom:8px;flex-wrap:wrap}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/20px "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;max-height:440px;overflow:auto}
+.warn{color:#7a4b00}
+.errmsg{flex-basis:100%;color:var(--err);font-size:13px;margin:0 0 8px}
+/* 입력 */
+.form{margin:26px 0 0 44px}
+.form label{display:block;font-weight:500;margin:16px 0 6px}
+.form input[type=text],.form input[type=password],.form input[type=number],.form textarea{width:100%;font:14px/20px inherit;font-family:inherit;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:#fff}
+.form textarea{min-height:200px;resize:vertical}
+.form input:focus,.form textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.row label{margin:0;font-weight:400}
+.hint{color:var(--sub);font-size:12px;margin-top:4px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{height:40px;padding:0 24px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.stat{margin-top:16px;color:var(--sub)}
+.stat.bad{color:var(--err)}
+.keys{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--sub)}
+.keys b{color:var(--ink);font-weight:500}
+.fin{white-space:pre-wrap;word-break:break-word;margin:16px 0 0;padding:16px 20px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font:13.5px/22px "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.use{margin-top:16px;color:var(--sub);font-size:12px}
+@media (max-width:760px){main{padding:0 16px 48px}.card{margin-left:0}.stick{margin:0 -16px;padding:0 16px}h2{margin-bottom:28px}.form{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<div class="stick" id="stick">K-Law 가상 재판</div>
+<h1 class="pg" id="pgh">K-Law 가상 재판</h1>
+<p class="lead">사건 개요를 입력하면 원고·피고 AI가 법리를 겨루고, 판사 AI 둘이 판결문을 씁니다. <a id="moreBtn">더 보기</a></p>
+<div class="more" id="more" hidden>
+  <p><b>1~3라운드</b> 원고 AI와 피고 AI(서로 다른 Claude 키)가 K-Law v17.1로 각자 가장 강한 법리를 쓰고, 상대 법리를 반영해 고치고, 최종 법리를 냅니다.</p>
+  <p><b>4라운드</b> 새 Claude 키와 DeepSeek 키의 판사 AI가 양측 최종 법리를 듣고 각자 판결문을 씁니다.</p>
+  <p><b>5라운드~</b> 두 판결문의 주문이 일치하면 최종 판결문을 내고, 다르면 서로 상대 판결문을 참고해 다시 씁니다. 일치할 때까지 라운드가 늘어나며, 비용을 지키기 위해 상한을 둡니다.</p>
+  <p>모델 호출은 서버(naviweb-klaw-court 워커)가 합니다. API 키는 이 화면에 들어오지 않습니다. AI가 쓴 법리·판결문은 참고용이며 실제 법적 효력이 없고, 인용한 조문·판례는 반드시 확인해야 합니다.</p>
+</div>
+<hr>
+
+<section class="sec" id="sec-ov">
+  <h2>사건 개요</h2>
+  <div class="card">
+    <h3>재판을 시작할 준비를 하세요</h3>
+    <p class="ds">워커 연결을 확인하고, 사건 개요를 입력하면 1라운드부터 자동으로 진행됩니다.</p>
+    <div class="prog"><div class="bar"><i id="ovBar" style="width:0"></i></div><button class="cnt" id="ovCnt" type="button"><span id="ovCntT">0/3 완료</span><svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button></div>
+    <div class="tls" id="ovTls">
+      <div class="grp">준비</div>
+      <ol class="tl">
+        <li id="ov1"><span class="mk"></span><span class="tx">워커 연결과 API 키 등록 확인</span></li>
+        <li id="ov2"><span class="mk"></span><span class="tx">사건 개요 입력</span></li>
+        <li id="ov3"><span class="mk"></span><span class="tx">재판 시작</span></li>
+      </ol>
+    </div>
+    <div class="form">
+      <label for="tok">운영 토큰</label>
+      <input type="password" id="tok" autocomplete="off" placeholder="워커 비밀값 KLAW_TOKEN 과 같은 값">
+      <div class="hint">이 브라우저 탭을 닫으면 지워집니다. 저장소·서버 기록에는 남지 않습니다.</div>
+      <label for="url">워커 주소</label>
+      <input type="text" id="url" autocomplete="off">
+      <div class="btns"><button class="btn" id="chk" type="button">연결 확인</button></div>
+      <ul class="keys" id="keys"></ul>
+      <label for="ov">사건 개요</label>
+      <textarea id="ov" placeholder="당사자, 사실관계(시간순), 원고의 청구, 피고의 주장·항변, 다툼 있는 쟁점, 증거를 적어 주세요."></textarea>
+      <div class="hint" id="ovLen">0자</div>
+      <div class="row" style="margin-top:16px">
+        <label>최대 라운드 <input type="number" id="maxr" min="5" max="20" step="1" style="width:84px;display:inline-block;margin-left:6px"></label>
+        <label><input type="checkbox" id="jk"> 판사 AI에도 K-Law v17.1 적용</label>
+      </div>
+      <div class="hint">판사 둘이 계속 다르면 이 라운드에서 멈춥니다(기본 10). DeepSeek 가 문맥 한도로 K-Law 를 받지 못하면 K-Law 없이 쓰고 그렇게 표시합니다.</div>
+      <div class="btns">
+        <button class="btn pri" id="go" type="button">재판 시작</button>
+        <button class="btn" id="stop" type="button" hidden>중지</button>
+        <button class="btn" id="reset" type="button">처음부터 다시</button>
+      </div>
+      <div class="stat" id="stat" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+<hr>
+<div id="rounds"></div>
+<section class="sec" id="sec-fin">
+  <h2>최종 판결문</h2>
+  <div class="card" id="finCard"></div>
+</section>
+</main>
+<script src="klaw-court-engine.js?v=20261209a"></script>
+<script>
+(function () {
+'use strict';
+var KC = window.KlawCourt, LS = 'naviweb_klaw_court_v1', DEFAULT_URL = 'https://naviweb-klaw-court.tensor-city.workers.dev';
+var $ = function (s) { return document.querySelector(s); };
+var CHECK = '<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+var CHEV = '<svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health = null, running = false, stopFlag = false;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } }
+function token() { try { return sessionStorage.getItem('naviweb_klaw_token') || ''; } catch (e) { return ''; } }
+function base() { return ($('#url').value || DEFAULT_URL).trim().replace(/\/+$/, ''); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+// ---- 서버 호출(일시 오류는 두 번 더 시도) ----
+function errText(status, j) {
+  var c = j && j.error;
+  if (c === 'unauthorized' || status === 401) return '운영 토큰이 맞지 않습니다.';
+  if (c === 'origin_not_allowed') return '이 주소에서는 워커를 쓸 수 없습니다(워커 변수 ALLOWED_ORIGINS 확인).';
+  if (c === 'key_missing') return '워커에 비밀값 ' + j.secret + ' 이(가) 등록되지 않았습니다.';
+  if (c === 'klaw_unavailable') return 'K-Law v17.1 본문을 읽지 못했습니다. 잠시 뒤 이어서 진행하세요.';
+  if (c === 'upstream') return '모델 서버 오류(' + (j.status || status) + '): ' + (j.detail || '');
+  return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
+}
+async function post(path, body, method) {
+  var ac = new AbortController(); ctrls.push(ac);
+  try {
+    var r = await fetch(base() + path, { method: method || 'POST', signal: ac.signal, headers: { authorization: 'Bearer ' + token(), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    var j = await r.json().catch(function () { return {}; });
+    return { r: r, j: j };
+  } finally { ctrls = ctrls.filter(function (x) { return x !== ac; }); }
+}
+async function callModel(key) {
+  var b = KC.build(S, key), last;
+  for (var a = 0; a < 3; a++) {
+    try {
+      var o = await post('/v1/call', b);
+      if (o.r.ok && o.j.ok) return o.j;
+      var retry = o.j.retryable || [429, 500, 502, 503, 504, 529].indexOf(o.r.status) >= 0;
+      last = new Error(errText(o.r.status, o.j)); last.fatal = !retry;
+    } catch (e) { if (e.name === 'AbortError') throw e; last = new Error('워커에 연결하지 못했습니다(' + (e.message || e) + ').'); }
+    if (last.fatal || a === 2) throw last;
+    await sleep(4000 * (a + 1));
+  }
+}
+async function doTask(key) {
+  busy[key] = 1; delete S.meta[key + '_err']; render();
+  try {
+    var j = await callModel(key), slot = KC.slotOf(key);
+    if (key[0] === 'm') { var m = KC.parseMatch(j.text); m.raw = j.text; S.t[key] = m; } else S.t[key] = j.text;
+    S.meta[key] = { truncated: !!j.truncated, klaw: !!j.klaw_applied, model: j.model };
+    var u = S.u[slot] = S.u[slot] || { in: 0, out: 0, cache_read: 0, calls: 0 };
+    u.in += j.usage.in; u.out += j.usage.out; u.cache_read += j.usage.cache_read; u.calls++;
+  } catch (e) { S.meta[key + '_err'] = e.message || String(e); throw e; }
+  finally { delete busy[key]; save(); render(); }
+}
+
+// ---- 진행 ----
+async function run() {
+  if (running) return;
+  running = true; stopFlag = false; S.status = 'running'; S.err = ''; save(); render();
+  try {
+    for (;;) {
+      var st = KC.nextStage(S);
+      if (!st) { S.status = 'done'; break; }
+      if (st.capped) { S.status = 'capped'; break; }
+      S.round = st.round; render();
+      var res = await Promise.allSettled(st.keys.map(doTask));
+      var bad = res.filter(function (x) { return x.status === 'rejected'; });
+      if (bad.length) { var e = bad[0].reason; S.status = (stopFlag || (e && e.name === 'AbortError')) ? 'paused' : 'error'; S.err = S.status === 'error' ? (e && e.message) : ''; break; }
+      if (stopFlag) { S.status = 'paused'; break; }
+    }
+  } finally { running = false; save(); render(); }
+}
+function stop() { stopFlag = true; ctrls.forEach(function (c) { c.abort(); }); }
+
+// ---- 그리기 ----
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function stepLi(s) {
+  var t = S.t[s.key], isBusy = !!busy[s.key], err = S.meta[s.key + '_err'], done = !!t;
+  var li = el('li', done ? 'done' : isBusy ? 'run' : err ? 'err' : '');
+  li.appendChild(el('span', 'mk', done ? CHECK : ''));
+  var tx = el('button', 'tx', esc(s.label)); tx.type = 'button'; li.appendChild(tx);
+  li.appendChild(el('span', 'sb', esc(s.sub)));
+  if (done) {
+    if (s.key[0] === 'm') li.appendChild(el('span', 'sb', t.match ? '— 일치' : '— 불일치'));
+    var lk = el('button', 'lk', openKeys[s.key] ? '접기' : '보기'); lk.type = 'button';
+    lk.onclick = function () { openKeys[s.key] = !openKeys[s.key]; render(); }; li.appendChild(lk);
+    if (openKeys[s.key]) li.appendChild(outBox(s.key, t));
+  } else if (isBusy) li.appendChild(el('span', 'sb', '— 진행 중…'));
+  if (err && !done && !isBusy) li.appendChild(el('div', 'errmsg', esc(err)));
+  return li;
+}
+function outBox(key, t) {
+  var m = S.meta[key] || {}, box = el('div', 'out'), hd = el('div', 'hd');
+  var text = key[0] === 'm' ? (t.match ? '일치' : '불일치') + ' — ' + t.reason : t;
+  hd.appendChild(el('span', '', esc(text.length.toLocaleString() + '자' + (m.model ? ' · ' + m.model : ''))));
+  if (key[0] !== 'm' && m.klaw === false && (key[0] === 'p' || key[0] === 'd' || S.judgeKlaw)) hd.appendChild(el('span', 'warn', 'K-Law 미적용(문맥 한도)'));
+  if (m.truncated) hd.appendChild(el('span', 'warn', '길이 한도에서 잘렸습니다'));
+  var cp = el('button', 'lk', '복사'); cp.type = 'button'; cp.onclick = function () { copy(text, cp); }; hd.appendChild(cp);
+  box.appendChild(hd); var pre = el('pre'); pre.textContent = text; box.appendChild(pre); return box;
+}
+function copy(text, btn) { try { navigator.clipboard.writeText(text).then(function () { btn.textContent = '복사됨'; setTimeout(function () { btn.textContent = '복사'; }, 1500); }); } catch (e) { btn.textContent = '복사 실패'; } }
+function roundSec(R) {
+  var sec = el('section', 'sec'), n = R.steps.filter(function (s) { return S.t[s.key]; }).length, tot = R.steps.length;
+  sec.appendChild(el('h2', '', R.n + '라운드'));
+  var card = el('div', 'card');
+  card.appendChild(el('h3', '', esc(R.title))); card.appendChild(el('p', 'ds', esc(R.desc)));
+  var pr = el('div', 'prog'), bar = el('div', 'bar', '<i style="width:' + Math.round(100 * n / tot) + '%"></i>');
+  var cnt = el('button', 'cnt' + (collapsed[R.n] ? ' col' : ''), '<span>' + n + '/' + tot + ' 완료</span>' + CHEV); cnt.type = 'button';
+  cnt.onclick = function () { collapsed[R.n] = !collapsed[R.n]; render(); };
+  pr.appendChild(bar); pr.appendChild(cnt); card.appendChild(pr);
+  var tls = el('div', 'tls' + (collapsed[R.n] ? ' hide' : '')), ol = null;
+  R.steps.forEach(function (s) {
+    if (s.group || !ol) { if (s.group) tls.appendChild(el('div', 'grp', esc(s.group))); ol = el('ol', 'tl'); tls.appendChild(ol); }
+    ol.appendChild(stepLi(s));
+  });
+  card.appendChild(tls); sec.appendChild(card);
+  var w = document.createDocumentFragment(); w.appendChild(sec); w.appendChild(el('hr')); return w;
+}
+function statusText() {
+  var s = S.status, r = S.round;
+  if (s === 'running') return (r || 1) + '라운드 진행 중…';
+  if (s === 'paused') return '멈췄습니다. “이어서 진행”을 누르면 마친 단계는 건너뛰고 이어 갑니다.';
+  if (s === 'error') return S.err || '오류로 멈췄습니다. 이어서 진행을 눌러 다시 시도하세요.';
+  if (s === 'capped') return '상한(' + S.maxRounds + '라운드)까지 두 판결문이 일치하지 않았습니다. 최대 라운드를 늘리고 이어서 진행하거나, 마지막 두 판결문을 비교해 보세요.';
+  if (s === 'done') return '완료 — 두 판결문이 일치해 최종 판결문을 냈습니다.';
+  return '';
+}
+function render() {
+  var rs = $('#rounds'); rs.textContent = '';
+  KC.rounds(S).forEach(function (R) { rs.appendChild(roundSec(R)); });
+  // 개요 카드
+  var okKeys = health && health.ok && Object.keys(health.keys).every(function (k) { return health.keys[k]; }) && health.claude_keys_distinct;
+  var d = [okKeys, S.overview.trim().length >= 10, !!S.t.p1];
+  d.forEach(function (v, i) { var li = $('#ov' + (i + 1)); li.className = v ? 'done' : ''; li.querySelector('.mk').innerHTML = v ? CHECK : ''; });
+  var n = d.filter(Boolean).length; $('#ovBar').style.width = Math.round(100 * n / 3) + '%'; $('#ovCntT').textContent = n + '/3 완료';
+  var started = !!(S.t.p1 || S.t.d1), done = S.status === 'done';
+  $('#go').textContent = started && !done ? '이어서 진행' : '재판 시작'; $('#go').disabled = running || done;
+  $('#stop').hidden = !running; $('#reset').disabled = running;
+  var st = $('#stat'); st.textContent = statusText(); st.className = 'stat' + (S.status === 'error' ? ' bad' : '');
+  // 최종 판결문 카드
+  var fc = $('#finCard'); fc.textContent = '';
+  fc.appendChild(el('h3', '', S.t.final ? 'K-Law 최종 판결문' : '아직 최종 판결문이 없습니다'));
+  if (S.t.final) {
+    var kr = KC.conclusionOf(S.t.final), mr = Object.keys(S.t).filter(function (k) { return /^m\d+$/.test(k) && S.t[k].match; })[0];
+    fc.appendChild(el('p', 'ds', esc('두 판결문이 ' + (mr ? mr.slice(1) : '?') + '라운드에서 일치해 도출했습니다.' + (kr ? '' : ''))));
+    var pre = el('div', 'fin'); pre.textContent = S.t.final; fc.appendChild(pre);
+    var bt = el('div', 'btns');
+    var c1 = el('button', 'btn', '복사'); c1.type = 'button'; c1.onclick = function () { copy(S.t.final, c1); };
+    var c2 = el('button', 'btn', '파일로 저장(.md)'); c2.type = 'button'; c2.onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.t.final], { type: 'text/markdown;charset=utf-8' })); a.download = 'K-Law 최종 판결문.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); };
+    bt.appendChild(c1); bt.appendChild(c2); fc.appendChild(bt);
+  } else fc.appendChild(el('p', 'ds', '두 판사 AI의 판결문이 일치하면 여기에 최종 판결문이 나옵니다.'));
+  var us = Object.keys(S.u).map(function (k) { var u = S.u[k]; return { plaintiff: '원고', defendant: '피고', judge_claude: 'Claude 판사', judge_deepseek: 'DeepSeek 판사' }[k] + ' ' + u.calls + '회 · 입력 ' + u.in.toLocaleString() + ' · 출력 ' + u.out.toLocaleString() + ' 토큰'; });
+  if (us.length) fc.appendChild(el('div', 'use', esc('사용량 — ' + us.join(' / '))));
+}
+
+// ---- 연결 ----
+async function checkHealth() {
+  var ul = $('#keys'); ul.innerHTML = '<li>확인 중…</li>';
+  try {
+    var o = await post('/health', null, 'GET');
+    if (!o.r.ok) { ul.innerHTML = '<li class="warn">' + esc(errText(o.r.status, o.j)) + '</li>'; health = null; render(); return; }
+    health = o.j;
+    var nm = { plaintiff: '원고 Claude 키(KLAW_KEY_PLAINTIFF)', defendant: '피고 Claude 키(KLAW_KEY_DEFENDANT)', judge_claude: '판사 Claude 키(KLAW_KEY_JUDGE)', judge_deepseek: '판사 DeepSeek 키(DEEPSEEK_API_KEY)' };
+    ul.innerHTML = Object.keys(nm).map(function (k) { return '<li><b>' + (health.keys[k] ? '✓ 등록됨' : '✗ 없음') + '</b> ' + esc(nm[k]) + '</li>'; }).join('') +
+      '<li><b>' + (health.claude_keys_distinct ? '✓' : '✗') + '</b> 세 Claude 키가 서로 다른 키임</li><li>모델 ' + esc(health.claude_model) + ' · ' + esc(health.deepseek_model) + '</li>';
+  } catch (e) { ul.innerHTML = '<li class="warn">워커에 연결하지 못했습니다(' + esc(e.message || e) + '). 워커 주소와 배포를 확인하세요.</li>'; health = null; }
+  render();
+}
+
+function init() {
+  load();
+  $('#url').value = (function () { try { return localStorage.getItem('naviweb_klaw_worker') || DEFAULT_URL; } catch (e) { return DEFAULT_URL; } })();
+  $('#tok').value = token(); $('#ov').value = S.overview; $('#maxr').value = S.maxRounds; $('#jk').checked = !!S.judgeKlaw;
+  $('#ovLen').textContent = S.overview.length.toLocaleString() + '자';
+  $('#ov').addEventListener('input', function () { S.overview = this.value; $('#ovLen').textContent = this.value.length.toLocaleString() + '자'; save(); render(); });
+  $('#maxr').addEventListener('change', function () { var v = Math.max(5, Math.min(20, parseInt(this.value, 10) || 10)); this.value = v; S.maxRounds = v; if (S.status === 'capped') S.status = 'paused'; save(); render(); });
+  $('#jk').addEventListener('change', function () { S.judgeKlaw = this.checked; save(); });
+  $('#tok').addEventListener('input', function () { try { sessionStorage.setItem('naviweb_klaw_token', this.value.trim()); } catch (e) { /* 이 탭에서만 */ } });
+  $('#url').addEventListener('change', function () { try { localStorage.setItem('naviweb_klaw_worker', this.value.trim()); } catch (e) { /* 기본값 사용 */ } });
+  $('#chk').onclick = checkHealth;
+  $('#go').onclick = function () {
+    if (S.overview.trim().length < 10) { S.status = 'error'; S.err = '사건 개요를 먼저 입력하세요(10자 이상).'; render(); $('#ov').focus(); return; }
+    if (!token()) { S.status = 'error'; S.err = '운영 토큰을 입력하세요.'; render(); $('#tok').focus(); return; }
+    run();
+  };
+  $('#stop').onclick = stop;
+  var armed = false, rb = $('#reset');
+  rb.onclick = function () {
+    if (!armed) { armed = true; rb.textContent = '정말 지울까요? 한 번 더'; setTimeout(function () { armed = false; rb.textContent = '처음부터 다시'; }, 4000); return; }
+    var ov = S.overview, mr = S.maxRounds, jk = S.judgeKlaw; S = KC.fresh(); S.overview = ov; S.maxRounds = mr; S.judgeKlaw = jk; S.meta = {}; openKeys = {}; collapsed = {}; armed = false; rb.textContent = '처음부터 다시'; save(); render();
+  };
+  $('#ovCnt').onclick = function () { var h = $('#ovTls').classList.toggle('hide'); this.classList.toggle('col', h); };
+  $('#moreBtn').onclick = function () { var m = $('#more'); m.hidden = !m.hidden; this.textContent = m.hidden ? '더 보기' : '접기'; };
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { $('#stick').classList.toggle('on', !e[0].isIntersecting); }, { threshold: 0 }).observe($('#pgh'));
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>

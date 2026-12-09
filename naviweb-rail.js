@@ -17,7 +17,8 @@
     help: 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z',
     info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
     chev: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
-    panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z'
+    panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z',
+    gavel: 'M1 21h12v2H1zM5.245 8.07l2.83-2.827 14.14 14.142-2.828 2.828zM12.317 1l5.657 5.656-2.83 2.83-5.654-5.66zM3.825 9.485l5.657 5.657-2.828 2.828-5.657-5.657z'
   };
   // 선으로 그린 아이콘(원 안의 i — 간단한 소개). 값이 '<' 로 시작하면 그 마크업을 그대로 쓴다.
   P.intro = '<circle cx="12" cy="12" r="9.4"/><path d="M11 10.9l2.1-.4-1.5 5.9c-.1.5.2.7.7.5l.8-.3"/><circle cx="13.3" cy="7.6" r=".7" fill="currentColor" stroke="none"/>';
@@ -31,6 +32,23 @@
     { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'] },
     { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'xokorea'] }
   ];
+  // K-Law 가상 재판 화면 — 나만의 AI 화면과 같은 방식(탭 패널 + 안쪽 문서). 이 파일은 <nav> 바로 뒤에서 먼저 실행되어 탭 패널이 아직 없으므로,
+  // 패널은 문서를 다 읽은 뒤(또는 메뉴를 처음 누를 때) 만들고, 안쪽 문서는 처음 누를 때 불러온다.
+  function klawPanel(load) {
+    var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
+    var pn = document.getElementById('tab-klawcourt');
+    if (!pn) {
+      var st = document.createElement('style'); st.textContent = '#tab-klawcourt iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}'; document.head.appendChild(st);
+      pn = document.createElement('div'); pn.id = 'tab-klawcourt'; pn.className = 'tab-panel';
+      var fr = document.createElement('iframe'); fr.id = 'klawcourt-frame'; fr.title = 'K-Law 가상 재판'; fr.setAttribute('allow', 'clipboard-write'); pn.appendChild(fr);
+      host.parentNode.insertBefore(pn, host.nextSibling);
+    }
+    var f = document.getElementById('klawcourt-frame');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261209a');
+    return pn;
+  }
+  window._klawCourtOpen = function () { klawPanel(true); if (typeof _switchTab === 'function') _switchTab('klawcourt'); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); }); else klawPanel(false);
   function build() {
     var nav = document.querySelector('.side-nav'); if (!nav || document.getElementById('nw-rail-body')) return;
     var byId = function (n) { return document.getElementById('tab-btn-' + n); };
@@ -57,6 +75,7 @@
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('myai', '나만의 AI', 'person', "_switchTab('myai')"));   // 일머리 바로 아래(2026-12-09): SP Author 와 기관·개인 나비의 관계 설명
+    main.appendChild(mk('klawcourt', 'K-Law', 'gavel', '_klawCourtOpen()'));   // 나만의 AI 바로 아래(2026-12-09): 사건 개요 → 원고·피고 법리 공방 → 판사 AI 판결(manual/naviweb-klaw.html)
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));

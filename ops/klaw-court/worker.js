@@ -1,0 +1,163 @@
+// naviweb-klaw-court — K-Law 가상 재판(원고·피고 법리 공방 → 판사 AI 판결)의 모델 호출 중계.
+// 화면(manual/naviweb-klaw.html)은 라운드 진행을 맡고, 여기서는 "한 번의 모델 호출"만 한다.
+// API 키는 Worker 비밀값에만 둔다. 화면·저장소·로그에는 절대 넣지 않는다.
+//
+// 비밀값: KLAW_TOKEN, KLAW_KEY_PLAINTIFF, KLAW_KEY_DEFENDANT, KLAW_KEY_JUDGE, DEEPSEEK_API_KEY
+// 변수:   KLAW_MODEL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, KLAW_SP_URL, ALLOWED_ORIGINS, CALL_TIMEOUT_MS
+
+export const SLOTS = {
+  plaintiff: { secret: 'KLAW_KEY_PLAINTIFF', provider: 'claude' },
+  defendant: { secret: 'KLAW_KEY_DEFENDANT', provider: 'claude' },
+  judge_claude: { secret: 'KLAW_KEY_JUDGE', provider: 'claude' },
+  judge_deepseek: { secret: 'DEEPSEEK_API_KEY', provider: 'deepseek' },
+};
+const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
+const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/klaw/main/klaw_v17_1.md';
+
+const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
+
+export function cors(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const ok = allowed.includes(origin);
+  return { ok, headers: ok ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {} };
+}
+// 시간이 일정하게 걸리는 비교(토큰 추측 방지)
+export function safeEqual(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+export function isOperator(request, env) {
+  if (!env.KLAW_TOKEN) return false;   // 토큰이 없으면 모두 거부
+  const m = /^Bearer (.+)$/.exec(request.headers.get('authorization') || '');
+  return !!m && safeEqual(m[1], env.KLAW_TOKEN);
+}
+
+let spCache = { text: '', at: 0 };
+async function klawText(env) {
+  if (spCache.text && Date.now() - spCache.at < 3600e3) return spCache.text;
+  const r = await fetch(env.KLAW_SP_URL || DEFAULT_SP_URL, { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw Object.assign(new Error('K-Law v17.1 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
+  const text = await r.text();
+  if (text.length < 20000) throw Object.assign(new Error('K-Law v17.1 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
+  spCache = { text, at: Date.now() };
+  return text;
+}
+
+// ---- Claude (스트리밍으로 받아 한 덩어리로 돌려준다) -------------------------------
+async function callClaude(env, key, p, signal) {
+  const system = [];
+  if (p.klaw) system.push({ type: 'text', text: await klawText(env), cache_control: { type: 'ephemeral' } });
+  if (p.system) system.push({ type: 'text', text: p.system });
+  const model = env.KLAW_MODEL || 'claude-opus-5-5';
+  const body = { model, max_tokens: p.max_tokens, stream: true, messages: [{ role: 'user', content: p.user }] };
+  if (system.length) body.system = system;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', signal,
+    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw upstream(r.status, await r.text().catch(() => ''));
+  let text = '', stop = '', usage = {};
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      let ev; try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+      if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') text += ev.delta.text;
+      else if (ev.type === 'message_start' && ev.message && ev.message.usage) usage = { ...usage, ...ev.message.usage };
+      else if (ev.type === 'message_delta') { if (ev.usage) usage = { ...usage, ...ev.usage }; if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason; }
+      else if (ev.type === 'error') throw upstream(529, JSON.stringify(ev.error || {}));
+    }
+  }
+  if (!text) throw upstream(502, '빈 응답');
+  return { text, model, usage: { in: usage.input_tokens || 0, out: usage.output_tokens || 0, cache_read: usage.cache_read_input_tokens || 0, cache_write: usage.cache_creation_input_tokens || 0 }, truncated: stop === 'max_tokens', klaw_applied: !!p.klaw };
+}
+
+// ---- DeepSeek (OpenAI 호환) ---------------------------------------------------------
+async function callDeepSeek(env, key, p, signal) {
+  const model = env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
+  const max = Math.min(p.max_tokens, Number(env.DEEPSEEK_MAX_TOKENS || 8192));
+  const run = async (withKlaw) => {
+    const sys = [withKlaw ? await klawText(env) : '', p.system || ''].filter(Boolean).join('\n\n');
+    const messages = []; if (sys) messages.push({ role: 'system', content: sys }); messages.push({ role: 'user', content: p.user });
+    return fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST', signal,
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model, messages, max_tokens: max, stream: false }),
+    });
+  };
+  let applied = !!p.klaw;
+  let r = await run(applied);
+  if (!r.ok && applied && r.status === 400) { applied = false; r = await run(false); }   // 문맥 한도를 넘으면 K-Law 없이 한 번 더 — 화면에 "미적용"으로 표시된다
+  if (!r.ok) throw upstream(r.status, await r.text().catch(() => ''));
+  const j = await r.json();
+  const c = j.choices && j.choices[0];
+  const text = c && c.message && c.message.content;
+  if (!text) throw upstream(502, '빈 응답');
+  const u = j.usage || {};
+  return { text, model, usage: { in: u.prompt_tokens || 0, out: u.completion_tokens || 0, cache_read: u.prompt_cache_hit_tokens || 0, cache_write: 0 }, truncated: c.finish_reason === 'length', klaw_applied: applied };
+}
+
+function upstream(status, body) {
+  const msg = String(body || '').replace(/\s+/g, ' ').slice(0, 200);   // 키는 응답 본문에 없다
+  return Object.assign(new Error(msg || ('upstream ' + status)), { status, code: 'upstream' });
+}
+const RETRYABLE = new Set([0, 408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529]);
+
+export function validate(req) {
+  if (!req || typeof req !== 'object') return 'bad_json';
+  if (!SLOTS[req.slot]) return 'bad_slot';
+  if (typeof req.user !== 'string' || !req.user.trim() || req.user.length > MAX_USER) return 'bad_user';
+  if (req.system != null && (typeof req.system !== 'string' || req.system.length > MAX_SYSTEM)) return 'bad_system';
+  return '';
+}
+
+async function health(env) {
+  const have = {};
+  for (const [slot, s] of Object.entries(SLOTS)) have[slot] = !!env[s.secret];
+  // 세 Claude 키가 서로 다른 키인지(값은 내보내지 않고 해시 앞부분만 비교한다)
+  const hs = [];
+  for (const s of ['plaintiff', 'defendant', 'judge_claude']) {
+    const v = env[SLOTS[s].secret]; if (!v) continue;
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+    hs.push([...new Uint8Array(d)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join(''));
+  }
+  return { ok: true, token_set: !!env.KLAW_TOKEN, keys: have, claude_keys_distinct: new Set(hs).size === hs.length, claude_model: env.KLAW_MODEL || 'claude-opus-5-5', deepseek_model: env.DEEPSEEK_MODEL || 'deepseek-v4-pro' };
+}
+
+export default {
+  async fetch(request, env) {
+    const c = cors(request, env);
+    const url = new URL(request.url);
+    try {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: c.ok ? 204 : 403, headers: { ...c.headers, 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-max-age': '86400' } });
+      }
+      if (!c.ok) return json({ error: 'origin_not_allowed' }, 403);
+      if (!isOperator(request, env)) return json({ error: 'unauthorized' }, 401, c.headers);
+      if (url.pathname === '/health') return json(await health(env), 200, c.headers);
+      if (url.pathname !== '/v1/call' || request.method !== 'POST') return json({ error: 'not_found' }, 404, c.headers);
+      let req; try { req = await request.json(); } catch { return json({ error: 'bad_json' }, 400, c.headers); }
+      const bad = validate(req);
+      if (bad) return json({ error: bad }, 400, c.headers);
+      const slot = SLOTS[req.slot], key = env[slot.secret];
+      if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
+      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
+      const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal) : await callDeepSeek(env, key, p, signal);
+      return json({ ok: true, slot: req.slot, ...out }, 200, c.headers);
+    } catch (e) {
+      const status = Number(e && e.status) || 500;
+      return json({ error: (e && e.code) || 'worker_error', status, detail: String((e && e.message) || e).slice(0, 200), retryable: RETRYABLE.has(status) || e.name === 'TimeoutError' }, status >= 400 && status < 600 ? (status === 401 ? 502 : status) : 502, c.headers);
+    }
+  },
+};
