@@ -51,7 +51,7 @@
     var us = byId('usage'); if (us) { setIcon(us, 'intro', '간단한 소개'); main.appendChild(us); }
     // 나비 숫자 코드(2026-12-09): 간단한 소개 바로 아래. 로고는 폰 앱 머리글과 같은 '카메라 앵글 속 노란 나비'(나비를 크게).
     var nc = document.createElement('button'); nc.type = 'button'; nc.id = 'tab-btn-nabicode'; nc.className = 'nav-btn nw-nabicode'; nc.setAttribute('data-label', '나비 숫자 코드');
-    nc.setAttribute('onclick', "_switchTab('home');_cmpNabiPick()");
+    nc.setAttribute('onclick', "_switchTab('nabicode')");
     nc.innerHTML = '<span class="nw-vf" aria-hidden="true"><img src="icons/navi-logo-mark.png?v=20261209" alt="" width="20" height="24"></span><span class="nl">나비 숫자 코드</span>';
     main.appendChild(nc);   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
