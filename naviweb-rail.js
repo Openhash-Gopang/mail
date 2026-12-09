@@ -79,7 +79,14 @@
     var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209t';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }
-  window._aigovOpen = function (p) { var pn = aigovPanel(true); if (p && pn) aigovShow(p); if (typeof _switchTab === 'function') _switchTab('aigov'); };
+  window._aigovOpen = function (p) {
+    /* 주소(#myai·#aigov)로 처음 열 때는 왼쪽 메뉴가 아직 만들어지기 전일 수 있다 — 'AI 정부' 단추가 생길 때까지 기다렸다가 연다 */
+    var tries = 0;
+    (function go() {
+      if (!document.getElementById('tab-btn-aigov') && tries++ < 80) { setTimeout(go, 50); return; }
+      var pn = aigovPanel(true); if (p && pn) aigovShow(p); if (typeof _switchTab === 'function') _switchTab('aigov');
+    })();
+  };
   window._klawCourtOpen = function () { klawPanel(true); if (typeof _switchTab === 'function') _switchTab('klawcourt'); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); }); else klawPanel(false);
   function build() {
