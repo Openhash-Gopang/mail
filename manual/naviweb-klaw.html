@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K-Law 가상 재판</title>
-<meta name="description" content="사건 개요를 넣으면 원고·피고 AI가 K-Law v17.1로 법리를 겨루고, 판사 AI 둘이 판결문을 쓰며, 두 판결문이 일치할 때까지 라운드를 늘립니다.">
+<meta name="description" content="사건 개요를 넣으면 원고·피고 AI가 K-Law v17.3로 법리를 겨루고, 판사 AI 둘이 판결문을 쓰며, 두 판결문이 일치할 때까지 라운드를 늘립니다.">
 <style>
 /* 배치·치수는 Play Console 앱 대시보드(Dashboard)를 그대로 따른다(2026-12-09 실측).
    머리글 32px → 구분선 → 구역 제목 24px(위아래 48px) → 카드(제목 16/500, 설명 14, 진행 막대 200×4 + "n/m 완료" 14/500, 세로선으로 이어진 단계 44px 줄)
@@ -91,7 +91,7 @@ details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{ma
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
 <p class="lead">사건 개요를 입력하면 원고·피고 AI가 법리를 겨루고, 판사 AI 둘이 판결문을 씁니다. <a id="moreBtn">더 보기</a></p>
 <div class="more" id="more" hidden>
-  <p><b>1~3라운드</b> 원고 AI(Claude)와 피고 AI(DeepSeek)가 K-Law v17.1로 각자 가장 강한 법리를 쓰고, 상대 법리를 반영해 고치고, 최종 법리를 냅니다.</p>
+  <p><b>1~3라운드</b> 원고 AI(Claude)와 피고 AI(DeepSeek)가 K-Law v17.3로 각자 가장 강한 법리를 쓰고, 상대 법리를 반영해 고치고, 최종 법리를 냅니다.</p>
   <p><b>4라운드</b> 새 Claude 키와 DeepSeek 키의 판사 AI가 양측 최종 법리를 듣고 각자 판결문을 씁니다.</p>
   <p><b>5라운드~</b> 두 판결문의 주문이 일치하면 최종 판결문을 내고, 다르면 서로 상대 판결문을 참고해 다시 씁니다. 일치할 때까지 라운드가 늘어나며, 비용을 지키기 위해 상한을 둡니다.</p>
   <p>모델 호출은 서버(naviweb-klaw-court 워커)가 합니다. API 키는 이 화면에 들어오지 않습니다. AI가 쓴 법리·판결문은 참고용이며 실제 법적 효력이 없고, 인용한 조문·판례는 반드시 확인해야 합니다.</p>
@@ -128,7 +128,7 @@ details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{ma
       <div class="hint" id="ovLen">0자</div>
       <div class="row" style="margin-top:16px">
         <label>최대 라운드 <input type="number" id="maxr" min="5" max="20" step="1" style="width:84px;display:inline-block;margin-left:6px"></label>
-        <label><input type="checkbox" id="jk"> 판사 AI에도 K-Law v17.1 적용</label>
+        <label><input type="checkbox" id="jk"> 판사 AI에도 K-Law v17.3 적용</label>
       </div>
       <div class="hint">판사 둘이 계속 다르면 이 라운드에서 멈춥니다(기본 10). DeepSeek 가 문맥 한도로 K-Law 를 받지 못하면 K-Law 없이 쓰고 그렇게 표시합니다.</div>
       <div class="btns">
@@ -184,7 +184,7 @@ function errText(status, j) {
   if (c === 'not_operator') return '이 계정에는 K-Law 가상 재판을 쓸 권한이 없습니다(위 ‘접속 확인’의 내 식별자를 관리자에게 등록).';
   if (c === 'origin_not_allowed') return '이 주소에서는 워커를 쓸 수 없습니다(워커 변수 ALLOWED_ORIGINS 확인).';
   if (c === 'key_missing') return '워커에 비밀값 ' + j.secret + ' 이(가) 등록되지 않았습니다.';
-  if (c === 'klaw_unavailable') return 'K-Law v17.1 본문을 읽지 못했습니다. 잠시 뒤 이어서 진행하세요.';
+  if (c === 'klaw_unavailable') return 'K-Law v17.3 본문을 읽지 못했습니다. 잠시 뒤 이어서 진행하세요.';
   if (c === 'upstream') return '모델 서버 오류(' + (j.status || status) + '): ' + (j.detail || '');
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
 }
