@@ -246,7 +246,7 @@ function row(e){var nm=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" r
  var cd=e.c?'<button type="button" class="cdb" data-c="'+e.c+'" aria-expanded="false" title="눌러서 큰 코드와 프로필 보기"><img src="'+BF+'" alt="">'+cells(e.c)+'</button>':'<span class="no">번호 확인 후 할당</span>';
  return '<div class="jr" data-k="'+esc(e.n)+'">'+nm+tel+cd+'</div>'}
 function panel(e){var fmt=e.c.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3');
- return '<div class="jp"><div class="big"><img src="'+BF+'" alt="">'+cells(e.c)+'</div><dl><dt>기관·부서</dt><dd>'+esc(e.n)+'</dd><dt>대표 전화</dt><dd>'+esc(e.t)+'</dd>'+(e.a?'<dt>주소</dt><dd>'+esc(e.a)+'</dd>':'')+'<dt>나비 번호</dt><dd>'+fmt+' (전화번호 그대로 · 기본 할당)</dd><dt>기본 SP</dt><dd>'+(e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">SP 문서 열기</a>':'—')+'</dd></dl><div class="act"><button type="button" class="p" data-call="'+e.c+'">나비 호출</button><button type="button" data-how="1">폰으로 읽는 법</button></div><p class="tip">폰의 나비 앱에서 카메라로 위의 코드를 비추면 같은 프로필과 나비가 열립니다. 이 번호는 예시 문서의 기본 할당이며, 실제 기관이 소유 인증을 마치면 그 기관의 번호로 확정됩니다.</p></div>'}
+ return '<div class="jp"><div class="big"><img src="'+BF+'" alt="">'+cells(e.c)+'</div><dl><dt>기관·부서</dt><dd>'+esc(e.n)+'</dd><dt>대표 전화</dt><dd>'+(e.t?esc(e.t):'확인 중')+'</dd>'+(e.a?'<dt>주소</dt><dd>'+esc(e.a)+'</dd>':'')+'<dt>나비 번호</dt><dd>'+fmt+(e.tmp?' (임시 번호 · 실제 전화번호 확인 후 교체)':' (전화번호 그대로 · 기본 할당)')+'</dd><dt>기본 SP</dt><dd>'+(e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">SP 문서 열기</a>':'—')+'</dd></dl><div class="act"><button type="button" class="p" data-call="'+e.c+'">나비 호출</button><button type="button" data-how="1">폰으로 읽는 법</button></div><p class="tip">폰의 나비 앱에서 카메라로 위의 코드를 비추면 같은 프로필과 나비가 열립니다. 이 번호는 예시 문서의 기본 할당이며, 실제 기관이 소유 인증을 마치면 그 기관의 번호로 확정됩니다.</p></div>'}
 function grp(name,items,open,nested){var n=items.length,k=items.filter(function(e){return e.c}).length;
  return '<details class="jd"'+(open?' open':'')+'><summary>'+esc(name)+' <span class="cnt">'+n+'곳 · 번호 확인 '+k+'곳</span></summary>'+items.map(row).join('')+'</details>'}
 var D=null;
@@ -261,7 +261,7 @@ function render(q){var h='',shown=0,total=0;q=(q||'').trim();
  document.getElementById('jd-n').textContent=q?(shown+'건 찾음'):('전체 '+D.meta.total+'곳 · 번호 확인 '+D.meta.withPhone+'곳');
  if(window.__post)window.__post()}
 var BYC={};
-fetch('jeju-sp-directory.json?v=20261209o').then(function(r){return r.json()}).then(function(d){D=d;d.cats.forEach(function(c){c.items.concat(c.sub?c.sub.items:[]).forEach(function(e){if(e.c)BYC[e.c]=e})});render('');
+fetch('jeju-sp-directory.json?v=20261209p').then(function(r){return r.json()}).then(function(d){D=d;d.cats.forEach(function(c){c.items.concat(c.sub?c.sub.items:[]).forEach(function(e){if(e.c)BYC[e.c]=e})});render('');
  box.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var P=window.parent;
   if(t.classList.contains('cdb')){var r=t.closest('.jr'),nx=r.nextElementSibling,open=nx&&nx.classList.contains('jp');if(open){nx.remove();t.setAttribute('aria-expanded','false')}else{r.insertAdjacentHTML('afterend',panel(BYC[t.dataset.c]));t.setAttribute('aria-expanded','true')}if(window.__post)window.__post();return}
   if(t.dataset.call){var e=BYC[t.dataset.call];try{P.postMessage({naviCodeCall:{code:e.c,name:e.n,sp:e.sp,phone:e.t}},'*')}catch(x){}return}
