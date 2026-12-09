@@ -176,6 +176,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
       <input type="text" id="url" autocomplete="off">
       <div class="btns"><button class="btn" id="chk" type="button">연결 확인</button></div>
       <ul class="keys" id="keys"></ul>
+      <p class="hint" style="margin:10px 0 4px">성폭력·아동 등 서술 수위가 높은 사건은 모델이 응답을 거절할 수 있습니다. 거절되면 그 재판은 중단되고 기록됩니다. 법원 기록처럼 사실을 간결하게 적고 불필요한 상세 묘사는 줄이세요.</p>
       <label for="ov">사건 개요</label>
       <textarea id="ov" placeholder="당사자, 사실관계(시간순), 원고의 청구, 피고의 주장·항변, 다툼 있는 쟁점, 증거를 적어 주세요."></textarea>
       <div class="ovtools">
@@ -213,7 +214,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209e"></script>
+<script src="klaw-court-engine.js?v=20261209f"></script>
 <script>
 (function () {
 'use strict';
@@ -254,6 +255,7 @@ function errText(status, j) {
   if (c === 'bad_slot') return '워커가 이 단계의 호출(검증기)을 아직 모릅니다. 워커를 최신 버전으로 다시 배포하세요.';
   if (c === 'key_missing') return '워커에 비밀값 ' + j.secret + ' 이(가) 등록되지 않았습니다.';
   if (c === 'klaw_unavailable') return 'K-Law v18.0 본문을 읽지 못했습니다. 워커 배포와 KLAW_SP_URL 을 확인한 뒤 이어서 진행하세요.';
+  if (c === 'refusal') return '모델 거절: 해당 모델이 이 사건 개요의 응답을 거절했습니다(재시도해도 같습니다). 서술 수위가 높은 사건일 수 있습니다. 이 재판은 “모델 거절로 중단”으로 기록되며, v18 0-9에 따라 인간 법원 이첩(참고용) 또는 개요를 추상화한 새 재판으로 다시 시작하세요.';
   if (c === 'upstream') return '모델 서버 오류(' + (j.status || status) + '): ' + (j.detail || '');
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
 }
@@ -271,6 +273,7 @@ async function callModel(key) {
     try {
       var o = await post('/v1/call', b);
       if (o.r.ok && o.j.ok) return o.j;
+      if (o.j.error === 'refusal') { last = new Error(errText(o.r.status, o.j)); last.fatal = true; last.refusal = true; throw last; }
       var retry = o.j.retryable || [429, 500, 502, 503, 504, 529].indexOf(o.r.status) >= 0;
       last = new Error(errText(o.r.status, o.j)); last.fatal = !retry;
     } catch (e) { if (e.name === 'AbortError') throw e; last = new Error('워커에 연결하지 못했습니다(' + (e.message || e) + ').'); }
