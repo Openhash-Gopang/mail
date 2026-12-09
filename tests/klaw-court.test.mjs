@@ -328,3 +328,7 @@ test('점검(ck) 도입 이전에 시작한 정밀 재판은 점검 없이 완�
   const dev1 = KC.sections(S).find((s) => s.id === 'dev');
   assert.ok(!dev1.steps.some((s) => s.key === 'ck'), '이미 진행된 재판은 점검을 요구하지 않음');
 });
+
+test('진행 맵: 오른쪽 가장자리 슬라이드 패널(세로 손잡이)', () => {
+  for (const k of ['id="mapTab"', '진행 맵</button>', 'translateX(100%)', "closest('#map')", 'writing-mode:vertical-rl']) assert.ok(page.includes(k), k);
+});

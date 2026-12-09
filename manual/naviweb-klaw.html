@@ -179,12 +179,16 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 .act .doneTag{color:var(--ok);font-weight:500}
 .act .waitTag{color:var(--sub);font-size:13px}
 .sec.isdone h2{color:var(--sub)}
-#map{position:fixed;right:16px;bottom:16px;z-index:20;width:252px;background:#fff;border:1px solid var(--line2);border-radius:16px;box-shadow:0 2px 10px rgba(60,64,67,.3);font-size:13px;line-height:18px}
-#map .mh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;cursor:pointer;user-select:none}
+#map{position:fixed;right:0;top:96px;z-index:20;width:min(300px,86vw);max-height:calc(100vh - 140px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line2);border-right:0;border-radius:16px 0 0 16px;box-shadow:-2px 2px 12px rgba(60,64,67,.3);font-size:14px;line-height:20px;transition:transform .28s cubic-bezier(.2,0,0,1)}
+#map.min{transform:translateX(100%);box-shadow:none}
+#map .tab{position:absolute;left:-41px;top:20px;width:40px;padding:14px 0;border:1px solid var(--line2);border-right:0;border-radius:12px 0 0 12px;background:#d3e3fd;color:#041e49;font:600 14px/1 inherit;font-family:inherit;letter-spacing:2px;writing-mode:vertical-rl;text-orientation:upright;cursor:pointer;box-shadow:-1px 1px 4px rgba(60,64,67,.25)}
+#map .tab:hover{background:#c2d7f7}
+#map .tab:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#map.min .tab{box-shadow:-1px 1px 4px rgba(60,64,67,.35)}
+#map .mh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px 20px;user-select:none}
 #map .mh b{font-weight:500}
-#map .mh span{color:var(--sub);font-size:12px}
-#map .mb{padding:0 8px 10px}
-#map.min .mb{display:none}
+#map .mh span{color:var(--sub)}
+#map .mb{padding:0 8px 12px;overflow:auto;flex:1 1 auto}
 #map ol{list-style:none;margin:0;padding:0}
 #map li{display:flex;align-items:flex-start;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--sub)}
 #map li:hover{background:var(--bg)}
@@ -200,7 +204,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 #map li.bad{color:var(--err)}
 #map li.bad .dot{border-color:var(--err);background:var(--err)}
 #map .now{margin:0 8px 8px;padding:8px 10px;border-radius:8px;background:var(--bg);color:var(--ink)}
-@media (max-width:760px){#map{right:8px;bottom:8px;width:216px}.act{margin-left:0}}
+@media (max-width:760px){.act{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.nb,h2.nxt::after,#map li.cur span.t,#map li.cur .dot{animation:none}.nb{text-decoration:underline}}
 
 /* ── Material Design 3 통일(2026-12-10): 글꼴 14px, 너비, 입력·버튼·섹션 ── */
@@ -337,8 +341,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
   <div class="card" id="finCard"></div>
 </section>
 </main>
-<aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261210b"></script>
+<aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
+<script src="klaw-court-engine.js?v=20261210c"></script>
 <script>
 (function () {
 'use strict';
@@ -346,7 +350,7 @@ var KC = window.KlawCourt, LS = 'naviweb_klaw_court_v2', DEFAULT_URL = 'https://
 var $ = function (s) { return document.querySelector(s); };
 var CHECK = '<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
 var CHEV = '<svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
-var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health = null, running = false, stopFlag = false, runId = '', mapMin = false;
+var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health = null, running = false, stopFlag = false, runId = '', mapMin = true;
 var USE_NAME = { plaintiff: '원고 나비', defendant: '피고 나비', verify_claude: '검증기(Claude)', verify_deepseek: '검증기(DeepSeek)', judge_claude: 'Claude 재판관', judge_deepseek: 'DeepSeek 재판관' };
 
 
@@ -858,10 +862,10 @@ function renderMap(secs, nid) {
     li.onclick = function () { var e = document.getElementById(x.id === 'ov' ? 'sec-ov' : 'sec-' + x.id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     ol.appendChild(li);
   });
-  $('#mapC').textContent = doneN + '/' + items.length + ' 완료 ' + (mapMin ? '▴' : '▾');
+  $('#mapC').textContent = doneN + '/' + items.length + ' 완료';
   var cp = KC.cappedOf(S);
   $('#mapNow').textContent = o ? '재판이 끝났습니다.' : cp ? '상한에 닿아 멈췄습니다. 고급 설정에서 상한을 조정하세요.' : running ? '지금: ' + (cur ? (cur.n ? cur.n + '단계 ' : '') + cur.t : '') + ' 진행 중' : cur ? '다음: ' + (cur.n ? cur.n + '단계 ' : '') + cur.t + (cur.id === 'ov' ? ' — 개요를 쓰고 확정하세요' : ' — 시작 버튼을 누르세요') : '';
-  $('#map').classList.toggle('min', mapMin);
+  $('#map').classList.toggle('min', mapMin); $('#mapTab').setAttribute('aria-expanded', mapMin ? 'false' : 'true');
 }
 function render() {
   var rs = $('#rounds'); rs.textContent = '';
@@ -1014,7 +1018,9 @@ function init() {
   };
   $('#ovCnt').onclick = function () { var h = $('#ovTls').classList.toggle('hide'); this.classList.toggle('col', h); };
   $('#moreBtn').onclick = function () { var m = $('#more'); m.hidden = !m.hidden; this.textContent = m.hidden ? '더 보기' : '접기'; };
-  $('#mapH').onclick = function () { mapMin = !mapMin; render(); };
+  $('#mapTab').onclick = function (e) { e.stopPropagation(); mapMin = !mapMin; render(); };
+  document.addEventListener('click', function (e) { if (!mapMin && !(e.target.closest && e.target.closest('#map'))) { mapMin = true; render(); } });   // 패널 밖을 누르면 접는다
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mapMin) { mapMin = true; render(); $('#mapTab').focus(); } });
   // 나비웹 화면 안에서 아래로 스크롤하면 바깥 'K-Law' 제목 줄을 걷어 달라고 알린다(위로 되돌아오면 다시 펴 달라고)
   (function () {
     if (window.parent === window) return;
