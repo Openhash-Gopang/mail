@@ -162,10 +162,10 @@ test("좌측 메뉴 '나비 숫자 코드': 간단한 소개 아래, 카메라 �
 
 test('나비 숫자 코드 메뉴: 전용 화면(iframe) + 안내 문서(애니메이션 5탭·초보자 설명 3개)', async () => {
   const fs = await import('node:fs');
-  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes('id="tab-nabicode"') && h.includes('id="nabicode-frame"'));
   assert.ok(h.includes("name === 'nabicode'") && h.includes('manual/naviweb-numcode.html'));
-  const d = fs.readFileSync(new URL('../manual/naviweb-numcode.html', import.meta.url), 'utf8');
+  const d = readFileSync(new URL('../manual/naviweb-numcode.html', import.meta.url), 'utf8');
   for (const t of ['취지', '나비웹 - 기관', '나비웹 - 개인', '나비 기능 개선', '집단 지성']) assert.ok(d.includes('>' + t + '</button>'), t);
   for (const t of ['폰으로 나비 숫자 코드 읽기', '프로필 작성하기', '나만의 AI 비서 갱신하기']) assert.ok(d.includes(t), t);
   assert.ok(d.includes("id:'numcode'"), '높이 알림');
@@ -173,7 +173,7 @@ test('나비 숫자 코드 메뉴: 전용 화면(iframe) + 안내 문서(애니�
 
 test('프로필: 내 AI 비서 추가 지침은 항상 비공개이고 페이지·프로필 대화에 나가지 않는다', async () => {
   const fs = await import('node:fs');
-  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes('id="pf-acbox"') && h.includes('id="pf-ac-rows"'));
   assert.ok(h.includes("grp: 'ac'"));
   assert.ok(h.includes("t.pub = t.grp === 'ac' ? false : !!x.pub"), '되살릴 때 공개로 바뀌지 않는다');
@@ -182,52 +182,66 @@ test('프로필: 내 AI 비서 추가 지침은 항상 비공개이고 페이지
 
 test('좌측 메뉴: 일머리 바로 아래 나만의 AI — SP Author 와 나비의 관계 설명 화면', async () => {
   const fs = await import('node:fs');
-  const r = fs.readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   const i = r.indexOf("setIcon(g, 'dash', '일머리')"), j = r.indexOf("mk('myai', '나만의 AI'"), k = r.indexOf("mk('stats'");
   assert.ok(i > 0 && j > i && k > j, '일머리 → 나만의 AI → 통계 순서');
   assert.match(r, /_switchTab\('myai'\)/);
-  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes('id="tab-myai"') && h.includes("name === 'myai'") && h.includes('manual/naviweb-myai.html'));
-  const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
+  const d = readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
   for (const t of ['SP Author', 'Profile SP', '공통 SP', '내 보완 사항', '도청 공통 SP', '변호사 공통 SP', '의사 공통 SP', '지금은 이런 상태입니다']) assert.ok(d.includes(t), t);
   assert.ok(d.includes("id:'myai'"), '높이 알림');
 });
 
 test('나만의 AI: SP 계층도(AC 위치)·제주 SP 목록·예시 SP 페이지', async () => {
   const fs = await import('node:fs');
-  const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
+  const d = readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
   for (const t of ['나의 나비(AC)는 여기에 있습니다', 'naviweb-sp-example.html?id=doctor-hong', 'naviweb-sp-example.html?id=lawyer-lim', 'id="jeju-dir"', '노란 나비 + 10칸 숫자', 'naviCodeCall', '제주 소재 대학교, 초·중·고등학교, 각종 단체의 SP가 없습니다']) assert.ok(d.includes(t), t);
-  const j = JSON.parse(fs.readFileSync(new URL('../manual/jeju-sp-directory.json', import.meta.url), 'utf8'));
+  const j = JSON.parse(readFileSync(new URL('../manual/jeju-sp-directory.json', import.meta.url), 'utf8'));
   assert.ok(j.meta.total > 300 && j.meta.withPhone > 0);
   for (const c of j.cats) for (const e of c.items.concat(c.sub ? c.sub.items : [])) {
     assert.ok(e.n, '이름');
     if (e.c) assert.match(e.c, /^064\d{7}$/, '나비 번호는 064로 시작하는 10자리');
     if (e.c) assert.ok(e.ts, '번호에는 출처 표시');
   }
-  const x = fs.readFileSync(new URL('../manual/naviweb-sp-example.html', import.meta.url), 'utf8');
+  const x = readFileSync(new URL('../manual/naviweb-sp-example.html', import.meta.url), 'utf8');
   assert.ok(x.includes('doctor-hong') && x.includes('lawyer-lim') && x.includes('가상 인물'));
 });
 
 test('좌측 메뉴: K-Law 바로 아래 AI 정부 — SP Author + 기관·부서 코드 두 탭', async () => {
   const fs = await import('node:fs');
-  const rail = fs.readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   const i = rail.indexOf("mk('klawcourt'"), j = rail.indexOf("mk('aigov'"), k = rail.indexOf("mk('stats'");
   assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → stats 순서');
   assert.match(rail, /id = 'tab-aigov'/);
   assert.match(rail, /part=' \+ part/);
   assert.ok(rail.includes('SP란?') && rail.includes('AI 정부 - 제주도') && rail.includes('AI 정부 - 중앙'));
-  const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
+  const d = readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
   assert.ok(d.includes('p-dir') && d.includes('p-sp') && d.includes("part:PART"));
-  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes("'aigov-frame'"));
 });
 
 test('페이지 제목은 맨 위 줄(user-row) 왼쪽, AI 정부 탭은 그 오른쪽', async () => {
   const fs = await import('node:fs');
-  const rail = fs.readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  const pt = fs.readFileSync(new URL('../naviweb-pagetitle.js', import.meta.url), 'utf8');
-  const css = fs.readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const pt = readFileSync(new URL('../naviweb-pagetitle.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
   assert.ok(pt.includes('row.insertBefore(bar, row.firstChild)'));
   assert.ok(css.includes('.user-row #nw-pt{position:static'));
-  assert.ok(rail.includes("getElementById('user-row')") && rail.includes('#tab-aigov.active) #aigov-tabs{display:flex}'));
+  assert.ok(readFileSync(new URL('../naviweb-tabdock.js', import.meta.url), 'utf8').includes("getElementById('user-row')"));
+});
+
+test('탭 줄 도킹: 처음엔 제목 아래, 스크롤하면 맨 위 줄 제목 오른쪽으로', () => {
+  const dock = readFileSync(new URL('../naviweb-tabdock.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  assert.match(html, /naviweb-tabdock\.js/);
+  for (const sel of ['#tab-aigov', '#tab-whitepaper', '#tab-xokorea', '#tab-expert100k', '#tab-intro', '#tab-settings']) assert.ok(dock.includes(sel), sel);
+  assert.match(dock, /bar\.animate\(/);
+  assert.match(dock, /getElementById\('user-row'\)/);
+  assert.match(css, /\.nw-tabs-docked/);
+  assert.match(css, /button\.active\{background:#d3e3fd/);
+  assert.match(rail, /pn\.appendChild\(tb\)/);
+  assert.doesNotMatch(rail, /urow\.insertBefore\(tb/);
 });

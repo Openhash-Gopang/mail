@@ -56,7 +56,7 @@
     var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
     var pn = document.getElementById('tab-aigov');
     if (!pn) {
-      var st = document.createElement('style'); st.textContent = '#tab-aigov iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}#aigov-tabs{display:none;gap:4px;min-width:0;overflow-x:auto;white-space:nowrap;margin:0 auto 0 24px;align-self:stretch}body:has(#tab-aigov.active) #aigov-tabs{display:flex}body:has(#tab-aigov.active) .user-row #nw-pt{margin-right:0!important}#aigov-tabs button{height:100%;padding:0 18px;border:0;background:none;font:500 15px Pretendard,system-ui,sans-serif;color:#444746;border-bottom:3px solid transparent;cursor:pointer}#aigov-tabs button[aria-selected=true]{color:#0b57d0;font-weight:700;border-bottom-color:#0b57d0}'; document.head.appendChild(st);
+      var st = document.createElement('style'); st.textContent = '#tab-aigov iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}'; document.head.appendChild(st);
       pn = document.createElement('div'); pn.id = 'tab-aigov'; pn.className = 'tab-panel';
       var tb = document.createElement('div'); tb.id = 'aigov-tabs'; tb.setAttribute('role', 'tablist');
       [['sp', 'SP란?'], ['dir', 'AI 정부 - 제주도'], ['gov', 'AI 정부 - 중앙']].forEach(function (x) {
@@ -64,8 +64,7 @@
         b.onclick = function () { aigovShow(x[0]); }; tb.appendChild(b);
       });
       var fr = document.createElement('iframe'); fr.id = 'aigov-frame'; fr.title = 'AI 정부'; fr.setAttribute('scrolling', 'no');
-      var urow = document.getElementById('user-row'), ptb = document.getElementById('nw-pt');   // 탭은 맨 위 줄(제목 오른쪽)에 둔다
-      if (urow) { if (ptb && ptb.parentNode === urow) urow.insertBefore(tb, ptb.nextSibling); else urow.insertBefore(tb, urow.firstChild); } else pn.appendChild(tb);
+      pn.appendChild(tb);   // 탭은 처음엔 제목 아래(여기), 스크롤하면 naviweb-tabdock.js 가 맨 위 줄 제목 오른쪽으로 옮긴다
       pn.appendChild(fr); host.parentNode.insertBefore(pn, host.nextSibling);
     }
     if (load) aigovShow(pn.getAttribute('data-part') || 'sp');
@@ -74,7 +73,7 @@
   function aigovShow(part) {
     var pn = document.getElementById('tab-aigov'), f = document.getElementById('aigov-frame'); if (!pn || !f) return;
     pn.setAttribute('data-part', part);
-    pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-part') === part ? 'true' : 'false'); });
+    pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { var on = b.getAttribute('data-part') === part; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     if (part === 'gov') { f.style.display = 'none'; return; }   // 'AI 정부 - 중앙': 비워 둔다(준비 중)
     f.style.display = '';
     var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209t';
