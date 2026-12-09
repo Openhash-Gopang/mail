@@ -45,7 +45,8 @@ test('진행: 상한에 닿으면 멈춘다(무한 반복·비용 폭주 방지)
   S.maxRounds = 6; assert.deepEqual(KC.nextStage(S), { round: 5, keys: ['jc5', 'jd5'] });
 });
 
-test('호출 배정: 원고·피고·판사 Claude·판사 DeepSeek 가 서로 다른 슬롯', () => {
+test('호출 배정: 원고=Claude, 피고=DeepSeek, 판사 Claude·DeepSeek 가 서로 다른 슬롯', () => {
+  assert.equal(SLOTS.plaintiff.provider, 'claude'); assert.equal(SLOTS.defendant.provider, 'deepseek'); assert.equal(SLOTS.judge_claude.provider, 'claude'); assert.equal(SLOTS.judge_deepseek.provider, 'deepseek');
   assert.equal(KC.slotOf('p2'), 'plaintiff'); assert.equal(KC.slotOf('d3'), 'defendant');
   assert.equal(KC.slotOf('jc4'), 'judge_claude'); assert.equal(KC.slotOf('m5'), 'judge_claude'); assert.equal(KC.slotOf('final'), 'judge_claude');
   assert.equal(KC.slotOf('jd7'), 'judge_deepseek');
@@ -104,8 +105,8 @@ test('워커: 토큰 비교·거부 규칙', async () => {
   assert.ok(!isOperator(req({ authorization: 'Bearer t0k' }), {}), '토큰이 설정되지 않았으면 모두 거부');
   assert.equal((await worker.fetch(req({ origin: 'https://evil.example', authorization: 'Bearer t0k' }), env)).status, 403);
   assert.equal((await worker.fetch(req({ origin: 'https://naviweb.kr' }), env)).status, 401);
-  const h = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k' }), { ...env, KLAW_KEY_PLAINTIFF: 'a', KLAW_KEY_DEFENDANT: 'a' });
-  const j = await h.json(); assert.equal(h.status, 200); assert.equal(j.claude_keys_distinct, false, '같은 키를 두 슬롯에 넣으면 알린다'); assert.equal(j.keys.plaintiff, true); assert.equal(j.keys.judge_claude, false);
+  const h = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k' }), { ...env, KLAW_KEY_PLAINTIFF: 'a', KLAW_KEY_JUDGE: 'a' });
+  const j = await h.json(); assert.equal(h.status, 200); assert.equal(j.claude_keys_distinct, false, '원고·판사 Claude 키가 같으면 알린다'); assert.equal(j.keys.plaintiff, true); assert.equal(j.keys.defendant, false);
   assert.ok(!JSON.stringify(j).includes('"a"'), '키 값은 응답에 없다');
   const miss = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k', 'content-type': 'application/json' }, '/v1/call', 'POST'), env);
   assert.equal(miss.status, 400);

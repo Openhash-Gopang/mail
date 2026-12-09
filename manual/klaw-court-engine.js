@@ -94,11 +94,11 @@
   var STEP = {
     p: ['원고 법리 작성', '원고 법리 수정', '원고 최종 법리 제출'], d: ['피고 법리 작성', '피고 법리 수정', '피고 최종 법리 제출']
   };
-  var TITLE = { 1: ['최강 법리 작성', '원고와 피고가 각자 K-Law v17.1로 자기 쪽에 가장 유리한 법리를 씁니다.'], 2: ['상대 법리 반영·수정', '각자 상대방의 법리를 읽고 자기 1차 법리를 고칩니다.'], 3: ['최종 법리 제출', '각자 상대방의 수정 법리를 참고해 최종 법리를 제출합니다.'], 4: ['판사 AI의 판결문', '새 Claude 키와 DeepSeek 키가 양측 최종 법리를 듣고 각자 판결문을 씁니다.'] };
+  var TITLE = { 1: ['최강 법리 작성', '원고(Claude)와 피고(DeepSeek)가 각자 K-Law v17.1로 자기 쪽에 가장 유리한 법리를 씁니다.'], 2: ['상대 법리 반영·수정', '각자 상대방의 법리를 읽고 자기 1차 법리를 고칩니다.'], 3: ['최종 법리 제출', '각자 상대방의 수정 법리를 참고해 최종 법리를 제출합니다.'], 4: ['판사 AI의 판결문', '새 Claude 키와 DeepSeek 키가 양측 최종 법리를 듣고 각자 판결문을 씁니다.'] };
   function rounds(S) {
     var t = S.t, R = [], r, steps;
     for (r = 1; r <= 3; r++) R.push({ n: r, title: TITLE[r][0], desc: TITLE[r][1], steps: [
-      { key: 'p' + r, label: STEP.p[r - 1], sub: 'Claude 키 A · K-Law v17.1' }, { key: 'd' + r, label: STEP.d[r - 1], sub: 'Claude 키 B · K-Law v17.1' }] });
+      { key: 'p' + r, label: STEP.p[r - 1], sub: 'Claude 키 A · K-Law v17.1' }, { key: 'd' + r, label: STEP.d[r - 1], sub: 'DeepSeek 키 · K-Law v17.1' }] });
     R.push({ n: 4, title: TITLE[4][0], desc: TITLE[4][1], steps: [
       { key: 'jc4', label: 'Claude 판사 판결문 작성', sub: 'Claude 키 C' }, { key: 'jd4', label: 'DeepSeek 판사 판결문 작성', sub: 'DeepSeek 키' }] });
     for (r = 5; ; r++) {
