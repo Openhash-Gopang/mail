@@ -30,6 +30,10 @@ test('진행: 개요 입력 뒤 법리 개발 → 사전 검증 → (지적이 �
   assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pf1'] }, '지적이 있는 쪽만 수정');
   assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1', 'pf1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pv2'] });
   assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: V1 })), { step: 'dev', keys: ['pf2'] }, '2회차에도 오류가 남으면 한 번 더 고친다');
+  const f2 = filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2', 'pf2'], { pv1: V1, dv1: V0, pv2: V1 });
+  assert.deepEqual(KC.nextStage(f2), { step: 'dev', keys: ['pv3'] }, '마지막 수정본도 점검한다(수정이 새 오류를 만들 수 있다)');
+  f2.t.pv3 = V1; assert.deepEqual(KC.nextStage(f2), { step: 'x', keys: ['px', 'dx'] }, '점검은 3회가 끝');
+  assert.match(KC.submission(f2, 'p'), /마지막 점검 후에도 \[오류\] 1건이 남아/, '남은 오류는 [미검증]으로 강등한다고 제출물에 적힌다');
   const ok2 = filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: '===검증===\n오류: 0\n미검증: 1\n=====' });
   assert.deepEqual(KC.nextStage(ok2), { step: 'x', keys: ['px', 'dx'] }, '오류가 없으면(미검증만) 재수정 없이 다음 단계');
   assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1'], cleanT)), { step: 'x', keys: ['px', 'dx'] });
@@ -138,6 +142,12 @@ test('화면: 한 단계씩 직접 시작 — 다음 단계는 파란 깜박임,
   assert.doesNotMatch(page, /function run\(\)/, '재판 전체를 한 번에 자동으로 돌리는 진입점은 없다');
   assert.match(page, /st\.step !== id/, '누른 단계가 끝나면 멈춘다');
   assert.match(page, /naviweb_klaw_court_v2/);
+});
+
+test('화면: 안쪽을 스크롤하면 바깥 K-Law 제목 줄이 걷힌다', () => {
+  assert.match(rail, /body\.klaw-fold main\.content:has\(> #tab-klawcourt\.active\) #nw-pt\{display:none\}/);
+  assert.match(rail, /type === 'klaw-fold'/); assert.match(rail, /e\.origin !== location\.origin/);
+  assert.match(page, /type: 'klaw-fold', fold: f/); assert.match(page, /y > 40/);
 });
 
 test('화면: Play Console 대시보드와 같은 구성(구역 제목·진행 막대·세로선 단계)', () => {
