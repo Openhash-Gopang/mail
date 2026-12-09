@@ -198,7 +198,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209b"></script>
+<script src="klaw-court-engine.js?v=20261209c"></script>
 <script>
 (function () {
 'use strict';
@@ -478,6 +478,16 @@ function init() {
   $('#ovCnt').onclick = function () { var h = $('#ovTls').classList.toggle('hide'); this.classList.toggle('col', h); };
   $('#moreBtn').onclick = function () { var m = $('#more'); m.hidden = !m.hidden; this.textContent = m.hidden ? '더 보기' : '접기'; };
   $('#mapH').onclick = function () { mapMin = !mapMin; render(); };
+  // 나비웹 화면 안에서 아래로 스크롤하면 바깥 'K-Law' 제목 줄을 걷어 달라고 알린다(위로 되돌아오면 다시 펴 달라고)
+  (function () {
+    if (window.parent === window) return;
+    var folded = false;
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0, f = folded ? y > 2 : y > 40;
+      if (f === folded) return; folded = f;
+      try { window.parent.postMessage({ type: 'klaw-fold', fold: f }, location.origin); } catch (e) { /* 바깥 화면이 없음 */ }
+    }, { passive: true });
+  })();
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { $('#stick').classList.toggle('on', !e[0].isIntersecting); }, { threshold: 0 }).observe($('#pgh'));
   render();
   checkAuth().then(function () { if (auth && auth.operator) checkHealth(); });

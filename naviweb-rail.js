@@ -39,13 +39,16 @@
     var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
     var pn = document.getElementById('tab-klawcourt');
     if (!pn) {
-      var st = document.createElement('style'); st.textContent = '#tab-klawcourt iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}'; document.head.appendChild(st);
+      var st = document.createElement('style'); st.textContent = '#tab-klawcourt iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}' +
+        /* 안쪽 화면을 아래로 스크롤하면(klaw-fold) 바깥의 'K-Law' 제목 줄을 걷어 본문 공간을 넓힌다(2026-12-09) */
+        'body.klaw-fold main.content:has(> #tab-klawcourt.active) #nw-pt{display:none}body.klaw-fold #tab-klawcourt iframe{height:calc(100vh - 60px)}'; document.head.appendChild(st);
+      window.addEventListener('message', function (e) { if (e.origin !== location.origin) return; var d = e.data; if (d && d.type === 'klaw-fold') document.body.classList.toggle('klaw-fold', !!d.fold); });
       pn = document.createElement('div'); pn.id = 'tab-klawcourt'; pn.className = 'tab-panel';
       var fr = document.createElement('iframe'); fr.id = 'klawcourt-frame'; fr.title = 'K-Law 가상 재판'; fr.setAttribute('allow', 'clipboard-write'); pn.appendChild(fr);
       host.parentNode.insertBefore(pn, host.nextSibling);
     }
     var f = document.getElementById('klawcourt-frame');
-    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261209e');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261209f');
     return pn;
   }
   // AI 정부(2026-12-09): K-Law 아래. 'SP Author'와 '제주 기관·부서 코드'를 한 화면의 두 탭으로 합친다(manual/naviweb-myai.html?part=dir|author).
