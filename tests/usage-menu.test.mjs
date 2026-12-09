@@ -247,3 +247,11 @@ test('탭 줄 도킹: 처음엔 제목 아래, 스크롤하면 맨 위 줄 제�
   assert.match(rail, /pn\.appendChild\(tb\)/);
   assert.doesNotMatch(rail, /urow\.insertBefore\(tb/);
 });
+
+test('AI 정부: 제목 없이 탭 두 개만 맨 위 줄에 고정, 도킹 줄 되돌림 방지', () => {
+  const dock = readFileSync(new URL('../naviweb-tabdock.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.match(dock, /PINNED = '#tab-aigov'/);
+  assert.match(dock, /docked\._nwPh/);
+  assert.match(css, /body\.nw-pinned \.user-row #nw-pt\{display:none!important\}/);
+});

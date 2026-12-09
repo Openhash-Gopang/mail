@@ -72,6 +72,8 @@ body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card
 /* 위 줄로 올라간 상태: 글자 단추(윤곽 없음)로 작게, 활성 탭만 채운다 */
 .user-row > .nw-tabs-docked{flex:0 1 auto;margin:0 auto 0 24px;padding:0;align-self:center}
 body.nw-tabs-on .user-row #nw-pt{margin-right:0!important}
+body.nw-pinned .user-row #nw-pt{display:none!important}
+.user-row > .nw-tabs-pinned{margin:0 auto 0 0!important}
 .nw-tabs-docked button{height:34px!important;padding:0 16px!important;border-color:transparent!important}
 .nw-tabs-docked button.active{border-color:#d3e3fd!important}
 .nw-tabs-docked .wp-site{display:none}
