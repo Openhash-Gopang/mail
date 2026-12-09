@@ -111,7 +111,7 @@ $('q').addEventListener('input',function(){Q=this.value;SEL=0;drawList()});
 $('lst').addEventListener('click',function(ev){var b=ev.target.closest('.row');if(!b)return;SEL=+b.dataset.i;[].forEach.call($('lst').children,function(x,i){x.setAttribute('aria-selected',i===SEL)});drawDet();post()});
 $('det').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||b.disabled)return;var e=view[SEL];if(!e)return;
  if(b.dataset.call&&e.c){try{parent.postMessage({naviCodeCall:{code:e.c,name:e.n,sp:e.sp,phone:e.t}},'*')}catch(x){}}
- if(b.dataset.propose&&e.c){window.open('https://hondi.net/pages/agency-proposal.html?code='+encodeURIComponent(e.c),'_blank','noopener')}
+ if(b.dataset.propose&&e.c){window.open('/agency-proposal.html?code='+encodeURIComponent(e.c),'_blank','noopener')}
  if(b.dataset.how){try{parent._switchTab('nabicode')}catch(x){}}});
 
 if(KIND==='central'){
