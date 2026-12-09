@@ -10,7 +10,8 @@ const KC = require('../manual/klaw-court-engine.js');
 const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
 
-const filled = (keys, extra = {}) => { const S = KC.fresh(); S.overview = '사건 개요 본문입니다 열 글자 이상'; S.ovOk = true; keys.forEach((k) => { S.t[k] = '글 ' + k; }); Object.assign(S.t, extra); return S; };
+const SF = () => ({ ...KC.fresh(), mode: 'slow', maxRounds: 8 });   // 정밀 판결(전 과정)
+const filled = (keys, extra = {}) => { const S = SF(); S.overview = '사건 개요 본문입니다 열 글자 이상'; S.ovOk = true; keys.forEach((k) => { S.t[k] = '글 ' + k; }); Object.assign(S.t, extra); return S; };
 const V0 = '===검증===\n오류: 0\n미검증: 0\n=====', V1 = '===검증===\n오류: 1\n미검증: 2\n=====';
 const REV = (sanction = '없음', nt = '아니오') => '심사 본문\n===심사===\n정의이탈: 없음\n카드: 없음\n제재패소: ' + sanction + '\n신규유형: ' + nt + '\n=====';
 const AGREE = '===동의===\n동의: 예\n유형: 없음\n사유: 균형점 수용\n=====', OBJ = (ty) => '===동의===\n동의: 아니오\n유형: ' + ty + '\n사유: 금액 이견\n=====';
@@ -25,9 +26,9 @@ test('레일: "나만의 AI" 바로 아래에 K-Law 메뉴', () => {
 });
 
 test('진행: 개요 입력 뒤 법리 개발 → 사전 검증 → (지적이 있을 때만) 자체 수정·재점검', () => {
-  assert.deepEqual(KC.nextStage(KC.fresh()), { step: 'dev', keys: ['ck'] }, '재판부가 먼저 개요의 모순을 점검');
+  assert.deepEqual(KC.nextStage(SF()), { step: 'dev', keys: ['ck'] }, '재판부가 먼저 개요의 모순을 점검');
   assert.deepEqual(KC.nextStage(filled(['ck'])), { step: 'dev', keys: ['p0', 'd0'] });
-  assert.deepEqual(KC.nextStage({ ...KC.fresh(), checkOverview: false }), { step: 'dev', keys: ['p0', 'd0'] });
+  assert.deepEqual(KC.nextStage({ ...SF(), checkOverview: false }), { step: 'dev', keys: ['p0', 'd0'] });
   assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0'])), { step: 'dev', keys: ['pv1', 'dv1'] });
   assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0', 'pv1', 'dv1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pf1'] }, '지적이 있는 쪽만 수정');
   assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0', 'pv1', 'dv1', 'pf1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pv2'] });
@@ -109,7 +110,7 @@ test('호출 배정: 원고=Claude, 피고=DeepSeek, 검증기는 교차(원고 
   assert.equal(SLOTS.verify_claude.provider, 'claude'); assert.equal(SLOTS.verify_deepseek.provider, 'deepseek');
   assert.equal(KC.slotOf('p0'), 'plaintiff'); assert.equal(KC.slotOf('pf1'), 'plaintiff'); assert.equal(KC.slotOf('px'), 'plaintiff'); assert.equal(KC.slotOf('pc2'), 'plaintiff');
   assert.equal(KC.slotOf('d0'), 'defendant'); assert.equal(KC.slotOf('dc1'), 'defendant');
-  const S = KC.fresh();
+  const S = SF();
   assert.equal(KC.slotOf('pv1', S), 'verify_deepseek'); assert.equal(KC.slotOf('dv2', S), 'verify_claude');
   S.crossVerify = false; assert.equal(KC.slotOf('pv1', S), 'verify_claude'); assert.equal(KC.slotOf('dv1', S), 'verify_deepseek');
   for (const k of ['jc1', 'bc1', 'bm2', 'prop', 'tj1', 'jr2', 'ref', 'sanc', 'final']) assert.equal(KC.slotOf(k), 'judge_claude', k);
@@ -137,7 +138,7 @@ test('일치 판정 응답: JSON 이 아니면 불일치(안전한 쪽)', () => 
 
 test('화면 구성: 모든 단계가 처음부터 보이고 합의 라운드·후속 처리는 필요할 때만 늘어난다', () => {
   const ids = (S) => KC.sections(S).map((r) => r.n + ':' + r.id).join(',');
-  assert.equal(ids(KC.fresh()), '2:dev,3:x,4:review,5:bal,6:c1');
+  assert.equal(ids(SF()), '2:dev,3:x,4:review,5:bal,6:c1');
   assert.match(ids(filled(toProp, propT)), /6:c1$/);
   assert.match(ids(filled([...toProp, 'pc1', 'dc1'], { ...propT, pc1: OBJ('②'), dc1: AGREE })), /6:c1,7:c2$/);
   assert.match(ids(filled([...clean, 'jc1', 'jd1'], { ...cleanT, jc1: REV('원고'), jd1: REV('원고') })), /4:review,5:so/);
@@ -251,11 +252,34 @@ test('심사 블록: 선택지를 그대로 베낀 줄은 하나로 읽지 않�
 });
 
 test('개요 점검: 모순이 있으면 법리 개발 요청문에 실리고, 없으면 싣지 않는다', () => {
-  const S = KC.fresh(); S.overview = '개요 본문입니다 열 글자 이상'; S.ovOk = true;
+  const S = SF(); S.overview = '개요 본문입니다 열 글자 이상'; S.ovOk = true;
   S.t.ck = '- 영업 4년 8개월과 2024년 사건 시점이 맞지 않음';
   assert.match(KC.build(S, 'p0').user, /개요 정합성 점검/);
   S.t.ck = '모순 없음';
   assert.doesNotMatch(KC.build(S, 'p0').user, /개요 정합성 점검/);
   assert.equal(KC.build(S, 'ck').slot, 'judge_claude');
   assert.match(KC.build(S, 'pc1').user || KC.build(Object.assign(S, { t: { ...S.t, prop: '안' } }), 'pc1').user, /수용:/);
+});
+
+test('빠른 판결: 개요 점검·수정·상대 검증을 줄이고 재판관 1명으로 판결안까지 간다', () => {
+  assert.equal(KC.fresh().mode, 'fast'); assert.equal(KC.fresh().maxRounds, 3);
+  const F = (keys, extra = {}) => { const S = { ...KC.fresh() }; S.overview = '사건 개요 본문입니다 열 글자 이상'; S.ovOk = true; S.t = {}; keys.forEach((k) => { S.t[k] = extra[k] || '글 ' + k; }); return S; };
+  const V1 = '===검증===\n오류: 2\n미검증: 3\n=====';
+  assert.deepEqual(KC.nextStage(F([])), { step: 'dev', keys: ['p0', 'd0'] }, '개요 점검 생략');
+  assert.deepEqual(KC.nextStage(F(['p0', 'd0', 'pv1', 'dv1'], { pv1: V1, dv1: V1 })), { step: 'review', keys: ['jc1'] }, '자체 수정·상대 검증 생략, 재판관 1명');
+  const rv = '===심사===\n정의이탈: 없음\n카드: 없음\n제재패소: 없음\n신규유형: 아니오\n=====';
+  const K = ['p0', 'd0', 'pv1', 'dv1', 'jc1'];
+  assert.deepEqual(KC.nextStage(F(K, { jc1: rv })), { step: 'bal', keys: ['bc1'] });
+  assert.deepEqual(KC.nextStage(F([...K, 'bc1'], { jc1: rv })), { step: 'c1', keys: ['pc1', 'dc1'] }, '통합·일치 판정 없이 바로 동의로');
+  assert.equal(KC.currentProposal(F([...K, 'bc1']), 1), '글 bc1');
+  assert.deepEqual(KC.nextStage(F(K, { jc1: '===심사===\n정의이탈: 없음\n카드: 없음\n제재패소: 피고\n신규유형: 아니오\n=====' })), { step: 'bal', keys: ['bc1'] }, '재판관 1명으로는 제재 패소를 확정하지 않는다');
+  assert.equal(KC.build(F([]), 'p0').max_tokens, 6000);
+  const ids = KC.sections(F([])).map((r) => r.id).join(',');
+  assert.equal(ids, 'dev,review,bal,c1');
+});
+
+test('화면: 판결 방식 선택, 마크다운 표시, 보기 버튼과 슬라이드 패널', () => {
+  assert.match(page, /name="mode" value="fast"/); assert.match(page, /name="mode" value="slow"/);
+  assert.match(page, /function mdHtml/); assert.match(page, /<table>/); assert.match(page, /\.vbtn\{/); assert.match(page, /@keyframes slout/); assert.match(page, /@keyframes slin/);
+  assert.doesNotMatch(page, /li\.done \.tx\{text-decoration:line-through/);
 });

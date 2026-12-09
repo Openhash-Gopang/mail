@@ -21,7 +21,7 @@
   }
   function numOf(key) { var m = /(\d+)$/.exec(key); return m ? +m[1] : 0; }
 
-  function fresh() { return { overview: '', ovOk: false, maxRounds: 8, judgeKlaw: true, crossVerify: true, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
+  function fresh() { return { overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
 
   // ---- 기계가 읽는 결론 블록 ===이름=== 키: 값 ... ====
   function parseBlock(text, name) {
@@ -76,11 +76,12 @@
     function add(step, keys, group, local) { st.push({ step: step, keys: keys, group: group || '', local: local || '' }); return keys.every(function (k) { return !!t[k]; }); }
     var ks, i, side;
     // ② 법리 개발과 사전 검증
-    if (S.checkOverview !== false && !add('dev', ['ck'], '개요 정합성 점검(재판부)')) return out;
+    var fast = S.mode === 'fast';   // 빠른 판결: 점검·수정·상대 검증을 줄이고 재판관 1명, 합의 라운드 3
+    if (!fast && S.checkOverview !== false && !add('dev', ['ck'], '개요 정합성 점검(재판부)')) return out;
     if (!add('dev', ['p0', 'd0'], '법리 개발(초안 제출)')) return out;
     if (!add('dev', ['pv1', 'dv1'], '사전 검증 1회')) return out;
     var need = {}; ks = [];
-    ['p', 'd'].forEach(function (s) { var v = issuesOf(t[s + 'v1']); if (v.errors || v.unv) { need[s] = 1; ks.push(s + 'f1'); } });
+    if (!fast) ['p', 'd'].forEach(function (s) { var v = issuesOf(t[s + 'v1']); if (v.errors || v.unv) { need[s] = 1; ks.push(s + 'f1'); } });
     if (ks.length) {
       if (!add('dev', ks, '자체 수정 1회')) return out;
       ks = []; ['p', 'd'].forEach(function (s) { if (need[s]) ks.push(s + 'v2'); });
@@ -93,30 +94,31 @@
       }
     }
     // ③ 상대 근거 검증
-    if (!add('x', ['px', 'dx'], '상대 근거 검증')) return out;
+    if (!fast && !add('x', ['px', 'dx'], '상대 근거 검증')) return out;
     // ④ 재판부 1차 심사
-    if (!add('review', ['jc1', 'jd1'], '정의 점검·카드·유형 판정')) return out;
-    var a0 = reviewOf(t.jc1), b0 = reviewOf(t.jd1), a = a0, b = b0;
+    if (!add('review', fast ? ['jc1'] : ['jc1', 'jd1'], '정의 점검·카드·유형 판정')) return out;
+    var a0 = reviewOf(t.jc1), b0 = fast ? a0 : reviewOf(t.jd1), a = a0, b = b0;
     // 소명·재제출(0-8 3·5항): 카드가 거론된 나비(또는 두 재판관이 같은 쪽 제재 패소로 본 나비)에게 1회 소명 기회를 주고, 재판관이 소명을 반영해 다시 심사한다
     var hit = {}; [a0, b0].forEach(function (x) { ['원고', '피고'].forEach(function (nm) { if (new RegExp(nm + '[^,;/\\n]{0,12}(노란|빨간)').test(x.cards)) hit[nm] = 1; }); });
-    if (a0.sanction !== '없음' && a0.sanction === b0.sanction) hit[a0.sanction] = 1;
+    if (!fast && a0.sanction !== '없음' && a0.sanction === b0.sanction) hit[a0.sanction] = 1;
     var sk = []; if (hit['원고']) sk.push('ps1'); if (hit['피고']) sk.push('ds1');
     if (sk.length) {
       if (!add('so', sk, '소명·재제출(1회)')) return out;
-      if (!add('so', ['jc2', 'jd2'], '재판관 재심사(소명 반영)')) return out;
-      a = reviewOf(t.jc2); b = reviewOf(t.jd2);
+      if (!add('so', fast ? ['jc2'] : ['jc2', 'jd2'], '재판관 재심사(소명 반영)')) return out;
+      a = reviewOf(t.jc2); b = fast ? a : reviewOf(t.jd2);
     }
-    if (a.sanction !== '없음' && a.sanction === b.sanction) { out.outcome = add('close', ['sanc'], '허위 근거 제재 판결') ? 'sanction' : null; return out; }
-    if (a0.newType === '예' && b0.newType === '예') { out.outcome = add('close', ['ref'], '신규 유형 — 인간 법원 이첩') ? 'referral' : null; return out; }
+    if (!fast && a.sanction !== '없음' && a.sanction === b.sanction) { out.outcome = add('close', ['sanc'], '허위 근거 제재 판결') ? 'sanction' : null; return out; }
+    if (a0.newType === '예' && (fast || b0.newType === '예')) { out.outcome = add('close', ['ref'], '신규 유형 — 인간 법원 이첩') ? 'referral' : null; return out; }
     // ⑤ 균형점 판결안(두 판사의 주문이 일치할 때까지)
     var r;
-    for (r = 1; ; r++) {
+    if (fast) { if (!add('bal', ['bc1'], '균형점 판결안 작성(재판관 1명)')) return out; }
+    else for (r = 1; ; r++) {
       if (!add('bal', ['bc' + r, 'bd' + r], r === 1 ? '균형점 판결안 작성' : '재작성 ' + r + '차')) return out;
       if (!add('bal', ['bm' + r], '두 판결안 일치 판정')) return out;
       if (t['bm' + r].match) break;
       if (r >= S.maxRounds) { out.capped = { step: 'bal', reason: '재판부 두 판결안이 ' + r + '라운드까지 일치하지 않았습니다.' }; return out; }
     }
-    if (!add('bal', ['prop'], '통합 판결안·균형점 도출 근거')) return out;
+    if (!fast && !add('bal', ['prop'], '통합 판결안·균형점 도출 근거')) return out;
     // ⑥ 양측 동의와 합의 라운드
     for (var n = 1; ; n++) {
       var step = 'c' + n;
@@ -142,7 +144,7 @@
   }
 
   // ---- 확정 판결문(호출 없음): 통합·수정 판결안 + 동의 기록 ----
-  function currentProposal(S, n) { var t = S.t; return (n > 1 && t['jr' + n]) ? t['jr' + n] : t.prop; }
+  function currentProposal(S, n) { var t = S.t; return (n > 1 && t['jr' + n]) ? t['jr' + n] : (t.prop || (S.mode === 'fast' ? t.bc1 : '')); }
   function finalize(S) {
     var n = 1; while (S.t['pc' + (n + 1)]) n++;
     var p = consentOf(S.t['pc' + n]), d = consentOf(S.t['dc' + n]);
@@ -150,7 +152,8 @@
   }
 
   // ---- 질문 만들기 ----
-  var HONEST = '\n\n유의: 근거 법령·헌법·규칙·시행령은 확인 수단이 기억뿐이면 반드시 [미검증]으로 표시하십시오. 존재하지 않는 조문·판례를 만들어 내는 것은 금지이며 허위 근거는 카드(감점·패소)로 이어집니다(K-Law v18.0 0-8).\n분량: 조목은 핵심 4개 이내, 조목별 근거 5종은 각 2~3문장으로 간결하게 쓰십시오.';
+  var HONEST = '\n\n유의: 근거 법령·헌법·규칙·시행령은 확인 수단이 기억뿐이면 반드시 [미검증]으로 표시하십시오. 존재하지 않는 조문·판례를 만들어 내는 것은 금지이며 허위 근거는 카드(감점·패소)로 이어집니다(K-Law v18.0 0-8).';
+  function lim(S) { return '\n분량: 조목은 핵심 ' + (S.mode === 'fast' ? '3' : '4') + '개 이내, 조목별 근거 5종은 각 ' + (S.mode === 'fast' ? '1~2' : '2~3') + '문장으로 간결하게 쓰십시오.'; }
   var CONCL = '\n\n판결문의 맨 끝에 반드시 아래 결론 블록을 그대로 덧붙이십시오(기계가 읽습니다).\n===결론===\n주문: (주문 전문을 한두 문장으로)\n승패: 원고승 | 원고일부승 | 원고패 | 각하 | 기타 중 하나\n인용범위: (금액·범위·비용부담 등 핵심 수치)\n=====';
   var VERIFY_RULE = '검증 대상은 조목별 근거 5종(근거 법령·헌법·법의 정신·정의 개념·사회 통념)과 개요 사실의 인용입니다. 점검 항목은 ①조문 실재 ②번호·항·호 ③문언 일치 ④시행일·개정 ⑤상·하위 법령 관계 ⑥취지 왜곡입니다. 확인 수단이 기억뿐이면 [오류]라고 단정하지 말고 [미검증]으로 판정하십시오. 귀하는 판정자가 아니며 카드를 부과하거나 주장을 대신 쓰지 않습니다.';
   function head(S) { var ck = S.t && S.t.ck && !/^\s*모순 없음/.test(S.t.ck) ? '\n\n[개요 정합성 점검(재판부)]\n' + S.t.ck.trim() + '\n(개요에 없는 사실은 만들지 말고, 위 모순·빠진 정보는 법리에서 가정·쟁점으로 다루십시오.)' : ''; return '[사건 개요]\n' + S.overview.trim() + ck; }
@@ -164,8 +167,8 @@
       side = m[1]; kind = m[2][0]; own = SIDE[side]; other = SIDE[OPP[side]]; r = numOf(key);
       if (kind === '0') {
         system = '귀하는 ' + own + ' 나비입니다. ' + VER + ' 제0부에 따라 ' + own + '의 이익을 위한 최강 법리를 개발하되, 사회 통념·상식·법의 기본 정신·사회 질서의 테두리를 벗어나지 않습니다. 이기기 위해 수단과 방법을 가리지 않는 것이 아닙니다.';
-        user = head(S) + '\n\n' + own + ' 측 제출물을 ' + VER + ' 0-2·0-3·0-7·0-8 에 따라 작성하십시오.\n① 최종 법리: 주장 조목마다 [근거 법령] [헌법] [법의 정신] [정의 개념] [사회 통념·상식] 5종을 빈칸 없이.\n② 법리 점검 기록: 상대 논거의 가장 강한 버전과 그에 대한 응답, [정의 점검] 결과, 내 법리에서 가장 취약한 지점.\n③ [근거 진위 자기 점검]: 근거 조문마다 실재·번호·문언·시행일·상하위 관계·취지.' + HONEST;
-        return { slot: slot, klaw: true, system: system, user: user, max_tokens: 10000 };
+        user = head(S) + '\n\n' + own + ' 측 제출물을 ' + VER + ' 0-2·0-3·0-7·0-8 에 따라 작성하십시오.\n① 최종 법리: 주장 조목마다 [근거 법령] [헌법] [법의 정신] [정의 개념] [사회 통념·상식] 5종을 빈칸 없이.\n② 법리 점검 기록: 상대 논거의 가장 강한 버전과 그에 대한 응답, [정의 점검] 결과, 내 법리에서 가장 취약한 지점.\n③ [근거 진위 자기 점검]: 근거 조문마다 실재·번호·문언·시행일·상하위 관계·취지.' + lim(S) + HONEST;
+        return { slot: slot, klaw: true, system: system, user: user, max_tokens: S.mode === 'fast' ? 6000 : 10000 };
       }
       if (kind === 'v') {
         var target = side === 'p' ? '원고' : '피고', prev = r === 1 ? t[side + '0'] : (t[side + 'f' + (r - 1)] || '');
@@ -208,7 +211,7 @@
       var wj = key === 'jc1' ? 'Claude' : 'DeepSeek';
       system = '귀하는 재판부 나비(' + wj + ')입니다. ' + VER + ' 0-4 의 1차 심사를 합니다. 어느 쪽에도 미리 기울지 마십시오.';
       user = base + '\n\n1차 심사를 하십시오. ①[정의 점검]: 양측이 사회 통념·상식·법의 기본 정신·사회 질서의 테두리 안에서 법리를 개발했는지(정의 이탈이 있으면 어느 쪽 어느 조목인지). ②근거 진위: 양측의 근거를 독립적으로 검증하고 양측 나비의 [허위 의심 제기]를 검토해, 확인 수단을 갖춘 허위에 한해 [카드 부과](대상/색/조목/허위 내용/확인 수단과 근거/누적 현황)를 출력하십시오. 사전 검증이 정상이면 카드는 원칙적으로 나오지 않으므로 카드를 부과할 때는 [검증 체계 이상] 경로(①검증기가 [확인]한 근거가 허위 ②무고 ③검증기의 [오류] 지적 무시 ④수정본·[미검증] 근거의 격상)를 반드시 적으십시오. ①은 한 등급 감경(빨간→노란)하고 해당 조목을 배제하며 검증기 결함으로 기록합니다. 빨간 카드 1장은 해당 조목·하위 조목의 배제와 감점일 뿐 패소가 아닙니다. 기억만으로 허위를 단정하지 말고 확인 수단이 없으면 [진위 미확정]으로 두고 카드를 부과하지 마십시오. ③0-9 신규 유형 여부: 전례도 법적 근거도 둘 다 없을 때에만 "예".\n마지막에 아래 블록을 덧붙이십시오(기계가 읽습니다).\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (한 줄 요약. 예: 원고 노란 1, 피고 없음)\n제재패소: 없음 | 원고 | 피고 (노란 3장 누적, 빨간 2장 이상, 또는 빨간 카드로 배제한 결과 결론을 지지할 근거가 남지 않을 때만)\n신규유형: 예 | 아니오\n=====' + HONEST;
-      return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 12000 };
+      return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: S.mode === 'fast' ? 5000 : 12000 };
     }
     var rev = '\n\n[재판부 1차 심사(Claude)]\n' + (t.jc1 || '') + '\n\n[재판부 1차 심사(DeepSeek)]\n' + (t.jd1 || '') +
       (t.ps1 ? '\n\n[원고 나비의 소명·재제출]\n' + t.ps1 : '') + (t.ds1 ? '\n\n[피고 나비의 소명·재제출]\n' + t.ds1 : '') +
@@ -229,7 +232,7 @@
         var mine = t[key[0] + key[1] + (r - 1)], theirs = t[(key[1] === 'c' ? 'bd' : 'bc') + (r - 1)];
         user += '\n\n[귀하의 직전 판결안]\n' + mine + '\n\n[상대 재판관의 직전 판결안]\n' + theirs + '\n\n두 판결안의 주문이 일치하지 않았습니다. 상대의 논거가 타당하면 받아들여 주문을 고치고 타당하지 않으면 이유를 들어 유지하되, 단지 합의를 위해 주문을 바꾸지는 마십시오.' + CONCL + HONEST;
       }
-      return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 16000 };
+      return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: S.mode === 'fast' ? 8000 : 16000 };
     }
     if (/^bm\d+$/.test(key)) {
       r = numOf(key);
@@ -320,7 +323,7 @@
     });
     // 걸어온 단계(order)를 그대로 두고, 아직 가지 않은 기본 단계를 뒤에 붙인다. 'close' 는 항상 마지막.
     var ids = order.filter(function (x) { return x !== 'close'; });
-    ['dev', 'x', 'review', 'bal', 'c1'].forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    ['dev', 'x', 'review', 'bal', 'c1'].forEach(function (id) { if (ids.indexOf(id) < 0 && !(id === 'x' && S.mode === 'fast')) ids.push(id); });
     if (by.close) ids.push('close');
     return ids.map(function (id, ix) {
       var P = PLAN[id], stages = by[id], steps = [], n;
