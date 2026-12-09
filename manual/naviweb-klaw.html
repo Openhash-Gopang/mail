@@ -139,6 +139,16 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rec-list .ra button.del{color:var(--err)}
 .rec-list .cur{border-color:var(--pri);background:#e8f0fe}
 .rec-empty{color:var(--sub);font-size:13px}
+
+.ncard{display:flex;gap:8px;align-items:flex-start;background:#eaf1fb;border-radius:12px;padding:12px 6px 12px 16px;margin:14px 0;color:var(--ink);font-size:13px;line-height:1.7;max-width:760px}
+.ncard .nt{flex:1;min-width:0}.ncard .nt p{margin:0}.ncard .nt .lead{margin:0;color:var(--ink)}.ncard .more{background:#fff;margin:10px 0 0}
+.ncard .nx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:15px;line-height:1;cursor:pointer}
+.ncard .nx:hover{background:rgba(0,0,0,.08)}.ncard .nx:focus-visible{outline:2px solid var(--pri)}
+.ncard.gone{display:none}
+.recbar{margin:4px 0 8px}.recbar .lk{margin-left:0;font-size:14px}
+.rec-search{display:block;width:100%;max-width:700px;margin:12px 0 0;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line2);border-radius:100px;font:inherit;font-size:14px}
+.rec-snip{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:normal}
+.rec-snip mark{background:#fff1b8;padding:0 1px}
 .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .btn{height:40px;padding:0 24px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -199,7 +209,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 <script>try{if(/[?&]emb=1/.test(location.search))document.documentElement.classList.add('emb')}catch(e){}</script>
 <div class="stick" id="stick">K-Law 가상 재판</div>
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
-<p class="lead">K-Law v18.0 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
+<div class="ncard" data-nk="lead"><div class="nt"><p class="lead">K-Law v18.0 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
 <div class="more" id="more" hidden>
   <p><b>1단계</b> 사건 개요를 직접 입력하고 확정합니다.</p>
   <p><b>2단계</b> 원고 나비와 피고 나비가 각자 의뢰인에게 가장 유리하되 사회 통념·상식·법의 기본 정신 안에 있는 법리를 개발해, 조목별 근거 5종(근거 법령·헌법·법의 정신·정의 개념·사회 통념)과 개발 과정을 냅니다. 제출 전에 별개의 검증기(원고 근거는 DeepSeek 키, 피고 근거는 Claude 키)가 근거를 점검하고, 나비가 스스로 고칩니다(최대 2회).</p>
@@ -208,13 +218,14 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
   <p><b>5단계</b> 재판관 둘이 균형점 판결안을 쓰고, 주문이 일치하면 통합해 균형점 도출 근거와 함께 양측에 제시합니다.</p>
   <p><b>6단계</b> 원고 나비와 피고 나비가 동의 여부를 밝힙니다. 둘 다 동의해야 판결이 확정됩니다. 정의 이탈·금액 절충 불가는 합의 라운드를 더해 다시 동의를 구하고, 전례도 법적 근거도 없는 신규 유형은 인간 법원으로 이첩합니다.</p>
   <p>모델 호출은 서버(naviweb-klaw-court 워커)가 합니다. API 키는 이 화면에 들어오지 않습니다. 검증기도 법령 원문을 조회하지 못하므로 기억에 의존한 근거는 [미검증]으로 남습니다. AI가 쓴 법리·판결문은 참고용이며 실제 법적 효력이 없고, 인용한 조문·판례는 사람이 원문으로 확인해야 합니다.</p>
-</div>
+</div></div><button class="nx" type="button" aria-label="닫기" title="닫기">✕</button></div>
+<div class="recbar"><a class="lk" id="toRec" href="#sec-rec">내 재판 기록 · 이전 판결문 검색</a></div>
 <hr>
 
 <section class="sec" id="sec-rec">
   <h2><span class="no">기록</span>내 재판 기록</h2>
   <div class="card">
-    <p class="ds" style="margin-top:0">재판은 진행하는 대로 자동으로 내 데이터 금고(이 기기)에 저장됩니다. 저장된 재판은 언제든 불러와 이어서 하거나 판결문을 다시 볼 수 있습니다.</p>
+    <div class="ncard" data-nk="rec-intro"><div class="nt">    <p>재판은 진행하는 대로 자동으로 내 데이터 금고(이 기기)에 저장됩니다. 저장된 재판은 언제든 불러와 이어서 하거나 판결문을 다시 볼 수 있습니다.</p></div><button class="nx" type="button" aria-label="닫기" title="닫기">✕</button></div>
     <div class="rec-cloud" id="recCloud" role="status"></div>
     <form class="rec-join" id="recJoin" hidden>
       <div class="hint" id="recJoinMsg"></div>
@@ -222,6 +233,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
       <input type="password" id="recPhrase2" autocomplete="off" placeholder="비밀 문구 한 번 더" hidden>
       <div class="btns" style="margin-top:12px"><button class="btn pri" id="recGo" type="submit">연결</button><button class="btn" id="recNo" type="button">취소</button></div>
     </form>
+    <input type="search" class="rec-search" id="recQ" placeholder="이전 판결문·판결 과정 검색 (사건 개요, 주장, 판결문 내용의 낱말)" aria-label="이전 판결문 검색" autocomplete="off">
     <ul class="rec-list" id="recList"></ul>
     <div class="btns" style="margin-top:12px"><button class="btn pri" id="recNew" type="button">새 재판 시작</button></div>
   </div>
@@ -232,7 +244,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
   <h2 id="ovh"><span class="no">1단계</span>사건 개요 입력</h2>
   <div class="card">
     <h3>재판을 시작할 준비를 하세요</h3>
-    <p class="ds">워커 연결을 확인하고, 사건 개요를 입력한 뒤 “사건 개요 확정”을 누르면 다음 단계로 넘어갑니다.</p>
+    <div class="ncard" data-nk="ov-intro"><div class="nt">    <p>워커 연결을 확인하고, 사건 개요를 입력한 뒤 “사건 개요 확정”을 누르면 다음 단계로 넘어갑니다.</p></div><button class="nx" type="button" aria-label="닫기" title="닫기">✕</button></div>
     <div class="prog"><div class="bar"><i id="ovBar" style="width:0"></i></div><button class="cnt" id="ovCnt" type="button"><span id="ovCntT">0/3 완료</span><svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button></div>
     <div class="tls" id="ovTls">
       <div class="grp">준비</div>
@@ -261,7 +273,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
         <label><input type="radio" name="mode" value="fast"><span class="mc"><b>빠른 판결</b><span class="tm">목표 10분 안팎 · 비용 낮음</span><small>재판관 1명, 사전 검증 1회(자체 수정·상대 근거 검증 생략), 합의 라운드 3회까지. 제재 패소는 확정하지 않습니다.</small></span></label>
         <label><input type="radio" name="mode" value="slow"><span class="mc"><b>정밀 판결</b><span class="tm">약 1시간 · 비용 높음</span><small>재판관 2명, 개요 정합성 점검, 사전 검증 3회와 자체 수정, 상대 근거 검증, 판결안 일치까지 재작성, 합의 라운드 8회까지.</small></span></label>
       </div>
-      <p class="hint" style="margin:10px 0 4px">성폭력·아동 등 서술 수위가 높은 사건은 모델이 응답을 거절할 수 있습니다. 거절되면 그 재판은 중단되고 기록됩니다. 법원 기록처럼 사실을 간결하게 적고 불필요한 상세 묘사는 줄이세요.</p>
+      <div class="ncard" data-nk="refuse"><div class="nt">      <p>성폭력·아동 등 서술 수위가 높은 사건은 모델이 응답을 거절할 수 있습니다. 거절되면 그 재판은 중단되고 기록됩니다. 법원 기록처럼 사실을 간결하게 적고 불필요한 상세 묘사는 줄이세요.</p></div><button class="nx" type="button" aria-label="닫기" title="닫기">✕</button></div>
       <label for="ov">사건 개요</label>
       <textarea id="ov" placeholder="당사자, 사실관계(시간순), 원고의 청구, 피고의 주장·항변, 다툼 있는 쟁점, 증거를 적어 주세요."></textarea>
       <div class="ovtools">
@@ -299,7 +311,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209n"></script>
+<script src="klaw-court-engine.js?v=20261209o"></script>
 <script>
 (function () {
 'use strict';
@@ -310,6 +322,26 @@ var CHEV = '<svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 1
 var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health = null, running = false, stopFlag = false, runId = '', mapMin = false;
 var USE_NAME = { plaintiff: '원고 나비', defendant: '피고 나비', verify_claude: '검증기(Claude)', verify_deepseek: '검증기(DeepSeek)', judge_claude: 'Claude 재판관', judge_deepseek: 'DeepSeek 재판관' };
 
+
+// ── 닫을 수 있는 안내 카드: 닫은 카드는 이 브라우저에서 다시 표시하지 않는다 ──
+var NK = 'naviweb_klaw_closed_cards_v1', nkMem = null;
+function nkLoad() { if (nkMem) return nkMem; try { nkMem = JSON.parse(localStorage.getItem(NK) || '{}') || {}; } catch (e) { nkMem = {}; } return nkMem; }
+function nkClose(key) { nkLoad()[key] = 1; try { localStorage.setItem(NK, JSON.stringify(nkMem)); } catch (e) { /* 저장 못 해도 이번 화면에서는 닫는다 */ } }
+function ncard(key, html) {
+  if (nkLoad()[key]) return null;
+  var c = document.createElement('div'); c.className = 'ncard'; c.setAttribute('data-nk', key);
+  var t = document.createElement('div'); t.className = 'nt'; t.innerHTML = html; c.appendChild(t);
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'nx'; x.setAttribute('aria-label', '닫기'); x.title = '닫기'; x.textContent = '✕'; c.appendChild(x);
+  return c;
+}
+function nkInit() {
+  var l = document.querySelectorAll('.ncard[data-nk]');
+  for (var i = 0; i < l.length; i++) if (nkLoad()[l[i].getAttribute('data-nk')]) l[i].classList.add('gone');
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.ncard .nx') : null; if (!b) return;
+    var c = b.closest('.ncard'); nkClose(c.getAttribute('data-nk')); c.remove();
+  });
+}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false; /* 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) */ S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } pdvQueue(); }
@@ -446,15 +478,19 @@ async function recRefresh() {
   try { var l = await pdvCall('list', { kind: 'history' }); (l.items || []).forEach(function (i) { if (/^klaw-/.test(i.id)) map[i.id] = { id: i.id, label: i.text || '', updated: new Date(i.updated).toISOString(), done: i.status === 'done', local: true }; }); } catch (e) { /* 이 기기 목록을 못 읽음 */ }
   try { (await cloudList()).forEach(function (c) { var o = map[c.id] || (map[c.id] = { id: c.id }); o.cloud = true; if (!o.local || (c.updated || '') > (o.updated || '')) { o.label = c.label; o.updated = c.updated; o.done = !!c.done; } }); } catch (e) { /* 클라우드 목록 실패 — 이 기기 것만 */ }
   pdv.recs = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.updated || '') < (a.updated || '') ? -1 : 1; });
-  recDraw();
+  if ((pdv.q || '').trim()) recSearch(pdv.q); else recDraw();
 }
 function recDraw() {
   var ul = $('#recList'); if (!ul) return; ul.textContent = '';
-  if (!pdv.recs.length) { var li = document.createElement('li'); li.className = 'rec-empty'; li.style.cssText = 'border:0;padding:0;background:none'; li.textContent = '아직 저장된 재판이 없습니다. 아래에서 사건 개요를 입력하면 자동으로 저장됩니다.'; ul.appendChild(li); }
-  pdv.recs.forEach(function (r) {
+  if (!pdv.recs.length && !(pdv.q || '').trim()) { var li = document.createElement('li'); li.className = 'rec-empty'; li.style.cssText = 'border:0;padding:0;background:none'; li.textContent = '아직 저장된 재판이 없습니다. 아래에서 사건 개요를 입력하면 자동으로 저장됩니다.'; ul.appendChild(li); }
+  var q = (pdv.q || '').trim().toLowerCase(), shown = pdv.recs;
+  if (q) shown = pdv.recs.filter(function (r) { return r.hit; });
+  if (q && !shown.length) { var l0 = document.createElement('li'); l0.className = 'rec-empty'; l0.style.cssText = 'border:0;padding:0;background:none'; l0.textContent = pdv.qBusy ? '검색 중…' : '검색 결과가 없습니다.'; ul.textContent = ''; ul.appendChild(l0); }
+  shown.forEach(function (r) {
     var li = document.createElement('li'); if (r.id === S.pdvId) li.className = 'cur';
     var t = document.createElement('div'); t.className = 'rt';
     var b = document.createElement('b'); b.textContent = r.label || '(개요 없음)'; t.appendChild(b);
+    if (q && r.snip) { var sn = document.createElement('span'); sn.className = 'rec-snip'; sn.appendChild(document.createTextNode(r.snip.pre)); var mk = document.createElement('mark'); mk.textContent = r.snip.hit; sn.appendChild(mk); sn.appendChild(document.createTextNode(r.snip.post + (r.snip.where ? '  — ' + r.snip.where : ''))); t.appendChild(sn); }
     var sm = document.createElement('small'); sm.textContent = recWhen(r.updated) + ' · ' + (r.done ? '판결 완료' : '진행 중') + ' · ' + (r.local && r.cloud ? '이 기기·클라우드' : r.cloud ? '클라우드' : '이 기기') + (r.id === S.pdvId ? ' · 지금 보는 재판' : ''); t.appendChild(sm);
     var a = document.createElement('div'); a.className = 'ra';
     var o = document.createElement('button'); o.type = 'button'; o.textContent = '불러오기'; o.onclick = function () { recOpen(r); }; a.appendChild(o);
@@ -493,6 +529,41 @@ async function recDelete(r) {
   if (S.pdvId === r.id) { S.pdvId = ''; S.pdvAt = ''; pdv.lastSig = ''; pdv.cloudSig = ''; save2(); }
   recRefresh();
 }
+
+// ── 이전 판결문·판결 과정 검색 ──
+async function recFull(r) {   // 기록 전체(개요·단계 산출물)를 읽는다. 이 기기 → 클라우드 순.
+  try { if (r.local) { var g = await pdvCall('get', { id: r.id }); return JSON.parse(new TextDecoder().decode(g.item.fileData)); } } catch (e) { /* 클라우드로 */ }
+  if (pdv.dek && r.cloud) { try { var m = await cloudMod(); return await unpackRec(await m.decryptObject(pdv.dek, oname(r.id), await cad.get(oname(r.id)))); } catch (e) { return null; } }
+  return null;
+}
+async function recIndex(r) {
+  var key = r.id + ':' + (r.updated || ''); pdv.idx = pdv.idx || {};
+  if (pdv.idx[key]) return pdv.idx[key];
+  var rec = await recFull(r), parts = [];
+  if (rec) {
+    parts.push({ where: '사건 개요', txt: String(rec.overview || '') });
+    var lab = {}; (rec.steps || []).forEach(function (st) { lab[st.key] = st.label; });
+    Object.keys(rec.outputs || {}).forEach(function (k) { var v = rec.outputs[k]; parts.push({ where: lab[k] || k, txt: typeof v === 'string' ? v : JSON.stringify(v) }); });
+  }
+  return (pdv.idx[key] = parts);
+}
+function recSnip(parts, q) {
+  for (var i = 0; i < parts.length; i++) {
+    var t = parts[i].txt, at = t.toLowerCase().indexOf(q);
+    if (at >= 0) { var a = Math.max(0, at - 24); return { pre: (a ? '…' : '') + t.slice(a, at).replace(/\s+/g, ' '), hit: t.slice(at, at + q.length), post: t.slice(at + q.length, at + q.length + 40).replace(/\s+/g, ' ') + '…', where: parts[i].where }; }
+  }
+  return null;
+}
+async function recSearch(q) {
+  q = (q || '').trim().toLowerCase(); pdv.q = q; var my = ++pdv.qSeq || (pdv.qSeq = 1);
+  if (!q) { pdv.recs.forEach(function (r) { r.hit = false; r.snip = null; }); pdv.qBusy = false; recDraw(); return; }
+  pdv.qBusy = true; pdv.recs.forEach(function (r) { r.hit = false; r.snip = null; }); recDraw();
+  for (var i = 0; i < pdv.recs.length; i++) {
+    var r = pdv.recs[i], parts = await recIndex(r); if (my !== pdv.qSeq) return;
+    var sn = recSnip(parts, q); if (sn || (r.label || '').toLowerCase().indexOf(q) >= 0) { r.hit = true; r.snip = sn; recDraw(); }
+  }
+  pdv.qBusy = false; recDraw();
+}
 function recJoinOpen() {
   var f = $('#recJoin'), m = $('#recJoinMsg'); f.hidden = false; $('#recPhrase').value = ''; $('#recPhrase2').value = '';
   cloudHeaderExists().then(function (ex) {
@@ -502,6 +573,8 @@ function recJoinOpen() {
   $('#recPhrase').focus();
 }
 function recInit() {
+  var rq = $('#recQ'), rt = 0; rq.addEventListener('input', function () { clearTimeout(rt); rt = setTimeout(function () { recSearch(rq.value); }, 300); });
+  $('#toRec').addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById('sec-rec'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); try { rq.focus({ preventScroll: true }); } catch (x) { /* 포커스 불가 */ } });
   $('#recNo').onclick = function () { $('#recJoin').hidden = true; };
   $('#recJoin').addEventListener('submit', async function (ev) {
     ev.preventDefault(); var btn = $('#recGo'), m = $('#recJoinMsg'); btn.disabled = true; m.textContent = '연결하는 중…';
@@ -694,7 +767,7 @@ function roundSec(R, nid) {
   var n = R.steps.filter(function (s) { return S.t[s.key]; }).length, tot = R.steps.length, isNext = nid === R.id;
   sec.appendChild(el('h2', isNext ? 'nxt' : '', '<span class="no">' + R.n + '단계</span>' + esc(R.title)));
   var card = el('div', 'card');
-  card.appendChild(el('p', 'ds', esc(R.desc)));
+  var dn = ncard('desc-' + R.id, esc(R.desc)); if (dn) card.appendChild(dn);
   var pr = el('div', 'prog'), bar = el('div', 'bar', '<i style="width:' + Math.round(100 * n / Math.max(tot, 1)) + '%"></i>');
   var cnt = el('button', 'cnt' + (collapsed[R.id] ? ' col' : ''), '<span>' + n + '/' + tot + ' 완료</span>' + CHEV); cnt.type = 'button';
   cnt.onclick = function () { collapsed[R.id] = !collapsed[R.id]; render(); };
@@ -818,7 +891,7 @@ function init() {
   $('#url').value = (function () { try { return localStorage.getItem('naviweb_klaw_worker') || DEFAULT_URL; } catch (e) { return DEFAULT_URL; } })();
   $('#tok').value = token(); $('#ov').value = S.overview; $('#maxr').value = S.maxRounds; $('#jk').checked = !!S.judgeKlaw; $('#cv').checked = S.crossVerify !== false;
   $('#ovLen').textContent = S.overview.length.toLocaleString() + '자';
-  recInit();
+  nkInit(); recInit();
   $('#ov').addEventListener('input', function () { S.overview = this.value; $('#ovLen').textContent = this.value.length.toLocaleString() + '자'; save(); render(); });
   // 파일 첨부(텍스트·docx를 읽어 개요에 덧붙임)와 음성 입력
   function ovAdd(t) { var e = $('#ov'); if (e.readOnly) return; var v = e.value; e.value = (v && !/\s$/.test(v) ? v + '\n' : v) + t; e.dispatchEvent(new Event('input')); }

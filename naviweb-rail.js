@@ -48,7 +48,7 @@
       host.parentNode.insertBefore(pn, host.nextSibling);
     }
     var f = document.getElementById('klawcourt-frame');
-    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261209n');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261209o');
     return pn;
   }
   // AI 정부(2026-12-09): K-Law 아래. 'SP Author'와 '제주 기관·부서 코드'를 한 화면의 두 탭으로 합친다(manual/naviweb-myai.html?part=dir|author).
