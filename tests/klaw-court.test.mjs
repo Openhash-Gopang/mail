@@ -237,3 +237,8 @@ test('화면: 개요 입력에 파일 첨부·마이크·카메라', () => {
   assert.match(page, /SpeechRecognition/); assert.match(page, /DecompressionStream/); assert.match(page, /tesseract/);
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8'); assert.match(rail, /microphone; camera/);
 });
+
+test('거절 처리: 워커는 refusal 을 따로 알리고 화면은 재시도하지 않는다', () => {
+  const w = readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8');
+  assert.match(w, /code: 'refusal'/); assert.match(page, /error === 'refusal'/); assert.match(page, /모델 거절/);
+});
