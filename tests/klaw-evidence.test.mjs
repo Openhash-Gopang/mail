@@ -82,3 +82,14 @@ test('recordsText: 원고·피고 PDV 섹션과 확인 상태가 개요 뒤에 �
   assert.ok(u.includes('OpenHash 확인됨') && u.includes('2026-11-01 80만원 이체') && u.includes('(인출된 기록 없음)'));
   assert.ok(u.indexOf('[사건 개요]') < u.indexOf('[사건 관련 기록'));
 });
+
+test('방법론 v18.1: 0-A(사건 관련 기록)가 본문에 있고 워커·엔진이 v18.1 을 가리킨다', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sp = readFileSync(new URL('../ops/klaw-court/klaw_v18_1.md', import.meta.url), 'utf8');
+  assert.ok(sp.startsWith('# K-Law 판결 방법론 v18.1'));
+  for (const k of ['**0-A. 사건 관련 기록', '디지털 서명', 'OpenHash', '수정·삭제할 수 없고', '[사건 관련 기록 충돌]', 'OpenHash 확인 못함']) assert.ok(sp.includes(k), k);
+  assert.ok(sp.length > 20000);
+  assert.ok(readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8').includes('klaw_v18_1.md'));
+  assert.ok(readFileSync(new URL('../ops/klaw-court/wrangler.toml', import.meta.url), 'utf8').includes('klaw_v18_1.md'));
+  assert.equal(KC.VER, 'K-Law v18.1');
+});
