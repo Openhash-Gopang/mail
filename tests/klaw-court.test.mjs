@@ -14,7 +14,7 @@ const filled = (keys, extra = {}) => { const S = KC.fresh(); S.overview = '사�
 const V0 = '===검증===\n오류: 0\n미검증: 0\n=====', V1 = '===검증===\n오류: 1\n미검증: 2\n=====';
 const REV = (sanction = '없음', nt = '아니오') => '심사 본문\n===심사===\n정의이탈: 없음\n카드: 없음\n제재패소: ' + sanction + '\n신규유형: ' + nt + '\n=====';
 const AGREE = '===동의===\n동의: 예\n유형: 없음\n사유: 균형점 수용\n=====', OBJ = (ty) => '===동의===\n동의: 아니오\n유형: ' + ty + '\n사유: 금액 이견\n=====';
-const clean = ['p0', 'd0', 'pv1', 'dv1', 'px', 'dx'];
+const clean = ['ck', 'p0', 'd0', 'pv1', 'dv1', 'px', 'dx'];
 const cleanT = { pv1: V0, dv1: V0 };
 
 test('레일: "나만의 AI" 바로 아래에 K-Law 메뉴', () => {
@@ -25,18 +25,20 @@ test('레일: "나만의 AI" 바로 아래에 K-Law 메뉴', () => {
 });
 
 test('진행: 개요 입력 뒤 법리 개발 → 사전 검증 → (지적이 있을 때만) 자체 수정·재점검', () => {
-  assert.deepEqual(KC.nextStage(KC.fresh()), { step: 'dev', keys: ['p0', 'd0'] });
-  assert.deepEqual(KC.nextStage(filled(['p0', 'd0'])), { step: 'dev', keys: ['pv1', 'dv1'] });
-  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pf1'] }, '지적이 있는 쪽만 수정');
-  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1', 'pf1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pv2'] });
-  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: V1 })), { step: 'dev', keys: ['pf2'] }, '2회차에도 오류가 남으면 한 번 더 고친다');
-  const f2 = filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2', 'pf2'], { pv1: V1, dv1: V0, pv2: V1 });
+  assert.deepEqual(KC.nextStage(KC.fresh()), { step: 'dev', keys: ['ck'] }, '재판부가 먼저 개요의 모순을 점검');
+  assert.deepEqual(KC.nextStage(filled(['ck'])), { step: 'dev', keys: ['p0', 'd0'] });
+  assert.deepEqual(KC.nextStage({ ...KC.fresh(), checkOverview: false }), { step: 'dev', keys: ['p0', 'd0'] });
+  assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0'])), { step: 'dev', keys: ['pv1', 'dv1'] });
+  assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0', 'pv1', 'dv1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pf1'] }, '지적이 있는 쪽만 수정');
+  assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0', 'pv1', 'dv1', 'pf1'], { pv1: V1, dv1: V0 })), { step: 'dev', keys: ['pv2'] });
+  assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: V1 })), { step: 'dev', keys: ['pf2'] }, '2회차에도 오류가 남으면 한 번 더 고친다');
+  const f2 = filled(['ck', 'p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2', 'pf2'], { pv1: V1, dv1: V0, pv2: V1 });
   assert.deepEqual(KC.nextStage(f2), { step: 'dev', keys: ['pv3'] }, '마지막 수정본도 점검한다(수정이 새 오류를 만들 수 있다)');
   f2.t.pv3 = V1; assert.deepEqual(KC.nextStage(f2), { step: 'x', keys: ['px', 'dx'] }, '점검은 3회가 끝');
   assert.match(KC.submission(f2, 'p'), /마지막 점검 후에도 \[오류\] 1건이 남아/, '남은 오류는 [미검증]으로 강등한다고 제출물에 적힌다');
-  const ok2 = filled(['p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: '===검증===\n오류: 0\n미검증: 1\n=====' });
+  const ok2 = filled(['ck', 'p0', 'd0', 'pv1', 'dv1', 'pf1', 'pv2'], { pv1: V1, dv1: V0, pv2: '===검증===\n오류: 0\n미검증: 1\n=====' });
   assert.deepEqual(KC.nextStage(ok2), { step: 'x', keys: ['px', 'dx'] }, '오류가 없으면(미검증만) 재수정 없이 다음 단계');
-  assert.deepEqual(KC.nextStage(filled(['p0', 'd0', 'pv1', 'dv1'], cleanT)), { step: 'x', keys: ['px', 'dx'] });
+  assert.deepEqual(KC.nextStage(filled(['ck', 'p0', 'd0', 'pv1', 'dv1'], cleanT)), { step: 'x', keys: ['px', 'dx'] });
 });
 
 test('진행: 상대 근거 검증 → 재판부 1차 심사 → 판결안 → 일치 판정 → 통합 판결안', () => {
@@ -246,4 +248,14 @@ test('거절 처리: 워커는 refusal 을 따로 알리고 화면은 재시도�
 test('심사 블록: 선택지를 그대로 베낀 줄은 하나로 읽지 않는다', () => {
   const r = KC.reviewOf('===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: 없음\n제재패소: 원고 | 피고\n신규유형: 예 | 아니오\n=====');
   assert.deepEqual([r.justice, r.sanction, r.newType], ['없음', '없음', '아니오']);
+});
+
+test('개요 점검: 모순이 있으면 법리 개발 요청문에 실리고, 없으면 싣지 않는다', () => {
+  const S = KC.fresh(); S.overview = '개요 본문입니다 열 글자 이상'; S.ovOk = true;
+  S.t.ck = '- 영업 4년 8개월과 2024년 사건 시점이 맞지 않음';
+  assert.match(KC.build(S, 'p0').user, /개요 정합성 점검/);
+  S.t.ck = '모순 없음';
+  assert.doesNotMatch(KC.build(S, 'p0').user, /개요 정합성 점검/);
+  assert.equal(KC.build(S, 'ck').slot, 'judge_claude');
+  assert.match(KC.build(S, 'pc1').user || KC.build(Object.assign(S, { t: { ...S.t, prop: '안' } }), 'pc1').user, /수용:/);
 });
