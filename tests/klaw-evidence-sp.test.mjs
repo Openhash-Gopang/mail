@@ -48,3 +48,10 @@ test('워커: evidence 플래그를 전달하고 증거 SP 본문을 서버에�
   assert.match(WK, /klaw_evidence_sp_v0_1\.md/);
   assert.match(WK, /p\.evidence \? await evidenceText\(env\)/);
 });
+
+test('승인은 두 당사자의 합의 계약임을 SP·엔진 프롬프트가 명시한다', () => {
+  assert.match(SP, /승인은 합의 계약이다/);
+  assert.match(SP, /한쪽만 승인하면 합의는 성립하지 않으며/);
+  const n = KC.build(S, 'evn_d');
+  assert.match(n.system, /합의하는 계약/); assert.match(n.system, /"제외"하면 합의가 성립하지 않습니다/);
+});
