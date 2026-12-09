@@ -207,3 +207,16 @@ test('나만의 AI: SP 계층도(AC 위치)·제주 SP 목록·예시 SP 페이�
   const x = fs.readFileSync(new URL('../manual/naviweb-sp-example.html', import.meta.url), 'utf8');
   assert.ok(x.includes('doctor-hong') && x.includes('lawyer-lim') && x.includes('가상 인물'));
 });
+
+test('좌측 메뉴: K-Law 바로 아래 AI 정부 — SP Author + 기관·부서 코드 두 탭', async () => {
+  const fs = await import('node:fs');
+  const rail = fs.readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const i = rail.indexOf("mk('klawcourt'"), j = rail.indexOf("mk('aigov'"), k = rail.indexOf("mk('stats'");
+  assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → stats 순서');
+  assert.match(rail, /id = 'tab-aigov'/);
+  assert.match(rail, /part=' \+ part/);
+  const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
+  assert.ok(d.includes('p-dir') && d.includes('p-author') && d.includes("part:PART"));
+  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(h.includes("'aigov-frame'"));
+});

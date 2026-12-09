@@ -6,6 +6,7 @@
     home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
     person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
     swap: 'M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+    gov: 'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',
     dash: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
     bars: 'M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z',
     pub: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h6v-2H5V5h14v6h2V5c0-1.1-.9-2-2-2zM7 9h10V7H7v2zm0 4h6v-2H7v2zm10 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm1.5 4.5-2 0V16h1v1.5h1z',
@@ -47,6 +48,32 @@
     if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261209e');
     return pn;
   }
+  // AI 정부(2026-12-09): K-Law 아래. 'SP Author'와 '제주 기관·부서 코드'를 한 화면의 두 탭으로 합친다(manual/naviweb-myai.html?part=dir|author).
+  function aigovPanel(load) {
+    var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
+    var pn = document.getElementById('tab-aigov');
+    if (!pn) {
+      var st = document.createElement('style'); st.textContent = '#tab-aigov iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}#aigov-tabs{display:flex;gap:8px;border-bottom:1px solid #c4c7c5;margin:0 0 8px}#aigov-tabs button{height:48px;padding:0 24px;border:0;background:none;font:500 16px inherit;font-family:inherit;color:#444746;border-bottom:3px solid transparent;cursor:pointer}#aigov-tabs button[aria-selected=true]{color:#0b57d0;font-weight:700;border-bottom-color:#0b57d0}'; document.head.appendChild(st);
+      pn = document.createElement('div'); pn.id = 'tab-aigov'; pn.className = 'tab-panel';
+      var tb = document.createElement('div'); tb.id = 'aigov-tabs'; tb.setAttribute('role', 'tablist');
+      [['dir', '기관·부서 코드'], ['author', 'SP Author']].forEach(function (x) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-part', x[0]); b.textContent = x[1];
+        b.onclick = function () { aigovShow(x[0]); }; tb.appendChild(b);
+      });
+      var fr = document.createElement('iframe'); fr.id = 'aigov-frame'; fr.title = 'AI 정부'; fr.setAttribute('scrolling', 'no');
+      pn.appendChild(tb); pn.appendChild(fr); host.parentNode.insertBefore(pn, host.nextSibling);
+    }
+    if (load) aigovShow(pn.getAttribute('data-part') || 'dir');
+    return pn;
+  }
+  function aigovShow(part) {
+    var pn = document.getElementById('tab-aigov'), f = document.getElementById('aigov-frame'); if (!pn || !f) return;
+    pn.setAttribute('data-part', part);
+    pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-part') === part ? 'true' : 'false'); });
+    var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209q';
+    if (f.getAttribute('src') !== src) f.setAttribute('src', src);
+  }
+  window._aigovOpen = function () { aigovPanel(true); if (typeof _switchTab === 'function') _switchTab('aigov'); };
   window._klawCourtOpen = function () { klawPanel(true); if (typeof _switchTab === 'function') _switchTab('klawcourt'); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); }); else klawPanel(false);
   function build() {
@@ -76,6 +103,7 @@
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('myai', '나만의 AI', 'person', "_switchTab('myai')"));   // 일머리 바로 아래(2026-12-09): SP Author 와 기관·개인 나비의 관계 설명
     main.appendChild(mk('klawcourt', 'K-Law', 'gavel', '_klawCourtOpen()'));   // 나만의 AI 바로 아래(2026-12-09): 사건 개요 → 원고·피고 법리 공방 → 판사 AI 판결(manual/naviweb-klaw.html)
+    main.appendChild(mk('aigov', 'AI 정부', 'gov', '_aigovOpen()'));   // K-Law 바로 아래(2026-12-09): SP Author + 제주 기관·부서 코드
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
