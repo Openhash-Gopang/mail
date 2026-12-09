@@ -215,8 +215,9 @@ test('좌측 메뉴: K-Law 바로 아래 AI 정부 — SP Author + 기관·부�
   assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → stats 순서');
   assert.match(rail, /id = 'tab-aigov'/);
   assert.match(rail, /part=' \+ part/);
+  assert.ok(rail.includes('SP란?') && rail.includes('AI 정부 - 제주도') && rail.includes('AI 정부 - 중앙'));
   const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
-  assert.ok(d.includes('p-dir') && d.includes('p-author') && d.includes("part:PART"));
+  assert.ok(d.includes('p-dir') && d.includes('p-sp') && d.includes("part:PART"));
   const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes("'aigov-frame'"));
 });
