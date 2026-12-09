@@ -214,6 +214,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
     <div class="form">
       <label>접속 확인</label>
       <div class="who" id="who" role="status" aria-live="polite">나비웹 로그인을 확인하는 중…</div>
+      <div class="who" id="pdvNote" style="font-size:12px;opacity:.8" role="status">재판 전 과정은 로그인한 사용자의 내 데이터 금고(이 기기)에 자동 기록됩니다.</div>
       <details class="alt"><summary>로그인 없이 관리자 토큰으로 접속(예비)</summary>
         <input type="password" id="tok" autocomplete="off" placeholder="워커 비밀값 KLAW_TOKEN 과 같은 값(등록한 경우에만)">
         <div class="hint">이 브라우저 탭을 닫으면 지워집니다.</div>
@@ -265,7 +266,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209k"></script>
+<script src="klaw-court-engine.js?v=20261209l"></script>
 <script>
 (function () {
 'use strict';
@@ -278,7 +279,61 @@ var USE_NAME = { plaintiff: '원고 나비', defendant: '피고 나비', verify_
 
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false;   // 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
-function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } }
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } pdvQueue(); }
+// ── 내 데이터 금고(PDV) 기록 ──
+// 가상 재판의 전 과정(사건 개요·각 단계 산출물·합의·판결문·호출 사용량)을 로그인한 사용자의 PDV 에 사건 1건(kind='history')으로 보관한다.
+// PDV 는 이 기기 브라우저의 https://naviweb.kr 저장소이므로 숨은 iframe(중계)에 postMessage 로 부탁한다. 서버로는 나가지 않는다.
+// body = 경과 요약 JSON, 첨부 파일 = 전 과정 JSON. 타임라인에는 처음 기록할 때 제목 1건만 남는다(중계 규칙).
+var PDV_ORIGIN = 'https://naviweb.kr', pdv = { frame: null, ready: false, seq: 0, pending: {}, timer: 0, lastSig: '', state: '' };
+function pdvInit() {
+  if (pdv.frame || !document.body) return;
+  var fr = document.createElement('iframe'); fr.title = 'PDV'; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+  fr.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden'; fr.src = PDV_ORIGIN + '/_h/pdv-draft-bridge.html';
+  document.body.appendChild(fr); pdv.frame = fr;
+}
+window.addEventListener('message', function (e) {
+  if (e.origin !== PDV_ORIGIN || !pdv.frame || e.source !== pdv.frame.contentWindow || !e.data) return;
+  var d = e.data;
+  if (d.type === 'pdv-draft-ready') pdv.ready = d.ok !== false;
+  else if (d.type === 'pdv-draft-result' && pdv.pending[d.reqId]) { pdv.pending[d.reqId](d); delete pdv.pending[d.reqId]; }
+});
+function pdvPut(item) {
+  return new Promise(function (resolve, reject) {
+    pdvInit(); if (!pdv.frame) { reject(new Error('NO_BRIDGE')); return; }
+    var reqId = ++pdv.seq, t0 = Date.now();
+    var t = setTimeout(function () { delete pdv.pending[reqId]; reject(new Error('TIMEOUT')); }, 8000);
+    pdv.pending[reqId] = function (r) { clearTimeout(t); r.ok ? resolve(r) : reject(new Error(r.error || 'FAILED')); };
+    (function send() {
+      if (!pdv.ready) { if (Date.now() - t0 < 7000) { setTimeout(send, 250); return; } return; }
+      try { pdv.frame.contentWindow.postMessage({ type: 'pdv-draft', reqId: reqId, op: 'put', item: item }, PDV_ORIGIN); } catch (x) { clearTimeout(t); reject(x); }
+    })();
+  });
+}
+function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·사용량까지
+  var now = new Date().toISOString(); S.tk = S.tk || {};
+  Object.keys(S.t).forEach(function (k) { if (!S.tk[k]) S.tk[k] = now; });
+  var steps = Object.keys(S.t).map(function (k) { var L = {}; try { L = KC.labelOf(k, S) || {}; } catch (e) { /* 이름 없음 */ } return { key: k, label: L.label || k, at: S.tk[k], chars: String(S.t[k] == null ? '' : (typeof S.t[k] === 'string' ? S.t[k] : JSON.stringify(S.t[k]))).length }; });
+  return { service: 'klaw', version: KC.VER, user: auth && auth.sub ? auth.sub : '', created: S.pdvAt, updated: now,
+    who: '본인(로그인한 사용자)', where: 'K-Law 가상 재판(나비웹)', why: '가상 판결문 생성 과정 보관',
+    how: { mode: S.mode, maxRounds: S.maxRounds, judgeKlaw: S.judgeKlaw, crossVerify: S.crossVerify, usage: S.u },
+    status: S.status, err: S.err || '', overview: S.overview, steps: steps, outputs: S.t, meta: S.meta || {} };
+}
+function pdvQueue() {
+  if (!(auth && auth.operator) || !S.overview || S.overview.trim().length < 10) return;   // 로그인한 사용자의 것만, 개요가 있는 사건만
+  clearTimeout(pdv.timer); pdv.timer = setTimeout(pdvFlush, 1500);
+}
+function pdvFlush() {
+  if (!S.pdvId) { S.pdvId = 'klaw-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.pdvAt = new Date().toISOString(); }
+  var rec = pdvRecord(), json = JSON.stringify(rec), sig = S.pdvId + ':' + json.length + ':' + S.status;
+  if (sig === pdv.lastSig) return;
+  var done = !!(S.t && S.t.final), n = rec.steps.length;
+  var item = { id: S.pdvId, kind: 'history', status: done ? 'done' : 'draft', title: 'K-Law 가상 재판 ' + S.pdvAt.slice(0, 10) + (done ? ' (판결 완료)' : ' (진행 중)'), subject: '나비웹 K-Law',
+    body: JSON.stringify({ mode: S.mode, status: S.status, steps: rec.steps, usage: S.u, updated: rec.updated }).slice(0, 50000),
+    fileName: S.pdvId + '.json', fileMime: 'application/json', fileData: new TextEncoder().encode(json).buffer };
+  pdvPut(item).then(function () { pdv.lastSig = sig; pdv.state = '내 데이터 금고에 기록됨(' + n + '개 산출물)'; pdvShow(); save2(); }, function (e) { pdv.state = '내 데이터 금고에 기록하지 못했습니다(' + (e.message || e) + ')'; pdvShow(); });
+}
+function save2() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 */ } }   // pdvId·시각만 저장(재귀 방지)
+function pdvShow() { var el = document.getElementById('pdvNote'); if (el) el.textContent = pdv.state; }
 function token() { try { return sessionStorage.getItem('naviweb_klaw_token') || ''; } catch (e) { return ''; } }   // 예비: 관리자 토큰(이 탭에서만)
 // 나비웹 로그인 토큰 — 같은 출처의 쿠키(hondi_pvt) 또는 바깥 화면의 KAuth 에서 얻는다. 화면에 보이거나 저장되지 않고 워커 확인에만 쓰인다.
 function loginToken() {
@@ -550,6 +605,7 @@ async function checkAuth() {
     var o = await post('/whoami', null, 'GET');
     if (!o.r.ok) { auth = null; w.className = 'who bad'; w.textContent = o.r.status === 401 ? '나비웹 로그인이 확인되지 않습니다. 나비웹에 로그인한 뒤 이 화면을 새로 고침하세요.' : errText(o.r.status, o.j); render(); return; }
     auth = o.j;
+    if (auth.operator) pdvQueue();
     if (auth.operator) { w.className = 'who ok'; w.textContent = '✓ 로그인 확인됨 · 가상 재판을 쓸 수 있습니다.'; }
     else { w.className = 'who bad'; w.innerHTML = '로그인은 확인되었지만 아직 사용 권한이 없습니다. 내 식별자 <code></code> 를 워커 비밀값 KLAW_OPERATORS 에 등록하세요.'; w.querySelector('code').textContent = auth.sub; }
   } catch (e) { auth = null; w.className = 'who bad'; w.textContent = '워커에 연결하지 못했습니다(' + (e.message || e) + '). 워커 주소와 배포를 확인하세요.'; }

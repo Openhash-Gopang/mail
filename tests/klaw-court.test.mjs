@@ -287,3 +287,10 @@ test('화면: 판결 방식 선택, 마크다운 표시, 보기 버튼과 슬라
 test('옛 저장 상태: 개요 점검이 생기기 전 재판은 점검 없이 이어 간다', () => {
   assert.match(page, /x\.t\.p0 && !x\.t\.ck/);
 });
+
+test('PDV 기록: 중계로 kind=history 사건 1건, 전 과정 JSON 첨부', () => {
+  assert.match(page, /pdv-draft-bridge\.html/);
+  assert.match(page, /kind: 'history'/);
+  assert.match(page, /outputs: S\.t/);
+  assert.match(page, /function save\(\)[^\n]*pdvQueue\(\)/);
+});
