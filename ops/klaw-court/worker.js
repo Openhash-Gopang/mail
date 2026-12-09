@@ -13,12 +13,12 @@ export const SLOTS = {
   defendant: { secret: 'KLAW_KEY_DEFENDANT', provider: 'deepseek' },   // 피고 = DeepSeek (원고 = Claude)
   judge_claude: { secret: 'KLAW_KEY_JUDGE', provider: 'claude' },
   judge_deepseek: { secret: 'DEEPSEEK_API_KEY', provider: 'deepseek' },
-  verify_claude: { secret: 'CLAUDE_VERIFY_KEY', provider: 'claude' },        // 제출 전 근거 검증기(K-Law v18.1 0-8 9항) — 본 재판 키와 따로 써서 비용을 따로 센다
+  verify_claude: { secret: 'CLAUDE_VERIFY_KEY', provider: 'claude' },        // 제출 전 근거 검증기(K-Law v18.2 0-8 9항) — 본 재판 키와 따로 써서 비용을 따로 센다
   verify_deepseek: { secret: 'DEEPSEEK_VERIFY_KEY', provider: 'deepseek' },
 };
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
 const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_1.md';
-const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_1.md';
+const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_2.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
@@ -91,9 +91,9 @@ let spCache = { text: '', at: 0 };
 async function klawText(env) {
   if (spCache.text && Date.now() - spCache.at < 3600e3) return spCache.text;
   const r = await fetch(env.KLAW_SP_URL || DEFAULT_SP_URL, { cf: { cacheTtl: 3600 } });
-  if (!r.ok) throw Object.assign(new Error('K-Law v18.1 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
+  if (!r.ok) throw Object.assign(new Error('K-Law v18.2 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
-  if (text.length < 20000) throw Object.assign(new Error('K-Law v18.1 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
+  if (text.length < 20000) throw Object.assign(new Error('K-Law v18.2 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
   spCache = { text, at: Date.now() };
   return text;
 }

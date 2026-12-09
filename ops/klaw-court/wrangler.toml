@@ -7,7 +7,7 @@ compatibility_date = "2026-11-01"
 KLAW_MODEL = "claude-opus-5-5"
 DEEPSEEK_MODEL = "deepseek-v4-pro"
 DEEPSEEK_MAX_TOKENS = "32000"
-KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_1.md"
+KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_2.md"
 # 증거 SP(PDV 증거 인출 협의) 본문 — 다른 버전을 쓰려면 바꾼다
 EVIDENCE_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_1.md"
 # 나비웹 로그인 확인 주소(방문자 토큰으로 200 이 오면 로그인한 사용자). naviweb-agent-gateway 와 같은 방식이다.

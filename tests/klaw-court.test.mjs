@@ -124,7 +124,7 @@ test('질문 내용: 검증기는 점검만, 수정은 지적을 담고, 동의�
   const pf = KC.build(S, 'pf1'); assert.match(pf.user, /글 p0/); assert.match(pf.user, /오류: 1/);
   const px = KC.build(S, 'px'); assert.match(px.user, /글 d0/); assert.match(px.user, /\[사전 검증 기록\]/, '상대 제출물에 사전 검증 기록이 붙는다'); assert.equal(px.klaw, true);
   assert.match(KC.build(S, 'dx').user, /글 pf1/, '원고 제출물은 수정본(최신)이다');
-  const jc = KC.build(S, 'jc1'); assert.equal(jc.slot, 'judge_claude'); assert.match(jc.user, /글 px/); assert.match(jc.user, /===심사===/); assert.match(jc.system, /K-Law v18\.1/);
+  const jc = KC.build(S, 'jc1'); assert.equal(jc.slot, 'judge_claude'); assert.match(jc.user, /글 px/); assert.match(jc.user, /===심사===/); assert.match(jc.system, /K-Law v18\.2/);
   const bd2 = KC.build(filled([...toProp, 'bc2', 'bd2'], propT), 'bd2'); assert.match(bd2.user, /글 bc1/);
   const pc2 = KC.build(S, 'pc2'); assert.match(pc2.user, /글 jr2/); assert.match(pc2.user, /금액 이견/); assert.match(pc2.user, /===동의===/);
   S.judgeKlaw = false; assert.equal(KC.build(S, 'jc1').klaw, false); assert.equal(KC.build(S, 'p0').klaw, true);

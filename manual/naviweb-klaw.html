@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K-Law 가상 재판</title>
-<meta name="description" content="K-Law v18.1 재판 구조: 사건 개요를 넣으면 원고·피고 나비가 법리를 개발하고 검증받아 고치고, 재판부 나비가 심사·균형점 판결안을 내며, 양측이 동의해야 판결이 확정됩니다.">
+<meta name="description" content="K-Law v18.2 재판 구조: 사건 개요를 넣으면 원고·피고 나비가 법리를 개발하고 검증받아 고치고, 재판부 나비가 심사·균형점 판결안을 내며, 양측이 동의해야 판결이 확정됩니다.">
 <style>
 /* 배치·치수는 Play Console 앱 대시보드(Dashboard)를 그대로 따른다(2026-12-09 실측).
    머리글 32px → 구분선 → 구역 제목 24px(위아래 48px) → 카드(제목 16/500, 설명 14, 진행 막대 200×4 + "n/m 완료" 14/500, 세로선으로 이어진 단계 44px 줄)
@@ -289,7 +289,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <script>try{if(/[?&]emb=1/.test(location.search))document.documentElement.classList.add('emb')}catch(e){}</script>
 <div class="stick" id="stick">K-Law 가상 재판</div>
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
-<div class="ncard" data-nk="lead"><div class="nt"><p class="lead">K-Law v18.1 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
+<div class="ncard" data-nk="lead"><div class="nt"><p class="lead">K-Law v18.2 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
 <div class="more" id="more" hidden>
   <p><b>1단계</b> 사건 개요를 직접 입력하고 확정합니다.</p>
   <p><b>2단계</b> 원고 나비와 피고 나비가 각자 의뢰인에게 가장 유리하되 사회 통념·상식·법의 기본 정신 안에 있는 법리를 개발해, 조목별 근거 5종(근거 법령·헌법·법의 정신·정의 개념·사회 통념)과 개발 과정을 냅니다. 제출 전에 별개의 검증기(원고 근거는 DeepSeek 키, 피고 근거는 Claude 키)가 근거를 점검하고, 나비가 스스로 고칩니다(최대 2회).</p>
@@ -387,7 +387,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
         <div class="row" style="margin-top:10px">
           <label>재작성·합의 라운드 상한 <input type="number" id="maxr" min="3" max="20" step="1" style="width:84px;display:inline-block;margin-left:6px"></label>
         </div>
-        <div class="row"><label><input type="checkbox" id="jk"> 재판관 나비에도 K-Law v18.1 적용</label></div>
+        <div class="row"><label><input type="checkbox" id="jk"> 재판관 나비에도 K-Law v18.2 적용</label></div>
         <div class="row"><label><input type="checkbox" id="cv"> 교차 검증(원고 근거는 DeepSeek 검증기가, 피고 근거는 Claude 검증기가 점검)</label></div>
         <div class="hint">상한은 재판관 두 판결안이 계속 다를 때와 합의 라운드가 계속될 때 멈추는 비용 안전장치입니다(기본 8). DeepSeek 가 문맥 한도로 K-Law 를 받지 못하면 K-Law 없이 쓰고 그렇게 표시합니다.</div>
       </details>
@@ -567,7 +567,7 @@ async function evPull(side) {
     }
     evNote(side, '증거 SP가 ' + who + ' 나비와 인출 범위를 협의하는 중…');
     try { S.ev.resp[d] = (await evCall('evn_' + d)).trim(); } catch (e) { S.ev.resp[d] = '승인'; warn.push(who + ' 나비 응답 실패 — 승인으로 처리'); }
-    var consent = String(S.ev.resp[d]).split('\n')[0].replace(/^\[협의 응답\]\s*/, '').slice(0, 60);
+    var consent = ((String(S.ev.resp[d]).split('\n')[0].replace(/^\[협의 응답\]\s*/, '').match(/^(일부 승인|추가 제안|승인|제외)/) || [''])[0]) || String(S.ev.resp[d]).split('\n')[0].slice(0, 20);
     evNote(side, who + ' 나비 응답: ' + consent + ' — ' + who + ' 데이터 금고에서 인출하는 중(가상)…');
     var R = null;
     try { var gen = KC.parseJsonBlock(await evCall('evs_' + d), '가상기록'); R = evFromGenerated(side, gen); } catch (e) { warn.push('가상 기록 생성 실패(' + (e.message || e) + ')'); }
@@ -890,7 +890,7 @@ function errText(status, j) {
   if (c === 'origin_not_allowed') return '이 주소에서는 워커를 쓸 수 없습니다(워커 변수 ALLOWED_ORIGINS 확인).';
   if (c === 'bad_slot') return '워커가 이 단계의 호출(검증기)을 아직 모릅니다. 워커를 최신 버전으로 다시 배포하세요.';
   if (c === 'key_missing') return '워커에 비밀값 ' + j.secret + ' 이(가) 등록되지 않았습니다.';
-  if (c === 'klaw_unavailable') return 'K-Law v18.1 본문을 읽지 못했습니다. 워커 배포와 KLAW_SP_URL 을 확인한 뒤 이어서 진행하세요.';
+  if (c === 'klaw_unavailable') return 'K-Law v18.2 본문을 읽지 못했습니다. 워커 배포와 KLAW_SP_URL 을 확인한 뒤 이어서 진행하세요.';
   if (c === 'refusal') return '모델 거절: 해당 모델이 이 사건 개요의 응답을 거절했습니다(재시도해도 같습니다). 서술 수위가 높은 사건일 수 있습니다. 이 재판은 “모델 거절로 중단”으로 기록되며, v18 0-9에 따라 인간 법원 이첩(참고용) 또는 개요를 추상화한 새 재판으로 다시 시작하세요.';
   if (c === 'upstream') return '모델 서버 오류(' + (j.status || status) + '): ' + (j.detail || '');
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
