@@ -87,7 +87,7 @@ li.done .sb{text-decoration:none}
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
 <p class="lead">사건 개요를 입력하면 원고·피고 AI가 법리를 겨루고, 판사 AI 둘이 판결문을 씁니다. <a id="moreBtn">더 보기</a></p>
 <div class="more" id="more" hidden>
-  <p><b>1~3라운드</b> 원고 AI와 피고 AI(서로 다른 Claude 키)가 K-Law v17.1로 각자 가장 강한 법리를 쓰고, 상대 법리를 반영해 고치고, 최종 법리를 냅니다.</p>
+  <p><b>1~3라운드</b> 원고 AI(Claude)와 피고 AI(DeepSeek)가 K-Law v17.1로 각자 가장 강한 법리를 쓰고, 상대 법리를 반영해 고치고, 최종 법리를 냅니다.</p>
   <p><b>4라운드</b> 새 Claude 키와 DeepSeek 키의 판사 AI가 양측 최종 법리를 듣고 각자 판결문을 씁니다.</p>
   <p><b>5라운드~</b> 두 판결문의 주문이 일치하면 최종 판결문을 내고, 다르면 서로 상대 판결문을 참고해 다시 씁니다. 일치할 때까지 라운드가 늘어나며, 비용을 지키기 위해 상한을 둡니다.</p>
   <p>모델 호출은 서버(naviweb-klaw-court 워커)가 합니다. API 키는 이 화면에 들어오지 않습니다. AI가 쓴 법리·판결문은 참고용이며 실제 법적 효력이 없고, 인용한 조문·판례는 반드시 확인해야 합니다.</p>
@@ -307,9 +307,9 @@ async function checkHealth() {
     var o = await post('/health', null, 'GET');
     if (!o.r.ok) { ul.innerHTML = '<li class="warn">' + esc(errText(o.r.status, o.j)) + '</li>'; health = null; render(); return; }
     health = o.j;
-    var nm = { plaintiff: '원고 Claude 키(KLAW_KEY_PLAINTIFF)', defendant: '피고 Claude 키(KLAW_KEY_DEFENDANT)', judge_claude: '판사 Claude 키(KLAW_KEY_JUDGE)', judge_deepseek: '판사 DeepSeek 키(DEEPSEEK_API_KEY)' };
+    var nm = { plaintiff: '원고 Claude 키(KLAW_KEY_PLAINTIFF)', defendant: '피고 DeepSeek 키(KLAW_KEY_DEFENDANT)', judge_claude: '판사 Claude 키(KLAW_KEY_JUDGE)', judge_deepseek: '판사 DeepSeek 키(DEEPSEEK_API_KEY)' };
     ul.innerHTML = Object.keys(nm).map(function (k) { return '<li><b>' + (health.keys[k] ? '✓ 등록됨' : '✗ 없음') + '</b> ' + esc(nm[k]) + '</li>'; }).join('') +
-      '<li><b>' + (health.claude_keys_distinct ? '✓' : '✗') + '</b> 세 Claude 키가 서로 다른 키임</li><li>모델 ' + esc(health.claude_model) + ' · ' + esc(health.deepseek_model) + '</li>';
+      '<li><b>' + (health.claude_keys_distinct ? '✓' : '✗') + '</b> 원고·판사 Claude 키가 서로 다른 키임</li><li>모델 ' + esc(health.claude_model) + ' · ' + esc(health.deepseek_model) + '</li>';
   } catch (e) { ul.innerHTML = '<li class="warn">워커에 연결하지 못했습니다(' + esc(e.message || e) + '). 워커 주소와 배포를 확인하세요.</li>'; health = null; }
   render();
 }

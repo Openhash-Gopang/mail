@@ -2,12 +2,12 @@
 // 화면(manual/naviweb-klaw.html)은 라운드 진행을 맡고, 여기서는 "한 번의 모델 호출"만 한다.
 // API 키는 Worker 비밀값에만 둔다. 화면·저장소·로그에는 절대 넣지 않는다.
 //
-// 비밀값: KLAW_TOKEN, KLAW_KEY_PLAINTIFF, KLAW_KEY_DEFENDANT, KLAW_KEY_JUDGE, DEEPSEEK_API_KEY
+// 비밀값: KLAW_TOKEN, KLAW_KEY_PLAINTIFF(Claude, 원고), KLAW_KEY_DEFENDANT(DeepSeek, 피고), KLAW_KEY_JUDGE(Claude, 판사), DEEPSEEK_API_KEY(DeepSeek, 판사)
 // 변수:   KLAW_MODEL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, KLAW_SP_URL, ALLOWED_ORIGINS, CALL_TIMEOUT_MS
 
 export const SLOTS = {
   plaintiff: { secret: 'KLAW_KEY_PLAINTIFF', provider: 'claude' },
-  defendant: { secret: 'KLAW_KEY_DEFENDANT', provider: 'claude' },
+  defendant: { secret: 'KLAW_KEY_DEFENDANT', provider: 'deepseek' },   // 피고 = DeepSeek (원고 = Claude)
   judge_claude: { secret: 'KLAW_KEY_JUDGE', provider: 'claude' },
   judge_deepseek: { secret: 'DEEPSEEK_API_KEY', provider: 'deepseek' },
 };
@@ -85,7 +85,7 @@ async function callClaude(env, key, p, signal) {
 // ---- DeepSeek (OpenAI 호환) ---------------------------------------------------------
 async function callDeepSeek(env, key, p, signal) {
   const model = env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
-  const max = Math.min(p.max_tokens, Number(env.DEEPSEEK_MAX_TOKENS || 8192));
+  const max = Math.min(p.max_tokens, Number(env.DEEPSEEK_MAX_TOKENS || 16000));
   const run = async (withKlaw) => {
     const sys = [withKlaw ? await klawText(env) : '', p.system || ''].filter(Boolean).join('\n\n');
     const messages = []; if (sys) messages.push({ role: 'system', content: sys }); messages.push({ role: 'user', content: p.user });
@@ -124,9 +124,9 @@ export function validate(req) {
 async function health(env) {
   const have = {};
   for (const [slot, s] of Object.entries(SLOTS)) have[slot] = !!env[s.secret];
-  // 세 Claude 키가 서로 다른 키인지(값은 내보내지 않고 해시 앞부분만 비교한다)
+  // 두 Claude 키(원고·판사)가 서로 다른 키인지(값은 내보내지 않고 해시 앞부분만 비교한다)
   const hs = [];
-  for (const s of ['plaintiff', 'defendant', 'judge_claude']) {
+  for (const s of ['plaintiff', 'judge_claude']) {
     const v = env[SLOTS[s].secret]; if (!v) continue;
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
     hs.push([...new Uint8Array(d)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join(''));

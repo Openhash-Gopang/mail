@@ -6,13 +6,13 @@ compatibility_date = "2026-11-01"
 # 모델 이름은 여기서만 바꾼다(코드 수정 없이). DeepSeek 의 정확한 API 모델 ID 는 대시보드에서 확인해 맞출 것.
 KLAW_MODEL = "claude-opus-5-5"
 DEEPSEEK_MODEL = "deepseek-v4-pro"
-DEEPSEEK_MAX_TOKENS = "8192"
+DEEPSEEK_MAX_TOKENS = "16000"
 KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/klaw/main/klaw_v17_1.md"
 ALLOWED_ORIGINS = "https://naviweb.kr,https://www.naviweb.kr,https://mail.naviweb.kr,https://mail.hondi.net,https://hondi.net"
 
 # 비밀값(wrangler secret put <이름> --name naviweb-klaw-court — 값은 저장소에 넣지 않는다):
 #   KLAW_TOKEN          이 워커를 부를 때 쓰는 운영자 토큰(가상 재판 화면에 입력)
 #   KLAW_KEY_PLAINTIFF  원고 측 Claude API 키(1~3라운드)
-#   KLAW_KEY_DEFENDANT  피고 측 Claude API 키(1~3라운드) — 원고 키와 반드시 다른 키
-#   KLAW_KEY_JUDGE     판사 Claude API 키(4라운드 이후) — 위 두 키와 다른 새 키
+#   KLAW_KEY_DEFENDANT  피고 측 DeepSeek API 키(1~3라운드)
+#   KLAW_KEY_JUDGE      판사 Claude API 키(4라운드 이후, 일치 판정·최종 판결문) — 원고 키와 다른 새 키
 #   DEEPSEEK_API_KEY    판사 DeepSeek API 키(4라운드 이후)
