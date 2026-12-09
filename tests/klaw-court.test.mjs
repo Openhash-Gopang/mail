@@ -305,3 +305,11 @@ test('내 재판 기록: 목록·불러오기·삭제와 클라우드 연결이 
   for (const k of ['id="sec-rec"', 'recOpen', 'recDelete', 'cloudConnect', 'pdv/header', "'pdv/klawm-'", 'non-extractable']) assert.ok(page.includes(k), k);
   assert.match(page, /연결 설정\(관리자용\)/);
 });
+
+test('안내 문구는 닫기(x) 카드이고 닫은 카드는 다시 나오지 않는다 · 이전 판결문 검색', () => {
+  assert.match(page, /class="ncard" data-nk="lead"/);
+  assert.match(page, /function ncard\(key, html\)/);
+  assert.match(page, /naviweb_klaw_closed_cards_v1/);
+  assert.match(page, /ncard\('desc-' \+ R\.id/);
+  for (const k of ['id="recQ"', 'id="toRec"', 'recSearch', 'recIndex']) assert.ok(page.includes(k), k);
+});
