@@ -77,7 +77,7 @@
     var ks, i, side;
     // ② 법리 개발과 사전 검증
     var fast = S.mode === 'fast';   // 빠른 판결: 점검·수정·상대 검증을 줄이고 재판관 1명, 합의 라운드 3
-    if (!fast && S.checkOverview !== false && !add('dev', ['ck'], '개요 정합성 점검(재판부)')) return out;
+    if (!fast && S.checkOverview !== false && !(S.t && (S.t.p0 || S.t.d0 || S.t.ck)) && !add('dev', ['ck'], '개요 정합성 점검(재판부)')) return out;   // 점검 기능이 생기기 전에 시작한 재판(법리 개발이 이미 진행됨)은 점검을 요구하지 않는다
     if (!add('dev', ['p0', 'd0'], '법리 개발(초안 제출)')) return out;
     if (!add('dev', ['pv1', 'dv1'], '사전 검증 1회')) return out;
     var need = {}; ks = [];

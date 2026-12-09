@@ -319,3 +319,12 @@ test('Material 통일: 글꼴 14px·넓은 섹션·입력/버튼 스타일', () 
   assert.match(page, /font-size:14px!important/);
   assert.match(page, /\.card\{margin-left:182px;max-width:none\}/);
 });
+
+test('점검(ck) 도입 이전에 시작한 정밀 재판은 점검 없이 완료로 계산된다', () => {
+  const S = SF(); S.overview = 'x'.repeat(50); S.ovOk = true;
+  const dev0 = KC.sections(S).find((s) => s.id === 'dev');
+  assert.ok(dev0.steps.some((s) => s.key === 'ck'), '새 재판은 점검부터');
+  S.t.p0 = '원고 법리'; S.t.d0 = '피고 법리';
+  const dev1 = KC.sections(S).find((s) => s.id === 'dev');
+  assert.ok(!dev1.steps.some((s) => s.key === 'ck'), '이미 진행된 재판은 점검을 요구하지 않음');
+});
