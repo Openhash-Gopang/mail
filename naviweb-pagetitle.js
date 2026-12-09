@@ -11,7 +11,9 @@
     ex.title = '일머리가 계획서를 쓰고 하나씩 처리하는 모습을 예로 봅니다';
     ex.addEventListener('click', function () { if (window.Hub && Hub.openExample) Hub.openExample(); });
     bar.appendChild(ex);
-    var row = main.querySelector('.user-row'); main.insertBefore(bar, row ? row.nextSibling : main.firstChild);
+    var row = main.querySelector('.user-row');
+    /* 2026-12-09: 제목은 맨 위 줄(user-row) 왼쪽에 둔다 — 별도 제목 줄이 없어져 본문이 넓어진다 */
+    if (row) row.insertBefore(bar, row.firstChild); else main.insertBefore(bar, main.firstChild);
     function sync() {
       var b = document.querySelector('.side-nav .nav-btn.active'); var id = b ? b.id.replace('tab-btn-', '') : 'home';
       var label = b ? (b.getAttribute('data-label') || '').trim() : '';
