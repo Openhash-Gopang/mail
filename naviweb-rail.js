@@ -56,6 +56,7 @@
     main.appendChild(nc);   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
+    main.appendChild(mk('myai', '나만의 AI', 'person', "_switchTab('myai')"));   // 일머리 바로 아래(2026-12-09): SP Author 와 기관·개인 나비의 관계 설명
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
     main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
