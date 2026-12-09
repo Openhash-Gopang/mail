@@ -56,24 +56,26 @@
       var st = document.createElement('style'); st.textContent = '#tab-aigov iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}#aigov-tabs{display:flex;gap:8px;border-bottom:1px solid #c4c7c5;margin:0 0 8px}#aigov-tabs button{height:48px;padding:0 24px;border:0;background:none;font:500 16px inherit;font-family:inherit;color:#444746;border-bottom:3px solid transparent;cursor:pointer}#aigov-tabs button[aria-selected=true]{color:#0b57d0;font-weight:700;border-bottom-color:#0b57d0}'; document.head.appendChild(st);
       pn = document.createElement('div'); pn.id = 'tab-aigov'; pn.className = 'tab-panel';
       var tb = document.createElement('div'); tb.id = 'aigov-tabs'; tb.setAttribute('role', 'tablist');
-      [['dir', '기관·부서 코드'], ['author', 'SP Author']].forEach(function (x) {
+      [['sp', 'SP란?'], ['dir', 'AI 정부 - 제주도'], ['gov', 'AI 정부 - 중앙']].forEach(function (x) {
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-part', x[0]); b.textContent = x[1];
         b.onclick = function () { aigovShow(x[0]); }; tb.appendChild(b);
       });
       var fr = document.createElement('iframe'); fr.id = 'aigov-frame'; fr.title = 'AI 정부'; fr.setAttribute('scrolling', 'no');
       pn.appendChild(tb); pn.appendChild(fr); host.parentNode.insertBefore(pn, host.nextSibling);
     }
-    if (load) aigovShow(pn.getAttribute('data-part') || 'dir');
+    if (load) aigovShow(pn.getAttribute('data-part') || 'sp');
     return pn;
   }
   function aigovShow(part) {
     var pn = document.getElementById('tab-aigov'), f = document.getElementById('aigov-frame'); if (!pn || !f) return;
     pn.setAttribute('data-part', part);
     pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-part') === part ? 'true' : 'false'); });
-    var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209s';
+    if (part === 'gov') { f.style.display = 'none'; return; }   // 'AI 정부 - 중앙': 비워 둔다(준비 중)
+    f.style.display = '';
+    var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209t';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }
-  window._aigovOpen = function () { aigovPanel(true); if (typeof _switchTab === 'function') _switchTab('aigov'); };
+  window._aigovOpen = function (p) { var pn = aigovPanel(true); if (p && pn) aigovShow(p); if (typeof _switchTab === 'function') _switchTab('aigov'); };
   window._klawCourtOpen = function () { klawPanel(true); if (typeof _switchTab === 'function') _switchTab('klawcourt'); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); }); else klawPanel(false);
   function build() {
