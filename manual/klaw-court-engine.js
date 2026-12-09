@@ -37,7 +37,7 @@
   }
   function reviewOf(text) {
     var b = parseBlock(text, '심사') || {};
-    var pick = function (v, xs, d) { v = String(v || ''); for (var i = 0; i < xs.length; i++) if (v.indexOf(xs[i]) === 0) return xs[i]; return d; };
+    var pick = function (v, xs, d) { v = String(v || ''); if (v.indexOf('|') >= 0) return d; for (var i = 0; i < xs.length; i++) if (v.indexOf(xs[i]) === 0) return xs[i]; return d; };
     return { sanction: pick(b['제재패소'], ['원고', '피고'], '없음'), newType: pick(b['신규유형'], ['예'], '아니오'), justice: pick(b['정의이탈'], ['양측', '원고', '피고'], '없음'), cards: b['카드'] || '' };
   }
   function consentOf(text) {
@@ -215,7 +215,7 @@
       var wk = key === 'jc2' ? 'Claude' : 'DeepSeek';
       system = '귀하는 재판부 나비(' + wk + ')입니다. 소명·재제출을 반영해 카드와 제재 패소 여부를 다시 심사합니다(' + VER + ' 0-8 5항).';
       user = base + '\n\n[재판부 1차 심사(Claude)]\n' + t.jc1 + '\n\n[재판부 1차 심사(DeepSeek)]\n' + t.jd1 + (t.ps1 ? '\n\n[원고 나비의 소명·재제출]\n' + t.ps1 : '') + (t.ds1 ? '\n\n[피고 나비의 소명·재제출]\n' + t.ds1 : '') +
-        '\n\n소명이 받아들여지는지 근거와 함께 판단하십시오. 소명이 확인 수단을 갖추어 오류가 아님을 입증했거나 근거가 바로잡혔으면 카드를 철회하거나 감경하고, 그렇지 않으면 카드를 유지하되 패소 요건(노란 3장 누적·빨간 2장 이상·빨간 카드 배제 후 결론 근거 소멸)에 해당할 때에만 제재 패소로 보십시오. 확인 수단이 없으면 [진위 미확정]으로 두십시오.\n마지막에 아래 블록을 덧붙이십시오.\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (소명 반영 후 한 줄 요약)\n제재패소: 없음 | 원고 | 피고\n신규유형: 예 | 아니오\n=====' + HONEST;
+        '\n\n소명이 받아들여지는지 근거와 함께 판단하십시오. 소명이 확인 수단을 갖추어 오류가 아님을 입증했거나 근거가 바로잡혔으면 카드를 철회하거나 감경하고, 그렇지 않으면 카드를 유지하되 패소 요건(노란 3장 누적·빨간 2장 이상·빨간 카드 배제 후 결론 근거 소멸)에 해당할 때에만 제재 패소로 보십시오. 확인 수단이 없으면 [진위 미확정]으로 두십시오.\n마지막에 아래 블록을 덧붙이십시오.\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (소명 반영 후 한 줄 요약)\n제재패소: 없음 | 원고 | 피고\n신규유형: 예 | 아니오\n=====\n(각 줄에서 선택지는 하나만 남기고 ‘|’ 는 쓰지 마십시오.)' + HONEST;
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 9000 };
     }
     if (/^b[cd]\d+$/.test(key)) {
