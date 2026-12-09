@@ -219,7 +219,7 @@ test('좌측 메뉴: K-Law 바로 아래 AI 정부 — 제주도·중앙 두 탭
   const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
   assert.ok(d.includes("part:'aigov'") && d.includes('jeju-sp-directory.json') && d.includes('central-sp-directory.json'));
   const cj = JSON.parse(readFileSync(new URL('../manual/central-sp-directory.json', import.meta.url), 'utf8'));
-  assert.ok(cj.items.length > 100 && cj.items.every(e => e.n && e.g));
+  assert.ok(cj.items.length > 100 && cj.items.every(e => e.n && e.g && /^0990\d{6}$/.test(e.c)) && new Set(cj.items.map(e => e.c)).size === cj.items.length && cj.items.length > 400);
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes("'aigov-frame'"));
 });
