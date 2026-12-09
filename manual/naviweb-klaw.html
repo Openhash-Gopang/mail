@@ -28,7 +28,7 @@ html.emb section.sec{padding-top:12px}
 hr{border:0;border-top:1px solid var(--line);margin:0}
 section.sec{padding:20px 0 40px}
 h2{font:400 24px/30px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 16px}
-.card{margin-left:182px;max-width:760px}
+.card{margin-left:182px;max-width:none}
 .card h3{font:500 16px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0}
 .card .ds{color:var(--sub);margin:16px 0 0}
 .prog{display:flex;align-items:center;gap:12px;margin-top:24px}
@@ -128,9 +128,9 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 
 .rec-cloud{margin:14px 0 6px;font-size:13px;color:var(--sub)}
 .rec-cloud button{margin-left:8px}
-.rec-join{margin:8px 0 14px;max-width:420px}
+.rec-join{margin:8px 0 14px;max-width:none}
 .rec-join input{display:block;width:100%;margin-top:8px}
-.rec-list{list-style:none;margin:12px 0 0;padding:0;max-width:700px}
+.rec-list{list-style:none;margin:12px 0 0;padding:0;max-width:none}
 .rec-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:#fff}
 .rec-list .rt{min-width:0}.rec-list .rt b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-list .rt small{color:var(--sub);font-size:12px}
@@ -140,7 +140,7 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rec-list .cur{border-color:var(--pri);background:#e8f0fe}
 .rec-empty{color:var(--sub);font-size:13px}
 
-.ncard{display:flex;gap:8px;align-items:flex-start;background:#eaf1fb;border-radius:12px;padding:12px 6px 12px 16px;margin:14px 0;color:var(--ink);font-size:13px;line-height:1.7;max-width:760px}
+.ncard{display:flex;gap:8px;align-items:flex-start;background:#eaf1fb;border-radius:12px;padding:12px 6px 12px 16px;margin:14px 0;color:var(--ink);font-size:14px;line-height:1.7;max-width:none}
 .ncard .nt{flex:1;min-width:0}.ncard .nt p{margin:0}.ncard .nt .lead{margin:0;color:var(--ink)}.ncard .more{background:#fff;margin:10px 0 0}
 .ncard .nx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:15px;line-height:1;cursor:pointer}
 .ncard .nx:hover{background:rgba(0,0,0,.08)}.ncard .nx:focus-visible{outline:2px solid var(--pri)}
@@ -202,6 +202,33 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 #map .now{margin:0 8px 8px;padding:8px 10px;border-radius:8px;background:var(--bg);color:var(--ink)}
 @media (max-width:760px){#map{right:8px;bottom:8px;width:216px}.act{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.nb,h2.nxt::after,#map li.cur span.t,#map li.cur .dot{animation:none}.nb{text-decoration:underline}}
+
+/* ── Material Design 3 통일(2026-12-10): 글꼴 14px, 너비, 입력·버튼·섹션 ── */
+*:not(h1,h2,h3,.stick,.stick *,h2 *,svg,svg *){font-size:14px!important}
+.card,.form,.ncard,.rec-list,.rec-search,.rec-join{max-width:none!important}
+.form input[type=text],.form input[type=password],.form input[type=number],.form input[type=search],.rec-join input{max-width:none;width:100%;box-sizing:border-box}
+.rec-join input{max-width:560px;display:block}
+.form input[type=text],.form input[type=password],.form input[type=number],.rec-join input{height:56px;padding:0 16px;border:1px solid #79747e;border-radius:4px;background:#fff;color:var(--ink);font-family:inherit;transition:border-color .15s}
+.form textarea{border:1px solid #79747e;border-radius:4px;padding:16px;min-height:220px;line-height:1.7}
+.form input:hover,.form textarea:hover,.rec-join input:hover{border-color:#1d1b20}
+.form input:focus,.form textarea:focus,.rec-join input:focus,.rec-search:focus{outline:0!important;border-color:var(--pri)!important;box-shadow:inset 0 0 0 1px var(--pri)}
+.form input::placeholder,.form textarea::placeholder,.rec-search::placeholder{color:#49454f}
+.rec-search{height:48px;margin-top:16px;padding:0 20px;border:1px solid transparent;border-radius:28px;background:#ecf0f9;color:var(--ink);font-family:inherit;box-sizing:border-box}
+.btn,.rec-list .ra button{position:relative;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 24px;border-radius:20px;border:1px solid #79747e;background:transparent;color:var(--pri);font-weight:500;font-family:inherit;cursor:pointer;transition:background .15s,box-shadow .15s}
+.rec-list .ra button{height:36px;padding:0 16px}
+.btn:hover,.rec-list .ra button:hover{background:rgba(11,87,208,.08)}
+.btn:focus-visible,.rec-list .ra button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn.pri{border-color:transparent;background:var(--pri);color:#fff}
+.btn.pri:hover{background:#0a4cb5;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.btn:disabled{opacity:.38;cursor:default;box-shadow:none}
+.rec-list .ra button.del{color:var(--err);border-color:#d9a8a4}
+.rec-list li{border:1px solid #cac4d0;border-radius:12px;padding:12px 16px}
+.who{border-radius:12px;padding:12px 16px}
+.ncard{border-radius:12px;padding:14px 8px 14px 20px}
+input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
+.rec-cloud{margin:16px 0 8px}
+.rec-snip mark{border-radius:2px}
+@media (max-width:760px){.card,.form{margin-left:0}}
 </style>
 </head>
 <body>
@@ -311,7 +338,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209o"></script>
+<script src="klaw-court-engine.js?v=20261210a"></script>
 <script>
 (function () {
 'use strict';
