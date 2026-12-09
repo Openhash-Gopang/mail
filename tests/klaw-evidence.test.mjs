@@ -102,5 +102,5 @@ test('worker: GET /court-key 는 로그인 없이(허용된 출처에서) 공개
   const j = await res.json();
   assert.ok(j.id && j.publicKey.x && !JSON.stringify(j).includes('"d"'));
   assert.equal((await w.fetch(new Request('https://w.example/court-key', { headers: { Origin: 'https://evil.example' } }), env)).status, 403);
-  assert.equal((await w.fetch(new Request('https://w.example/court-key', { headers: { Origin: 'https://naviweb.kr' } }), {})).status, 503);
+  assert.equal((await w.fetch(new Request('https://w.example/court-key', { headers: { Origin: 'https://naviweb.kr' } }), { ALLOWED_ORIGINS: 'https://naviweb.kr' })).status, 503);
 });
