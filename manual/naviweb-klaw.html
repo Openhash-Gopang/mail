@@ -125,6 +125,20 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .ovtools .ib.rec{background:#d93025;border-color:#d93025;color:#fff;animation:blink 1s step-end infinite}
 .ovtools .hint{margin:0 0 0 6px}
 
+
+.rec-cloud{margin:14px 0 6px;font-size:13px;color:var(--sub)}
+.rec-cloud button{margin-left:8px}
+.rec-join{margin:8px 0 14px;max-width:420px}
+.rec-join input{display:block;width:100%;margin-top:8px}
+.rec-list{list-style:none;margin:12px 0 0;padding:0;max-width:700px}
+.rec-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:#fff}
+.rec-list .rt{min-width:0}.rec-list .rt b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-list .rt small{color:var(--sub);font-size:12px}
+.rec-list .ra{display:flex;gap:6px;flex:none}
+.rec-list .ra button{height:32px;padding:0 14px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 13px inherit;font-family:inherit;cursor:pointer}
+.rec-list .ra button.del{color:var(--err)}
+.rec-list .cur{border-color:var(--pri);background:#e8f0fe}
+.rec-empty{color:var(--sub);font-size:13px}
 .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .btn{height:40px;padding:0 24px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -197,6 +211,23 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </div>
 <hr>
 
+<section class="sec" id="sec-rec">
+  <h2><span class="no">기록</span>내 재판 기록</h2>
+  <div class="card">
+    <p class="ds" style="margin-top:0">재판은 진행하는 대로 자동으로 내 데이터 금고(이 기기)에 저장됩니다. 저장된 재판은 언제든 불러와 이어서 하거나 판결문을 다시 볼 수 있습니다.</p>
+    <div class="rec-cloud" id="recCloud" role="status"></div>
+    <form class="rec-join" id="recJoin" hidden>
+      <div class="hint" id="recJoinMsg"></div>
+      <input type="password" id="recPhrase" autocomplete="off" placeholder="비밀 문구(12자 이상)">
+      <input type="password" id="recPhrase2" autocomplete="off" placeholder="비밀 문구 한 번 더" hidden>
+      <div class="btns" style="margin-top:12px"><button class="btn pri" id="recGo" type="submit">연결</button><button class="btn" id="recNo" type="button">취소</button></div>
+    </form>
+    <ul class="rec-list" id="recList"></ul>
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="recNew" type="button">새 재판 시작</button></div>
+  </div>
+</section>
+<hr>
+
 <section class="sec" id="sec-ov">
   <h2 id="ovh"><span class="no">1단계</span>사건 개요 입력</h2>
   <div class="card">
@@ -215,6 +246,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
       <label>접속 확인</label>
       <div class="who" id="who" role="status" aria-live="polite">나비웹 로그인을 확인하는 중…</div>
       <div class="who" id="pdvNote" style="font-size:12px;opacity:.8" role="status">재판 전 과정은 로그인한 사용자의 내 데이터 금고(이 기기)에 자동 기록됩니다.</div>
+      <details class="alt" id="adm"><summary>연결 설정(관리자용)</summary>
       <details class="alt"><summary>로그인 없이 관리자 토큰으로 접속(예비)</summary>
         <input type="password" id="tok" autocomplete="off" placeholder="워커 비밀값 KLAW_TOKEN 과 같은 값(등록한 경우에만)">
         <div class="hint">이 브라우저 탭을 닫으면 지워집니다.</div>
@@ -223,6 +255,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
       <input type="text" id="url" autocomplete="off">
       <div class="btns"><button class="btn" id="chk" type="button">연결 확인</button></div>
       <ul class="keys" id="keys"></ul>
+      </details>
       <div class="grp" style="margin:16px 0 6px">판결 방식</div>
       <div class="modes" role="radiogroup" aria-label="판결 방식">
         <label><input type="radio" name="mode" value="fast"><span class="mc"><b>빠른 판결</b><span class="tm">목표 10분 안팎 · 비용 낮음</span><small>재판관 1명, 사전 검증 1회(자체 수정·상대 근거 검증 생략), 합의 라운드 3회까지. 제재 패소는 확정하지 않습니다.</small></span></label>
@@ -266,7 +299,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 지도"><div class="mh" id="mapH"><b>진행 지도</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261209m"></script>
+<script src="klaw-court-engine.js?v=20261209n"></script>
 <script>
 (function () {
 'use strict';
@@ -280,11 +313,12 @@ var USE_NAME = { plaintiff: '원고 나비', defendant: '피고 나비', verify_
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false; /* 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) */ S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } pdvQueue(); }
-// ── 내 데이터 금고(PDV) 기록 ──
-// 가상 재판의 전 과정(사건 개요·각 단계 산출물·합의·판결문·호출 사용량)을 로그인한 사용자의 PDV 에 사건 1건(kind='history')으로 보관한다.
-// PDV 는 이 기기 브라우저의 https://naviweb.kr 저장소이므로 숨은 iframe(중계)에 postMessage 로 부탁한다. 서버로는 나가지 않는다.
-// body = 경과 요약 JSON, 첨부 파일 = 전 과정 JSON. 타임라인에는 처음 기록할 때 제목 1건만 남는다(중계 규칙).
-var PDV_ORIGIN = 'https://naviweb.kr', pdv = { frame: null, ready: false, seq: 0, pending: {}, timer: 0, lastSig: '', state: '' };
+// ── 내 데이터 금고(PDV) 기록 · 클라우드(L1 PocketBase) 보관 ──
+// 재판 전 과정(사건 개요·단계 산출물·합의·판결문·호출 사용량)을 로그인한 사용자의 PDV 에 사건 1건(kind='history')으로 보관한다.
+// PDV 원본은 이 기기 브라우저의 https://naviweb.kr 저장소이며 숨은 iframe(중계)에 postMessage 로 부탁한다.
+// 다른 기기와 공유하려면 사용자가 정한 비밀 문구로 이 기기에서 암호화해 L1 PocketBase(pdv_backups)에 올린다. 서버·관리자는 암호문만 본다.
+var PDV_ORIGIN = 'https://naviweb.kr', PROXY = 'https://hondi-proxy.tensor-city.workers.dev';
+var pdv = { frame: null, ready: false, seq: 0, pending: {}, timer: 0, lastSig: '', state: '', cloudSig: '', cloudBusy: false, dek: null, dekTried: false, recs: [], cloudNote: '' };
 function pdvInit() {
   if (pdv.frame || !document.body) return;
   var fr = document.createElement('iframe'); fr.title = 'PDV'; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
@@ -297,18 +331,19 @@ window.addEventListener('message', function (e) {
   if (d.type === 'pdv-draft-ready') pdv.ready = d.ok !== false;
   else if (d.type === 'pdv-draft-result' && pdv.pending[d.reqId]) { pdv.pending[d.reqId](d); delete pdv.pending[d.reqId]; }
 });
-function pdvPut(item) {
+function pdvCall(op, extra) {
   return new Promise(function (resolve, reject) {
     pdvInit(); if (!pdv.frame) { reject(new Error('NO_BRIDGE')); return; }
-    var reqId = ++pdv.seq, t0 = Date.now();
-    var t = setTimeout(function () { delete pdv.pending[reqId]; reject(new Error('TIMEOUT')); }, 8000);
+    var reqId = ++pdv.seq, t0 = Date.now(), msg = Object.assign({ type: 'pdv-draft', reqId: reqId, op: op }, extra || {});
+    var t = setTimeout(function () { delete pdv.pending[reqId]; reject(new Error('TIMEOUT')); }, 12000);
     pdv.pending[reqId] = function (r) { clearTimeout(t); r.ok ? resolve(r) : reject(new Error(r.error || 'FAILED')); };
     (function send() {
-      if (!pdv.ready) { if (Date.now() - t0 < 7000) { setTimeout(send, 250); return; } return; }
-      try { pdv.frame.contentWindow.postMessage({ type: 'pdv-draft', reqId: reqId, op: 'put', item: item }, PDV_ORIGIN); } catch (x) { clearTimeout(t); reject(x); }
+      if (!pdv.ready) { if (Date.now() - t0 < 10000) setTimeout(send, 250); return; }
+      try { pdv.frame.contentWindow.postMessage(msg, PDV_ORIGIN); } catch (x) { clearTimeout(t); reject(x); }
     })();
   });
 }
+function pdvPut(item) { return pdvCall('put', { item: item }); }
 function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·사용량까지
   var now = new Date().toISOString(); S.tk = S.tk || {};
   Object.keys(S.t).forEach(function (k) { if (!S.tk[k]) S.tk[k] = now; });
@@ -316,8 +351,9 @@ function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·�
   return { service: 'klaw', version: KC.VER, user: auth && auth.sub ? auth.sub : '', created: S.pdvAt, updated: now,
     who: '본인(로그인한 사용자)', where: 'K-Law 가상 재판(나비웹)', why: '가상 판결문 생성 과정 보관',
     how: { mode: S.mode, maxRounds: S.maxRounds, judgeKlaw: S.judgeKlaw, crossVerify: S.crossVerify, usage: S.u },
-    status: S.status, err: S.err || '', overview: S.overview, steps: steps, outputs: S.t, meta: S.meta || {} };
+    status: S.status, err: S.err || '', overview: S.overview, ovOk: !!S.ovOk, steps: steps, outputs: S.t, tk: S.tk, meta: S.meta || {} };
 }
+function pdvLabel(ov) { return String(ov || '').replace(/\s+/g, ' ').trim().slice(0, 60) || '(개요 없음)'; }
 function pdvQueue() {
   if (!(auth && auth.operator) || !S.overview || S.overview.trim().length < 10) return;   // 로그인한 사용자의 것만, 개요가 있는 사건만
   clearTimeout(pdv.timer); pdv.timer = setTimeout(pdvFlush, 1500);
@@ -326,14 +362,165 @@ function pdvFlush() {
   if (!S.pdvId) { S.pdvId = 'klaw-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.pdvAt = new Date().toISOString(); }
   var rec = pdvRecord(), json = JSON.stringify(rec), sig = S.pdvId + ':' + json.length + ':' + S.status;
   if (sig === pdv.lastSig) return;
-  var done = !!(S.t && S.t.final), n = rec.steps.length;
-  var item = { id: S.pdvId, kind: 'history', status: done ? 'done' : 'draft', title: 'K-Law 가상 재판 ' + S.pdvAt.slice(0, 10) + (done ? ' (판결 완료)' : ' (진행 중)'), subject: '나비웹 K-Law',
-    body: JSON.stringify({ mode: S.mode, status: S.status, steps: rec.steps, usage: S.u, updated: rec.updated }).slice(0, 50000),
-    fileName: S.pdvId + '.json', fileMime: 'application/json', fileData: new TextEncoder().encode(json).buffer };
-  pdvPut(item).then(function () { pdv.lastSig = sig; pdv.state = '내 데이터 금고에 기록됨(' + n + '개 산출물)'; pdvShow(); save2(); }, function (e) { pdv.state = '내 데이터 금고에 기록하지 못했습니다(' + (e.message || e) + ')'; pdvShow(); });
+  var done = !!(S.t && S.t.final), n = rec.steps.length, id = S.pdvId;
+  var item = { id: id, kind: 'history', status: done ? 'done' : 'draft', title: 'K-Law 가상 재판 ' + S.pdvAt.slice(0, 10) + (done ? ' (판결 완료)' : ' (진행 중)'), subject: '나비웹 K-Law',
+    text: pdvLabel(S.overview), body: JSON.stringify({ mode: S.mode, status: S.status, steps: rec.steps, usage: S.u, updated: rec.updated }).slice(0, 50000),
+    fileName: id + '.json', fileMime: 'application/json', fileData: new TextEncoder().encode(json).buffer };
+  pdvPut(item).then(function () {
+    pdv.lastSig = sig; pdv.state = '내 데이터 금고에 기록됨(' + n + '개 산출물)'; pdvShow(); save2(); recRefresh();
+    cloudPush(id, rec, done);
+  }, function (e) { pdv.state = '내 데이터 금고에 기록하지 못했습니다(' + (e.message || e) + ')'; pdvShow(); });
 }
 function save2() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 */ } }   // pdvId·시각만 저장(재귀 방지)
-function pdvShow() { var el = document.getElementById('pdvNote'); if (el) el.textContent = pdv.state; }
+function pdvShow() { var el = document.getElementById('pdvNote'); if (el) el.textContent = pdv.state + (pdv.cloudNote ? ' · ' + pdv.cloudNote : ''); }
+
+// ── 클라우드(L1 PocketBase) — 비밀 문구로 이 기기에서 암호화 ──
+var B = null;
+async function cloudMod() { if (B) return B; B = await import(location.origin === PDV_ORIGIN ? '/src/gopang/pdv/backup.js' : PDV_ORIGIN + '/src/gopang/pdv/backup.js'); return B; }
+async function proxy(op, f) {
+  var tk = loginToken(); if (!tk) throw new Error('로그인이 필요합니다.');
+  var r = await fetch(PROXY + '/pdv/backup/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ phone_verify_token: tk }, f)) });
+  var j = await r.json().catch(function () { return null; });
+  if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || ('저장소 오류(' + r.status + ')'));
+  return j;
+}
+var cad = {
+  put: function (k, bytes) { return cloudMod().then(function (m) { return proxy('put', { name: k, data: m.b64(bytes) }); }); },
+  get: function (k) { return Promise.all([cloudMod(), proxy('get', { name: k })]).then(function (a) { return a[0].unb64(a[1].data); }); },
+  list: function (pre) { return proxy('list', { prefix: pre || '' }).then(function (j) { return j.names || []; }); },
+  remove: function (k) { return proxy('remove', { name: k }); }
+};
+function dekDb() { return new Promise(function (res, rej) { var q = indexedDB.open('klaw_cloud', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); }
+async function dekLoad() {   // 열쇠는 추출 불가(non-extractable) 상태로 이 기기에만 둔다. 사용자 계정(sub)별로 구분.
+  try { var db = await dekDb(); return await new Promise(function (res) { var q = db.transaction('k').objectStore('k').get('dek:' + (auth && auth.sub || '')); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; }); } catch (e) { return null; }
+}
+async function dekSave(k) { var db = await dekDb(); await new Promise(function (res, rej) { var t = db.transaction('k', 'readwrite'); t.objectStore('k').put(k, 'dek:' + (auth && auth.sub || '')); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }
+async function packRec(rec) {
+  var txt = JSON.stringify(rec);
+  try { if (typeof CompressionStream === 'function') { var cs = new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip')); var buf = new Uint8Array(await new Response(cs).arrayBuffer()); return { z: 'gz', d: (await cloudMod()).b64(buf) }; } } catch (e) { /* 압축 없이 */ }
+  return { j: rec };
+}
+async function unpackRec(v) {
+  if (v && v.j) return v.j;
+  var u8 = (await cloudMod()).unb64(v.d), ds = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(ds).text());
+}
+var oname = function (id) { return 'pdv/' + id + '.bin'; }, mname = function (id) { return 'pdv/klawm-' + id.replace(/^klaw-/, '') + '.bin'; };
+async function cloudPush(id, rec, done) {
+  if (!pdv.dek) return;
+  var sig = id + ':' + rec.updated.length + ':' + JSON.stringify(rec.outputs).length + ':' + rec.status;
+  if (sig === pdv.cloudSig) return;
+  if (pdv.cloudBusy) { pdv.again = true; return; }
+  pdv.cloudBusy = true;
+  try {
+    var m = await cloudMod();
+    await cad.put(oname(id), await m.encryptObject(pdv.dek, oname(id), await packRec(rec)));
+    var meta = { id: id, created: rec.created, updated: rec.updated, label: pdvLabel(rec.overview), status: rec.status, mode: rec.how.mode, done: done };
+    await cad.put(mname(id), await m.encryptObject(pdv.dek, mname(id), meta));
+    pdv.cloudSig = sig; pdv.cloudNote = '다른 기기와 동기화됨'; pdvShow(); recRefresh();
+  } catch (e) { pdv.cloudNote = '클라우드에 올리지 못했습니다(' + (e.message || e) + ')'; pdvShow(); }
+  finally { pdv.cloudBusy = false; if (pdv.again) { pdv.again = false; pdv.lastSig = ''; pdvQueue(); } }
+}
+async function cloudList() {
+  if (!pdv.dek) return [];
+  var m = await cloudMod(), names = await cad.list('pdv/klawm-'), out = [];
+  await Promise.all(names.map(async function (n) { try { out.push(await m.decryptObject(pdv.dek, n, await cad.get(n))); } catch (e) { /* 읽을 수 없는 항목은 건너뜀 */ } }));
+  return out;
+}
+async function cloudHeaderExists() { return (await cad.list('pdv/header')).indexOf('pdv/header.json') >= 0; }
+async function cloudConnect(phrase, phrase2) {
+  var m = await cloudMod(), exists = await cloudHeaderExists(), dek;
+  if (exists) dek = (await m.unlockDek(JSON.parse(new TextDecoder().decode(await cad.get(m.HEADER_KEY))), phrase)).dek;
+  else {
+    var c = m.checkPhrase(phrase); if (!c.ok) throw new Error(c.reason);
+    if (phrase !== phrase2) throw new Error('비밀 문구 두 번이 서로 다릅니다.');
+    dek = (await m.initBackup(cad, phrase)).dek;
+  }
+  await dekSave(dek); pdv.dek = dek; return dek;
+}
+
+// ── 내 재판 기록 목록(저장·불러오기·삭제) ──
+function recWhen(iso) { try { var d = new Date(iso); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } }
+async function recRefresh() {
+  var map = {};
+  try { var l = await pdvCall('list', { kind: 'history' }); (l.items || []).forEach(function (i) { if (/^klaw-/.test(i.id)) map[i.id] = { id: i.id, label: i.text || '', updated: new Date(i.updated).toISOString(), done: i.status === 'done', local: true }; }); } catch (e) { /* 이 기기 목록을 못 읽음 */ }
+  try { (await cloudList()).forEach(function (c) { var o = map[c.id] || (map[c.id] = { id: c.id }); o.cloud = true; if (!o.local || (c.updated || '') > (o.updated || '')) { o.label = c.label; o.updated = c.updated; o.done = !!c.done; } }); } catch (e) { /* 클라우드 목록 실패 — 이 기기 것만 */ }
+  pdv.recs = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.updated || '') < (a.updated || '') ? -1 : 1; });
+  recDraw();
+}
+function recDraw() {
+  var ul = $('#recList'); if (!ul) return; ul.textContent = '';
+  if (!pdv.recs.length) { var li = document.createElement('li'); li.className = 'rec-empty'; li.style.cssText = 'border:0;padding:0;background:none'; li.textContent = '아직 저장된 재판이 없습니다. 아래에서 사건 개요를 입력하면 자동으로 저장됩니다.'; ul.appendChild(li); }
+  pdv.recs.forEach(function (r) {
+    var li = document.createElement('li'); if (r.id === S.pdvId) li.className = 'cur';
+    var t = document.createElement('div'); t.className = 'rt';
+    var b = document.createElement('b'); b.textContent = r.label || '(개요 없음)'; t.appendChild(b);
+    var sm = document.createElement('small'); sm.textContent = recWhen(r.updated) + ' · ' + (r.done ? '판결 완료' : '진행 중') + ' · ' + (r.local && r.cloud ? '이 기기·클라우드' : r.cloud ? '클라우드' : '이 기기') + (r.id === S.pdvId ? ' · 지금 보는 재판' : ''); t.appendChild(sm);
+    var a = document.createElement('div'); a.className = 'ra';
+    var o = document.createElement('button'); o.type = 'button'; o.textContent = '불러오기'; o.onclick = function () { recOpen(r); }; a.appendChild(o);
+    var d = document.createElement('button'); d.type = 'button'; d.className = 'del'; d.textContent = '삭제';
+    d.onclick = function () { if (d.dataset.armed !== '1') { d.dataset.armed = '1'; d.textContent = '정말 삭제?'; setTimeout(function () { d.dataset.armed = ''; d.textContent = '삭제'; }, 3500); return; } recDelete(r); }; a.appendChild(d);
+    li.appendChild(t); li.appendChild(a); ul.appendChild(li);
+  });
+  var c = $('#recCloud'); if (!c) return; c.textContent = '';
+  if (!(auth && auth.operator)) { c.textContent = '로그인을 확인하면 저장된 재판이 나타납니다.'; return; }
+  if (pdv.dek) c.textContent = '✓ 다른 기기와 연결됨 — 이 재판 기록은 암호화되어 클라우드에도 보관되고, 같은 비밀 문구로 연결한 다른 기기에서도 보입니다.';
+  else {
+    c.appendChild(document.createTextNode('지금은 이 기기에만 저장됩니다. 폰·PC 어디서나 보려면 다른 기기와 연결하세요.'));
+    var jb = document.createElement('button'); jb.type = 'button'; jb.className = 'lk'; jb.textContent = '다른 기기와 연결'; jb.onclick = recJoinOpen; c.appendChild(jb);
+  }
+}
+async function recOpen(r) {
+  if (running) { alert('재판이 진행 중입니다. 중지한 뒤 불러오세요.'); return; }
+  var rec = null;
+  try {
+    if (r.local) { var g = await pdvCall('get', { id: r.id }); rec = JSON.parse(new TextDecoder().decode(g.item.fileData)); }
+    else if (pdv.dek) { var m = await cloudMod(); rec = await unpackRec(await m.decryptObject(pdv.dek, oname(r.id), await cad.get(oname(r.id)))); }
+  } catch (e) { $('#stat').textContent = '재판 기록을 불러오지 못했습니다(' + (e.message || e) + ')'; return; }
+  if (!rec) { $('#stat').textContent = '재판 기록을 찾지 못했습니다.'; return; }
+  S = KC.fresh(); S.overview = rec.overview || ''; S.ovOk = !!rec.ovOk; S.mode = (rec.how && rec.how.mode) || 'fast'; S.maxRounds = (rec.how && rec.how.maxRounds) || (S.mode === 'fast' ? 3 : 8);
+  S.judgeKlaw = !(rec.how && rec.how.judgeKlaw === false); S.crossVerify = !(rec.how && rec.how.crossVerify === false); S.t = rec.outputs || {}; S.u = (rec.how && rec.how.usage) || {}; S.meta = rec.meta || {}; S.tk = rec.tk || {};
+  S.status = 'paused'; S.pdvId = r.id; S.pdvAt = rec.created || new Date().toISOString(); openKeys = {}; collapsed = {};
+  $('#ov').value = S.overview; $('#maxr').value = S.maxRounds; $('#jk').checked = !!S.judgeKlaw; $('#cv').checked = S.crossVerify !== false;
+  $('#ovLen').textContent = S.overview.length.toLocaleString() + '자'; pdv.lastSig = ''; pdv.cloudSig = '';
+  save2(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 */ }
+  if (!r.local) { try { await pdvPut({ id: r.id, kind: 'history', status: S.t.final ? 'done' : 'draft', title: 'K-Law 가상 재판 ' + String(S.pdvAt).slice(0, 10) + (S.t.final ? ' (판결 완료)' : ' (진행 중)'), subject: '나비웹 K-Law', text: pdvLabel(S.overview), body: '{}', fileName: r.id + '.json', fileMime: 'application/json', fileData: new TextEncoder().encode(JSON.stringify(rec)).buffer }); } catch (e) { /* 이 기기 사본 실패 — 화면은 그대로 */ } }
+  render(); recDraw(); var e = document.getElementById(S.t.final ? 'sec-fin' : 'sec-ov'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function recDelete(r) {
+  try { if (r.local) await pdvCall('delete', { id: r.id }); } catch (e) { /* 이미 없음 */ }
+  if (pdv.dek && r.cloud) { try { await cad.remove(oname(r.id)); await cad.remove(mname(r.id)); } catch (e) { /* 클라우드 삭제 실패 */ } }
+  if (S.pdvId === r.id) { S.pdvId = ''; S.pdvAt = ''; pdv.lastSig = ''; pdv.cloudSig = ''; save2(); }
+  recRefresh();
+}
+function recJoinOpen() {
+  var f = $('#recJoin'), m = $('#recJoinMsg'); f.hidden = false; $('#recPhrase').value = ''; $('#recPhrase2').value = '';
+  cloudHeaderExists().then(function (ex) {
+    $('#recPhrase2').hidden = ex; $('#recPhrase').placeholder = ex ? '이미 정한 비밀 문구' : '새 비밀 문구(12자 이상)';
+    m.textContent = ex ? '다른 기기에서 정한 비밀 문구를 입력하세요. 문구는 서버로 보내지 않습니다.' : '비밀 문구를 정하세요. 이 문구로 재판 기록이 암호화되어 서버 관리자도 읽을 수 없습니다. 잊으면 복구할 수 없으니 꼭 기억해 두세요. 다른 기기에서는 같은 문구를 입력하면 됩니다.';
+  }, function (e) { m.textContent = '클라우드에 연결하지 못했습니다(' + (e.message || e) + ')'; });
+  $('#recPhrase').focus();
+}
+function recInit() {
+  $('#recNo').onclick = function () { $('#recJoin').hidden = true; };
+  $('#recJoin').addEventListener('submit', async function (ev) {
+    ev.preventDefault(); var btn = $('#recGo'), m = $('#recJoinMsg'); btn.disabled = true; m.textContent = '연결하는 중…';
+    try { await cloudConnect($('#recPhrase').value, $('#recPhrase2').value); $('#recJoin').hidden = true; pdv.cloudNote = '다른 기기와 연결됨'; pdvShow(); pdv.lastSig = ''; pdvQueue(); await recRefresh(); }
+    catch (e) { m.textContent = e.message || String(e); }
+    finally { btn.disabled = false; }
+  });
+  $('#recNew').onclick = function () {
+    if (running) { alert('재판이 진행 중입니다. 중지한 뒤 시작하세요.'); return; }
+    var md0 = S.mode, mr = S.maxRounds, jk = S.judgeKlaw, cv = S.crossVerify; S = KC.fresh(); S.mode = md0; S.maxRounds = mr; S.judgeKlaw = jk; S.crossVerify = cv; S.meta = {}; openKeys = {}; collapsed = {};
+    $('#ov').value = ''; $('#ovLen').textContent = '0자'; pdv.lastSig = ''; pdv.cloudSig = ''; try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 */ }
+    render(); recDraw(); var e = document.getElementById('sec-ov'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#ov').focus();
+  };
+  recDraw();
+}
+async function recStart() {   // 로그인 확인 뒤: 저장된 열쇠를 읽고 목록을 보인다
+  if (!pdv.dekTried) { pdv.dekTried = true; pdv.dek = await dekLoad(); if (pdv.dek) pdv.cloudNote = '다른 기기와 동기화됨'; }
+  await recRefresh(); pdvShow();
+}
 function token() { try { return sessionStorage.getItem('naviweb_klaw_token') || ''; } catch (e) { return ''; } }   // 예비: 관리자 토큰(이 탭에서만)
 // 나비웹 로그인 토큰 — 같은 출처의 쿠키(hondi_pvt) 또는 바깥 화면의 KAuth 에서 얻는다. 화면에 보이거나 저장되지 않고 워커 확인에만 쓰인다.
 function loginToken() {
@@ -605,7 +792,7 @@ async function checkAuth() {
     var o = await post('/whoami', null, 'GET');
     if (!o.r.ok) { auth = null; w.className = 'who bad'; w.textContent = o.r.status === 401 ? '나비웹 로그인이 확인되지 않습니다. 나비웹에 로그인한 뒤 이 화면을 새로 고침하세요.' : errText(o.r.status, o.j); render(); return; }
     auth = o.j;
-    if (auth.operator) pdvQueue();
+    if (auth.operator) { pdvQueue(); recStart(); }
     if (auth.operator) { w.className = 'who ok'; w.textContent = '✓ 로그인 확인됨 · 가상 재판을 쓸 수 있습니다.'; }
     else { w.className = 'who bad'; w.innerHTML = '로그인은 확인되었지만 아직 사용 권한이 없습니다. 내 식별자 <code></code> 를 워커 비밀값 KLAW_OPERATORS 에 등록하세요.'; w.querySelector('code').textContent = auth.sub; }
   } catch (e) { auth = null; w.className = 'who bad'; w.textContent = '워커에 연결하지 못했습니다(' + (e.message || e) + '). 워커 주소와 배포를 확인하세요.'; }
@@ -631,6 +818,7 @@ function init() {
   $('#url').value = (function () { try { return localStorage.getItem('naviweb_klaw_worker') || DEFAULT_URL; } catch (e) { return DEFAULT_URL; } })();
   $('#tok').value = token(); $('#ov').value = S.overview; $('#maxr').value = S.maxRounds; $('#jk').checked = !!S.judgeKlaw; $('#cv').checked = S.crossVerify !== false;
   $('#ovLen').textContent = S.overview.length.toLocaleString() + '자';
+  recInit();
   $('#ov').addEventListener('input', function () { S.overview = this.value; $('#ovLen').textContent = this.value.length.toLocaleString() + '자'; save(); render(); });
   // 파일 첨부(텍스트·docx를 읽어 개요에 덧붙임)와 음성 입력
   function ovAdd(t) { var e = $('#ov'); if (e.readOnly) return; var v = e.value; e.value = (v && !/\s$/.test(v) ? v + '\n' : v) + t; e.dispatchEvent(new Event('input')); }
