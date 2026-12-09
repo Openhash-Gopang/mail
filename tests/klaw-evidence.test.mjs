@@ -93,3 +93,14 @@ test('방법론 v18.1: 0-A(사건 관련 기록)가 본문에 있고 워커·엔
   assert.ok(readFileSync(new URL('../ops/klaw-court/wrangler.toml', import.meta.url), 'utf8').includes('klaw_v18_1.md'));
   assert.equal(KC.VER, 'K-Law v18.1');
 });
+
+test('worker: GET /court-key 는 로그인 없이(허용된 출처에서) 공개키만 준다', async () => {
+  const { default: w } = await import('../ops/klaw-court/worker.js');
+  const k = await keypair(), env = { KLAW_COURT_KEY: JSON.stringify(k.priv), ALLOWED_ORIGINS: 'https://naviweb.kr' };
+  const res = await w.fetch(new Request('https://w.example/court-key', { headers: { Origin: 'https://naviweb.kr' } }), env);
+  assert.equal(res.status, 200);
+  const j = await res.json();
+  assert.ok(j.id && j.publicKey.x && !JSON.stringify(j).includes('"d"'));
+  assert.equal((await w.fetch(new Request('https://w.example/court-key', { headers: { Origin: 'https://evil.example' } }), env)).status, 403);
+  assert.equal((await w.fetch(new Request('https://w.example/court-key', { headers: { Origin: 'https://naviweb.kr' } }), {})).status, 503);
+});
