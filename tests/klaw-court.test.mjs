@@ -313,3 +313,9 @@ test('안내 문구는 닫기(x) 카드이고 닫은 카드는 다시 나오지 
   assert.match(page, /ncard\('desc-' \+ R\.id/);
   for (const k of ['id="recQ"', 'id="toRec"', 'recSearch', 'recIndex']) assert.ok(page.includes(k), k);
 });
+
+test('Material 통일: 글꼴 14px·넓은 섹션·입력/버튼 스타일', () => {
+  assert.match(page, /Material Design 3 통일/);
+  assert.match(page, /font-size:14px!important/);
+  assert.match(page, /\.card\{margin-left:182px;max-width:none\}/);
+});
