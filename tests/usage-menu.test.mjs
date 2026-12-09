@@ -179,3 +179,16 @@ test('프로필: 내 AI 비서 추가 지침은 항상 비공개이고 페이지
   assert.ok(h.includes("t.pub = t.grp === 'ac' ? false : !!x.pub"), '되살릴 때 공개로 바뀌지 않는다');
   assert.ok(h.includes("f.grp !== 'ac' && String(f.value).trim()"), '프로필 대화로 보내지 않는다');
 });
+
+test('좌측 메뉴: 일머리 바로 아래 나만의 AI — SP Author 와 나비의 관계 설명 화면', async () => {
+  const fs = await import('node:fs');
+  const r = fs.readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const i = r.indexOf("setIcon(g, 'dash', '일머리')"), j = r.indexOf("mk('myai', '나만의 AI'"), k = r.indexOf("mk('stats'");
+  assert.ok(i > 0 && j > i && k > j, '일머리 → 나만의 AI → 통계 순서');
+  assert.match(r, /_switchTab\('myai'\)/);
+  const h = fs.readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('id="tab-myai"') && h.includes("name === 'myai'") && h.includes('manual/naviweb-myai.html'));
+  const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
+  for (const t of ['SP Author', 'Profile SP', '공통 SP', '내 보완 사항', '도청 공통 SP', '변호사 공통 SP', '의사 공통 SP', '지금은 이런 상태입니다']) assert.ok(d.includes(t), t);
+  assert.ok(d.includes("id:'myai'"), '높이 알림');
+});
