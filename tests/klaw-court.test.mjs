@@ -332,3 +332,8 @@ test('점검(ck) 도입 이전에 시작한 정밀 재판은 점검 없이 완�
 test('진행 맵: 오른쪽 가장자리 슬라이드 패널(세로 손잡이)', () => {
   for (const k of ['id="mapTab"', '진행 맵</button>', 'translateX(100%)', "closest('#map')", 'writing-mode:vertical-rl']) assert.ok(page.includes(k), k);
 });
+
+test('재판 기록: 전부·내 사건 탭과 명칭·내용·날짜·작성자 검색', () => {
+  for (const k of ['id="recTabs"', 'data-tab="all"', 'data-tab="mine"', 'function recMine', 'function recTabList', 'function recDates', 'function recMeta', 'authorKey', '작성자 ', 'recCntMine']) assert.ok(page.includes(k), k);
+  assert.match(page, /사건 명칭·내용·날짜·작성자로 검색/);
+});
