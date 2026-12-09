@@ -1024,6 +1024,7 @@ header.topbar:has(#agent-draft:not([hidden])) .topbar-page,header.topbar:has(#ag
 .suggest-btn:hover{background:rgba(255,255,255,.22)}
 
 .app-body{display:flex;align-items:flex-start;min-height:calc(100vh - var(--hd,54px))}
+.side-nav:not(.nw-rail-on){visibility:hidden}   /* 레일이 만들어지기 전 옛 단추 줄이 잠깐 보이지 않게 */
 .side-nav{width:232px;flex-shrink:0;position:sticky;top:var(--hd,54px);height:calc(100vh - var(--hd,54px));overflow-y:auto;background:var(--sur);border-right:1px solid var(--bdr);padding:16px 12px 24px;display:flex;flex-direction:column}
 .side-group{margin-bottom:16px}
 .side-label{font-size:13px;font-weight:800;letter-spacing:.07em;color:var(--hint);padding:4px 12px 6px}
@@ -1953,6 +1954,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <button id="tab-btn-settings" class="nav-btn" data-label="설정" onclick="_switchTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.53 4.81 L9.92 2.22 L14.08 2.22 L14.47 4.81 A7.6 7.6 0 0 1 16.99 6.26 L19.43 5.31 L21.51 8.91 L19.46 10.55 A7.6 7.6 0 0 1 19.46 13.45 L21.51 15.09 L19.43 18.69 L16.99 17.74 A7.6 7.6 0 0 1 14.47 19.19 L14.08 21.78 L9.92 21.78 L9.53 19.19 A7.6 7.6 0 0 1 7.01 17.74 L4.57 18.69 L2.49 15.09 L4.54 13.45 A7.6 7.6 0 0 1 4.54 10.55 L2.49 8.91 L4.57 5.31 L7.01 6.26 A7.6 7.6 0 0 1 9.53 4.81 Z"/><circle cx="12" cy="12" r="3.1"/></svg>설정</button>
     </div>
   </nav>
+<script src="naviweb-rail.js?v=20261209e"></script>
+<script>setTimeout(function(){var n=document.querySelector('.side-nav');if(n)n.classList.add('nw-rail-on');},6000)</script><!-- 레일 스크립트가 실패해도 옛 메뉴가 영영 가려지지 않게 -->
 
 <main class="content">
 <div class="user-row" id="user-row">
@@ -12395,7 +12398,6 @@ window._agentEntryRefresh = _agentEntryRefresh;
 <script src="naviweb-pagetitle.js?v=20261209a" defer></script>
 <script src="naviweb-notify.js?v=20261202c" defer></script>
 <script src="naviweb-sections.js?v=20261202d" defer></script>
-<script src="naviweb-rail.js?v=20261209d" defer></script>
 <script src="naviweb-stats.js?v=20261202f" defer></script>
 </body>
 </html>

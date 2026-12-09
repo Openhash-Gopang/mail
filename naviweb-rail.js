@@ -102,5 +102,8 @@
     var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; for (var gb = a.closest('.nw-grp'); gb; gb = gb.parentElement ? gb.parentElement.closest('.nw-grp') : null) { if (!gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } } };
     new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  /* 왼쪽 레일은 <nav> 바로 뒤에서 동기로 불러 곧바로 만든다(이전: defer → 문서 전체가 파싱된 뒤 3~4초 늦게 만들어져 처음에 옛 단추 줄이 보였다). */
+  var _nv = document.querySelector('.side-nav');
+  if (_nv || document.readyState !== 'loading') { build(); } else document.addEventListener('DOMContentLoaded', build);
+  var _nv2 = document.querySelector('.side-nav'); if (_nv2) _nv2.classList.add('nw-rail-on');
 })();
