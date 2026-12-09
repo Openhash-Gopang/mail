@@ -261,7 +261,7 @@ function render(q){var h='',shown=0,total=0;q=(q||'').trim();
  document.getElementById('jd-n').textContent=q?(shown+'건 찾음'):('전체 '+D.meta.total+'곳 · 번호 확인 '+D.meta.withPhone+'곳');
  if(window.__post)window.__post()}
 var BYC={};
-fetch('jeju-sp-directory.json?v=20261209g').then(function(r){return r.json()}).then(function(d){D=d;d.cats.forEach(function(c){c.items.concat(c.sub?c.sub.items:[]).forEach(function(e){if(e.c)BYC[e.c]=e})});render('');
+fetch('jeju-sp-directory.json?v=20261209h').then(function(r){return r.json()}).then(function(d){D=d;d.cats.forEach(function(c){c.items.concat(c.sub?c.sub.items:[]).forEach(function(e){if(e.c)BYC[e.c]=e})});render('');
  box.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var P=window.parent;
   if(t.classList.contains('cdb')){var r=t.closest('.jr'),nx=r.nextElementSibling,open=nx&&nx.classList.contains('jp');if(open){nx.remove();t.setAttribute('aria-expanded','false')}else{r.insertAdjacentHTML('afterend',panel(BYC[t.dataset.c]));t.setAttribute('aria-expanded','true')}if(window.__post)window.__post();return}
   if(t.dataset.call){var e=BYC[t.dataset.call];try{P.postMessage({naviCodeCall:{code:e.c,name:e.n,sp:e.sp,phone:e.t}},'*')}catch(x){}return}
