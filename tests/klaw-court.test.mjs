@@ -294,3 +294,9 @@ test('PDV 기록: 중계로 kind=history 사건 1건, 전 과정 JSON 첨부', (
   assert.match(page, /outputs: S\.t/);
   assert.match(page, /function save\(\)[^\n]*pdvQueue\(\)/);
 });
+
+test('화면 스크립트는 문법 오류 없이 컴파일된다', () => {
+  const blocks = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const big = blocks.sort((a, b) => b.length - a.length)[0];
+  assert.doesNotThrow(() => new Function(big));
+});
