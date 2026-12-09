@@ -76,20 +76,19 @@ function stats(a,b,c){$('k1').textContent=a[0];$('v1').textContent=a[1];$('k2').
 function rows(){var q=Q.trim().replace(/[\s-]/g,'').toLowerCase();
  view=ALL.filter(function(e){if(FILT!=='all'&&e.f!==FILT)return false;if(!q)return true;
   return e.n.replace(/\s/g,'').toLowerCase().indexOf(q)>-1||(e.t&&e.t.replace(/-/g,'').indexOf(q)>-1)||(e.c&&e.c.indexOf(q)>-1)})}
-function showText(e){if(KIND==='central')return e.id?'SP 있음':'SP 없음';
- if(e.t&&e.c&&!e.tmp)return e.t;if(e.c)return '임시 · '+fmt(e.c);return e.t||'번호 확인 필요'}
-function showCls(e){if(KIND==='central')return 's c';return e.tmp?'s t':(e.t?'s':'s c')}
+function showText(e){ if(e.t&&e.c&&!e.tmp)return e.t;if(e.c)return '임시 · '+fmt(e.c);return e.t||'번호 확인 필요'}
+function showCls(e){return e.tmp?'s t':(e.t?'s':'s c')}
 function drawList(){rows();if(SEL>=view.length)SEL=0;
  $('lst').innerHTML=view.length?view.map(function(e,i){return '<button type="button" class="row" role="option" data-i="'+i+'" aria-selected="'+(i===SEL)+'"><span class="m"><span class="n">'+esc(e.n)+'</span><span class="kd">'+esc(e.kind)+'</span></span><span class="'+showCls(e)+'">'+esc(showText(e))+'</span></button>'}).join(''):'<div class="none">찾는 곳이 없습니다.</div>';
  drawDet();post()}
 function drawDet(){var e=view[SEL],d=$('det');if(!e){d.innerHTML='<div class="none">왼쪽에서 하나를 고르세요.</div>';return}
  var digits='',phone,navi,sp,acts;
  if(KIND==='central'){
-  digits=new Array(10+1).join('<span class="e">·</span>');
+  digits=e.c.split('').map(function(v){return '<span>'+v+'</span>'}).join('');
   phone='<span class="warn">확인 필요</span> — 대표번호를 확인한 뒤 적습니다.';
-  navi='번호 확인 후 할당 (서울 등 064 밖의 번호는 이 10칸 코드로 쓸 수 없어 방식을 정해야 합니다)';
+  navi=fmt(e.c)+' (임시)';
   sp=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.id)+'</a>':'아직 없음';
-  acts='<button type="button" class="btn p" disabled>나비 호출</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+(e.sp?GHB+encodeURI(e.sp):'#')+'" target="_blank" rel="noopener">SP 문서 보기</a>'}
+  acts='<button type="button" class="btn p" data-call="1">나비 호출</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+(e.sp?GHB+encodeURI(e.sp):'#')+'" target="_blank" rel="noopener">SP 문서 보기</a>'}
  else{
   if(e.c)digits=e.c.split('').map(function(v){return '<span>'+v+'</span>'}).join('');else digits=new Array(11).join('<span class="e">·</span>');
   phone=e.t?esc(e.t)+(e.ts?' <span class="kd">· '+esc(SRC[e.ts]||'')+'</span>':''):'<span class="warn">확인 필요</span>';
@@ -109,12 +108,12 @@ $('det').addEventListener('click',function(ev){var b=ev.target.closest('button')
 if(KIND==='central'){
  $('lead').textContent='중앙정부의 부·처·청·위원회와 국회·법원, 공공기관·공기업마다 기본 나비(SP)가 있습니다. 이름을 눌러 그 기관의 SP를 열어 보세요.';
  $('q').placeholder='기관 이름으로 찾기';
- CHIPS=[['all','전체'],['min','부'],['agy','처·청'],['com','위원회·직속기구'],['leg','입법·사법'],['pub','공공기관'],['ent','공기업']];
- var KN={min:'정부 · 부',agy:'정부 · 처·청',com:'정부 · 위원회·직속기구',legis:'입법',judi:'사법',pub:'공공기관',ent:'공기업'};
- fetch('central-sp-directory.json?v=20261209u').then(function(r){return r.json()}).then(function(d){
-  ALL=d.items.map(function(e){return{n:e.n,sp:e.sp,id:e.id,f:(e.g==='legis'||e.g==='judi')?'leg':e.g,kind:KN[e.g]}});
-  stats(['전체 기관',d.meta.total+'곳'],['SP 문서 있음',d.meta.withSp+'곳'],['대표번호 확인 필요',d.meta.total+'곳']);
-  $('foot').textContent='중앙정부 기관의 전화번호는 아직 확인하지 않았습니다. 나비 번호(10칸 코드)는 번호를 확인한 뒤 할당하며, 서울·1588 등 064 밖의 번호를 어떻게 코드로 쓸지는 정해지지 않았습니다. 기타공공기관 254곳 등은 아직 목록에 넣지 않았습니다.';
+ CHIPS=[['all','전체'],['min','부'],['agy','처·청'],['com','위원회·직속기구'],['leg','입법·사법'],['pub','공공기관'],['ent','공기업'],['oth','기타공공기관']];
+ var KN={min:'정부 · 부',agy:'정부 · 처·청',com:'정부 · 위원회·직속기구',legis:'입법',judi:'사법',pub:'공공기관',ent:'공기업',oth:'기타공공기관'};
+ fetch('central-sp-directory.json?v=20261209v').then(function(r){return r.json()}).then(function(d){
+  ALL=d.items.map(function(e){return{n:e.n,sp:e.sp,id:e.id,c:e.c,tmp:true,f:(e.g==='legis'||e.g==='judi')?'leg':e.g,kind:KN[e.g]}});
+  stats(['전체 기관',d.meta.total+'곳'],['SP 문서 있음',d.meta.withSp+'곳'],['임시 코드(번호 확인 중)',d.meta.tempCodes+'곳']);
+  $('foot').textContent='중앙 기관의 대표번호는 아직 확인하지 않았습니다. 코드는 모두 임시(0990으로 시작)이며, 번호를 확인하면 교체합니다. 안내용이며 정부 공식 서비스가 아닙니다.';
   drawChips();drawList()}).catch(function(){$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
 }else{
  $('lead').textContent='제주 소재 기관과 부서마다 기본 나비가 있습니다. 코드를 폰으로 비추거나 눌러서, 그 기관의 프로필과 나비를 불러 보세요.';
