@@ -219,13 +219,14 @@ export default {
         return new Response(null, { status: c.ok ? 204 : 403, headers: { ...c.headers, 'access-control-allow-headers': 'authorization, content-type, x-navi-token', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-max-age': '86400' } });
       }
       if (!c.ok) return json({ error: 'origin_not_allowed' }, 403);
+      // 재판부 공개키는 공개 정보다(개인키는 나가지 않는다). 당사자가 PDV 에서 로그인 없이 가져와 승인할 수 있게 인증보다 앞에 둔다.
+      if (url.pathname === '/court-key' && request.method === 'GET') { const cp = await courtPublic(env); return cp ? json({ ok: true, ...cp }, 200, c.headers) : json({ error: 'court_key_missing' }, 503, c.headers); }
       const who = await whoIs(request, env);
       if (!who) return json({ error: 'unauthorized' }, 401, c.headers);   // 로그인이 확인되지 않음
       // 내 식별자 알려 주기: 로그인한 사용자라면 누구나 자기 식별자를 볼 수 있다(사용 권한 등록에 쓴다). 다른 정보는 없다.
       if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
       if (!who.operator) return json({ error: 'not_operator' }, 403, c.headers);
       if (url.pathname === '/health') return json(await health(env), 200, c.headers);
-      if (url.pathname === '/court-key') { const cp = await courtPublic(env); return cp ? json({ ok: true, ...cp }, 200, c.headers) : json({ error: 'court_key_missing' }, 503, c.headers); }
       if (url.pathname === '/evidence-request' && request.method === 'POST') {
         let q; try { q = await request.json(); } catch { return json({ error: 'bad_json' }, 400, c.headers); }
         const r = await signEvidenceRequest(env, q);
