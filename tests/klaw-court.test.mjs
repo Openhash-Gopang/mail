@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import worker, { SLOTS, validate, safeEqual, isOperator } from '../ops/klaw-court/worker.js';
+import worker, { SLOTS, validate, safeEqual, whoIs, operatorList } from '../ops/klaw-court/worker.js';
 
 const require = createRequire(import.meta.url);
 const KC = require('../manual/klaw-court-engine.js');
@@ -100,9 +100,9 @@ test('워커: 토큰 비교·거부 규칙', async () => {
   assert.ok(safeEqual('abc', 'abc')); assert.ok(!safeEqual('abc', 'abd')); assert.ok(!safeEqual('abc', 'abcd'));
   const env = { KLAW_TOKEN: 't0k', ALLOWED_ORIGINS: 'https://naviweb.kr' };
   const req = (h, path = '/health', method = 'GET') => new Request('https://w.example' + path, { method, headers: h });
-  assert.ok(isOperator(req({ authorization: 'Bearer t0k' }), env));
-  assert.ok(!isOperator(req({ authorization: 'Bearer nope' }), env));
-  assert.ok(!isOperator(req({ authorization: 'Bearer t0k' }), {}), '토큰이 설정되지 않았으면 모두 거부');
+  assert.equal((await whoIs(req({ authorization: 'Bearer t0k' }), env)).operator, true);
+  assert.equal(await whoIs(req({ authorization: 'Bearer nope' }), env), null);
+  assert.equal(await whoIs(req({ authorization: 'Bearer t0k' }), {}), null, '토큰이 설정되지 않았으면 모두 거부');
   assert.equal((await worker.fetch(req({ origin: 'https://evil.example', authorization: 'Bearer t0k' }), env)).status, 403);
   assert.equal((await worker.fetch(req({ origin: 'https://naviweb.kr' }), env)).status, 401);
   const h = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k' }), { ...env, KLAW_KEY_PLAINTIFF: 'a', KLAW_KEY_JUDGE: 'a' });
@@ -110,4 +110,28 @@ test('워커: 토큰 비교·거부 규칙', async () => {
   assert.ok(!JSON.stringify(j).includes('"a"'), '키 값은 응답에 없다');
   const miss = await worker.fetch(req({ origin: 'https://naviweb.kr', authorization: 'Bearer t0k', 'content-type': 'application/json' }, '/v1/call', 'POST'), env);
   assert.equal(miss.status, 400);
+});
+
+test('워커: 나비웹 로그인 확인 + 허용 목록', async () => {
+  const calls = [];
+  const HONDI_PROXY = { fetch: async (url) => { calls.push(url); const t = new URL(url).searchParams.get('phone_verify_token'); return t === '한글토큰' ? new Response(JSON.stringify({ id: 'u-jupiter' }), { status: 200 }) : t === '타인' ? new Response(JSON.stringify({ guid: 'u-other' }), { status: 200 }) : new Response('{}', { status: 401 }); } };
+  const base = { HONDI_PROXY, ALLOWED_ORIGINS: 'https://naviweb.kr', KLAW_OPERATORS: ' u-jupiter , u-x ' };
+  const req = (tok, path = '/whoami', extra = {}) => new Request('https://w.example' + path, { headers: { origin: 'https://naviweb.kr', ...(tok ? { 'x-navi-token': encodeURIComponent(tok) } : {}), ...extra } });
+  assert.deepEqual(operatorList(base), ['u-jupiter', 'u-x']);
+  const ok = await worker.fetch(req('한글토큰'), base); const oj = await ok.json();
+  assert.equal(ok.status, 200); assert.equal(oj.sub, 'u-jupiter'); assert.equal(oj.operator, true);
+  assert.ok(calls[0].includes('phone_verify_token='), '인증 서버에 쿼리로 넘긴다');
+  const other = await worker.fetch(req('타인'), base); const xj = await other.json();
+  assert.equal(other.status, 200); assert.equal(xj.operator, false, '로그인했어도 목록에 없으면 권한 없음'); assert.equal((await worker.fetch(req('타인', '/health'), base)).status, 403);
+  assert.equal((await worker.fetch(req('가짜'), base)).status, 401, '로그인 확인 실패');
+  assert.equal((await worker.fetch(req(''), base)).status, 401, '토큰 없음');
+  assert.equal((await worker.fetch(req('한글토큰', '/health'), base)).status, 200, '허용된 사용자는 health 가능');
+  assert.equal((await worker.fetch(req('한글토큰'), { ...base, KLAW_OPERATORS: '' })).status, 200);
+  assert.equal((await (await worker.fetch(req('한글토큰'), { ...base, KLAW_OPERATORS: '' })).json()).operator, false, '목록이 비면 아무도 운영자가 아니다');
+});
+
+test('화면: 로그인 기반 접속 확인(토큰 입력 불필요)', () => {
+  const html = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
+  assert.ok(html.includes("'x-navi-token'") && html.includes('hondi_pvt') && html.includes('/whoami'));
+  assert.ok(html.includes('id="who"') && !/<label for="tok">/.test(html), '운영 토큰 입력칸이 기본 화면에서 사라졌다');
 });

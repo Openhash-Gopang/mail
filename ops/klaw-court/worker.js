@@ -2,7 +2,10 @@
 // 화면(manual/naviweb-klaw.html)은 라운드 진행을 맡고, 여기서는 "한 번의 모델 호출"만 한다.
 // API 키는 Worker 비밀값에만 둔다. 화면·저장소·로그에는 절대 넣지 않는다.
 //
-// 비밀값: KLAW_TOKEN, KLAW_KEY_PLAINTIFF(Claude, 원고), KLAW_KEY_DEFENDANT(DeepSeek, 피고), KLAW_KEY_JUDGE(Claude, 판사), DEEPSEEK_API_KEY(DeepSeek, 판사)
+// 접속 확인: 나비웹 로그인(X-Navi-Token) → AUTH_VERIFY_URL 로 사용자 식별자를 얻고, KLAW_OPERATORS(쉼표 구분 식별자)에 있는 사용자만 쓸 수 있다.
+//            KLAW_TOKEN(Bearer)은 로그인 없이 쓰는 예비 수단이며, 비워 두면 꺼진다.
+// 비밀값: KLAW_OPERATORS, KLAW_TOKEN(선택), KLAW_KEY_PLAINTIFF(Claude, 원고), KLAW_KEY_DEFENDANT(DeepSeek, 피고), KLAW_KEY_JUDGE(Claude, 판사), DEEPSEEK_API_KEY(DeepSeek, 판사)
+// 변수:   AUTH_VERIFY_URL, 서비스 바인딩 HONDI_PROXY(로그인 확인 때 hondi-proxy 를 부른다)
 // 변수:   KLAW_MODEL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, KLAW_SP_URL, ALLOWED_ORIGINS, CALL_TIMEOUT_MS
 
 export const SLOTS = {
@@ -29,10 +32,24 @@ export function safeEqual(a, b) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return d === 0;
 }
-export function isOperator(request, env) {
-  if (!env.KLAW_TOKEN) return false;   // 토큰이 없으면 모두 거부
+export function operatorList(env) { return String(env.KLAW_OPERATORS || '').split(',').map((s) => s.trim()).filter(Boolean); }
+// 누가 부르는가. { sub, operator } — 로그인이 확인되지 않으면 null. operator 가 거짓이면 로그인은 했지만 사용 권한이 없는 사용자다.
+export async function whoIs(request, env) {
   const m = /^Bearer (.+)$/.exec(request.headers.get('authorization') || '');
-  return !!m && safeEqual(m[1], env.KLAW_TOKEN);
+  if (m && env.KLAW_TOKEN && safeEqual(m[1], env.KLAW_TOKEN)) return { sub: 'operator-token', operator: true };   // 예비 수단(토큰이 없으면 꺼짐)
+  const enc = request.headers.get('x-navi-token') || '';
+  if (!enc || enc.length > 6000) return null;
+  let tok; try { tok = decodeURIComponent(enc); } catch { return null; }
+  try {
+    // 나비웹 로그인 토큰은 한글이 섞여 있어 헤더에 그대로 못 싣는다 — 화면이 encodeURIComponent 한 값을 보내고 여기서 풀어 인증 서버에 쿼리로 넘긴다
+    const u = new URL(env.AUTH_VERIFY_URL || 'https://hondi-proxy.tensor-city.workers.dev/kmail/settings'); u.searchParams.set(env.AUTH_VERIFY_PARAM || 'phone_verify_token', tok);
+    const r = env.HONDI_PROXY && typeof env.HONDI_PROXY.fetch === 'function' ? await env.HONDI_PROXY.fetch(u.toString()) : await fetch(u.toString());   // 서비스 바인딩이 있으면 그것으로(공개 주소 호출이 막히는 경우 대비)
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => ({}));
+    const sub = j.id || j.guid || j.user_id || j.sub || j.mail_id || j.kmail_address || (j.user && (j.user.id || j.user.guid));
+    if (!sub) return null;
+    return { sub: String(sub).slice(0, 80), operator: operatorList(env).includes(String(sub)) };
+  } catch { return null; }
 }
 
 let spCache = { text: '', at: 0 };
@@ -131,7 +148,7 @@ async function health(env) {
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
     hs.push([...new Uint8Array(d)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join(''));
   }
-  return { ok: true, token_set: !!env.KLAW_TOKEN, keys: have, claude_keys_distinct: new Set(hs).size === hs.length, claude_model: env.KLAW_MODEL || 'claude-opus-5-5', deepseek_model: env.DEEPSEEK_MODEL || 'deepseek-v4-pro' };
+  return { ok: true, token_set: !!env.KLAW_TOKEN, operators: operatorList(env).length, keys: have, claude_keys_distinct: new Set(hs).size === hs.length, claude_model: env.KLAW_MODEL || 'claude-opus-5-5', deepseek_model: env.DEEPSEEK_MODEL || 'deepseek-v4-pro' };
 }
 
 export default {
@@ -140,10 +157,14 @@ export default {
     const url = new URL(request.url);
     try {
       if (request.method === 'OPTIONS') {
-        return new Response(null, { status: c.ok ? 204 : 403, headers: { ...c.headers, 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-max-age': '86400' } });
+        return new Response(null, { status: c.ok ? 204 : 403, headers: { ...c.headers, 'access-control-allow-headers': 'authorization, content-type, x-navi-token', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-max-age': '86400' } });
       }
       if (!c.ok) return json({ error: 'origin_not_allowed' }, 403);
-      if (!isOperator(request, env)) return json({ error: 'unauthorized' }, 401, c.headers);
+      const who = await whoIs(request, env);
+      if (!who) return json({ error: 'unauthorized' }, 401, c.headers);   // 로그인이 확인되지 않음
+      // 내 식별자 알려 주기: 로그인한 사용자라면 누구나 자기 식별자를 볼 수 있다(사용 권한 등록에 쓴다). 다른 정보는 없다.
+      if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
+      if (!who.operator) return json({ error: 'not_operator' }, 403, c.headers);
       if (url.pathname === '/health') return json(await health(env), 200, c.headers);
       if (url.pathname !== '/v1/call' || request.method !== 'POST') return json({ error: 'not_found' }, 404, c.headers);
       let req; try { req = await request.json(); } catch { return json({ error: 'bad_json' }, 400, c.headers); }

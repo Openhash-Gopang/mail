@@ -74,6 +74,10 @@ li.done .sb{text-decoration:none}
 .btn:disabled{opacity:.45;cursor:default}
 .stat{margin-top:16px;color:var(--sub)}
 .stat.bad{color:var(--err)}
+.who{padding:10px 12px;border-radius:8px;background:var(--bg);color:var(--sub)}
+.who.ok{color:var(--ok)}.who.bad{color:var(--err)}
+.who code{user-select:all;background:#fff;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--ink)}
+details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{margin-top:8px}
 .keys{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--sub)}
 .keys b{color:var(--ink);font-weight:500}
 .fin{white-space:pre-wrap;word-break:break-word;margin:16px 0 0;padding:16px 20px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font:13.5px/22px "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
@@ -109,9 +113,12 @@ li.done .sb{text-decoration:none}
       </ol>
     </div>
     <div class="form">
-      <label for="tok">운영 토큰</label>
-      <input type="password" id="tok" autocomplete="off" placeholder="워커 비밀값 KLAW_TOKEN 과 같은 값">
-      <div class="hint">이 브라우저 탭을 닫으면 지워집니다. 저장소·서버 기록에는 남지 않습니다.</div>
+      <label>접속 확인</label>
+      <div class="who" id="who" role="status" aria-live="polite">나비웹 로그인을 확인하는 중…</div>
+      <details class="alt"><summary>로그인 없이 관리자 토큰으로 접속(예비)</summary>
+        <input type="password" id="tok" autocomplete="off" placeholder="워커 비밀값 KLAW_TOKEN 과 같은 값(등록한 경우에만)">
+        <div class="hint">이 브라우저 탭을 닫으면 지워집니다.</div>
+      </details>
       <label for="url">워커 주소</label>
       <input type="text" id="url" autocomplete="off">
       <div class="btns"><button class="btn" id="chk" type="button">연결 확인</button></div>
@@ -153,14 +160,28 @@ var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } }
-function token() { try { return sessionStorage.getItem('naviweb_klaw_token') || ''; } catch (e) { return ''; } }
+function token() { try { return sessionStorage.getItem('naviweb_klaw_token') || ''; } catch (e) { return ''; } }   // 예비: 관리자 토큰(이 탭에서만)
+// 나비웹 로그인 토큰 — 같은 출처의 쿠키(hondi_pvt) 또는 바깥 화면의 KAuth 에서 얻는다. 화면에 보이거나 저장되지 않고 워커 확인에만 쓰인다.
+function loginToken() {
+  try { var m = document.cookie.match(/(?:^|;\s*)hondi_pvt=([^;]*)/); if (m) return decodeURIComponent(m[1]); } catch (e) { /* 아래로 */ }
+  try { var K = window.parent && window.parent.KAuth; if (K && K.getToken) return K.getToken() || ''; } catch (e) { /* 다른 출처 */ }
+  return '';
+}
+function authHeaders() {
+  var h = { 'content-type': 'application/json' }, lt = loginToken(), tk = token();
+  if (lt) h['x-navi-token'] = encodeURIComponent(lt);
+  if (tk) h.authorization = 'Bearer ' + tk;
+  return h;
+}
+var auth = null;   // { ok, sub, operator, allowlist_set } — /whoami 결과
 function base() { return ($('#url').value || DEFAULT_URL).trim().replace(/\/+$/, ''); }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 // ---- 서버 호출(일시 오류는 두 번 더 시도) ----
 function errText(status, j) {
   var c = j && j.error;
-  if (c === 'unauthorized' || status === 401) return '운영 토큰이 맞지 않습니다.';
+  if (c === 'unauthorized' || status === 401) return '나비웹 로그인이 확인되지 않습니다. 로그인한 뒤 새로 고침하세요.';
+  if (c === 'not_operator') return '이 계정에는 K-Law 가상 재판을 쓸 권한이 없습니다(위 ‘접속 확인’의 내 식별자를 관리자에게 등록).';
   if (c === 'origin_not_allowed') return '이 주소에서는 워커를 쓸 수 없습니다(워커 변수 ALLOWED_ORIGINS 확인).';
   if (c === 'key_missing') return '워커에 비밀값 ' + j.secret + ' 이(가) 등록되지 않았습니다.';
   if (c === 'klaw_unavailable') return 'K-Law v17.1 본문을 읽지 못했습니다. 잠시 뒤 이어서 진행하세요.';
@@ -170,7 +191,7 @@ function errText(status, j) {
 async function post(path, body, method) {
   var ac = new AbortController(); ctrls.push(ac);
   try {
-    var r = await fetch(base() + path, { method: method || 'POST', signal: ac.signal, headers: { authorization: 'Bearer ' + token(), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    var r = await fetch(base() + path, { method: method || 'POST', signal: ac.signal, headers: authHeaders(), body: body ? JSON.stringify(body) : undefined });
     var j = await r.json().catch(function () { return {}; });
     return { r: r, j: j };
   } finally { ctrls = ctrls.filter(function (x) { return x !== ac; }); }
@@ -300,6 +321,19 @@ function render() {
   if (us.length) fc.appendChild(el('div', 'use', esc('사용량 — ' + us.join(' / '))));
 }
 
+// ---- 접속 확인 ----
+async function checkAuth() {
+  var w = $('#who'); w.className = 'who'; w.textContent = '나비웹 로그인을 확인하는 중…';
+  try {
+    var o = await post('/whoami', null, 'GET');
+    if (!o.r.ok) { auth = null; w.className = 'who bad'; w.textContent = o.r.status === 401 ? '나비웹 로그인이 확인되지 않습니다. 나비웹에 로그인한 뒤 이 화면을 새로 고침하세요.' : errText(o.r.status, o.j); render(); return; }
+    auth = o.j;
+    if (auth.operator) { w.className = 'who ok'; w.textContent = '✓ 로그인 확인됨 · 가상 재판을 쓸 수 있습니다.'; }
+    else { w.className = 'who bad'; w.innerHTML = '로그인은 확인되었지만 아직 사용 권한이 없습니다. 내 식별자 <code></code> 를 워커 비밀값 KLAW_OPERATORS 에 등록하세요.'; w.querySelector('code').textContent = auth.sub; }
+  } catch (e) { auth = null; w.className = 'who bad'; w.textContent = '워커에 연결하지 못했습니다(' + (e.message || e) + '). 워커 주소와 배포를 확인하세요.'; }
+  render();
+}
+
 // ---- 연결 ----
 async function checkHealth() {
   var ul = $('#keys'); ul.innerHTML = '<li>확인 중…</li>';
@@ -322,12 +356,12 @@ function init() {
   $('#ov').addEventListener('input', function () { S.overview = this.value; $('#ovLen').textContent = this.value.length.toLocaleString() + '자'; save(); render(); });
   $('#maxr').addEventListener('change', function () { var v = Math.max(5, Math.min(20, parseInt(this.value, 10) || 10)); this.value = v; S.maxRounds = v; if (S.status === 'capped') S.status = 'paused'; save(); render(); });
   $('#jk').addEventListener('change', function () { S.judgeKlaw = this.checked; save(); });
-  $('#tok').addEventListener('input', function () { try { sessionStorage.setItem('naviweb_klaw_token', this.value.trim()); } catch (e) { /* 이 탭에서만 */ } });
+  $('#tok').addEventListener('input', function () { try { sessionStorage.setItem('naviweb_klaw_token', this.value.trim()); } catch (e) { /* 이 탭에서만 */ } checkAuth().then(function () { if (auth && auth.operator) checkHealth(); }); });
   $('#url').addEventListener('change', function () { try { localStorage.setItem('naviweb_klaw_worker', this.value.trim()); } catch (e) { /* 기본값 사용 */ } });
-  $('#chk').onclick = checkHealth;
+  $('#chk').onclick = async function () { await checkAuth(); if (auth && auth.operator) checkHealth(); };
   $('#go').onclick = function () {
     if (S.overview.trim().length < 10) { S.status = 'error'; S.err = '사건 개요를 먼저 입력하세요(10자 이상).'; render(); $('#ov').focus(); return; }
-    if (!token()) { S.status = 'error'; S.err = '운영 토큰을 입력하세요.'; render(); $('#tok').focus(); return; }
+    if (!auth || !auth.operator) { S.status = 'error'; S.err = auth ? '이 계정에는 사용 권한이 없습니다. 위 ‘접속 확인’의 내 식별자를 관리자에게 등록해야 합니다.' : '나비웹 로그인을 확인하지 못했습니다. 로그인한 뒤 새로 고침하세요.'; render(); return; }
     run();
   };
   $('#stop').onclick = stop;
@@ -340,6 +374,7 @@ function init() {
   $('#moreBtn').onclick = function () { var m = $('#more'); m.hidden = !m.hidden; this.textContent = m.hidden ? '더 보기' : '접기'; };
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { $('#stick').classList.toggle('on', !e[0].isIntersecting); }, { threshold: 0 }).observe($('#pgh'));
   render();
+  checkAuth().then(function () { if (auth && auth.operator) checkHealth(); });
 }
 init();
 })();
