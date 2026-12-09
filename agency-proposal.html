@@ -101,6 +101,8 @@ main{max-width:840px;margin:0 auto;padding:16px}
     <div class="chips"><span class="chip" id="ag-code"></span><span class="chip" id="ag-ver"></span><span class="chip" id="ag-st"></span></div>
   </section>
 
+  <section class="card" id="sanc" aria-live="polite" hidden></section>
+
   <form id="f" class="card" novalidate>
     <h2>제안서 작성</h2>
     <p class="sub">작성자: <b>로그인한 나비웹 사용자</b>(제출하면 자동으로 기록됩니다)</p>
@@ -225,6 +227,37 @@ main{max-width:840px;margin:0 auto;padding:16px}
     } catch (e) { h.className = 'empty'; h.textContent = '이력을 불러오지 못했습니다(네트워크).'; }
   }
 
+
+  /* 제재 안내와 이의 신청 — 제명·정지·경고가 있으면 사유와 기한을 보이고, 14일 안에 한 번 이의를 신청할 수 있다 */
+  async function sanctions() {
+    var box = $('sanc'); box.hidden = true;
+    if (!token()) return;
+    try {
+      var r = await fetch(PROXY + '/agency-proposals/my-sanctions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone_verify_token: token() }) });
+      var j = await r.json(); if (!j.ok) return;
+      var list = j.items.filter(function (x) { return x.status !== 'lifted' || x.appeal_result; });
+      if (!list.length) return;
+      box.innerHTML = '<h2>제재 안내</h2>' + list.map(function (x) {
+        var st = x.status === 'lifted' ? '해제됨' : x.kind === 'expel' ? '제출 영구 제한' : x.kind === 'suspend' ? (x.blocking ? x.ends_at + '까지 제출 정지' : '정지 기간 끝남') : '경고(제출은 가능)';
+        var ap = x.appealed_at ? '<div class="s">이의 신청 ' + esc(x.appealed_at) + ' · ' + (x.appeal_result === 'lifted' ? '<b>해제 결정</b>' : x.appeal_result === 'upheld' ? '<b>유지 결정</b>' : '검토 중(접수 후 14일 안에 결과를 알립니다)') + '</div>' + (x.appeal_note ? '<div class="s">결정 사유: ' + esc(x.appeal_note) + '</div>' : '')
+          : x.can_appeal ? '<div class="s">이의 신청 기한 ' + esc(x.appeal_deadline) + '까지(1회)</div><textarea id="at-' + esc(x.id) + '" rows="3" maxlength="2000" aria-label="이의 사유" placeholder="이의 사유와 근거를 10자 이상 적어 주세요" style="width:100%;margin:8px 0;font:inherit;padding:8px;border:1px solid var(--dv);border-radius:4px;background:transparent;color:inherit"></textarea><button type="button" class="btn out" data-ap="' + esc(x.id) + '">이의 신청</button>'
+          : '<div class="s">이의 신청 기한이 지났습니다.</div>';
+        return '<div style="padding:8px 0;border-top:1px solid var(--dv)"><div class="p"><b>' + esc(x.kind_label) + '</b> · ' + esc(st) + '</div><div class="s">부과 ' + esc(x.starts_at) + ' · 사유: ' + esc(x.reason) + '</div>' + ap + '</div>';
+      }).join('');
+      box.hidden = false;
+      box.onclick = async function (e) {
+        var b = e.target.closest('[data-ap]'); if (!b) return;
+        var t = $('at-' + b.dataset.ap).value.trim(); if (t.length < 10) return snack('이의 사유를 10자 이상 적어 주세요.', false);
+        b.disabled = true;
+        try {
+          var rr = await fetch(PROXY + '/agency-proposals/appeal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ap, text: t, phone_verify_token: token() }) });
+          var jj = await rr.json(); if (!jj.ok) { snack(jj.message || '신청하지 못했습니다.', false); b.disabled = false; return; }
+          snack('이의 신청을 접수했습니다. 접수 후 14일 안에 결과를 알려 드립니다.', true); sanctions();
+        } catch (er) { snack('네트워크 오류로 신청하지 못했습니다.', false); b.disabled = false; }
+      };
+    } catch (e) { /* 안내만 빠진다 */ }
+  }
+
   /* 첨부 파일: 고른 파일을 한 줄 목록으로 보이고, 줄마다 지울 수 있다 */
   function drawFiles() {
     $('fl').innerHTML = picked.map(function (f, i) { return '<li class="li one" role="listitem">' + svg(IC.file).replace('<svg', '<svg class="lead"') + '<div class="tx"><div class="p">' + esc(f.name) + '</div><div class="s">' + Math.ceil(f.size / 1024) + ' KB</div></div><button type="button" class="ib" data-rm="' + i + '" aria-label="' + esc(f.name) + ' 지우기">' + svg(IC.no) + '</button></li>'; }).join('');
@@ -252,14 +285,14 @@ main{max-width:840px;margin:0 auto;padding:16px}
     try {
       var r = await fetch(PROXY + '/agency-proposals/submit', { method: 'POST', body: fd });
       var j = await r.json();
-      if (!j.ok) { snack(j.message || '제출하지 못했습니다.', false); $('send').disabled = false; return; }
+      if (!j.ok) { snack(j.message || '제출하지 못했습니다.', false); $('send').disabled = false; if (j.code === 'SANCTIONED') sanctions(); return; }
       snack('제출했습니다(' + j.submitted_at + '). 검토를 거친 뒤 반영 여부가 아래 이력에 표시됩니다.', true);
       ['before_text', 'after_text', 'reason', 'evidence_urls', 'effective_date'].forEach(function (k) { $(k).value = ''; });
       picked = []; drawFiles(); $('agree').checked = false;
       history();
     } catch (e) { snack('네트워크 오류로 제출하지 못했습니다.', false); $('send').disabled = false; }
   });
-  head().then(history);
+  head().then(history).then(sanctions);
 })();
 </script>
 </body>
