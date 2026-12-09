@@ -231,3 +231,9 @@ test('워커: DeepSeek 스트리밍 수집과 추론이 한도를 다 쓴 경우
     assert.equal(r.status, 200); assert.equal(j.text, '주문: 기각'); assert.equal(j.thinking_off, true); assert.equal(seen.length, 2); assert.equal(seen[0].stream, true);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('화면: 개요 입력에 파일 첨부·마이크·카메라', () => {
+  for (const id of ['ovFile', 'ovMic', 'ovCam']) assert.match(page, new RegExp('id="' + id + '"'));
+  assert.match(page, /SpeechRecognition/); assert.match(page, /DecompressionStream/); assert.match(page, /tesseract/);
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8'); assert.match(rail, /microphone; camera/);
+});
