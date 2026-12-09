@@ -5,7 +5,9 @@
   'use strict';
   var BARS = [['#tab-aigov', '#aigov-tabs'], ['#tab-whitepaper', '.wp-tabs'], ['#tab-xokorea', '.wp-tabs'], ['#tab-expert100k', '.wp-tabs'],
               ['#tab-intro', '.intro-tabs'], ['#tab-settings', '.set-tabs']];
-  var DOCK_AT = 40, UNDOCK_AT = 8, docked = null, busy = 0;
+  var DOCK_AT = 60, UNDOCK_AT = 6, docked = null, busy = 0, lockUntil = 0;
+  /* 스크롤 앵커링이 탭 줄을 옮길 때 스크롤 위치를 흔들어 올렸다 내렸다를 되풀이(멈춤)하지 않게 한다 */
+  document.documentElement.style.overflowAnchor = 'none';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function row() { return document.getElementById('user-row'); }
@@ -39,14 +41,17 @@
     if (animate) fly(bar, from);
   }
   function sync() {
-    if (busy) return; busy = 1;
+    if (busy) return;
+    if (Date.now() < lockUntil) { clearTimeout(sync._t); sync._t = setTimeout(sync, lockUntil - Date.now() + 20); return; }
+    busy = 1;
     try {
-      var bar = activeBar(), y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var bar = activeBar(), y = window.pageYOffset || document.documentElement.scrollTop || 0, moved = false;
       if (docked && docked !== bar) undock(docked, false);
       if (bar) {
-        if (!docked && y > DOCK_AT) dock(bar);
-        else if (docked === bar && y < UNDOCK_AT) undock(bar, true);
+        if (!docked && y > DOCK_AT) { dock(bar); moved = true; }
+        else if (docked === bar && y < UNDOCK_AT) { undock(bar, true); moved = true; }
       }
+      if (moved) { lockUntil = Date.now() + 450; if (Math.abs((window.pageYOffset || 0) - y) > 1) window.scrollTo(0, y); }
     } finally { busy = 0; }
   }
   function init() {
