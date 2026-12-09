@@ -18,6 +18,9 @@ main{display:flex;flex-direction:column;gap:24px;padding:8px 8px 40px}
 .sb{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-radius:28px;background:#e9eef6;color:#444746}
 .sb svg{flex:none}.sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px inherit;font-family:inherit;color:#1f1f1f}
 .sb:focus-within{box-shadow:0 0 0 2px #0b57d0;background:#fff}
+.rg{display:flex;flex-direction:column;gap:4px;max-width:320px}.rg label{font-size:12px;line-height:16px;color:#444746;padding-left:16px}
+.rg select{height:56px;padding:0 16px;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:400 16px inherit;font-family:inherit}
+.rg select:hover{border-color:#1f1f1f}.rg select:focus{outline:0;border:2px solid #0b57d0;padding:0 15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;border:1px solid #747775;background:transparent;color:#444746;font-size:14px}
 .chip:hover{background:rgba(11,87,208,.08)}
@@ -53,6 +56,7 @@ dt{color:#5f6368}dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}dd a{col
 <p class="lead" id="lead"></p>
 <section class="stats" aria-label="요약"><div class="st"><div class="k" id="k1"></div><div class="v" id="v1"></div></div><div class="st"><div class="k" id="k2"></div><div class="v g" id="v2"></div></div><div class="st"><div class="k" id="k3"></div><div class="v m" id="v3"></div></div></section>
 <section class="find">
+<div class="rg" id="rgw" hidden><label for="rg">광역자치단체</label><select id="rg" aria-label="광역자치단체"></select></div>
 <label class="sb"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="q" type="search" autocomplete="off" aria-label="찾기"></label>
 <div class="chips" id="chips" role="group" aria-label="종류"></div>
 </section>
@@ -62,7 +66,7 @@ dt{color:#5f6368}dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}dd a{col
 <script>
 (function(){
 'use strict';
-var emb=/[?&]emb=1/.test(location.search),KIND=(location.search.match(/[?&]part=(jeju|central)/)||[])[1]||'jeju';
+var emb=/[?&]emb=1/.test(location.search),KIND=(location.search.match(/[?&]part=(local|jeju|central)/)||[])[1]||'local';
 var GHB='https://github.com/Openhash-Gopang/hondi/blob/main/';
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -125,18 +129,34 @@ if(KIND==='central'){
   $('foot').textContent='중앙 기관의 대표번호는 아직 확인하지 않았습니다. 코드는 모두 임시(0990으로 시작)이며, 번호를 확인하면 교체합니다. 안내용이며 정부 공식 서비스가 아닙니다.';
   drawChips();drawList()}).catch(function(){$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
 }else{
- $('lead').textContent='제주 소재 기관과 부서마다 기본 나비가 있습니다. 코드를 폰으로 비추거나 눌러서, 그 기관의 프로필과 나비를 불러 보세요.';
- $('q').placeholder='기관·부서 이름이나 전화번호로 찾기';
- CHIPS=[['all','전체'],['do','도 본청·직속기관'],['city','시청'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']];
- var MAP={do:'do',agy:'do',comm:'do',city:'city',emd:'emd',org:'org',nat:'nat'};
- fetch('jeju-sp-directory.json?v=20261209t').then(function(r){return r.json()}).then(function(d){
-  d.cats.forEach(function(c){var f=MAP[c.id]||'nat';
-   c.items.forEach(function(e){ALL.push(Object.assign({f:f,kind:c.name},e,{tmp:!!e.tmp}))});
-   if(c.sub)c.sub.items.forEach(function(e){ALL.push(Object.assign({f:c.id==='nat'?'court':f,kind:c.sub.name},e,{tmp:!!e.tmp}))})});
-  var tmp=ALL.filter(function(e){return e.tmp}).length,real=ALL.filter(function(e){return e.c&&!e.tmp}).length;
-  stats(['전체 기관·부서',ALL.length+'곳'],['실제 전화번호 코드',real+'곳'],['임시 코드(번호 확인 중)',tmp+'곳']);
-  $('foot').textContent='안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 번호는 임시 코드나 \'확인 필요\'로 표시합니다. 제주 소재 대학교·초중고·단체의 SP는 아직 없습니다.';
-  drawChips();drawList()}).catch(function(){$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
+ var REG=['강원특별자치도','경기도','경상남도','경상북도','광주광역시','대구광역시','대전광역시','부산광역시','서울특별시','세종특별자치시','울산광역시','인천광역시','전라남도','전북특별자치도','제주특별자치도','충청남도','충청북도'].sort(function(a,b){return a.localeCompare(b,'ko')});
+ var CUR='제주특별자치도',MAP={do:'do',agy:'do',comm:'do',city:'city',emd:'emd',org:'org',nat:'nat'};
+ try{var sv=localStorage.getItem('aigov_region');if(sv&&REG.indexOf(sv)>-1)CUR=sv}catch(x){}
+ $('rgw').hidden=false;
+ $('rg').innerHTML=REG.map(function(n){return '<option value="'+esc(n)+'"'+(n===CUR?' selected':'')+'>'+esc(n)+'</option>'}).join('');
+ function region(){
+  ALL=[];FILT='all';Q='';SEL=0;$('q').value='';
+  var jeju=CUR==='제주특별자치도';
+  $('lead').textContent=CUR+' 소재 기관과 부서마다 기본 나비가 있습니다. 코드를 폰으로 비추거나 눌러서, 그 기관의 프로필과 나비를 불러 보세요.';
+  $('q').placeholder='기관·부서 이름이나 전화번호로 찾기';
+  CHIPS=jeju?[['all','전체'],['do','도 본청·직속기관'],['city','시청'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']]
+   :[['all','전체'],['do','본청·직속기관'],['city','시·군·구'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']];
+  if(!jeju){
+   stats(['전체 기관·부서','0곳'],['실제 전화번호 코드','0곳'],['임시 코드(번호 확인 중)','0곳']);
+   $('foot').textContent=CUR+'의 기관·부서 나비는 제주특별자치도를 모형으로 순차 구성합니다. 아직 확인된 목록이 없어 비어 있으며, 확인되지 않은 번호나 기관을 지어서 채우지 않습니다. 안내용이며 정부 공식 서비스가 아닙니다.';
+   drawChips();drawList();return}
+  fetch('jeju-sp-directory.json?v=20261209t').then(function(r){return r.json()}).then(function(d){
+   if(CUR!=='제주특별자치도')return;
+   d.cats.forEach(function(c){var f=MAP[c.id]||'nat';
+    c.items.forEach(function(e){ALL.push(Object.assign({f:f,kind:c.name},e,{tmp:!!e.tmp}))});
+    if(c.sub)c.sub.items.forEach(function(e){ALL.push(Object.assign({f:c.id==='nat'?'court':f,kind:c.sub.name},e,{tmp:!!e.tmp}))})});
+   var tmp=ALL.filter(function(e){return e.tmp}).length,real=ALL.filter(function(e){return e.c&&!e.tmp}).length;
+   stats(['전체 기관·부서',ALL.length+'곳'],['실제 전화번호 코드',real+'곳'],['임시 코드(번호 확인 중)',tmp+'곳']);
+   $('foot').textContent='안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 번호는 임시 코드나 \'확인 필요\'로 표시합니다. 제주 소재 대학교·초중고·단체의 SP는 아직 없습니다.';
+   drawChips();drawList()}).catch(function(){$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
+ }
+ $('rg').addEventListener('change',function(){CUR=this.value;try{localStorage.setItem('aigov_region',CUR)}catch(x){}region()});
+ region();
 }
 })();
 </script>

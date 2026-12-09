@@ -59,7 +59,7 @@
       var st = document.createElement('style'); st.textContent = '#tab-aigov iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}'; document.head.appendChild(st);
       pn = document.createElement('div'); pn.id = 'tab-aigov'; pn.className = 'tab-panel';
       var tb = document.createElement('div'); tb.id = 'aigov-tabs'; tb.setAttribute('role', 'tablist');
-      [['dir', 'AI 정부 - 제주도'], ['gov', 'AI 정부 - 중앙']].forEach(function (x) {
+      [['dir', 'AI 정부 - 지방'], ['gov', 'AI 정부 - 중앙']].forEach(function (x) {
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-part', x[0]); b.textContent = x[1];
         b.onclick = function () { aigovShow(x[0]); }; tb.appendChild(b);
       });
@@ -75,7 +75,7 @@
     pn.setAttribute('data-part', part);
     pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { var on = b.getAttribute('data-part') === part; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     f.style.display = '';
-    var src = 'manual/naviweb-aigov.html?emb=1&part=' + (part === 'gov' ? 'central' : 'jeju') + '&v=20261209w';
+    var src = 'manual/naviweb-aigov.html?emb=1&part=' + (part === 'gov' ? 'central' : 'local') + '&v=20261210a';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }
   window._aigovOpen = function (p) {

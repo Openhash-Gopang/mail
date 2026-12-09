@@ -215,7 +215,7 @@ test('좌측 메뉴: K-Law 바로 아래 AI 정부 — 제주도·중앙 두 탭
   assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → stats 순서');
   assert.match(rail, /id = 'tab-aigov'/);
   assert.match(rail, /naviweb-aigov\.html\?emb=1&part=/);
-  assert.ok(!rail.includes('SP란?') && rail.includes('AI 정부 - 제주도') && rail.includes('AI 정부 - 중앙'));   // SP란은 나만의 AI 메뉴에 있다
+  assert.ok(!rail.includes('SP란?') && rail.includes('AI 정부 - 지방') && rail.includes('AI 정부 - 중앙'));   // SP란은 나만의 AI 메뉴에 있다
   const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
   assert.ok(d.includes("part:'aigov'") && d.includes('jeju-sp-directory.json') && d.includes('central-sp-directory.json'));
   const cj = JSON.parse(readFileSync(new URL('../manual/central-sp-directory.json', import.meta.url), 'utf8'));
@@ -254,4 +254,12 @@ test('AI 정부: 제목 없이 탭 두 개만 맨 위 줄에 고정, 도킹 줄 
   assert.match(dock, /PINNED = '#tab-aigov'/);
   assert.match(dock, /docked\._nwPh/);
   assert.match(css, /body\.nw-pinned \.user-row #nw-pt\{display:none!important\}/);
+});
+
+test('AI 정부 - 지방: 광역자치단체 17곳을 가나다순 드롭다운으로 보이고 제주를 모형으로 둔다', () => {
+  const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
+  assert.ok(d.includes('id="rg"') && d.includes("localeCompare(b,'ko')") && d.includes('part=') === false || d.includes('(local|jeju|central)'));
+  const list = d.match(/var REG=\[([^\]]+)\]/)[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+  assert.equal(list.length, 17);
+  assert.deepEqual([...list].sort((a, b) => a.localeCompare(b, 'ko')).slice(0, 3), ['강원특별자치도', '경기도', '경상남도']);
 });
