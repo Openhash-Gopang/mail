@@ -8,10 +8,18 @@ KLAW_MODEL = "claude-opus-5-5"
 DEEPSEEK_MODEL = "deepseek-v4-pro"
 DEEPSEEK_MAX_TOKENS = "16000"
 KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/klaw/main/klaw_v17_1.md"
+# 나비웹 로그인 확인 주소(방문자 토큰으로 200 이 오면 로그인한 사용자). naviweb-agent-gateway 와 같은 방식이다.
+AUTH_VERIFY_URL = "https://hondi-proxy.tensor-city.workers.dev/kmail/settings"
 ALLOWED_ORIGINS = "https://naviweb.kr,https://www.naviweb.kr,https://mail.naviweb.kr,https://mail.hondi.net,https://hondi.net"
 
+# 로그인 확인 때 hondi-proxy 를 부르는 서비스 바인딩 — 공개 주소 호출이 막히는 문제를 피한다(naviweb-agent-gateway 와 동일)
+[[services]]
+binding = "HONDI_PROXY"
+service = "hondi-proxy"
+
 # 비밀값(wrangler secret put <이름> --name naviweb-klaw-court — 값은 저장소에 넣지 않는다):
-#   KLAW_TOKEN          이 워커를 부를 때 쓰는 운영자 토큰(가상 재판 화면에 입력)
+#   KLAW_OPERATORS      이 화면을 쓸 수 있는 나비웹 사용자 식별자(쉼표 구분). 화면의 '내 식별자'를 보고 넣는다
+#   KLAW_TOKEN          (선택) 로그인 없이 쓰는 예비 토큰. 쓰지 않으면 삭제해도 된다
 #   KLAW_KEY_PLAINTIFF  원고 측 Claude API 키(1~3라운드)
 #   KLAW_KEY_DEFENDANT  피고 측 DeepSeek API 키(1~3라운드)
 #   KLAW_KEY_JUDGE      판사 Claude API 키(4라운드 이후, 일치 판정·최종 판결문) — 원고 키와 다른 새 키
