@@ -55,6 +55,9 @@ body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card
 #nw-pt.nw-small .nw-pt-t{font-size:18px;padding-bottom:16px}
 #nw-pt[hidden]{display:none}
 @media (max-width:960px){#nw-pt{margin:0 -14px 8px;padding:0 14px;height:80px}#nw-pt .nw-pt-t{font-size:26px}}
+.user-row #nw-pt{position:static;flex:0 1 auto;min-width:0;margin:0 auto 0 0!important;padding:0!important;height:auto!important;background:none;box-shadow:none!important;align-items:center}
+.user-row #nw-pt .nw-pt-t{padding:0!important;font-size:22px!important;line-height:1.2}
+.user-row #nw-pt .nw-pt-ex{margin:0 0 0 16px!important}
 @media (prefers-reduced-motion:reduce){#nw-pt,#nw-pt .nw-pt-t{transition:none}}
 
 /* ── 알림 버튼 (Play Console의 "Unread notifications" 알약 + 목록) ── */

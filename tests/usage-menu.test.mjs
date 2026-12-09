@@ -222,8 +222,12 @@ test('좌측 메뉴: K-Law 바로 아래 AI 정부 — SP Author + 기관·부�
   assert.ok(h.includes("'aigov-frame'"));
 });
 
-test('AI 정부: 제목은 맨 위 줄(user-row)로 올리고 별도 제목 줄은 숨긴다', async () => {
+test('페이지 제목은 맨 위 줄(user-row) 왼쪽, AI 정부 탭은 그 오른쪽', async () => {
   const fs = await import('node:fs');
   const rail = fs.readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  assert.ok(rail.includes('#tab-aigov.active) #nw-pt{display:none}') && rail.includes('.user-row::before'));
+  const pt = fs.readFileSync(new URL('../naviweb-pagetitle.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.ok(pt.includes('row.insertBefore(bar, row.firstChild)'));
+  assert.ok(css.includes('.user-row #nw-pt{position:static'));
+  assert.ok(rail.includes("getElementById('user-row')") && rail.includes('#tab-aigov.active) #aigov-tabs{display:flex}'));
 });
