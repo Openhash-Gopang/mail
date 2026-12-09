@@ -345,6 +345,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
         <div class="hint" id="ovLen">0자</div>
       </div>
       <div class="hint" id="ovMsg" aria-live="polite"></div>
+      <div class="evid" id="evid">
+        <h3 style="margin:14px 0 4px;font-size:15px">사건 관련 기록</h3>
+        <div class="hint">사건 개요를 확정할 때 원고와 피고 각자의 PDV에서 사건과 관련된 기록을 꺼내 넣습니다. 재판부가 서명한 요청을 당사자가 자기 PDV에서 허락해야 자료가 나오고, 모든 기록은 데이터 제공 기관의 디지털 서명이 검증된 것만 들어옵니다(기록 시점 이후 위·변조가 없었음은 OpenHash Network가 보장). 서명이 없거나 맞지 않는 기록은 들어오지 않습니다.</div>
+        <div class="row" style="margin-top:8px">
+          <label>관련 낱말(쉼표로 구분) <input id="evKw" type="text" placeholder="예: 임대, 보증금" style="width:220px;display:inline-block;margin-left:6px"></label>
+          <label>기간 <input id="evFrom" type="date" style="display:inline-block"> ~ <input id="evTo" type="date" style="display:inline-block"></label>
+        </div>
+        <div class="evsides" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px">
+          <div class="evside" data-side="plaintiff"><b>원고 PDV</b>
+            <div class="btns" style="margin-top:6px"><button class="btn" type="button" data-evreq="plaintiff">요청 파일 받기</button><label class="btn" style="cursor:pointer">사건 자료 파일 올리기<input type="file" accept="application/json,.json" data-evup="plaintiff" hidden></label></div>
+            <div class="hint" data-evnote="plaintiff" aria-live="polite"></div><ul class="evlist" data-evlist="plaintiff" style="margin:6px 0 0;padding-left:18px;font-size:13px"></ul></div>
+          <div class="evside" data-side="defendant"><b>피고 PDV</b>
+            <div class="btns" style="margin-top:6px"><button class="btn" type="button" data-evreq="defendant">요청 파일 받기</button><label class="btn" style="cursor:pointer">사건 자료 파일 올리기<input type="file" accept="application/json,.json" data-evup="defendant" hidden></label></div>
+            <div class="hint" data-evnote="defendant" aria-live="polite"></div><ul class="evlist" data-evlist="defendant" style="margin:6px 0 0;padding-left:18px;font-size:13px"></ul></div>
+        </div>
+      </div>
       <details class="alt"><summary>고급 설정</summary>
         <div class="row" style="margin-top:10px">
           <label>재작성·합의 라운드 상한 <input type="number" id="maxr" min="3" max="20" step="1" style="width:84px;display:inline-block;margin-left:6px"></label>
@@ -371,7 +387,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261210d"></script>
+<script src="klaw-court-engine.js?v=20261210e"></script>
+<script src="klaw-evidence.js?v=20261210a"></script>
 <script>
 (function () {
 'use strict';
@@ -436,6 +453,53 @@ function pdvCall(op, extra) {
   });
 }
 function pdvPut(item) { return pdvCall('put', { item: item }); }
+
+// ── 사건 관련 기록: 개요 확정 때 원고·피고 각자의 PDV 에서 인출한 기록(제공 기관 서명 검증을 통과한 것만) ──
+var EV_SIDE = { plaintiff: '원고', defendant: '피고' };
+var EV_OH = { confirmed: 'OpenHash 확인됨', unconfirmed: 'OpenHash 확인 못함', none: '앵커 없음' };
+var EV_ERR = { BAD_SIGNATURE: '서명 불일치', KEY_MISMATCH: '기관 키 불일치', ANCHOR_MISMATCH: '앵커 뒤 변경', ANCHOR_BEFORE_RECORD: '앵커 시각 오류', ANCHOR_REJECTED: 'OpenHash 거부', BAD_ITEM: '형식 오류', PDV_EXCLUDED: 'PDV 에서 제외' };
+function evNote(side, m) { var el = document.querySelector('[data-evnote="' + side + '"]'); if (el) el.textContent = m || ''; }
+function evCase() { if (!S.caseId) { S.caseId = 'KL-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); save(); } return S.caseId; }
+function evScope() {
+  var kw = ($('#evKw').value || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean), f = $('#evFrom').value, t = $('#evTo').value;
+  return { keywords: kw, from: f ? Date.parse(f) : undefined, to: t ? Date.parse(t) + 86399999 : undefined };
+}
+function evRender() {
+  var locked = !!S.ovOk;
+  Object.keys(EV_SIDE).forEach(function (side) {
+    var R = S.records && S.records[side], ul = document.querySelector('[data-evlist="' + side + '"]'); if (!ul) return;
+    document.querySelectorAll('[data-evreq="' + side + '"],[data-evup="' + side + '"]').forEach(function (b) { b.disabled = locked; });
+    if (!R) { ul.innerHTML = ''; return; }
+    var rows = (R.items || []).map(function (it) {
+      var li = document.createElement('li'); li.textContent = new Date(it.rec.at + 9 * 3600000).toISOString().slice(0, 10) + ' · ' + it.orgName + ' · ' + String(it.rec.title || it.rec.summary || '기록').slice(0, 60) + ' · ' + (EV_OH[it.openhash] || EV_OH.none); return li; });
+    ul.textContent = ''; rows.forEach(function (li) { ul.appendChild(li); });
+    var tail = document.createElement('li'); tail.className = 'hint';
+    tail.textContent = (R.items || []).length + '건 인출' + (R.excluded ? ' · 검증 실패로 제외 ' + R.excluded + '건' + (R.why && R.why.length ? '(' + R.why.map(function (w) { return EV_ERR[w] || w; }).join(', ') + ')' : '') : '');
+    ul.appendChild(tail);
+  });
+}
+async function evRequest(side) {
+  evNote(side, '재판부 서명 요청서를 만드는 중…');
+  var o = await post('/evidence-request', { case: evCase(), side: side, scope: evScope() });
+  if (!o.r.ok || !o.j.ok) { evNote(side, o.j.error === 'court_key_missing' ? '워커에 재판부 서명 키(KLAW_COURT_KEY)가 등록되지 않았습니다.' : '요청서를 만들지 못했습니다.'); return; }
+  S.evCourt = S.evCourt || {}; S.evCourt[side] = o.j.request.org; save();
+  var u = URL.createObjectURL(new Blob([JSON.stringify(o.j.request, null, 1)], { type: 'application/json' })), a = document.createElement('a');
+  a.href = u; a.download = '사건자료요청-' + EV_SIDE[side] + '-' + S.caseId + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  evNote(side, EV_SIDE[side] + ' 본인이 자기 PDV(내 기록 ▸ 의료 ▸ 병원과 주고받기 ▸ 재판부의 사건 자료 요청에 응하기)에서 이 파일을 열어 허락하면 사건 자료 파일이 만들어집니다. 요청은 5분 안에, 한 번만 쓸 수 있습니다.');
+}
+async function evUpload(side, file) {
+  try {
+    var b = JSON.parse(await file.text());
+    var r = await KlawEvidence.verifyBundle(b, { case: S.caseId, side: side, court: S.evCourt && S.evCourt[side] }, null);
+    if (r.error) { evNote(side, { WRONG_CASE: '다른 사건의 자료입니다.', WRONG_SIDE: '다른 당사자의 자료입니다.', WRONG_COURT: '이 재판부의 요청으로 만든 자료가 아닙니다. 요청 파일을 먼저 받으세요.', STALE: '자료가 만들어진 지 하루가 넘었습니다. 다시 요청하세요.', BAD_BUNDLE: '사건 자료 파일 형식이 맞지 않습니다.' }[r.error] || '자료를 받지 못했습니다.'); return; }
+    S.records = S.records || {};
+    S.records[side] = { items: r.items, excluded: r.excluded.length, why: r.excluded.map(function (x) { return x.error; }).filter(function (v, i, a) { return a.indexOf(v) === i; }) };
+    save(); render(); evNote(side, EV_SIDE[side] + ' PDV의 서명이 검증된 기록 ' + r.items.length + '건을 사건 관련 기록에 넣었습니다.');
+  } catch (e) { evNote(side, '사건 자료 파일을 읽지 못했습니다.'); }
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-evreq]'); if (b && !b.disabled) evRequest(b.getAttribute('data-evreq')); });
+document.addEventListener('change', function (e) { var i = e.target; if (i && i.getAttribute && i.getAttribute('data-evup')) { var f = i.files && i.files[0]; if (f) evUpload(i.getAttribute('data-evup'), f); i.value = ''; } });
+
 function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·사용량까지
   var now = new Date().toISOString(); S.tk = S.tk || {};
   Object.keys(S.t).forEach(function (k) { if (!S.tk[k]) S.tk[k] = now; });
@@ -443,7 +507,7 @@ function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·�
   return { service: 'klaw', version: KC.VER, user: auth && auth.sub ? auth.sub : '', created: S.pdvAt, updated: now,
     author: authorName(), authorKey: authorKey(), who: '본인(로그인한 사용자)', where: 'K-Law 가상 재판(나비웹)', why: '가상 판결문 생성 과정 보관',
     how: { mode: S.mode, maxRounds: S.maxRounds, judgeKlaw: S.judgeKlaw, crossVerify: S.crossVerify, usage: S.u },
-    status: S.status, err: S.err || '', overview: S.overview, ovOk: !!S.ovOk, steps: steps, outputs: S.t, tk: S.tk, meta: S.meta || {} };
+    status: S.status, err: S.err || '', overview: S.overview, ovOk: !!S.ovOk, records: S.records || null, steps: steps, outputs: S.t, tk: S.tk, meta: S.meta || {} };
 }
 function authorName() {   // 화면에 보이는 작성자 이름(이 기기의 나비웹 프로필). 없으면 '본인'
   try { var u = JSON.parse(localStorage.getItem('gopang_user_v4') || 'null') || {}; var n = u.name || u.nickname || u.display_name || ''; if (n) return String(n).slice(0, 30); } catch (e) { /* 프로필 없음 */ }
@@ -944,7 +1008,7 @@ function render() {
   var n = d.filter(Boolean).length; $('#ovBar').style.width = Math.round(100 * n / 3) + '%'; $('#ovCntT').textContent = n + '/3 완료';
   var started = Object.keys(S.t).length > 0;
   document.querySelectorAll('input[name=mode]').forEach(function (r) { r.checked = r.value === (S.mode || 'slow'); r.disabled = started || running || !!S.ovOk; });
-  $('#ov').readOnly = !!S.ovOk; $('#ovok').hidden = !!S.ovOk; $('#ovedit').hidden = !S.ovOk || started;
+  evRender(); $('#ov').readOnly = !!S.ovOk; $('#ovok').hidden = !!S.ovOk; $('#ovedit').hidden = !S.ovOk || started;
   $('#ovok').classList.toggle('nb', nid === 'ov' && S.overview.trim().length >= 10);
   $('#ovh').className = nid === 'ov' ? 'nxt' : '';
   $('#ovok').disabled = running;

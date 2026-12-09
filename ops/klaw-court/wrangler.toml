@@ -26,3 +26,4 @@ service = "hondi-proxy"
 #   DEEPSEEK_API_KEY    판사 DeepSeek API 키(4라운드 이후)
 #   CLAUDE_VERIFY_KEY   근거 검증기 Claude API 키(법리 사전 검증, 원고·판사 키와 다른 새 키)
 #   DEEPSEEK_VERIFY_KEY 근거 검증기 DeepSeek API 키
+#   KLAW_COURT_KEY      재판부 서명 개인키(ECDSA P-256 JWK 의 JSON 한 줄). `node ops/klaw-court/gen-court-key.mjs` 로 만들고, 공개키는 GET /court-key 로 당사자 PDV 에 승인한다

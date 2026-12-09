@@ -21,7 +21,7 @@
   }
   function numOf(key) { var m = /(\d+)$/.exec(key); return m ? +m[1] : 0; }
 
-  function fresh() { return { overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
+  function fresh() { return { overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, records: null, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
 
   // ---- 기계가 읽는 결론 블록 ===이름=== 키: 값 ... ====
   function parseBlock(text, name) {
@@ -156,7 +156,24 @@
   function lim(S) { return '\n분량: 조목은 핵심 ' + (S.mode === 'fast' ? '3' : '4') + '개 이내, 조목별 근거 5종은 각 ' + (S.mode === 'fast' ? '1~2' : '2~3') + '문장으로 간결하게 쓰십시오.'; }
   var CONCL = '\n\n판결문의 맨 끝에 반드시 아래 결론 블록을 그대로 덧붙이십시오(기계가 읽습니다).\n===결론===\n주문: (주문 전문을 한두 문장으로)\n승패: 원고승 | 원고일부승 | 원고패 | 각하 | 기타 중 하나\n인용범위: (금액·범위·비용부담 등 핵심 수치)\n=====';
   var VERIFY_RULE = '검증 대상은 조목별 근거 5종(근거 법령·헌법·법의 정신·정의 개념·사회 통념)과 개요 사실의 인용입니다. 점검 항목은 ①조문 실재 ②번호·항·호 ③문언 일치 ④시행일·개정 ⑤상·하위 법령 관계 ⑥취지 왜곡입니다. 확인 수단이 기억뿐이면 [오류]라고 단정하지 말고 [미검증]으로 판정하십시오. 귀하는 판정자가 아니며 카드를 부과하거나 주장을 대신 쓰지 않습니다.';
-  function head(S) { var ck = S.t && S.t.ck && !/^\s*모순 없음/.test(S.t.ck) ? '\n\n[개요 정합성 점검(재판부)]\n' + S.t.ck.trim() + '\n(개요에 없는 사실은 만들지 말고, 위 모순·빠진 정보는 법리에서 가정·쟁점으로 다루십시오.)' : ''; return '[사건 개요]\n' + S.overview.trim() + ck; }
+  // 사건 관련 기록(2026-12-10): 개요 확정 때 원고·피고 각자의 PDV 에서 인출한 기록. 제공 기관 서명 검증을 통과한 것만 들어온다.
+  var OH = { confirmed: 'OpenHash 확인됨', unconfirmed: 'OpenHash 확인 못함', none: '앵커 없음' };
+  function recBody(rec) { var o = {}; Object.keys(rec || {}).forEach(function (k) { if (k !== 'at' && k !== 'mtype') o[k] = rec[k]; }); var t = rec && (rec.summary || rec.text); return String(t || JSON.stringify(o)).replace(/\s+/g, ' ').slice(0, 600); }
+  function ts(ms) { var d = new Date(Number(ms) + 9 * 3600000); return d.toISOString().slice(0, 16).replace('T', ' '); }
+  function recordsText(R) {
+    if (!R) return '';
+    var parts = [['plaintiff', '원고'], ['defendant', '피고']].filter(function (p) { return R[p[0]]; });
+    if (!parts.length) return '';
+    var out = '\n\n[사건 관련 기록 — 사건 개요 확정 시점에 원고·피고 각자의 PDV 에서 인출]\n(모든 기록은 데이터 제공 기관의 디지털 서명이 검증되었고, 기록 시점 이후 위·변조가 없었음은 OpenHash Network 가 보장하는 것으로 봅니다. 단 "OpenHash 확인 못함"·"앵커 없음" 표시가 붙은 기록은 [미검증]으로 다루고 근거로 단정하지 마십시오. 이 섹션에 없는 자료는 만들지 말고, 인출되지 않았다는 사정만으로 사실이 없다고 단정하지 마십시오.)';
+    parts.forEach(function (p) {
+      var r = R[p[0]], items = r.items || [];
+      out += '\n■ ' + p[1] + ' PDV — ' + items.length + '건' + (r.excluded ? ' (검증 실패·제외 ' + r.excluded + '건)' : '');
+      items.forEach(function (it, i) { out += '\n' + (i + 1) + '. ' + ts(it.rec.at) + ' · 제공 기관: ' + it.orgName + ' · ' + (OH[it.openhash] || OH.none) + '\n   ' + recBody(it.rec); });
+      if (!items.length) out += '\n(인출된 기록 없음)';
+    });
+    return out;
+  }
+  function head(S) { var ck = S.t && S.t.ck && !/^\s*모순 없음/.test(S.t.ck) ? '\n\n[개요 정합성 점검(재판부)]\n' + S.t.ck.trim() + '\n(개요에 없는 사실은 만들지 말고, 위 모순·빠진 정보는 법리에서 가정·쟁점으로 다루십시오.)' : ''; return '[사건 개요]\n' + S.overview.trim() + recordsText(S.records) + ck; }
   function who(S, s) { return SIDE[s] + ' 나비'; }
 
   function build(S, key) {
@@ -340,6 +357,6 @@
 
   var api = { slotOf: slotOf, numOf: numOf, fresh: fresh, walk: walk, nextStage: nextStage, build: build, finalize: finalize, submission: submission,
     parseMatch: parseMatch, parseBlock: parseBlock, issuesOf: issuesOf, reviewOf: reviewOf, consentOf: consentOf, typeOf: typeOf, conclusionOf: conclusionOf,
-    sections: sections, badge: badge, labelOf: labelOf, outcomeOf: outcomeOf, cappedOf: cappedOf, currentProposal: currentProposal, VER: VER };
+    sections: sections, badge: badge, labelOf: labelOf, outcomeOf: outcomeOf, cappedOf: cappedOf, currentProposal: currentProposal, recordsText: recordsText, VER: VER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KlawCourt = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
