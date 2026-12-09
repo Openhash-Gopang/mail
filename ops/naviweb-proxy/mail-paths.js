@@ -2,6 +2,7 @@
 export const MAIL_DIRS = ["manual/","i18n/","agent/","assets/guide/"];
 export const MAIL_FILES = new Set([
  "admin.html",
+ "agency-proposal.html",
  "agent-bridge.js",
  "agent-privacy.html",
  "ai-call.js",
