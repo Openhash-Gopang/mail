@@ -181,7 +181,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 .sec.isdone h2{color:var(--sub)}
 #map{position:fixed;right:0;top:96px;z-index:20;width:min(300px,86vw);max-height:calc(100vh - 140px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line2);border-right:0;border-radius:16px 0 0 16px;box-shadow:-2px 2px 12px rgba(60,64,67,.3);font-size:14px;line-height:20px;transition:transform .28s cubic-bezier(.2,0,0,1)}
 #map.min{transform:translateX(100%);box-shadow:none}
-#map .tab{position:absolute;left:-41px;top:20px;width:40px;padding:14px 0;border:1px solid var(--line2);border-right:0;border-radius:12px 0 0 12px;background:#d3e3fd;color:#041e49;font:600 14px/1 inherit;font-family:inherit;letter-spacing:2px;writing-mode:vertical-rl;text-orientation:upright;cursor:pointer;box-shadow:-1px 1px 4px rgba(60,64,67,.25)}
+#map .tab{position:absolute;left:-41px;top:20px;width:40px;padding:14px 0;border:1px solid var(--line2);border-right:0;border-radius:12px 0 0 12px;background:#d3e3fd;color:#041e49;font:600 14px/1 inherit;font-family:inherit;letter-spacing:2px;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;cursor:pointer;box-shadow:-1px 1px 4px rgba(60,64,67,.25)}
 #map .tab:hover{background:#c2d7f7}
 #map .tab:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 #map.min .tab{box-shadow:-1px 1px 4px rgba(60,64,67,.35)}
@@ -342,7 +342,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 </section>
 </main>
 <aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
-<script src="klaw-court-engine.js?v=20261210c"></script>
+<script src="klaw-court-engine.js?v=20261210d"></script>
 <script>
 (function () {
 'use strict';
