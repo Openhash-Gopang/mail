@@ -34,6 +34,38 @@ export function safeEqual(a, b) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return d === 0;
 }
+
+// ── 재판부 서명 키(2026-12-10) ─────────────────────────────────────────────
+// 사건 개요 확정 때 당사자 PDV 에 사건 자료를 요청하는 요청서에 재판부가 서명한다. 당사자는 PDV 에서 이 재판부의 공개키를 승인(역할: 재판부)해 두고,
+// PDV 는 요청마다 서명·승인·5분 이내 시각·일회용 번호를 검증한다(병원 인출과 같은 과정). 개인키는 비밀값 KLAW_COURT_KEY(JWK JSON)에만 둔다.
+export function canonical(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+}
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+function courtJwk(env) { try { const j = JSON.parse(env.KLAW_COURT_KEY || ''); return j && j.d && j.x && j.y ? j : null; } catch { return null; } }
+export async function courtPublic(env) {
+  const j = courtJwk(env); if (!j) return null;
+  const pub = { kty: 'EC', crv: 'P-256', x: j.x, y: j.y };
+  const id = toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(pub)))).slice(0, 16);
+  return { id, name: String(env.KLAW_COURT_NAME || 'K-Law 재판부'), publicKey: pub };
+}
+export async function signEvidenceRequest(env, q, now) {
+  const j = courtJwk(env), cp = await courtPublic(env);
+  if (!j || !cp) return { error: 'court_key_missing' };
+  const side = q && q.side;
+  if (side !== 'plaintiff' && side !== 'defendant') return { error: 'bad_side' };
+  const caseId = String((q && q.case) || '').trim().slice(0, 60); if (!caseId) return { error: 'bad_case' };
+  const sc = (q && q.scope) || {};
+  const scope = { keywords: (Array.isArray(sc.keywords) ? sc.keywords : []).map((k) => String(k).trim().slice(0, 40)).filter(Boolean).slice(0, 20),
+    from: Number(sc.from) > 0 ? Number(sc.from) : undefined, to: Number(sc.to) > 0 ? Number(sc.to) : undefined };
+  const nonceBytes = crypto.getRandomValues(new Uint8Array(12));
+  const r = { org: cp.id, case: caseId, side, scope, ts: now || Date.now(), nonce: toHex(nonceBytes) };
+  const key = await crypto.subtle.importKey('jwk', j, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  r.sig = toHex(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(canonical({ org: r.org, case: r.case, side: r.side, scope: r.scope, ts: r.ts, nonce: r.nonce }))));
+  return { request: r };
+}
 export function operatorList(env) { return String(env.KLAW_OPERATORS || '').split(',').map((s) => s.trim()).filter(Boolean); }
 // 누가 부르는가. { sub, operator } — 로그인이 확인되지 않으면 null. operator 가 거짓이면 로그인은 했지만 사용 권한이 없는 사용자다.
 export async function whoIs(request, env) {
@@ -193,6 +225,12 @@ export default {
       if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
       if (!who.operator) return json({ error: 'not_operator' }, 403, c.headers);
       if (url.pathname === '/health') return json(await health(env), 200, c.headers);
+      if (url.pathname === '/court-key') { const cp = await courtPublic(env); return cp ? json({ ok: true, ...cp }, 200, c.headers) : json({ error: 'court_key_missing' }, 503, c.headers); }
+      if (url.pathname === '/evidence-request' && request.method === 'POST') {
+        let q; try { q = await request.json(); } catch { return json({ error: 'bad_json' }, 400, c.headers); }
+        const r = await signEvidenceRequest(env, q);
+        return r.error ? json({ error: r.error }, r.error === 'court_key_missing' ? 503 : 400, c.headers) : json({ ok: true, ...r }, 200, c.headers);
+      }
       if (url.pathname !== '/v1/call' || request.method !== 'POST') return json({ error: 'not_found' }, 404, c.headers);
       let req; try { req = await request.json(); } catch { return json({ error: 'bad_json' }, 400, c.headers); }
       const bad = validate(req);

@@ -10,6 +10,7 @@ export const MAIL_FILES = new Set([
  "app-banner.js",
  "app.html",
  "assets/i18n.js",
+ "assets/navi-code-logo.png",
  "assets/naviweb-app-qr.png",
  "assets/xo-korea-php5.jpg",
  "assets/youtube-icon.png",
