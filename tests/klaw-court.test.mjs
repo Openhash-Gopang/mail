@@ -337,3 +337,8 @@ test('재판 기록: 전부·내 사건 탭과 명칭·내용·날짜·작성자
   for (const k of ['id="recTabs"', 'data-tab="all"', 'data-tab="mine"', 'function recMine', 'function recTabList', 'function recDates', 'function recMeta', 'authorKey', '작성자 ', 'recCntMine']) assert.ok(page.includes(k), k);
   assert.match(page, /사건 명칭·내용·날짜·작성자로 검색/);
 });
+
+test('재판 기록: Material 목록(작성자·제목·요약·날짜), 새 재판 시작은 1단계 위', () => {
+  for (const k of ['rec-av', 'rec-sum', 'rec-date', 'function recTitle']) assert.ok(page.includes(k), k);
+  assert.ok(page.indexOf('id="recNew"') > page.indexOf('id="sec-ov"') && page.indexOf('id="recNew"') < page.indexOf('id="ovh"'));
+});

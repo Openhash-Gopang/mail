@@ -240,6 +240,24 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 .rec-cloud{margin:16px 0 8px}
 .rec-snip mark{border-radius:2px}
 @media (max-width:760px){.card,.form{margin-left:0}}
+.rec-new{margin:0 0 16px}
+.rec-list{margin-top:8px;border-top:1px solid #e7e0ec}
+.rec-list li{display:grid!important;grid-template-columns:40px 168px minmax(0,1fr) auto;gap:0 16px;align-items:center;border:0!important;border-bottom:1px solid #e7e0ec!important;border-radius:0!important;margin:0!important;padding:12px 16px!important;background:#fff;cursor:pointer;transition:background .15s}
+.rec-list li:hover{background:#f7f2fa}
+.rec-list li.cur{background:#e8f0fe}
+.rec-list li.rec-empty{display:block!important;cursor:default}
+.rec-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:500}
+.rec-au{min-width:0;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-au small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.rec-list .rt{min-width:0}
+.rec-list .rt b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#49454f}
+.rec-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:120px}
+.rec-date{color:var(--sub);font-size:12px;white-space:nowrap}
+.rec-list .ra{gap:0!important}
+.rec-list .ra button{height:32px!important;padding:0 10px!important;border:0!important;border-radius:16px!important;background:transparent}
+.rec-list .ra button.del{border:0!important}
+@media (max-width:760px){.rec-list li{grid-template-columns:40px minmax(0,1fr) auto}.rec-au{grid-column:2;grid-row:1}.rec-list .rt{grid-column:1 / -1;grid-row:2;margin-top:6px}.rec-end{grid-column:3;grid-row:1}}
 </style>
 </head>
 <body>
@@ -277,12 +295,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
     </div>
     <input type="search" class="rec-search" id="recQ" placeholder="사건 명칭·내용·날짜·작성자로 검색 (예: 한서윤, 임대차, 2026.12.10, 12월)" aria-label="재판 기록 검색" autocomplete="off">
     <ul class="rec-list" id="recList"></ul>
-    <div class="btns" style="margin-top:12px"><button class="btn pri" id="recNew" type="button">새 재판 시작</button></div>
   </div>
 </section>
 <hr>
 
 <section class="sec" id="sec-ov">
+  <div class="rec-new"><button class="btn pri" id="recNew" type="button">새 재판 시작</button></div>
   <h2 id="ovh"><span class="no">1단계</span>사건 개요 입력</h2>
   <div class="card">
     <h3>재판을 시작할 준비를 하세요</h3>
@@ -432,7 +450,7 @@ function authorName() {   // 화면에 보이는 작성자 이름(이 기기의 
   return '본인';
 }
 function authorKey() { var s = String(auth && auth.sub || ''), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return s ? 'u' + h.toString(36) : ''; }   // 작성자 식별 꼬리표(원 식별자는 목록에 두지 않는다)
-function pdvLabel(ov) { return String(ov || '').replace(/\s+/g, ' ').trim().slice(0, 60) || '(개요 없음)'; }
+function pdvLabel(ov) { return String(ov || '').replace(/\s+/g, ' ').trim().slice(0, 200) || '(개요 없음)'; }
 function pdvQueue() {
   if (!(auth && auth.operator) || !S.overview || S.overview.trim().length < 10) return;   // 로그인한 사용자의 것만, 개요가 있는 사건만
   clearTimeout(pdv.timer); pdv.timer = setTimeout(pdvFlush, 1500);
@@ -526,6 +544,14 @@ async function recRefresh() {
   try { (await cloudList()).forEach(function (c) { var o = map[c.id] || (map[c.id] = { id: c.id }); o.cloud = true; if (!o.author && c.author) { o.author = c.author; o.authorKey = c.authorKey || ''; } if (!o.created && c.created) o.created = c.created; if (!o.local || (c.updated || '') > (o.updated || '')) { o.label = c.label; o.updated = c.updated; o.done = !!c.done; } }); } catch (e) { /* 클라우드 목록 실패 — 이 기기 것만 */ }
   pdv.recs = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.updated || '') < (a.updated || '') ? -1 : 1; });
   if ((pdv.q || '').trim()) recSearch(pdv.q); else recDraw();
+  pdv.recs.slice(0, 30).forEach(function (r) { if (r.local && (r.label || '').length <= 60 && !r.full) { r.full = true; recFull(r).then(function (rec) { if (rec && rec.overview) { r.label = pdvLabel(rec.overview); recDraw(); } }); } });
+}
+function recTitle(label) {   // 사건 제목(원고·피고) + 간략한 요약(나머지 개요)
+  var t = String(label || '').replace(/\s+/g, ' ').trim(), m = t.match(/원고\s*([^\s(,.]+).*?피고\s*([^\s(,.]+)/), title, rest = t;
+  var cut = t.search(/\.\s|\.$/);
+  if (m) { title = '원고 ' + m[1] + ' · 피고 ' + m[2]; if (cut >= 0 && cut < 120) rest = t.slice(cut + 1).trim(); }
+  else { title = t.slice(0, 32) || '(개요 없음)'; rest = t.slice(32).trim(); }
+  return { title: title, sum: rest };
 }
 function recMine(r) {   // 내 사건: 작성자 꼬리표가 지금 로그인한 사용자와 같거나, 꼬리표가 없는 옛 기록(내 금고에 쌓인 것)
   var k = authorKey(); return !r.authorKey || !k || r.authorKey === k;
@@ -550,15 +576,20 @@ function recDraw() {
   if (q && !shown.length) { var l0 = document.createElement('li'); l0.className = 'rec-empty'; l0.style.cssText = 'border:0;padding:0;background:none'; l0.textContent = pdv.qBusy ? '검색 중…' : '검색 결과가 없습니다.'; ul.textContent = ''; ul.appendChild(l0); }
   shown.forEach(function (r) {
     var li = document.createElement('li'); if (r.id === S.pdvId) li.className = 'cur';
+    var who = r.author || '본인', ts = recTitle(r.label), hue = 0; for (var h = 0; h < who.length; h++) hue = (hue * 31 + who.charCodeAt(h)) % 360;
+    var av = document.createElement('div'); av.className = 'rec-av'; av.style.background = 'hsl(' + hue + ',45%,45%)'; av.textContent = who.charAt(0); av.setAttribute('aria-hidden', 'true');
+    var au = document.createElement('div'); au.className = 'rec-au'; au.textContent = who; var st = document.createElement('small'); st.textContent = (r.done ? '판결 완료' : '진행 중') + ' · ' + (r.local && r.cloud ? '이 기기·클라우드' : r.cloud ? '클라우드' : '이 기기') + (r.id === S.pdvId ? ' · 보는 중' : ''); au.appendChild(st);
     var t = document.createElement('div'); t.className = 'rt';
-    var b = document.createElement('b'); b.textContent = r.label || '(개요 없음)'; t.appendChild(b);
+    var b = document.createElement('b'); b.textContent = ts.title; t.appendChild(b);
+    var sm = document.createElement('span'); sm.className = 'rec-sum'; sm.textContent = ts.sum || ' '; t.appendChild(sm);
     if (q && r.snip) { var sn = document.createElement('span'); sn.className = 'rec-snip'; sn.appendChild(document.createTextNode(r.snip.pre)); var mk = document.createElement('mark'); mk.textContent = r.snip.hit; sn.appendChild(mk); sn.appendChild(document.createTextNode(r.snip.post + (r.snip.where ? '  — ' + r.snip.where : ''))); t.appendChild(sn); }
-    var sm = document.createElement('small'); sm.textContent = '작성자 ' + (r.author || '본인') + ' · ' + recWhen(r.updated) + ' · ' + (r.done ? '판결 완료' : '진행 중') + ' · ' + (r.local && r.cloud ? '이 기기·클라우드' : r.cloud ? '클라우드' : '이 기기') + (r.id === S.pdvId ? ' · 지금 보는 재판' : ''); t.appendChild(sm);
+    var en = document.createElement('div'); en.className = 'rec-end'; var dt = document.createElement('span'); dt.className = 'rec-date'; dt.textContent = recWhen(r.updated); en.appendChild(dt);
     var a = document.createElement('div'); a.className = 'ra';
-    var o = document.createElement('button'); o.type = 'button'; o.textContent = '불러오기'; o.onclick = function () { recOpen(r); }; a.appendChild(o);
+    var o = document.createElement('button'); o.type = 'button'; o.textContent = '불러오기'; o.onclick = function (ev) { ev.stopPropagation(); recOpen(r); }; a.appendChild(o);
     var d = document.createElement('button'); d.type = 'button'; d.className = 'del'; d.textContent = '삭제';
-    d.onclick = function () { if (d.dataset.armed !== '1') { d.dataset.armed = '1'; d.textContent = '정말 삭제?'; setTimeout(function () { d.dataset.armed = ''; d.textContent = '삭제'; }, 3500); return; } recDelete(r); }; a.appendChild(d);
-    li.appendChild(t); li.appendChild(a); ul.appendChild(li);
+    d.onclick = function (ev) { ev.stopPropagation(); if (d.dataset.armed !== '1') { d.dataset.armed = '1'; d.textContent = '정말 삭제?'; setTimeout(function () { d.dataset.armed = ''; d.textContent = '삭제'; }, 3500); return; } recDelete(r); }; a.appendChild(d);
+    en.appendChild(a); li.onclick = function () { recOpen(r); };
+    li.appendChild(av); li.appendChild(au); li.appendChild(t); li.appendChild(en); ul.appendChild(li);
   });
   var c = $('#recCloud'); if (!c) return; c.textContent = '';
   if (!(auth && auth.operator)) { c.textContent = '로그인을 확인하면 저장된 재판이 나타납니다.'; return; }
