@@ -300,3 +300,8 @@ test('화면 스크립트는 문법 오류 없이 컴파일된다', () => {
   const big = blocks.sort((a, b) => b.length - a.length)[0];
   assert.doesNotThrow(() => new Function(big));
 });
+
+test('내 재판 기록: 목록·불러오기·삭제와 클라우드 연결이 있다', () => {
+  for (const k of ['id="sec-rec"', 'recOpen', 'recDelete', 'cloudConnect', 'pdv/header', "'pdv/klawm-'", 'non-extractable']) assert.ok(page.includes(k), k);
+  assert.match(page, /연결 설정\(관리자용\)/);
+});
