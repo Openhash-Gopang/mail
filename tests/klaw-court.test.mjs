@@ -50,9 +50,15 @@ test('진행: 상대 근거 검증 → 재판부 1차 심사 → 판결안 → �
 
 test('진행: 허위 근거 제재 패소는 두 재판관이 같은 쪽일 때만 — 마지막에 sanc 만 남는다', () => {
   const K = [...clean, 'jc1', 'jd1'];
-  assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('피고'), jd1: REV('피고') })), { step: 'close', keys: ['sanc'] });
-  assert.equal(KC.nextStage(filled([...K, 'sanc'], { ...cleanT, jc1: REV('피고'), jd1: REV('피고') })), null);
-  assert.equal(KC.outcomeOf(filled([...K, 'sanc'], { ...cleanT, jc1: REV('피고'), jd1: REV('피고') })), 'sanction');
+  const T1 = { ...cleanT, jc1: REV('피고'), jd1: REV('피고') };
+  assert.deepEqual(KC.nextStage(filled(K, T1)), { step: 'so', keys: ['ds1'] }, '제재 패소 직전 1회 소명·재제출');
+  const K2 = [...K, 'ds1'];
+  assert.deepEqual(KC.nextStage(filled(K2, T1)), { step: 'so', keys: ['jc2', 'jd2'] }, '재판관이 소명을 반영해 다시 심사');
+  const T2 = { ...T1, jc2: REV('피고'), jd2: REV('피고') };
+  assert.deepEqual(KC.nextStage(filled([...K2, 'jc2', 'jd2'], T2)), { step: 'close', keys: ['sanc'] });
+  assert.equal(KC.nextStage(filled([...K2, 'jc2', 'jd2', 'sanc'], T2)), null);
+  assert.equal(KC.outcomeOf(filled([...K2, 'jc2', 'jd2', 'sanc'], T2)), 'sanction');
+  assert.deepEqual(KC.nextStage(filled([...K2, 'jc2', 'jd2'], { ...T1, jc2: REV(), jd2: REV() })), { step: 'bal', keys: ['bc1', 'bd1'] }, '소명이 받아들여지면 재판을 이어 간다');
   assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('피고'), jd1: REV('원고') })), { step: 'bal', keys: ['bc1', 'bd1'] }, '재판관이 엇갈리면 확인 수단 없는 카드는 부과하지 않는다');
   assert.deepEqual(KC.nextStage(filled(K, { ...cleanT, jc1: REV('피고'), jd1: REV() })), { step: 'bal', keys: ['bc1', 'bd1'] });
 });
@@ -132,7 +138,8 @@ test('화면 구성: 모든 단계가 처음부터 보이고 합의 라운드·�
   assert.equal(ids(KC.fresh()), '2:dev,3:x,4:review,5:bal,6:c1');
   assert.match(ids(filled(toProp, propT)), /6:c1$/);
   assert.match(ids(filled([...toProp, 'pc1', 'dc1'], { ...propT, pc1: OBJ('②'), dc1: AGREE })), /6:c1,7:c2$/);
-  assert.match(ids(filled([...clean, 'jc1', 'jd1'], { ...cleanT, jc1: REV('원고'), jd1: REV('원고') })), /close$/);
+  assert.match(ids(filled([...clean, 'jc1', 'jd1'], { ...cleanT, jc1: REV('원고'), jd1: REV('원고') })), /4:review,5:so/);
+  assert.match(ids(filled([...clean, 'jc1', 'jd1', 'ps1', 'jc2', 'jd2'], { ...cleanT, jc1: REV('원고'), jd1: REV('원고'), jc2: REV('원고'), jd2: REV('원고') })), /5:so,6:bal,7:c1,8:close$/);
 });
 
 test('화면: 한 단계씩 직접 시작 — 다음 단계는 파란 깜박임, 떠 있는 진행 지도', () => {
