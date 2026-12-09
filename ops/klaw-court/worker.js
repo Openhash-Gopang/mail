@@ -66,11 +66,12 @@ async function klawText(env) {
 }
 
 // ---- Claude (스트리밍으로 받아 한 덩어리로 돌려준다) -------------------------------
-async function callClaude(env, key, p, signal) {
+async function callClaude(env, key, p, signal, slotName) {
   const system = [];
   if (p.klaw) system.push({ type: 'text', text: await klawText(env), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
-  const model = env.KLAW_MODEL || 'claude-opus-5-5';
+  // 근거 검증기는 본문을 쓰지 않고 판정만 하므로 더 빠른 모델을 쓴다(KLAW_VERIFY_MODEL 로 바꿀 수 있다).
+  const model = slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
   // 모델의 추론(생각)도 출력 한도에 포함된다. 본문이 비지 않도록 긴 호출은 요청 한도의 2배(최대 32000)를 준다. 짧은 호출(800 이하)은 요청대로.
   const max = p.max_tokens <= 800 ? p.max_tokens : Math.min(32000, p.max_tokens * 2);
   const body = { model, max_tokens: max, stream: true, messages: [{ role: 'user', content: p.user }] };
@@ -105,8 +106,8 @@ async function callClaude(env, key, p, signal) {
 }
 
 // ---- DeepSeek (OpenAI 호환) ---------------------------------------------------------
-async function callDeepSeek(env, key, p, signal) {
-  const model = env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
+async function callDeepSeek(env, key, p, signal, slotName) {
+  const model = slotName === 'verify_deepseek' ? (env.DEEPSEEK_VERIFY_MODEL || env.DEEPSEEK_MODEL || 'deepseek-v4-pro') : (env.DEEPSEEK_MODEL || 'deepseek-v4-pro');
   // 추론(생각)도 출력 한도에 포함되므로 긴 글은 화면이 요청한 값(16000)보다 넉넉히 준다. 짧은 호출(800 이하)은 요청대로.
   const cap = Number(env.DEEPSEEK_MAX_TOKENS || 32000);
   const max = p.max_tokens <= 800 ? p.max_tokens : cap;
@@ -200,7 +201,7 @@ export default {
       if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
       const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
       const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
-      const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal) : await callDeepSeek(env, key, p, signal);
+      const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal, req.slot) : await callDeepSeek(env, key, p, signal, req.slot);
       return json({ ok: true, slot: req.slot, ...out }, 200, c.headers);
     } catch (e) {
       const status = Number(e && e.status) || 500;
