@@ -97,7 +97,7 @@ async function callClaude(env, key, p, signal) {
       else if (ev.type === 'error') throw upstream(529, JSON.stringify(ev.error || {}));
     }
   }
-  if (!text) throw upstream(502, '빈 응답');
+  if (!text) throw upstream(502, '빈 응답(중단 사유: ' + (stop || '알 수 없음') + (stop === 'refusal' ? ' — 모델이 이 요청의 응답을 거절함' : '') + ', 출력 ' + (usage.output_tokens || 0) + '토큰)');
   return { text, model, usage: { in: usage.input_tokens || 0, out: usage.output_tokens || 0, cache_read: usage.cache_read_input_tokens || 0, cache_write: usage.cache_creation_input_tokens || 0 }, truncated: stop === 'max_tokens', klaw_applied: !!p.klaw };
 }
 
