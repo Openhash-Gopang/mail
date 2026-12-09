@@ -7842,7 +7842,7 @@ function _switchTab(name) {
   if (name !== 'settings') _profLeave();
   if (name === 'whitepaper') _wpSwitch(_subGet('wp') || (document.getElementById('wp-tab-openhash').classList.contains('active') ? 'openhash' : 'navi'));
   if (name === 'nabicode') { const f = document.getElementById('nabicode-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-numcode.html?emb=1&v=20261209h'); }   // 나비 숫자 코드 — 애니메이션 5탭 + 초보자 설명(2026-12-09)
-  if (name === 'myai') { const f = document.getElementById('myai-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-myai.html?emb=1&v=20261209b'); }   // 나만의 AI — SP Author 와 나비의 관계 설명(2026-12-09)
+  if (name === 'myai') { const f = document.getElementById('myai-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-myai.html?emb=1&v=20261209c'); }   // 나만의 AI — SP Author 와 나비의 관계 설명(2026-12-09)
   if (name === 'usage') _usageShow(); else if (window.NaviUsage) NaviUsage.stop();   // 간단한 소개 — iframe 없이 usage-page.js 가 문서(manual/naviweb-usage.html)를 이 화면에 바로 그린다(2026-12-09). 다른 화면으로 가면 애니메이션을 멈춘다.   // 간단한 소개 — 나비웹 사용법 문서(2026-12-05)
   if (name === 'vault') { const f = document.getElementById('vault-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', _PDV_URL + '?embed=mail'); }   // 내 데이터 금고(PDV) — hondi 의 pdv.html 을 그대로 끼워 쓴다(한 곳만 고치면 되도록)
   if (name === 'xokorea') _xkSwitch(_subGet('xk') || (document.getElementById('xk-tab-history').classList.contains('active') ? 'history' : 'xo'));   // XO Korea → OpenHash → 나비웹 계통 문서 — 같은 저장소의 xo-korea.html
@@ -9071,6 +9071,16 @@ window.addEventListener('message', (e) => {   // 나비 숫자 코드·나만의
   const f = document.getElementById(d.id === 'myai' ? 'myai-frame' : d.id === 'numcode' ? 'nabicode-frame' : '');
   if (!f || e.source !== f.contentWindow) return;
   f.style.height = Math.max(520, Math.min(8000, Math.ceil(d.naviAnimH))) + 'px';
+});
+window.addEventListener('message', (e) => {   // 나만의 AI 문서의 제주 예시에서 '나비 호출' — 그 기관의 기본 SP로 대화를 연다(2026-12-09)
+  const d = e.data && e.data.naviCodeCall; if (!d || !d.sp) return;
+  const f = document.getElementById('myai-frame'); if (!f || e.source !== f.contentWindow) return;
+  try {
+    const name = String(d.name || '').slice(0, 60), code = String(d.code || '').replace(/\D/g, '').slice(0, 10);
+    _switchTab('home');
+    _orgActivate({ key: 'gov:code' + code, label: name, sp: String(d.sp), group: 'gov', context: '' },
+      name + ' 나비입니다. 나비 숫자 코드 ' + code + (d.phone ? '(전화 ' + String(d.phone).slice(0, 20) + ')' : '') + '로 불러 주셨습니다. 무엇을 도와드릴까요?');
+  } catch (x) {}
 });
 async function _profReset() {
   if (!await (window.mpConfirm||confirm)('채운 항목·상품·서비스·AI 비서 추가 지침과 대화를 모두 지우고 기본 상태(개인 정보는 이름만 공개)로 되돌릴까요?')) return;

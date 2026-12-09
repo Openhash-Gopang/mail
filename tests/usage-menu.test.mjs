@@ -196,7 +196,7 @@ test('좌측 메뉴: 일머리 바로 아래 나만의 AI — SP Author 와 나�
 test('나만의 AI: SP 계층도(AC 위치)·제주 SP 목록·예시 SP 페이지', async () => {
   const fs = await import('node:fs');
   const d = fs.readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
-  for (const t of ['나의 나비(AC)는 여기에 있습니다', 'naviweb-sp-example.html?id=doctor-hong', 'naviweb-sp-example.html?id=lawyer-lim', 'id="jeju-dir"', '배정 예정', '제주 소재 대학교, 초·중·고등학교, 각종 단체의 SP가 없습니다']) assert.ok(d.includes(t), t);
+  for (const t of ['나의 나비(AC)는 여기에 있습니다', 'naviweb-sp-example.html?id=doctor-hong', 'naviweb-sp-example.html?id=lawyer-lim', 'id="jeju-dir"', '노란 나비 + 10칸 숫자', 'naviCodeCall', '제주 소재 대학교, 초·중·고등학교, 각종 단체의 SP가 없습니다']) assert.ok(d.includes(t), t);
   const j = JSON.parse(fs.readFileSync(new URL('../manual/jeju-sp-directory.json', import.meta.url), 'utf8'));
   assert.ok(j.meta.total > 300 && j.meta.withPhone > 0);
   for (const c of j.cats) for (const e of c.items.concat(c.sub ? c.sub.items : [])) {
