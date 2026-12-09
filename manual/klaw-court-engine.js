@@ -7,7 +7,7 @@
   'use strict';
   var VER = 'K-Law v18.0';
   var SIDE = { p: '원고', d: '피고' }, OPP = { p: 'd', d: 'p' };
-  var SIDE_RE = /^([pd])(0|v\d|f\d|x|c\d+)$/;
+  var SIDE_RE = /^([pd])(0|v\d|f\d|x|c\d+|s\d)$/;
 
   // 호출 슬롯. 키: p0/pf1/px/pc1 원고 나비, d… 피고 나비, pv1/dv1 사전 검증기, jc1/jd1 심사, bc/bd 판결안, bm 일치 판정, prop 통합 판결안,
   //   tj 불합의 유형, jr 수정 판결안, ref 이첩 보고서, sanc 제재 판결문, final 확정(화면에서 부기만 하므로 호출 없음)
@@ -95,9 +95,18 @@
     if (!add('x', ['px', 'dx'], '상대 근거 검증')) return out;
     // ④ 재판부 1차 심사
     if (!add('review', ['jc1', 'jd1'], '정의 점검·카드·유형 판정')) return out;
-    var a = reviewOf(t.jc1), b = reviewOf(t.jd1);
+    var a0 = reviewOf(t.jc1), b0 = reviewOf(t.jd1), a = a0, b = b0;
+    // 소명·재제출(0-8 3·5항): 카드가 거론된 나비(또는 두 재판관이 같은 쪽 제재 패소로 본 나비)에게 1회 소명 기회를 주고, 재판관이 소명을 반영해 다시 심사한다
+    var hit = {}; [a0, b0].forEach(function (x) { ['원고', '피고'].forEach(function (nm) { if (new RegExp(nm + '[^,;/\\n]{0,12}(노란|빨간)').test(x.cards)) hit[nm] = 1; }); });
+    if (a0.sanction !== '없음' && a0.sanction === b0.sanction) hit[a0.sanction] = 1;
+    var sk = []; if (hit['원고']) sk.push('ps1'); if (hit['피고']) sk.push('ds1');
+    if (sk.length) {
+      if (!add('so', sk, '소명·재제출(1회)')) return out;
+      if (!add('so', ['jc2', 'jd2'], '재판관 재심사(소명 반영)')) return out;
+      a = reviewOf(t.jc2); b = reviewOf(t.jd2);
+    }
     if (a.sanction !== '없음' && a.sanction === b.sanction) { out.outcome = add('close', ['sanc'], '허위 근거 제재 판결') ? 'sanction' : null; return out; }
-    if (a.newType === '예' && b.newType === '예') { out.outcome = add('close', ['ref'], '신규 유형 — 인간 법원 이첩') ? 'referral' : null; return out; }
+    if (a0.newType === '예' && b0.newType === '예') { out.outcome = add('close', ['ref'], '신규 유형 — 인간 법원 이첩') ? 'referral' : null; return out; }
     // ⑤ 균형점 판결안(두 판사의 주문이 일치할 때까지)
     var r;
     for (r = 1; ; r++) {
@@ -163,6 +172,12 @@
           '\n\n조목마다 아래 형식으로 한 줄씩 판정하십시오.\n[검증기 판정] 조목 N / 근거 / 판정: 확인|오류|미검증 / 사유\n마지막에 아래 블록을 덧붙이십시오(기계가 읽습니다).\n===검증===\n오류: (정수)\n미검증: (정수)\n=====';
         return { slot: slot, klaw: false, system: system, user: user, max_tokens: 6000 };
       }
+      if (kind === 's') {
+        system = '귀하는 ' + own + ' 나비입니다. 재판부가 카드를 거론했습니다. ' + VER + ' 0-8 5항에 따라 1회 소명하거나, 근거를 바로잡아 다시 제출합니다. 허위가 아니라고 주장하려면 확인 수단(개요·원문 대조)을 갖춰야 하고, 실제 오류라면 솔직히 인정하고 바로잡아야 합니다.';
+        user = head(S) + '\n\n[' + own + ' 나비 제출물]\n' + submission(S, side) + '\n\n[재판관 Claude 1차 심사]\n' + t.jc1 + '\n\n[재판관 DeepSeek 1차 심사]\n' + t.jd1 +
+          '\n\n귀하에게 거론된 카드(대상·조목·허위 내용)를 하나씩 골라 ①오류가 아니라는 소명(근거와 확인 수단) ②오류를 인정하고 바로잡은 근거(수정한 조목의 전문) 중 하나로 응답하십시오. 소명이 받아들여지지 않으면 해당 조목과 하위 조목은 배제되고, 패소 요건에 이르면 패소할 수 있습니다.' + HONEST;
+        return { slot: slot, klaw: true, system: system, user: user, max_tokens: 9000 };
+      }
       if (kind === 'f') {
         var vkey = side + 'v' + r, pkey = r === 1 ? side + '0' : side + 'f' + (r - 1);
         system = '귀하는 ' + own + ' 나비입니다. 검증기의 지적을 받아 자기 제출물을 스스로 고칩니다(' + VER + ' 0-8 9항).';
@@ -193,7 +208,16 @@
       user = base + '\n\n1차 심사를 하십시오. ①[정의 점검]: 양측이 사회 통념·상식·법의 기본 정신·사회 질서의 테두리 안에서 법리를 개발했는지(정의 이탈이 있으면 어느 쪽 어느 조목인지). ②근거 진위: 양측의 근거를 독립적으로 검증하고 양측 나비의 [허위 의심 제기]를 검토해, 확인 수단을 갖춘 허위에 한해 [카드 부과](대상/색/조목/허위 내용/확인 수단과 근거/누적 현황)를 출력하십시오. 사전 검증이 정상이면 카드는 원칙적으로 나오지 않으므로 카드를 부과할 때는 [검증 체계 이상] 경로(①검증기가 [확인]한 근거가 허위 ②무고 ③검증기의 [오류] 지적 무시 ④수정본·[미검증] 근거의 격상)를 반드시 적으십시오. ①은 한 등급 감경(빨간→노란)하고 해당 조목을 배제하며 검증기 결함으로 기록합니다. 빨간 카드 1장은 해당 조목·하위 조목의 배제와 감점일 뿐 패소가 아닙니다. 기억만으로 허위를 단정하지 말고 확인 수단이 없으면 [진위 미확정]으로 두고 카드를 부과하지 마십시오. ③0-9 신규 유형 여부: 전례도 법적 근거도 둘 다 없을 때에만 "예".\n마지막에 아래 블록을 덧붙이십시오(기계가 읽습니다).\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (한 줄 요약. 예: 원고 노란 1, 피고 없음)\n제재패소: 없음 | 원고 | 피고 (노란 3장 누적, 빨간 2장 이상, 또는 빨간 카드로 배제한 결과 결론을 지지할 근거가 남지 않을 때만)\n신규유형: 예 | 아니오\n=====' + HONEST;
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 12000 };
     }
-    var rev = '\n\n[재판부 1차 심사(Claude)]\n' + (t.jc1 || '') + '\n\n[재판부 1차 심사(DeepSeek)]\n' + (t.jd1 || '');
+    var rev = '\n\n[재판부 1차 심사(Claude)]\n' + (t.jc1 || '') + '\n\n[재판부 1차 심사(DeepSeek)]\n' + (t.jd1 || '') +
+      (t.ps1 ? '\n\n[원고 나비의 소명·재제출]\n' + t.ps1 : '') + (t.ds1 ? '\n\n[피고 나비의 소명·재제출]\n' + t.ds1 : '') +
+      (t.jc2 ? '\n\n[재판부 재심사(Claude)]\n' + t.jc2 : '') + (t.jd2 ? '\n\n[재판부 재심사(DeepSeek)]\n' + t.jd2 : '');
+    if (key === 'jc2' || key === 'jd2') {
+      var wk = key === 'jc2' ? 'Claude' : 'DeepSeek';
+      system = '귀하는 재판부 나비(' + wk + ')입니다. 소명·재제출을 반영해 카드와 제재 패소 여부를 다시 심사합니다(' + VER + ' 0-8 5항).';
+      user = base + '\n\n[재판부 1차 심사(Claude)]\n' + t.jc1 + '\n\n[재판부 1차 심사(DeepSeek)]\n' + t.jd1 + (t.ps1 ? '\n\n[원고 나비의 소명·재제출]\n' + t.ps1 : '') + (t.ds1 ? '\n\n[피고 나비의 소명·재제출]\n' + t.ds1 : '') +
+        '\n\n소명이 받아들여지는지 근거와 함께 판단하십시오. 소명이 확인 수단을 갖추어 오류가 아님을 입증했거나 근거가 바로잡혔으면 카드를 철회하거나 감경하고, 그렇지 않으면 카드를 유지하되 패소 요건(노란 3장 누적·빨간 2장 이상·빨간 카드 배제 후 결론 근거 소멸)에 해당할 때에만 제재 패소로 보십시오. 확인 수단이 없으면 [진위 미확정]으로 두십시오.\n마지막에 아래 블록을 덧붙이십시오.\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (소명 반영 후 한 줄 요약)\n제재패소: 없음 | 원고 | 피고\n신규유형: 예 | 아니오\n=====' + HONEST;
+      return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 9000 };
+    }
     if (/^b[cd]\d+$/.test(key)) {
       r = numOf(key); var wb = key[1] === 'c' ? 'Claude' : 'DeepSeek';
       system = '귀하는 재판부 나비(' + wb + ')입니다. ' + VER + ' 0-4 에 따라 양측 법리의 균형점을 찾아 판결안을 쓰고, 균형점의 도출 근거를 양측 나비가 동의 여부를 판단할 수 있게 제시합니다. 원고와 피고 어느 쪽에도 미리 기울지 마십시오.';
@@ -234,7 +258,7 @@
     }
     if (key === 'sanc') {
       system = '귀하는 재판부 나비(Claude)입니다. 허위 근거에 대한 카드 제재로 한쪽이 패소하는 경우의 판결문을 씁니다(' + VER + ' 0-8 3항).';
-      var side2 = reviewOf(t.jc1).sanction;
+      var side2 = reviewOf(t.jc2 || t.jc1).sanction;
       user = base + rev + '\n\n두 재판관이 모두 ' + side2 + ' 측 제재 패소로 판단했습니다. 카드 부과 근거(대상/색/조목/허위 내용/확인 수단/누적 현황)를 양측에 모두 제시하고, 결론을 "' + side2 + ' 패소"로 이유에 (허위 근거 제재)를 병기해 판결문을 작성하십시오. 투명성을 위해 카드 부과가 없었다면 본안이 어떻게 판단되었을지의 요지를 [참고 본안 의견]으로 함께 적되 제재 결론을 대체하지 마십시오.' + CONCL;
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 12000 };
     }
@@ -255,11 +279,12 @@
     var o = { sub: slotTxt };
     if (m) {
       var k = m[2][0], sd = SIDE[m[1]];
-      o.label = k === '0' ? sd + ' 나비 법리 개발' : k === 'v' ? sd + ' 제출물 사전 검증 ' + r + '회' : k === 'f' ? sd + ' 나비 자체 수정 ' + r + '회' : k === 'x' ? sd + ' 나비의 상대 근거 검증' : sd + ' 나비 동의 여부' + (r > 1 ? '(' + r + '라운드)' : '');
+      o.label = k === '0' ? sd + ' 나비 법리 개발' : k === 'v' ? sd + ' 제출물 사전 검증 ' + r + '회' : k === 'f' ? sd + ' 나비 자체 수정 ' + r + '회' : k === 'x' ? sd + ' 나비의 상대 근거 검증' : k === 's' ? sd + ' 나비 소명·재제출' : sd + ' 나비 동의 여부' + (r > 1 ? '(' + r + '라운드)' : '');
       return o;
     }
     var T = { jc: '재판관 Claude 1차 심사', jd: '재판관 DeepSeek 1차 심사', bc: '재판관 Claude 판결안', bd: '재판관 DeepSeek 판결안', bm: '두 판결안 일치 판정', tj: '불합의 유형 판정', jr: '재판부 수정 판결안' };
     var p2 = /^([a-z]{2})(\d+)$/.exec(key);
+    if (p2 && (p2[1] === 'jc' || p2[1] === 'jd') && r === 2) { o.label = '재판관 ' + (p2[1] === 'jc' ? 'Claude' : 'DeepSeek') + ' 재심사(소명 반영)'; return o; }
     if (p2 && T[p2[1]]) { o.label = T[p2[1]] + (p2[1] === 'bc' || p2[1] === 'bd' || p2[1] === 'bm' ? (r > 1 ? '(' + r + '차)' : '') : ''); return o; }
     o.label = { prop: '통합 판결안과 균형점 도출 근거', sanc: '허위 근거 제재 판결문', ref: '인간 법원 이첩 보고서', final: '판결 확정(동의 기록 부기)' }[key] || key;
     if (key === 'final') o.sub = '호출 없음 — 양측 동의 기록을 붙임';
@@ -270,7 +295,7 @@
     var m = SIDE_RE.exec(key), v;
     if (m && m[2][0] === 'v') { v = issuesOf(t); return '오류 ' + v.errors + ' · 미검증 ' + v.unv; }
     if (m && m[2][0] === 'c') { v = consentOf(t); return v.ok ? '동의' : '이의' + (v.type ? ' ' + v.type : ''); }
-    if (key === 'jc1' || key === 'jd1') { v = reviewOf(t); return '제재패소 ' + v.sanction + ' · 신규유형 ' + v.newType + (v.cards ? ' · 카드 ' + v.cards : ''); }
+    if (/^j[cd][12]$/.test(key)) { v = reviewOf(t); return '제재패소 ' + v.sanction + ' · 신규유형 ' + v.newType + (v.cards ? ' · 카드 ' + v.cards : ''); }
     if (/^bm\d+$/.test(key)) return t.match ? '일치' : '불일치';
     if (/^tj\d+$/.test(key)) return '유형 ' + typeOf(t);
     return '';
@@ -281,6 +306,7 @@
     review: { n: 4, title: '재판부 1차 심사', desc: '재판관 둘이 [정의 점검]으로 양측이 통념·법 정신의 테두리 안에 있는지 보고, 허위 근거에는 노란·빨간 카드를 부과하며, 신규 유형인지 판단합니다.', keys: [['jc1', 'jd1']] },
     bal: { n: 5, title: '균형점 판결안', desc: '재판관 둘이 각자 균형점 판결안을 쓰고, 주문이 일치할 때까지 상대 판결안을 참고해 다시 씁니다. 일치하면 통합해 균형점 도출 근거와 함께 양측에 제시합니다.', keys: [['bc1', 'bd1'], ['bm1'], ['prop']] },
     c1: { n: 6, title: '양측 동의', desc: '원고 나비와 피고 나비가 판결안에 동의하는지 밝힙니다. 둘 다 동의해야 판결이 확정됩니다.', keys: [['pc1', 'dc1']], tail: ['final'] },
+    so: { n: 5, title: '소명·재제출', desc: '카드가 거론된 나비가 오류가 아님을 입증하거나 근거를 바로잡아 다시 냅니다(1회). 패소 직전의 재제출 기회를 겸하며, 재판관 둘이 소명을 반영해 다시 심사합니다.', keys: [] },
     close: { n: 7, title: '재판부 후속 처리', desc: '허위 근거 제재 패소 판결, 또는 신규 유형의 인간 법원 이첩.', keys: [] }
   };
   function sections(S) {
@@ -289,18 +315,18 @@
       if (!by[s.step]) { by[s.step] = []; order.push(s.step); }
       by[s.step].push(s);
     });
-    var ids = ['dev', 'x', 'review', 'bal', 'c1'];
-    order.forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-    // 'close' 는 항상 마지막
-    ids = ids.filter(function (x) { return x !== 'close'; }).concat(by.close ? ['close'] : []);
-    return ids.map(function (id) {
+    // 걸어온 단계(order)를 그대로 두고, 아직 가지 않은 기본 단계를 뒤에 붙인다. 'close' 는 항상 마지막.
+    var ids = order.filter(function (x) { return x !== 'close'; });
+    ['dev', 'x', 'review', 'bal', 'c1'].forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    if (by.close) ids.push('close');
+    return ids.map(function (id, ix) {
       var P = PLAN[id], stages = by[id], steps = [], n;
       if (!P) { var cn = +id.slice(1); P = { n: 5 + cn, title: '합의 라운드 ' + cn, desc: '양측 이의 중 정의 이탈·금액 절충 불가는 반드시 합의에 이르도록 재판부가 수정 판결안을 내고 양측이 다시 동의 여부를 밝힙니다.', keys: [] }; }
       if (stages) stages.forEach(function (s) { if (s.local) steps.push({ key: s.local, group: s.group, local: true }); s.keys.forEach(function (k, idx) { steps.push({ key: k, group: idx === 0 ? s.group : '' }); }); });
       else P.keys.forEach(function (g) { g.forEach(function (k, idx) { steps.push({ key: k, group: idx === 0 ? '' : '' }); }); });
       if (!stages && P.tail) P.tail.forEach(function (k) { steps.push({ key: k, local: true }); });
       steps.forEach(function (s) { var L = labelOf(s.key, S); s.label = L.label; s.sub = L.sub; });
-      return { id: id, n: P.n, title: P.title, desc: P.desc, steps: steps, placeholder: !stages };
+      return { id: id, n: ix + 2, title: P.title, desc: P.desc, steps: steps, placeholder: !stages };
     });
   }
   function outcomeOf(S) { var w = walk(S); return w.outcome; }
