@@ -208,16 +208,18 @@ test('나만의 AI: SP 계층도(AC 위치)·제주 SP 목록·예시 SP 페이�
   assert.ok(x.includes('doctor-hong') && x.includes('lawyer-lim') && x.includes('가상 인물'));
 });
 
-test('좌측 메뉴: K-Law 바로 아래 AI 정부 — SP Author + 기관·부서 코드 두 탭', async () => {
+test('좌측 메뉴: K-Law 바로 아래 AI 정부 — 제주도·중앙 두 탭', async () => {
   const fs = await import('node:fs');
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   const i = rail.indexOf("mk('klawcourt'"), j = rail.indexOf("mk('aigov'"), k = rail.indexOf("mk('stats'");
   assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → stats 순서');
   assert.match(rail, /id = 'tab-aigov'/);
-  assert.match(rail, /part=' \+ part/);
-  assert.ok(rail.includes('SP란?') && rail.includes('AI 정부 - 제주도') && rail.includes('AI 정부 - 중앙'));
-  const d = readFileSync(new URL('../manual/naviweb-myai.html', import.meta.url), 'utf8');
-  assert.ok(d.includes('p-dir') && d.includes('p-sp') && d.includes("part:PART"));
+  assert.match(rail, /naviweb-aigov\.html\?emb=1&part=/);
+  assert.ok(!rail.includes('SP란?') && rail.includes('AI 정부 - 제주도') && rail.includes('AI 정부 - 중앙'));   // SP란은 나만의 AI 메뉴에 있다
+  const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
+  assert.ok(d.includes("part:'aigov'") && d.includes('jeju-sp-directory.json') && d.includes('central-sp-directory.json'));
+  const cj = JSON.parse(readFileSync(new URL('../manual/central-sp-directory.json', import.meta.url), 'utf8'));
+  assert.ok(cj.items.length > 100 && cj.items.every(e => e.n && e.g));
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes("'aigov-frame'"));
 });

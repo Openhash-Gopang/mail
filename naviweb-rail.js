@@ -59,7 +59,7 @@
       var st = document.createElement('style'); st.textContent = '#tab-aigov iframe{display:block;width:100%;height:1600px;min-height:520px;border:0;background:transparent;overflow:hidden}'; document.head.appendChild(st);
       pn = document.createElement('div'); pn.id = 'tab-aigov'; pn.className = 'tab-panel';
       var tb = document.createElement('div'); tb.id = 'aigov-tabs'; tb.setAttribute('role', 'tablist');
-      [['sp', 'SP란?'], ['dir', 'AI 정부 - 제주도'], ['gov', 'AI 정부 - 중앙']].forEach(function (x) {
+      [['dir', 'AI 정부 - 제주도'], ['gov', 'AI 정부 - 중앙']].forEach(function (x) {
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-part', x[0]); b.textContent = x[1];
         b.onclick = function () { aigovShow(x[0]); }; tb.appendChild(b);
       });
@@ -67,16 +67,15 @@
       pn.appendChild(tb);   // 탭은 처음엔 제목 아래(여기), 스크롤하면 naviweb-tabdock.js 가 맨 위 줄 제목 오른쪽으로 옮긴다
       pn.appendChild(fr); host.parentNode.insertBefore(pn, host.nextSibling);
     }
-    if (load) aigovShow(pn.getAttribute('data-part') || 'sp');
+    if (load) aigovShow(pn.getAttribute('data-part') || 'dir');
     return pn;
   }
   function aigovShow(part) {
     var pn = document.getElementById('tab-aigov'), f = document.getElementById('aigov-frame'); if (!pn || !f) return;
     pn.setAttribute('data-part', part);
     pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { var on = b.getAttribute('data-part') === part; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    if (part === 'gov') { f.style.display = 'none'; return; }   // 'AI 정부 - 중앙': 비워 둔다(준비 중)
     f.style.display = '';
-    var src = 'manual/naviweb-myai.html?emb=1&part=' + part + '&v=20261209t';
+    var src = 'manual/naviweb-aigov.html?emb=1&part=' + (part === 'gov' ? 'central' : 'jeju') + '&v=20261209u';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }
   window._aigovOpen = function (p) {
