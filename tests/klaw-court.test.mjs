@@ -403,3 +403,8 @@ test('만족도 평가: 워커 저장·공개 조회, 평가 전 호출 차단, 
   const ft = readFileSync(new URL('../manual/klaw-field-test.html', import.meta.url), 'utf8');
   assert.ok(ft.includes('/public/ratings') && ft.includes('id="rtChart"') && ft.includes('polyline') && ft.includes('id="rtItem"'));
 });
+
+test('모델 선택·예상 비용: 제목만 보이는 접이식 패널, 안내 문구 없음', () => {
+  assert.ok(page.includes('id="mdlTg"') && page.includes('aria-expanded="false"') && page.includes('.mdl.open .mdl-body'));
+  assert.ok(!page.includes('mdl-note') && !page.includes('차액은 나비웹 사용자 전용 LLM'));
+});
