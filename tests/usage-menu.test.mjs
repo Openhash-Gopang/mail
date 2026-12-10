@@ -302,3 +302,17 @@ test('AI 정부 - 지방: 16개 광역 모두 목록 파일이 있고, 코드가
   const dt = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(dt.includes("context: String(d.ctx || '').slice(0, 700)"));
 });
+
+test('AI 정부: 모든 SP 항목에 버전·최종 수정일이 있고, 검색과 최근 수정순에 연결되어 있다', () => {
+  const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
+  assert.ok(d.includes('function spv(e)') && d.includes('data-sort') && d.includes("m.d.replace(/-/g,'')") && d.includes('v:e.v,d:e.d'));
+  for (const f of ['central', 'jeju', 'busan', 'seoul']) {
+    const j = JSON.parse(readFileSync(new URL(`../manual/${f}-sp-directory.json`, import.meta.url), 'utf8'));
+    const all = j.items || j.cats.flatMap((c) => [...c.items, ...(c.sub ? c.sub.items : [])]);
+    for (const e of all.filter((x) => x.sp)) {
+      assert.match(e.d, /^\d{4}-\d{2}-\d{2}$/, f + ' ' + e.n);
+      if (/_v\d/.test(e.sp)) assert.match(e.v, /^v\d+(\.\d+)*$/);
+    }
+    if (f !== 'central') assert.match(j.meta.draft.d, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
