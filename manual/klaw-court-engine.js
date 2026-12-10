@@ -23,7 +23,7 @@
   }
   function numOf(key) { var m = /(\d+)$/.exec(key); return m ? +m[1] : 0; }
 
-  function fresh() { return { overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, records: null, ev: null, attach: null, attSum: null, phys: null, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
+  function fresh() { return { delta: true, overview: '', ovOk: false, mode: 'fast', maxRounds: 3, judgeKlaw: true, crossVerify: true, records: null, ev: null, attach: null, attSum: null, phys: null, t: {}, u: {}, status: 'idle', err: '', note: '' }; }
 
   // ---- 기계가 읽는 결론 블록 ===이름=== 키: 값 ... ====
   function parseBlock(text, name) {
@@ -56,10 +56,14 @@
     if (i >= 0 && j > i) { try { var o = JSON.parse(s.slice(i, j + 1)); return { match: o.match === true, reason: String(o.reason || '').slice(0, 400) }; } catch (e) { /* 아래로 */ } }
     return { match: false, reason: '판정 응답을 읽지 못해 불일치로 처리했습니다.' };
   }
-  function conclusionOf(text) { var m = /===결론===([\s\S]*?)={5,}/.exec(String(text || '')); return m ? m[1].trim() : ''; }
+  function conclusionOf(text) { var re = /===결론===([\s\S]*?)={5,}/g, m, last = null; while ((m = re.exec(String(text || '')))) last = m; return last ? last[1].trim() : ''; }   // 수정분이 붙은 판결안에서는 마지막 결론 블록이 유효하다
 
   // ---- 한 측 제출물 = 최신 법리 + [사전 검증 기록] ----
-  function latest(S, s) { var t = S.t; return t[s + 'f2'] || t[s + 'f1'] || t[s + '0'] || ''; }
+  // S.delta: 자체 수정·재작성·수정 판결안은 "바뀐 부분만" 낸다. 엔진이 앞 내용 뒤에 붙여 읽는다(같은 조목은 뒤의 것이 대체).
+  // S.delta 가 없는 옛 재판은 이전처럼 매번 전문을 다시 쓴 것으로 읽는다.
+  function amend(base, parts, label) { var x = base || ''; parts.forEach(function (p, i) { if (p) x += '\n\n[' + label + ' ' + (i + 1) + '회 — 아래 조목은 앞 내용의 같은 조목을 대체하고, 적히지 않은 조목은 앞 내용 그대로다]\n' + p; }); return x; }
+  function subm(S, s, n) { var t = S.t; if (!S.delta) return (n >= 2 && t[s + 'f2']) || (n >= 1 && t[s + 'f1']) || t[s + '0'] || ''; return amend(t[s + '0'], [n >= 1 && t[s + 'f1'], n >= 2 && t[s + 'f2']], '자체 수정'); }
+  function latest(S, s) { return subm(S, s, 2); }
   function record(S, s) {
     var t = S.t, parts = [], fixes = 0, v;
     for (var i = 1; i <= 3; i++) if (t[s + 'v' + i]) { v = issuesOf(t[s + 'v' + i]); parts.push(i + '회차 오류 ' + v.errors + '·미검증 ' + v.unv); }
@@ -146,7 +150,15 @@
   }
 
   // ---- 확정 판결문(호출 없음): 통합·수정 판결안 + 동의 기록 ----
-  function currentProposal(S, n) { var t = S.t; return (n > 1 && t['jr' + n]) ? t['jr' + n] : (t.prop || (S.mode === 'fast' ? t.bc1 : '')); }
+  // 재판관 판결안 q차: 1차 전문 + 2~q차 수정분(바뀐 쟁점만). 옛 재판(S.delta 없음)은 q차 전문 그대로.
+  function draft(S, key2, q) { var t = S.t; if (!S.delta) return t[key2 + q] || ''; var a = []; for (var i = 2; i <= q; i++) a.push(t[key2 + i]); return amend(t[key2 + 1], a, '재작성'); }
+  function currentProposal(S, n) {
+    var t = S.t;
+    if (!S.delta) return (n > 1 && t['jr' + n]) ? t['jr' + n] : (t.prop || (S.mode === 'fast' ? t.bc1 : ''));
+    var base = t.prop || (S.mode === 'fast' ? t.bc1 : ''), a = [], i; if (!base) return '';
+    for (i = 2; i <= n; i++) if (t['jr' + i]) a.push(t['jr' + i]);
+    return amend(base, a, '합의 라운드 수정');
+  }
   function finalize(S) {
     var n = 1; while (S.t['pc' + (n + 1)]) n++;
     var p = consentOf(S.t['pc' + n]), d = consentOf(S.t['dc' + n]);
@@ -156,6 +168,7 @@
   // ---- 질문 만들기 ----
   var HONEST = '\n\n유의: 근거 법령·헌법·규칙·시행령은 확인 수단이 기억뿐이면 반드시 [미검증]으로 표시하십시오. 존재하지 않는 조문·판례를 만들어 내는 것은 금지이며 허위 근거는 카드(감점·패소)로 이어집니다(K-Law v19.0 0-8).';
   function lim(S) { return '\n분량: 조목은 핵심 ' + (S.mode === 'fast' ? '3' : '4') + '개 이내, 조목별 근거 5종은 각 ' + (S.mode === 'fast' ? '1~2' : '2~3') + '문장으로 간결하게 쓰십시오.'; }
+  var NOREPEAT = '\n\n중복 금지: 앞 단계의 제출물·심사·판결안은 입력으로 이미 주어져 있으므로 다시 옮겨 쓰지 마십시오. 이번 단계에서 새로 판단한 것과 바뀐 것만 쓰고, 앞과 같은 부분은 "변경 없음" 또는 조목 번호로만 가리키십시오.';
   var CONCL = '\n\n판결문의 맨 끝에 반드시 아래 결론 블록을 그대로 덧붙이십시오(기계가 읽습니다).\n===결론===\n주문: (주문 전문을 한두 문장으로)\n승패: 원고승 | 원고일부승 | 원고패 | 각하 | 기타 중 하나\n인용범위: (금액·범위·비용부담 등 핵심 수치)\n=====';
   var VERIFY_RULE = '검증 대상은 조목별 근거 5종(근거 법령·헌법·법의 정신·정의 개념·사회 통념)과 개요 사실의 인용입니다. 점검 항목은 ①조문 실재 ②번호·항·호 ③문언 일치 ④시행일·개정 ⑤상·하위 법령 관계 ⑥취지 왜곡입니다. 확인 수단이 기억뿐이면 [오류]라고 단정하지 말고 [미검증]으로 판정하십시오. 귀하는 판정자가 아니며 카드를 부과하거나 주장을 대신 쓰지 않습니다.';
   // 사건 관련 기록(2026-12-10): 개요 확정 때 원고·피고 각자의 PDV 에서 인출한 기록. 제공 기관 서명 검증을 통과한 것만 들어온다.
@@ -241,7 +254,7 @@
         return { slot: slot, klaw: true, system: system, user: user, max_tokens: S.mode === 'fast' ? 6000 : 10000 };
       }
       if (kind === 'v') {
-        var target = side === 'p' ? '원고' : '피고', prev = r === 1 ? t[side + '0'] : (t[side + 'f' + (r - 1)] || '');
+        var target = side === 'p' ? '원고' : '피고', prev = subm(S, side, r - 1);
         system = '귀하는 ' + target + ' 나비의 제출물만 점검하는 별개 검증기입니다(' + VER + ' 0-8 9항). ' + VERIFY_RULE;
         user = head(S) + '\n\n[' + target + ' 나비 제출물(' + r + '회차 점검 대상)]\n' + prev +
           '\n\n조목마다 아래 형식으로 한 줄씩 판정하십시오.\n[검증기 판정] 조목 N / 근거 / 판정: 확인|오류|미검증 / 사유\n마지막에 아래 블록을 덧붙이십시오(기계가 읽습니다).\n===검증===\n오류: (정수)\n미검증: (정수)\n=====';
@@ -250,14 +263,14 @@
       if (kind === 's') {
         system = '귀하는 ' + own + ' 나비입니다. 재판부가 카드를 거론했습니다. ' + VER + ' 0-8 5항에 따라 1회 소명하거나, 근거를 바로잡아 다시 제출합니다. 허위가 아니라고 주장하려면 확인 수단(개요·원문 대조)을 갖춰야 하고, 실제 오류라면 솔직히 인정하고 바로잡아야 합니다.';
         user = head(S) + '\n\n[' + own + ' 나비 제출물]\n' + submission(S, side) + '\n\n[재판관 Claude 1차 심사]\n' + t.jc1 + '\n\n[재판관 DeepSeek 1차 심사]\n' + t.jd1 +
-          '\n\n귀하에게 거론된 카드(대상·조목·허위 내용)를 하나씩 골라 ①오류가 아니라는 소명(근거와 확인 수단) ②오류를 인정하고 바로잡은 근거(수정한 조목의 전문) 중 하나로 응답하십시오. 소명이 받아들여지지 않으면 해당 조목과 하위 조목은 배제되고, 패소 요건에 이르면 패소할 수 있습니다.' + HONEST;
+          '\n\n귀하에게 거론된 카드(대상·조목·허위 내용)를 하나씩 골라 ①오류가 아니라는 소명(근거와 확인 수단) ②오류를 인정하고 바로잡은 근거(수정한 조목의 전문) 중 하나로 응답하십시오. 소명이 받아들여지지 않으면 해당 조목과 하위 조목은 배제되고, 패소 요건에 이르면 패소할 수 있습니다. 다른 조목은 다시 쓰지 마십시오.' + HONEST;
         return { slot: slot, klaw: true, system: system, user: user, max_tokens: 9000 };
       }
       if (kind === 'f') {
-        var vkey = side + 'v' + r, pkey = r === 1 ? side + '0' : side + 'f' + (r - 1);
+        var vkey = side + 'v' + r;
         system = '귀하는 ' + own + ' 나비입니다. 검증기의 지적을 받아 자기 제출물을 스스로 고칩니다(' + VER + ' 0-8 9항).';
-        user = head(S) + '\n\n[내 이전 제출물]\n' + t[pkey] + '\n\n[검증기 판정 ' + r + '회차]\n' + t[vkey] +
-          '\n\n[오류]로 지적된 근거는 원문·개요로 다시 확인해 바로잡거나 폐기하고, [미검증]은 [미검증]으로 표시하거나 결론의 핵심에서 빼십시오. 확인 수단이 없는 인용을 새로 추가하지 마십시오. [미검증] 인용은 근거 목록에서 빼거나 확인 가능한 일반 원칙으로 바꾸어, 고친 뒤 [미검증]이 늘지 않게 하십시오. 고친 제출물 전문(최종 법리·법리 점검 기록·근거 진위 자기 점검)을 조목당 간결하게 다시 작성하십시오. 지적을 무시하고 유지한 근거가 이후 허위로 판명되면 소명 없이 카드가 유지됩니다.' + HONEST;
+        user = head(S) + '\n\n[내 이전 제출물]\n' + subm(S, side, r - 1) + '\n\n[검증기 판정 ' + r + '회차]\n' + t[vkey] +
+          '\n\n[오류]로 지적된 근거는 원문·개요로 다시 확인해 바로잡거나 폐기하고, [미검증]은 [미검증]으로 표시하거나 결론의 핵심에서 빼십시오. 확인 수단이 없는 인용을 새로 추가하지 마십시오. [미검증] 인용은 근거 목록에서 빼거나 확인 가능한 일반 원칙으로 바꾸어, 고친 뒤 [미검증]이 늘지 않게 하십시오. **고친 조목만** 조목 번호와 함께 쓰십시오(바로잡은 근거 전문, 또는 [미검증] 표시·폐기와 그 이유). 고치지 않은 조목은 쓰지 않으며 앞 제출물 그대로 유지됩니다. 지적을 무시하고 유지한 근거가 이후 허위로 판명되면 소명 없이 카드가 유지됩니다.' + HONEST;
         return { slot: slot, klaw: true, system: system, user: user, max_tokens: 10000 };
       }
       if (kind === 'x') {
@@ -268,7 +281,7 @@
       }
       // 동의(pc/dc)
       var prop = currentProposal(S, r), prior = '';
-      if (r > 1) prior = '\n\n[직전 라운드 귀하의 응답]\n' + t[side + 'c' + (r - 1)];
+      if (r > 1) prior = '\n\n[직전 라운드 귀하의 응답]\n' + t[side + 'c' + (r - 1)] + '\n(이번 응답은 직전 응답과 달라진 점만 쓰십시오.)';
       system = '귀하는 ' + own + ' 나비입니다. ' + VER + ' 0-5 에 따라 재판부의 판결안에 동의 여부를 밝힙니다. 의뢰인의 이익을 위해 복무하되 사회 정의·법의 기본 정신을 벗어난 요구를 고집해서는 안 되며, 합리적인 균형점은 받아들입니다.';
       user = head(S) + '\n\n[' + own + ' 나비 제출물]\n' + submission(S, side) + '\n\n[재판부 판결안과 균형점 도출 근거' + (r > 1 ? '(' + r + '라운드 수정안)' : '') + ']\n' + prop + prior +
         '\n\n이 판결안과 균형점 도출 근거에 동의합니까? 동의하지 않으면 어느 부분이 왜 받아들일 수 없는지, 그것이 ①일방이 통념·법 정신을 벗어난 요구 때문인지 ②배상·보상 금액의 절충 불가 때문인지 ③전례도 법적 근거도 없는 신규 유형 때문인지 밝히십시오. 근거를 들어 쓰고 마지막에 아래 블록을 덧붙이십시오.\n===동의===\n동의: 예 | 아니오\n유형: ① | ② | ③ | 없음\n사유: (한 줄)\n수용: (동의하는 경우 이 판결안에서 내 쟁점을 포기·양보하거나 받아들이는 부분과 이유, 없으면 "없음")\n=====';
@@ -290,7 +303,7 @@
       var wk = key === 'jc2' ? 'Claude' : 'DeepSeek';
       system = '귀하는 재판부 나비(' + wk + ')입니다. 소명·재제출을 반영해 카드와 제재 패소 여부를 다시 심사합니다(' + VER + ' 0-8 5항).';
       user = base + '\n\n[재판부 1차 심사(Claude)]\n' + t.jc1 + '\n\n[재판부 1차 심사(DeepSeek)]\n' + t.jd1 + (t.ps1 ? '\n\n[원고 나비의 소명·재제출]\n' + t.ps1 : '') + (t.ds1 ? '\n\n[피고 나비의 소명·재제출]\n' + t.ds1 : '') +
-        '\n\n소명이 받아들여지는지 근거와 함께 판단하십시오. 소명이 확인 수단을 갖추어 오류가 아님을 입증했거나 근거가 바로잡혔으면 카드를 철회하거나 감경하고, 그렇지 않으면 카드를 유지하되 패소 요건(노란 3장 누적·빨간 2장 이상·빨간 카드 배제 후 결론 근거 소멸)에 해당할 때에만 제재 패소로 보십시오. 확인 수단이 없으면 [진위 미확정]으로 두십시오.\n마지막에 아래 블록을 덧붙이십시오.\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (소명 반영 후 한 줄 요약)\n제재패소: 없음 | 원고 | 피고\n신규유형: 예 | 아니오\n=====\n(각 줄에서 선택지는 하나만 남기고 ‘|’ 는 쓰지 마십시오.)' + HONEST;
+        '\n\n소명이 받아들여지는지 근거와 함께 판단하십시오(1차 심사에서 이미 쓴 내용은 되풀이하지 말고 소명에 대한 판단과 달라진 점만 쓰십시오). 소명이 확인 수단을 갖추어 오류가 아님을 입증했거나 근거가 바로잡혔으면 카드를 철회하거나 감경하고, 그렇지 않으면 카드를 유지하되 패소 요건(노란 3장 누적·빨간 2장 이상·빨간 카드 배제 후 결론 근거 소멸)에 해당할 때에만 제재 패소로 보십시오. 확인 수단이 없으면 [진위 미확정]으로 두십시오.\n마지막에 아래 블록을 덧붙이십시오.\n===심사===\n정의이탈: 없음 | 원고 | 피고 | 양측\n카드: (소명 반영 후 한 줄 요약)\n제재패소: 없음 | 원고 | 피고\n신규유형: 예 | 아니오\n=====\n(각 줄에서 선택지는 하나만 남기고 ‘|’ 는 쓰지 마십시오.)' + HONEST;
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 9000 };
     }
     if (/^b[cd]\d+$/.test(key)) {
@@ -299,22 +312,22 @@
       user = base + rev;
       if (r === 1) user += '\n\n판결안을 작성하십시오. 쟁점별 판단마다 [근거 법령] [헌법] [법의 정신] [정의 개념] [사회 통념·상식] 5종을 밝히고, 균형점이 어떻게 도출되었는지(양측 주장 중 무엇을 어느 정도 받아들였는지) 근거를 제시하십시오.' + CONCL + HONEST;
       else {
-        var mine = t[key[0] + key[1] + (r - 1)], theirs = t[(key[1] === 'c' ? 'bd' : 'bc') + (r - 1)];
-        user += '\n\n[귀하의 직전 판결안]\n' + mine + '\n\n[상대 재판관의 직전 판결안]\n' + theirs + '\n\n두 판결안의 주문이 일치하지 않았습니다. 상대의 논거가 타당하면 받아들여 주문을 고치고 타당하지 않으면 이유를 들어 유지하되, 단지 합의를 위해 주문을 바꾸지는 마십시오.' + CONCL + HONEST;
+        var mine = draft(S, key[0] + key[1], r - 1), theirs = draft(S, key[1] === 'c' ? 'bd' : 'bc', r - 1);
+        user += '\n\n[귀하의 직전 판결안]\n' + mine + '\n\n[상대 재판관의 직전 판결안]\n' + theirs + '\n\n두 판결안의 주문이 일치하지 않았습니다. 상대의 논거가 타당하면 받아들여 주문을 고치고 타당하지 않으면 이유를 들어 유지하되, 단지 합의를 위해 주문을 바꾸지는 마십시오. **바뀐 쟁점의 판단과 주문만** 쓰십시오(바뀌지 않은 쟁점은 앞 판결안 그대로 유지됩니다).' + NOREPEAT + CONCL + HONEST;
       }
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: S.mode === 'fast' ? 8000 : 16000 };
     }
     if (/^bm\d+$/.test(key)) {
       r = numOf(key);
       system = '귀하는 두 판결안의 일치 여부만 판정하는 심사자입니다. 판결안을 새로 쓰거나 평가하지 말고 비교만 하십시오.';
-      user = '[판결안 A — Claude]\n' + t['bc' + r] + '\n\n[판결안 B — DeepSeek]\n' + t['bd' + r] + '\n\n일치의 기준: 주문(승패, 인용 범위·금액, 비용부담 등 결론의 핵심)이 실질적으로 같으면 일치입니다. 이유의 표현이 달라도 주문이 같으면 일치로 봅니다. 승패가 다르거나 인용 금액·범위·비용부담이 의미 있게 다르면 불일치입니다.\n\n다른 글 없이 아래 JSON 한 줄만 출력하십시오.\n{"match": true 또는 false, "reason": "한두 문장 — 같은 점 또는 갈리는 점"}';
+      user = '[판결안 A — Claude]\n' + draft(S, 'bc', r) + '\n\n[판결안 B — DeepSeek]\n' + draft(S, 'bd', r) + '\n\n일치의 기준: 주문(승패, 인용 범위·금액, 비용부담 등 결론의 핵심)이 실질적으로 같으면 일치입니다. 이유의 표현이 달라도 주문이 같으면 일치로 봅니다. 승패가 다르거나 인용 금액·범위·비용부담이 의미 있게 다르면 불일치입니다.\n\n다른 글 없이 아래 JSON 한 줄만 출력하십시오.\n{"match": true 또는 false, "reason": "한두 문장 — 같은 점 또는 갈리는 점"}';
       return { slot: slot, klaw: false, system: system, user: user, max_tokens: 800 };
     }
     if (key === 'prop') {
       var q = 1; while (!(t['bm' + q] && t['bm' + q].match) && q < 200) q++;
       system = '귀하는 재판부 나비(Claude)입니다. 서로 다른 두 재판관 나비의 판결안이 주문에서 일치했습니다.';
-      user = head(S) + '\n\n[재판관 1 — Claude]\n' + t['bc' + q] + '\n\n[재판관 2 — DeepSeek]\n' + t['bd' + q] +
-        '\n\n두 판결안을 하나의 통합 판결안으로 작성해 양측 나비에게 제시하십시오(' + VER + ' 0-4). 주문은 일치한 내용에서 바꾸지 말고, 이유는 조목마다 [근거 법령] [헌법] [법의 정신] [정의 개념] [사회 통념·상식] 5종과 함께 쓰며, "균형점의 도출 근거"를 별도 절로 분명히 쓰십시오. 두 재판관이 다르게 쓴 부분은 어느 쪽을 택했는지 밝히십시오.' + CONCL;
+      user = head(S) + '\n\n[재판관 1 — Claude]\n' + draft(S, 'bc', q) + '\n\n[재판관 2 — DeepSeek]\n' + draft(S, 'bd', q) +
+        '\n\n두 판결안을 하나의 통합 판결안으로 작성해 양측 나비에게 제시하십시오(' + VER + ' 0-4). 주문은 일치한 내용에서 바꾸지 말고, 이유는 조목마다 [근거 법령] [헌법] [법의 정신] [정의 개념] [사회 통념·상식] 5종과 함께 쓰며, "균형점의 도출 근거"를 별도 절로 분명히 쓰십시오. 두 재판관이 같게 쓴 부분은 한 번만 쓰고, 다르게 쓴 부분은 어느 쪽을 택했는지 밝히십시오.' + CONCL;
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 16000 };
     }
     if (/^tj\d+$/.test(key)) {
@@ -328,7 +341,7 @@
       r = numOf(key);
       system = '귀하는 재판부 나비(Claude)입니다. 양측 나비의 이의를 반영해 균형점을 다시 찾습니다(' + VER + ' 0-5·0-9).';
       user = head(S) + '\n\n[직전 판결안]\n' + currentProposal(S, r - 1) + '\n\n[원고 나비의 응답]\n' + t['pc' + (r - 1)] + '\n\n[피고 나비의 응답]\n' + t['dc' + (r - 1)] + '\n\n[불합의 유형 판정]\n' + t['tj' + (r - 1)] +
-        '\n\n양측의 이의를 검토해 수정 판결안을 작성하십시오. 이번 라운드에서 무엇을 어느 쪽 요구를 받아 바꾸었는지, 금액이면 양측 사이의 [절충 간격]이 어떻게 줄었는지, 정의 이탈이면 어느 요구를 왜 받지 않았는지를 근거와 함께 밝히십시오.' + CONCL + HONEST;
+        '\n\n양측의 이의를 검토해 수정 판결안을 작성하십시오. 이번 라운드에서 무엇을 어느 쪽 요구를 받아 바꾸었는지, 금액이면 양측 사이의 [절충 간격]이 어떻게 줄었는지, 정의 이탈이면 어느 요구를 왜 받지 않았는지를 근거와 함께 밝히십시오. **바뀐 쟁점의 판단과 주문만** 쓰십시오(바뀌지 않은 쟁점은 직전 판결안 그대로 유지됩니다).' + NOREPEAT + CONCL + HONEST;
       return { slot: slot, klaw: klawJ, system: system, user: user, max_tokens: 16000 };
     }
     if (key === 'sanc') {
