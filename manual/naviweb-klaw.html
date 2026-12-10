@@ -149,6 +149,30 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rec-search{display:block;width:100%;max-width:700px;margin:12px 0 0;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line2);border-radius:100px;font:inherit;font-size:14px}
 .rec-snip{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:normal}
 .rec-snip mark{background:#fff1b8;padding:0 1px}
+/* 상단 방식 탭(2026-12-10): 가상 판결문 생성(혼자) / 가상 AI 재판(쌍방 동의) */
+.mode-tabs{margin:8px 0 0}html.emb .mode-tabs{margin-top:0}
+body.solo #map{display:none}
+.solo{max-width:860px;margin-left:0}
+.solo-lead{margin:0 0 10px;font-size:15px}
+.solo-note{background:#f0f4f9;border-left:4px solid #747775;border-radius:4px 12px 12px 4px;padding:10px 14px;margin:0 0 16px;color:var(--sub)}
+.solo-row{display:flex;gap:16px;flex-wrap:wrap}
+.solo-f{margin:0 0 14px;flex:1 1 260px;min-width:0}
+.solo-f label{display:block;margin:0 0 4px;font-weight:500;color:var(--ink)}
+.solo-f select,.solo-f input[type=text],.solo-f textarea{width:100%;padding:10px 12px;border:1px solid #747775;border-radius:4px;background:#fff;color:var(--ink);font:inherit;box-sizing:border-box}
+.solo-f textarea{resize:vertical;line-height:22px}
+.solo-f select:focus,.solo-f input:focus,.solo-f textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
+.solo-hint{margin-top:4px;color:var(--sub);font-size:12px}
+.solo-ex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;color:var(--sub)}
+.chipb{height:32px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--pri);font:500 13px inherit;font-family:inherit;cursor:pointer}
+.chipb:hover{background:#e9eef6}
+.solo-err{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f9dedc;color:#410e0b}
+.solo-out{margin:18px 0 0;border:1px solid var(--line2);border-radius:12px;padding:18px 22px;background:#fff}
+.solo-out .tag{display:inline-block;margin:0 0 8px;padding:1px 10px;border-radius:8px;background:#d3e3fd;color:var(--pri);font-weight:500;font-size:12px}
+.solo-out h3{margin:16px 0 4px;font-size:15px!important;font-weight:500}
+.solo-out p{margin:6px 0}
+.solo-out ul{margin:6px 0;padding-left:20px}
+.solo-out .busy{color:var(--sub)}
+.solo-more{margin:12px 0 0;border-top:1px solid var(--line)}.solo-more summary{cursor:pointer;padding:10px 0;font-weight:500;color:var(--pri)}
 .rec-tabs{display:flex;gap:0;margin:16px 0 0;border-bottom:1px solid #cac4d0}
 .rec-tabs button{position:relative;height:48px;padding:0 24px;border:0;background:transparent;color:#49454f;font:500 14px inherit;font-family:inherit;cursor:pointer}
 .rec-tabs button:hover{background:rgba(11,87,208,.06)}
@@ -334,6 +358,37 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <script>try{if(/[?&]emb=1/.test(location.search))document.documentElement.classList.add('emb')}catch(e){}</script>
 <div class="stick" id="stick">K-Law 가상 재판</div>
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
+<div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
+  <button type="button" role="tab" id="modeTabSolo" data-mode="solo" aria-selected="true" aria-controls="pane-solo">가상 판결문 생성</button>
+  <button type="button" role="tab" id="modeTabCourt" data-mode="court" aria-selected="false" aria-controls="pane-court">가상 AI 재판</button>
+</div>
+<div id="pane-solo" role="tabpanel" aria-labelledby="modeTabSolo">
+  <section class="sec" id="sec-solo">
+    <div class="card solo">
+      <p class="solo-lead"><b>혼자서 판결을 미리 가늠해 봅니다.</b> 상대방의 동의 없이, 내가 아는 사실만 입력하면 K-Law가 가상 판결문을 씁니다. ‘가상 AI 재판’에서 쟁점 SP(쟁점 정리)와 데이터 금고(PDV) 증거 인출을 뺀 간이판이며, 상대방에게는 아무것도 전달되지 않습니다.</p>
+      <div class="solo-note"><b>꼭 알아 두세요.</b> ① 법적 효력이 없는 가상 판결문입니다. ② 상대방의 주장과 증거가 없어서, 입력한 사실이 사실이라고 가정하고 쓴 결과입니다. 상대방이 다투면 달라집니다. ③ 입력한 내용은 이 화면에 저장하지 않지만 모델 서버로 전송됩니다. 상대방의 이름 등 개인정보는 ‘상대방’이나 가명으로 적어도 됩니다.</div>
+      <div class="solo-row">
+        <div class="solo-f"><label for="soloSide">내 입장</label>
+          <select id="soloSide"><option value="plaintiff">원고(청구하는 쪽)</option><option value="defendant">피고(청구를 받은 쪽)</option></select></div>
+        <div class="solo-f"><label for="soloType">사건 유형</label>
+          <select id="soloType"><option value="civil">민사(돈·계약·손해배상)</option><option value="family">가사(이혼·양육·상속)</option><option value="admin">행정(처분에 대한 다툼)</option><option value="criminal">형사(위험 평가만)</option></select></div>
+      </div>
+      <div class="solo-f"><label for="soloFacts">사건 개요 — 사실만 적습니다</label>
+        <textarea id="soloFacts" rows="9" maxlength="8000" placeholder="언제, 누가, 무엇을 했는지 날짜·금액·오간 말·서류 순으로 적으세요. ‘억울하다’ 같은 의견이나 평가는 빼고, 실제로 있었던 일만 적습니다."></textarea>
+        <div class="solo-hint"><span id="soloCnt">0</span> / 8,000자 · 갖고 있는 증거(문자, 계약서, 영수증, 사진)가 있으면 어떤 것인지 같이 적으세요.</div></div>
+      <div class="solo-f"><label for="soloWant">내가 바라는 결과 (선택)</label>
+        <input type="text" id="soloWant" maxlength="300" placeholder="예: 보증금 5,000만 원 반환 / 수리비 120만 원 지급 / 대금 800만 원 지급"></div>
+      <div class="solo-ex"><span>예시로 채워 보기</span>
+        <button type="button" class="chipb" data-ex="0">전세 보증금을 못 받음</button>
+        <button type="button" class="chipb" data-ex="1">중고거래 대금 분쟁</button>
+        <button type="button" class="chipb" data-ex="2">용역 대금 미지급</button></div>
+      <div class="btns"><button class="btn pri" id="soloRun" type="button">가상 판결문 만들기</button><button class="btn" id="soloStop" type="button" hidden>멈추기</button><button class="btn" id="soloClear" type="button">지우기</button></div>
+      <div class="solo-err" id="soloErr" role="alert" hidden></div>
+      <div class="solo-out" id="soloOut" hidden aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+<div id="pane-court" role="tabpanel" aria-labelledby="modeTabCourt" hidden>
 <section class="hp" data-nk="lead"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">K-Law 가상 재판 안내</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b"><p class="lead">K-Law v19.0 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
 <div class="more" id="more" hidden>
   <p><b>전체 절차(v19.0)</b> ① <b>쟁점 SP</b>가 원고·피고와 각각 따로 대화해 양쪽이 인정한 사실과 쟁점을 목록에 하나씩 적습니다(아래 ‘재판 시뮬레이션 기록’ 위의 재판 티켓). ② <b>조정심</b>(재판관 나비)이 균형점 안을 내고 합의를 이끕니다. ③ 조정이 실패하면 <b>판결심</b>(서로 독립된 세 AI)이 판단하고 값의 평균이 판결입니다. ④ 불복하면 인간 법원으로 갑니다. 지금 이 화면의 1~6단계 시뮬레이션은 ②에 해당하며, ③은 아직 구현되지 않았습니다.</p>
@@ -493,6 +548,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
   <h2><span class="no" id="finNo">결과</span><span id="finT">최종 결과</span></h2>
   <div class="card" id="finCard"></div>
 </section>
+</div>
 </main>
 <aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
 <script src="klaw-court-engine.js?v=20261210e"></script>
@@ -1638,6 +1694,94 @@ function init() {
   $('#mapTab').onclick = function (e) { e.stopPropagation(); mapMin = !mapMin; render(); };
   document.addEventListener('click', function (e) { if (!mapMin && !(e.target.closest && e.target.closest('#map'))) { mapMin = true; render(); } });   // 패널 밖을 누르면 접는다
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mapMin) { mapMin = true; render(); $('#mapTab').focus(); } });
+  // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
+  var MODE_KEY = 'klaw-mode';
+  function setMode(m) {
+    var solo = m !== 'court';
+    $('#pane-solo').hidden = !solo; $('#pane-court').hidden = solo;
+    $('#modeTabSolo').setAttribute('aria-selected', solo ? 'true' : 'false'); $('#modeTabCourt').setAttribute('aria-selected', solo ? 'false' : 'true');
+    document.body.classList.toggle('solo', solo);
+    try { localStorage.setItem(MODE_KEY, solo ? 'solo' : 'court'); } catch (e) { /* 저장소를 못 쓰면 건너뜀 */ }
+    try { window.dispatchEvent(new Event('resize')); } catch (e) { /* 무시 */ }
+  }
+  var SOLO_EX = [
+    { side: 'plaintiff', type: 'civil', facts: '2024년 3월 1일 임대차 계약을 맺었다(보증금 5,000만 원, 기간 2년). 2026년 3월 1일 계약이 끝나 이사를 나갔고 열쇠도 돌려주었다. 임대인은 한 달이 지나도록 보증금을 돌려주지 않고, 벽지가 훼손되었다며 300만 원을 빼겠다고 문자로 말했다. 입주할 때와 이사 나갈 때 찍은 사진이 있고, 계약서와 보증금 송금 내역이 있다. 벽지는 오래되어 군데군데 변색된 상태였다.', want: '보증금 5,000만 원 반환' },
+    { side: 'defendant', type: 'civil', facts: '2026년 8월 중고 거래 앱으로 노트북을 90만 원에 샀다. 판매자는 “사용감 거의 없음”이라고 적었다. 받아 보니 액정 모서리에 깨진 자국이 있어 앱 채팅으로 항의했고, 판매자는 환불을 거절했다. 대금은 이미 보냈다. 채팅 기록과 받은 날 찍은 사진이 있다. 판매 글에는 액정 상태 사진이 한 장도 없었다.', want: '대금 90만 원 환불' },
+    { side: 'plaintiff', type: 'civil', facts: '2026년 6월 거래처와 홈페이지 제작 계약을 맺었다(대금 800만 원, 납기 7월 31일). 7월 25일 완성본을 보냈고 거래처는 “잘 받았다”고 답했다. 8월 중순까지 대금을 주지 않아 독촉했으나 “내부 사정으로 늦어진다”는 답만 왔다. 계약서, 완성본 전달 메일, 독촉 문자가 있다. 계약서에 수정 횟수는 두 번까지라고 적혀 있고 거래처의 수정 요청은 한 번이었다.', want: '용역 대금 800만 원 지급' }
+  ];
+  var soloCtl = null;
+  function soloMd(t) {
+    var out = [], inList = false;
+    function close() { if (inList) { out.push('</ul>'); inList = false; } }
+    String(t || '').replace(/\r/g, '').split('\n').forEach(function (ln) {
+      var h = /^#{1,4}\s+(.*)$/.exec(ln), li = /^\s*[-*]\s+(.*)$/.exec(ln);
+      if (h) { close(); out.push('<h3>' + inl(h[1]) + '</h3>'); }
+      else if (li) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + inl(li[1]) + '</li>'); }
+      else if (!ln.trim()) { close(); }
+      else { close(); out.push('<p>' + inl(ln) + '</p>'); }
+    });
+    close(); return out.join('');
+    function inl(x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+  }
+  async function soloCall(body, signalName) {
+    var last;
+    for (var a = 0; a < 3; a++) {
+      try {
+        var o = await post('/v1/call', body);
+        if (o.r.ok && o.j.ok) return o.j;
+        last = new Error(errText(o.r.status, o.j));
+        var retry = o.j.retryable || [429, 500, 502, 503, 504, 529].indexOf(o.r.status) >= 0;
+        if (!retry) throw last;
+      } catch (e) { if (e.name === 'AbortError' || e === last) throw e; last = new Error('워커에 연결하지 못했습니다(' + (e.message || e) + ').'); }
+      if (a < 2) await sleep(3000 * (a + 1));
+    }
+    throw last;
+  }
+  async function soloRun() {
+    var facts = $('#soloFacts').value.trim(), side = $('#soloSide').value, type = $('#soloType').value, want = $('#soloWant').value.trim();
+    var err = $('#soloErr'), out = $('#soloOut'); err.hidden = true;
+    if (facts.length < 40) { err.textContent = '사건 개요가 너무 짧습니다. 언제, 누가, 무엇을 했는지 40자 이상 적어 주세요.'; err.hidden = false; return; }
+    var typeName = { civil: '민사', family: '가사', admin: '행정', criminal: '형사' }[type], own = side === 'plaintiff' ? '원고' : '피고', opp = side === 'plaintiff' ? '피고' : '원고';
+    var ownSlot = side === 'plaintiff' ? 'plaintiff' : 'defendant', oppSlot = side === 'plaintiff' ? 'defendant' : 'plaintiff';
+    var head = '[사건 유형] ' + typeName + '\n[입력자의 입장] ' + own + '\n[입력자가 바라는 결과] ' + (want || '(적지 않음)') + '\n\n[사건 개요: ' + own + ' 한쪽이 혼자 적은 사실. 상대방은 동의·참여하지 않았고, 이 사실은 확인되지 않았다]\n' + facts;
+    var common = '입력된 사실만 쓰고 없는 사실을 만들지 않습니다. 법령·판례는 확실히 아는 것만 쓰고 확인되지 않으면 [미검증]으로 표시합니다. 사회 통념·상식·법의 기본 정신의 테두리를 벗어나지 않습니다.';
+    function step(n, label) { out.innerHTML = '<span class="tag">가상 · 법적 효력 없음</span><div class="busy">' + n + '/3 ' + esc(label) + '… 전체 1~3분 걸릴 수 있습니다.</div>'; }
+    $('#soloRun').disabled = true; $('#soloStop').hidden = false; out.hidden = false;
+    try {
+      step(1, own + ' 나비와 ' + opp + ' 나비가 각자 법리를 세우는 중');
+      var pair = await Promise.all([
+        soloCall({ slot: ownSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + own + ' 나비입니다. K-Law 제0부에 따라 ' + own + '에게 가장 유리하되 ' + common + ' 최종 법리를 주장 조목별로 [근거 법령] [법의 정신] [사회 통념·상식]과 함께 쓰고, 입력되지 않아 약점이 되는 사실을 따로 적습니다.', user: head + '\n\n' + own + ' 측 법리를 쓰십시오.' }),
+        soloCall({ slot: oppSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + opp + ' 나비입니다. K-Law 제0부에 따라, ' + opp + '가 이 사건에서 어떻게 다툴지를 입력된 사실만으로 예상해 ' + opp + '에게 가장 유리한 반박 법리를 씁니다. ' + common + ' ' + opp + '의 입장에서 새 사실을 지어내지 말고, 필요하지만 입력되지 않은 사실은 “상대방이 주장할 수 있는 사실”로 따로 표시합니다.', user: head + '\n\n' + opp + ' 측이 할 만한 반박 법리를 쓰십시오.' })
+      ]);
+      step(2, '재판관 나비가 판결문을 쓰는 중');
+      var system = '귀하는 K-Law 재판관 나비입니다. K-Law 판결심 규칙에 따라 법적 효력이 없는 “가상 판결문”을 씁니다. 쟁점 정리 절차와 PDV 증거 인출은 이 간이판에서 생략되어 있으므로, 입력자의 사실은 확인되지 않은 것으로 다룹니다. ' + common
+        + ' 입력자(' + own + ')에게 치우치지 않고 불리한 점도 씁니다. 결과는 단정하지 말고 “가장 가능성 높은 결과 / ' + own + '에게 유리한 경우 / 불리한 경우”의 범위와 이유로 씁니다. '
+        + (type === 'criminal' ? '형사 사건이므로 유죄·무죄와 형량을 쓰지 않고 쟁점·증명할 사실·위험 요인만 평가합니다. ' : '금액은 입력된 사실에서 계산 가능한 범위만 제시합니다. ')
+        + '일반인이 읽을 수 있게 쉽게 씁니다. 순서와 제목: 가상 판결문(예상) 제목 한 줄 / 인정할 수 있는 사실 / 입력되지 않은 사실 / 쟁점 / 적용할 법과 상식 / 판단 / 예상 결과(범위) / ' + opp + '가 다툴 수 있는 점 / 결과를 바꿀 수 있는 사실과 준비할 증거 / 고지(법적 효력 없음, 한쪽 입력에 기반).';
+      var j = await soloCall({ slot: 'judge_claude', klaw: true, max_tokens: 6000, system: system, user: head + '\n\n[' + own + ' 나비의 법리]\n' + pair[0].text + '\n\n[' + opp + ' 나비가 예상한 반박]\n' + pair[1].text + '\n\n위를 종합해 가상 판결문을 쓰십시오.' });
+      step(3, '정리하는 중');
+      out.innerHTML = '<span class="tag">가상 · 법적 효력 없음 · 한쪽 입력 기반</span>' + soloMd(j.text)
+        + '<details class="solo-more"><summary>' + own + ' 나비의 법리</summary>' + soloMd(pair[0].text) + '</details><details class="solo-more"><summary>' + opp + ' 나비가 예상한 반박</summary>' + soloMd(pair[1].text) + '</details>'
+        + (j.truncated ? '<p class="busy">출력 한도에 닿아 끝부분이 잘렸을 수 있습니다.</p>' : '');
+    } catch (e) {
+      out.hidden = true;
+      err.textContent = e.name === 'AbortError' ? '멈췄습니다.' : (e.message || String(e)); err.hidden = false;
+    } finally { $('#soloRun').disabled = false; $('#soloStop').hidden = true; }
+  }
+  (function soloInit() {
+    $('#modeTabSolo').onclick = function () { setMode('solo'); }; $('#modeTabCourt').onclick = function () { setMode('court'); };
+    var tabs = $('#modeTabs'); tabs.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var m = $('#modeTabSolo').getAttribute('aria-selected') === 'true' ? 'court' : 'solo'; setMode(m); $(m === 'solo' ? '#modeTabSolo' : '#modeTabCourt').focus(); } });
+    var saved = 'solo'; try { saved = localStorage.getItem(MODE_KEY) || 'solo'; } catch (e) { /* 기본값 */ }
+    if (/[?&]mode=court/.test(location.search)) saved = 'court'; else if (/[?&]mode=solo/.test(location.search)) saved = 'solo';
+    setMode(saved);
+    var ta = $('#soloFacts'); ta.addEventListener('input', function () { $('#soloCnt').textContent = ta.value.length.toLocaleString('ko-KR'); });
+    [].forEach.call(document.querySelectorAll('.solo-ex .chipb'), function (b) {
+      b.onclick = function () { var x = SOLO_EX[+b.getAttribute('data-ex')]; $('#soloSide').value = x.side; $('#soloType').value = x.type; ta.value = x.facts; $('#soloWant').value = x.want; $('#soloCnt').textContent = ta.value.length.toLocaleString('ko-KR'); };
+    });
+    $('#soloRun').onclick = soloRun;
+    $('#soloStop').onclick = function () { ctrls.forEach(function (c) { c.abort(); }); };
+    $('#soloClear').onclick = function () { ta.value = ''; $('#soloWant').value = ''; $('#soloCnt').textContent = '0'; $('#soloOut').hidden = true; $('#soloErr').hidden = true; };
+  })();
   // 나비웹 화면 안에서 아래로 스크롤하면 바깥 'K-Law' 제목 줄을 걷어 달라고 알린다(위로 되돌아오면 다시 펴 달라고)
   (function () {
     if (window.parent === window) return;
