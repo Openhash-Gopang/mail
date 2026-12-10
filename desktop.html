@@ -9078,7 +9078,7 @@ window.addEventListener('message', (e) => {   // 나만의 AI 문서의 제주 �
   try {
     const name = String(d.name || '').slice(0, 60), code = String(d.code || '').replace(/\D/g, '').slice(0, 10);
     _switchTab('home');
-    _orgActivate({ key: 'gov:code' + code, label: name, sp: String(d.sp), group: 'gov', context: '' },
+    _orgActivate({ key: 'gov:code' + code, label: name, sp: String(d.sp), group: 'gov', context: String(d.ctx || '').slice(0, 700) },
       name + ' 나비입니다. 나비 숫자 코드 ' + code + (d.phone ? '(전화 ' + String(d.phone).slice(0, 20) + ')' : '') + '로 불러 주셨습니다. 무엇을 도와드릴까요?');
   } catch (x) {}
 });
