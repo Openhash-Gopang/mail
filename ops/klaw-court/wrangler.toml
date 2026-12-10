@@ -22,6 +22,9 @@ ALLOWED_ORIGINS = "https://naviweb.kr,https://www.naviweb.kr,https://mail.naviwe
 binding = "HONDI_PROXY"
 service = "hondi-proxy"
 
+# 재판 티켓 저장소(KV) — 대시보드 Settings → Bindings → KV namespace 로 변수명 KLAW_TICKETS 를 추가한다(없으면 /ticket/* 는 503 tickets_unavailable).
+# CLI 로 배포한다면 `wrangler kv namespace create KLAW_TICKETS` 로 만든 id 를 [[kv_namespaces]] 에 넣는다. 선택 변수: KLAW_COOLOFF_HOURS(기본 72), KLAW_TICKET_TTL_DAYS(기본 7)
+
 # 비밀값(wrangler secret put <이름> --name naviweb-klaw-court — 값은 저장소에 넣지 않는다):
 #   KLAW_OPERATORS      이 화면을 쓸 수 있는 나비웹 사용자 식별자(쉼표 구분). 화면의 '내 식별자'를 보고 넣는다
 #   KLAW_TOKEN          (선택) 로그인 없이 쓰는 예비 토큰. 쓰지 않으면 삭제해도 된다
