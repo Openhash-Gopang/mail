@@ -143,7 +143,7 @@ if(KIND==='central'){
  $('q').placeholder='기관 이름, SP 버전(v1.1)·수정일(2026-12)로 찾기';
  CHIPS=[['all','전체'],['min','부'],['agy','처·청'],['com','위원회·직속기구'],['leg','입법·사법'],['pub','공공기관'],['ent','공기업'],['oth','기타공공기관']];
  var KN={min:'정부 · 부',agy:'정부 · 처·청',com:'정부 · 위원회·직속기구',legis:'입법',judi:'사법',pub:'공공기관',ent:'공기업',oth:'기타공공기관'};
- fetch('central-sp-directory.json?v=20261210s').then(function(r){return r.json()}).then(function(d){
+ fetch('central-sp-directory.json?v=261210seoul').then(function(r){return r.json()}).then(function(d){
   ALL=d.items.map(function(e){return{n:e.n,sp:e.sp,id:e.id,c:e.c,v:e.v,d:e.d,tmp:true,f:(e.g==='legis'||e.g==='judi')?'leg':e.g,kind:KN[e.g]}});
   stats(['전체 기관',d.meta.total+'곳'],['SP 문서 있음',d.meta.withSp+'곳'],['임시 코드(번호 확인 중)',d.meta.tempCodes+'곳']);
   $('foot').textContent='중앙 기관의 대표번호는 아직 확인하지 않았습니다. 코드는 모두 임시(0990으로 시작)이며, 번호를 확인하면 교체합니다. 안내용이며 정부 공식 서비스가 아닙니다.';
@@ -179,7 +179,7 @@ if(KIND==='central'){
  $('rgl').addEventListener('mousedown',function(ev){ev.preventDefault()});
  $('rgl').addEventListener('click',function(ev){var li=ev.target.closest('li[data-n]');if(li)rgPick(li.dataset.n)});
  document.addEventListener('click',function(ev){if(!$('rgp').hidden&&!ev.target.closest('#rgw'))rgClose(false)});
- var DIRS={'제주특별자치도':'jeju-sp-directory.json?v=20261210s','부산광역시':'busan-sp-directory.json?v=20261210s','서울특별시':'seoul-sp-directory.json?v=20261210s','인천광역시':'incheon-sp-directory.json?v=20261210s','대구광역시':'daegu-sp-directory.json?v=20261210s','대전광역시':'daejeon-sp-directory.json?v=20261210s','울산광역시':'ulsan-sp-directory.json?v=20261210s','세종특별자치시':'sejong-sp-directory.json?v=20261210s','전남광주통합특별시':'jeonnam-gwangju-sp-directory.json?v=20261210s','강원특별자치도':'gangwon-sp-directory.json?v=20261210s','경기도':'gyeonggi-sp-directory.json?v=20261210s','충청북도':'chungbuk-sp-directory.json?v=20261210s','충청남도':'chungnam-sp-directory.json?v=20261210s','전북특별자치도':'jeonbuk-sp-directory.json?v=20261210s','경상북도':'gyeongbuk-sp-directory.json?v=20261210s','경상남도':'gyeongnam-sp-directory.json?v=20261210s'};   /* 목록이 있는 지역 — 제주를 모형으로 하나씩 늘린다 */
+ var DIRS={'제주특별자치도':'jeju-sp-directory.json?v=261210seoul','부산광역시':'busan-sp-directory.json?v=261210seoul','서울특별시':'seoul-sp-directory.json?v=261210seoul','인천광역시':'incheon-sp-directory.json?v=261210seoul','대구광역시':'daegu-sp-directory.json?v=261210seoul','대전광역시':'daejeon-sp-directory.json?v=261210seoul','울산광역시':'ulsan-sp-directory.json?v=261210seoul','세종특별자치시':'sejong-sp-directory.json?v=261210seoul','전남광주통합특별시':'jeonnam-gwangju-sp-directory.json?v=261210seoul','강원특별자치도':'gangwon-sp-directory.json?v=261210seoul','경기도':'gyeonggi-sp-directory.json?v=261210seoul','충청북도':'chungbuk-sp-directory.json?v=261210seoul','충청남도':'chungnam-sp-directory.json?v=261210seoul','전북특별자치도':'jeonbuk-sp-directory.json?v=261210seoul','경상북도':'gyeongbuk-sp-directory.json?v=261210seoul','경상남도':'gyeongnam-sp-directory.json?v=261210seoul'};   /* 목록이 있는 지역 — 제주를 모형으로 하나씩 늘린다 */
  function region(){
   ALL=[];FILT='all';Q='';SEL=0;$('q').value='';
   var jeju=CUR==='제주특별자치도',me=CUR;

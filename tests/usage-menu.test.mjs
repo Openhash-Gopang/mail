@@ -316,3 +316,10 @@ test('AI 정부: 모든 SP 항목에 버전·최종 수정일이 있고, 검색�
     if (f !== 'central') assert.match(j.meta.draft.d, /^\d{4}-\d{2}-\d{2}$/);
   }
 });
+
+test('AI 정부 - 지방: 서울은 실·국·과와 본부·사업소까지 올라 있다(공식 조직도 확인본)', () => {
+  const j = JSON.parse(readFileSync(new URL('../manual/seoul-sp-directory.json', import.meta.url), 'utf8'));
+  const names = j.cats.flatMap((c) => [...c.items, ...(c.sub ? c.sub.items : [])]).map((e) => e.n);
+  for (const n of ['서울특별시청', '여성가족실', '여성가족실 저출생담당관', '서울특별시 서울도서관', '서울특별시 강남구청']) assert.ok(names.includes(n), n);
+  assert.ok(j.meta.total >= 290 && /org\.seoul|확인본/.test(j.meta.basis));
+});
