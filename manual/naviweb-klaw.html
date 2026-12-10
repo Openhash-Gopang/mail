@@ -490,7 +490,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <div id="pane-solo" role="tabpanel" aria-labelledby="modeTabSolo">
   <section class="sec" id="sec-solo">
     <div class="card solo">
-      <p class="solo-lead"><b>혼자서 판결을 미리 가늠해 봅니다.</b> 상대방의 동의 없이, 내가 아는 사실만 입력하면 K-Law가 가상 판결문을 씁니다. ‘가상 AI 재판’에서 쟁점 SP(쟁점 정리)와 데이터 금고(PDV) 증거 인출을 뺀 간이판이며, 상대방에게는 아무것도 전달되지 않습니다.</p>
+      <p class="solo-lead"><b>혼자서 분쟁의 결말을 미리 가늠해 봅니다.</b> 상대방의 동의 없이, 내가 아는 사실만 입력하면 양쪽 나비가 합의될 때까지 라운드를 이어가고, 합의가 멈추면 재판관 나비가 가상 조정안·중재안을 냅니다(판결은 쓰지 않습니다). ‘가상 AI 재판’에서 쟁점 SP(쟁점 정리)와 데이터 금고(PDV) 증거 인출을 뺀 간이판이며, 상대방에게는 아무것도 전달되지 않습니다.</p>
       <div class="solo-note"><b>꼭 알아 두세요.</b> ① 법적 효력이 없는 가상 판결문입니다. ② 상대방의 주장과 증거가 없어서, 입력한 사실이 사실이라고 가정하고 쓴 결과입니다. 상대방이 다투면 달라집니다. ③ 입력한 내용은 이 화면에 저장하지 않지만 모델 서버로 전송됩니다. 상대방의 이름 등 개인정보는 ‘상대방’이나 가명으로 적어도 됩니다.</div>
       <div class="solo-row">
         <div class="solo-f"><label for="soloSide">내 입장</label>
@@ -1530,7 +1530,7 @@ async function histPublish(kind, id) {
   var box = $(kind === 'solo' ? '#soloPub' : '#ovPub'), msg = $(kind === 'solo' ? '#soloPubMsg' : '#ovPubMsg');
   if (!box || !box.checked || !id) return;
   var overview, verdict, mode = '', outcome = '';
-  if (kind === 'solo') { overview = $('#soloFacts').value.trim(); verdict = SOLO.r.s3 || ''; outcome = '가상 판결문'; }
+  if (kind === 'solo') { overview = $('#soloFacts').value.trim(); verdict = SOLO.r.s3 || ''; outcome = '가상 조정·중재안'; }
   else { var oc = KC.outcomeOf(S); overview = S.overview.trim(); verdict = oc === 'final' ? KC.finalize(S) : oc === 'sanction' ? (S.t.sanc || '') : oc === 'referral' ? (S.t.ref || '') : ''; mode = S.mode; outcome = H_OUT[oc] || ''; }
   if (!verdict) return;
   msg.textContent = '이력에 공개하는 중…';
@@ -2136,7 +2136,7 @@ function init() {
         cb.appendChild(tr);
       });
     }
-    var paint0 = paint; paint = function () { paint0(); paintCmp(); var T = K.TIERS[cur()]; $('#mdlCur').textContent = T ? T.name + ' · 판결문 약 ' + K.won(K.chargeKRW(cur(), 'solo', K.isPeak(new Date()))) + '원' : ''; };
+    var paint0 = paint; paint = function () { paint0(); paintCmp(); var T = K.TIERS[cur()]; $('#mdlCur').textContent = T ? T.name + ' · 조정·중재안까지 약 ' + K.won(K.chargeKRW(cur(), 'solo', K.isPeak(new Date()))) + '원' : ''; };
     paint(); setInterval(paint, 60000);
   })();
   // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
@@ -2189,7 +2189,8 @@ function init() {
     throw last;
   }
   // ---- 가상 판결문 생성: 3단계. 한 단계씩 누르거나, 전체 진행 중 멈출 단계를 골라 둔다 ----
-  var SOLO = { r: {}, err: {}, busy: '', all: false, stopFlag: false, stopAfter: {} };
+  var SOLO = { r: {}, err: {}, busy: '', all: false, stopFlag: false, stopAfter: {}, rounds: [], status: '', sub: '' };
+  var SOLO_MAX = 4;   // 합의 라운드 상한(1라운드 = 법리·반박). 더 줄지 않으면 그 전에 멈춘다
   function soloCtx() {
     var side = $('#soloSide').value, type = $('#soloType').value, want = $('#soloWant').value.trim(), facts = $('#soloFacts').value.trim();
     var own = side === 'plaintiff' ? '원고' : '피고', opp = side === 'plaintiff' ? '피고' : '원고';
@@ -2201,16 +2202,49 @@ function init() {
   var SOLO_STEPS = [
     { key: 's1', label: function (c) { return c.own + ' 나비가 법리를 세웁니다'; }, sub: function (c) { return '내 입장(' + c.own + ')에 가장 유리한 법리·약점'; }, need: [] },
     { key: 's2', label: function (c) { return c.opp + ' 나비가 예상 반박을 씁니다'; }, sub: function (c) { return '상대방(' + c.opp + ')이 다툴 만한 점 — 입력된 사실만으로 예상'; }, need: [] },
-    { key: 's3', label: function () { return '재판관 나비가 가상 판결문을 씁니다'; }, sub: function () { return '위 두 결과를 종합 · 법적 효력 없음'; }, need: ['s1', 's2'] }
+    { key: 'sr', label: function () { return '양쪽 나비가 합의될 때까지 라운드를 이어갑니다'; }, sub: function () { return '라운드마다 새 양보·제안만 · 합의되거나 간격이 더 줄지 않으면 멈춤(최대 ' + SOLO_MAX + '라운드)'; }, need: ['s1', 's2'] },
+    { key: 's3', label: function () { return '재판관 나비가 조정안·중재안을 냅니다'; }, sub: function () { return '합의가 멈춘 시점에 등장 · 판결은 쓰지 않음 · 법적 효력 없음'; }, need: ['s1', 's2', 'sr'] }
   ];
   function soloBody(key, c) {
     if (key === 's1') return { slot: c.ownSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.own + ' 나비입니다. K-Law 제0부에 따라 ' + c.own + '에게 가장 유리하되 ' + SOLO_COMMON + ' 최종 법리를 주장 조목별로 [근거 법령] [법의 정신] [사회 통념·상식]과 함께 쓰고, 입력되지 않아 약점이 되는 사실을 따로 적습니다.', user: c.head + '\n\n' + c.own + ' 측 법리를 쓰십시오.' };
     if (key === 's2') return { slot: c.oppSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.opp + ' 나비입니다. K-Law 제0부에 따라, ' + c.opp + '가 이 사건에서 어떻게 다툴지를 입력된 사실만으로 예상해 ' + c.opp + '에게 가장 유리한 반박 법리를 씁니다. ' + SOLO_COMMON + ' 새 사실을 지어내지 말고, 필요하지만 입력되지 않은 사실은 “상대방이 주장할 수 있는 사실”로 따로 표시합니다. 입력된 사실을 다시 요약해 옮기지 말고 반박 법리만 씁니다.', user: c.head + '\n\n' + c.opp + ' 측이 할 만한 반박 법리를 쓰십시오.' };
-    var system = '귀하는 K-Law 재판관 나비입니다. K-Law 판결심 규칙에 따라 법적 효력이 없는 “가상 판결문”을 씁니다. 쟁점 정리 절차와 PDV 증거 인출은 이 간이판에서 생략되어 있으므로, 입력자의 사실은 확인되지 않은 것으로 다룹니다. ' + SOLO_COMMON
-      + ' 입력자(' + c.own + ')에게 치우치지 않고 불리한 점도 씁니다. 결과는 단정하지 말고 “가장 가능성 높은 결과 / ' + c.own + '에게 유리한 경우 / 불리한 경우”의 범위와 이유로 씁니다. '
-      + (c.type === 'criminal' ? '형사 사건이므로 유죄·무죄와 형량을 쓰지 않고 쟁점·증명할 사실·위험 요인만 평가합니다. ' : '금액은 입력된 사실에서 계산 가능한 범위만 제시합니다. ')
-      + '일반인이 읽을 수 있게 쉽게 씁니다. 앞 두 단계의 법리·반박 문장을 그대로 옮기거나 되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 판단과 결과만 씁니다. 순서와 제목: 가상 판결문(예상) 제목 한 줄 / 인정할 수 있는 사실 / 입력되지 않은 사실 / 쟁점 / 적용할 법과 상식 / 판단 / 예상 결과(범위) / ' + c.opp + '가 다툴 수 있는 점 / 결과를 바꿀 수 있는 사실과 준비할 증거 / 고지(법적 효력 없음, 한쪽 입력에 기반).';
-    return { slot: 'judge_claude', klaw: true, max_tokens: 6000, system: system, user: c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO[0].text + '\n\n[' + c.opp + ' 나비가 예상한 반박]\n' + SOLO[1].text + '\n\n위를 종합해 가상 판결문을 쓰십시오.' };
+    var why = SOLO.status === 'agreed' ? '양쪽 나비가 합의에 이르렀다(합의 내용을 조정안으로 정리한다)' : SOLO.status === 'stalled' ? '라운드를 거듭해도 양쪽의 간격이 더 줄지 않았다(중재안으로 균형점을 제시한다)' : '최대 라운드에 이르도록 합의하지 못했다(남은 간격을 메우는 중재안을 제시한다)';
+    var system = '귀하는 K-Law 재판관 나비입니다. K-Law 조정심 규칙에 따라 법적 효력이 없는 “가상 조정안” 또는 “가상 중재안”을 냅니다. 이 화면은 조정·중재안까지만 진행하며 승소·패소를 가르는 판결은 쓰지 않습니다. 쟁점 정리 절차와 PDV 증거 인출은 이 간이판에서 생략되어 있으므로, 입력자의 사실은 확인되지 않은 것으로 다룹니다. ' + SOLO_COMMON
+      + ' 입력자(' + c.own + ')에게 치우치지 않고 양쪽이 받아들일 수 있는 선을 찾습니다. 합의에 이르렀으면 “조정안”, 합의하지 못했으면 “중재안”이라고 제목에 밝힙니다. 중재안은 어느 쪽도 동의하지 않았으므로 제안일 뿐임을 적습니다. '
+      + (c.type === 'criminal' ? '형사 사건이므로 유죄·무죄와 형량을 쓰지 않고, 쟁점·증명할 사실·합의(피해 회복 등)의 가능성과 위험 요인만 평가합니다. ' : '금액은 입력된 사실에서 계산 가능한 범위만 제시합니다. ')
+      + '일반인이 읽을 수 있게 쉽게 씁니다. 앞 단계의 법리·반박·라운드 문장을 그대로 옮기거나 되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 새로 정하는 것만 씁니다. 순서와 제목: 가상 조정안(또는 중재안)(예상) 제목 한 줄 / 합의된 점 / 남은 간격과 이유 / 제안(금액·조건·기한을 조목별로) / ' + c.own + '와 ' + c.opp + '가 이 안을 받아들이면 얻고 잃는 것 / 받아들이지 않으면 / 결과를 바꿀 수 있는 사실과 준비할 증거. 마지막에 “가상이며 법적 효력이 없습니다”를 한 줄로 적습니다.';
+    return { slot: 'judge_claude', klaw: true, max_tokens: 5000, system: system, user: c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO.r.s1 + '\n\n[' + c.opp + ' 나비가 예상한 반박]\n' + SOLO.r.s2 + soloRoundText() + '\n\n[라운드 종료 사유] ' + why + '\n\n위를 바탕으로 조정안 또는 중재안을 쓰십시오.' };
+  }
+  // 라운드 n(2~): 입력자 쪽 나비가 먼저, 상대 나비가 이어서 응답한다. 앞에서 나온 내용은 되풀이하지 않고 바뀐 것만 쓴다.
+  var TAIL_RE = /={2,}\s*입장\s*={2,}[^\n]*/g;
+  function soloTail(t) { var m = String(t || '').match(TAIL_RE); m = m ? m[m.length - 1] : ''; return { agree: /합의\s*[:：]\s*가능/.test(m), gap: ((/입장차\s*[:：]\s*(줄었음|같음|커졌음)/.exec(m) || [])[1]) || '', left: ((/남은\s*쟁점\s*[:：]\s*(\d+)/.exec(m) || [])[1]) || '' }; }
+  function soloStrip(t) { return String(t || '').replace(TAIL_RE, '').trim(); }
+  function soloRoundText() { return SOLO.rounds.map(function (r) { return '\n\n[라운드 ' + r.n + ' · ' + SOLO.ctxOwn + ' 나비]\n' + soloStrip(r.own) + (r.opp ? '\n\n[라운드 ' + r.n + ' · ' + SOLO.ctxOpp + ' 나비]\n' + soloStrip(r.opp) : ''); }).join(''); }
+  function soloRoundBody(who, n, c) {
+    var me = who === 'own' ? c.own : c.opp, you = who === 'own' ? c.opp : c.own;
+    var system = '귀하는 ' + me + ' 나비입니다. K-Law 제0부에 따라 합의 라운드 ' + n + '에서 ' + me + '의 입장을 정합니다. ' + SOLO_COMMON + ' 앞에서 이미 나온 법리·반박·사실은 되풀이하지 말고 이번 라운드에서 달라진 것만 씁니다: ① ' + you + ' 쪽 주장 중 받아들이는(양보하는) 점 ② 끝까지 유지하는 점과 새 근거 한두 줄 ③ 합의를 위한 구체적 제안(금액·조건·기한). 바라는 결과를 무조건 고집하지 말고 현실적으로 합의할 수 있는 선을 찾되, ' + me + '의 이익을 포기하지는 않습니다. 새 사실을 지어내지 않습니다. '
+      + '마지막 줄에 정확히 다음 형식으로 적습니다: “===입장=== 합의: 가능 또는 불가 / 입장차: 줄었음 또는 같음 또는 커졌음 / 남은 쟁점: 숫자”. 합의: 가능은 ' + you + '의 직전 제안(또는 그와 겹치는 선)으로 합의할 수 있다는 뜻이고, 입장차는 직전 라운드보다 양쪽 거리가 어떻게 달라졌는지입니다.';
+    var user = c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO.r.s1 + '\n\n[' + c.opp + ' 나비가 예상한 반박]\n' + SOLO.r.s2 + soloRoundText();
+    var last = SOLO.rounds[SOLO.rounds.length - 1];
+    if (who === 'opp' && last && last.n === n) user += '\n\n(위 마지막 [라운드 ' + n + ' · ' + c.own + ' 나비]에 응답하십시오)'; else user += '\n\n라운드 ' + n + ' ' + me + ' 쪽 응답을 쓰십시오.';
+    return { slot: who === 'own' ? c.ownSlot : c.oppSlot, klaw: true, max_tokens: 2500, system: system, user: user };
+  }
+  async function soloRounds(c) {
+    SOLO.ctxOwn = c.own; SOLO.ctxOpp = c.opp;
+    for (;;) {
+      var last = SOLO.rounds[SOLO.rounds.length - 1], r = last && !last.opp ? last : null, n = r ? r.n : (last ? last.n + 1 : 2);
+      if (!r) {
+        if (n > SOLO_MAX) { SOLO.status = 'max'; break; }
+        r = { n: n, own: '', opp: '' }; SOLO.rounds.push(r);
+      }
+      if (!r.own) { SOLO.sub = '라운드 ' + n + ' · ' + c.own + ' 나비 응답 중'; soloPaint(); r.own = (await soloCall(soloRoundBody('own', n, c))).text; }
+      SOLO.sub = '라운드 ' + n + ' · ' + c.opp + ' 나비 응답 중'; soloPaint();
+      r.opp = (await soloCall(soloRoundBody('opp', n, c))).text;
+      var a = soloTail(r.own), b = soloTail(r.opp);
+      if (a.agree && b.agree) { SOLO.status = 'agreed'; break; }
+      if (a.gap !== '줄었음' && b.gap !== '줄었음') { SOLO.status = 'stalled'; break; }
+    }
+    SOLO.r.sr = SOLO.rounds.map(function (r) { return '#### 라운드 ' + r.n + ' · ' + c.own + ' 나비\n' + soloStrip(r.own) + '\n\n#### 라운드 ' + r.n + ' · ' + c.opp + ' 나비\n' + soloStrip(r.opp); }).join('\n\n');
   }
   function soloReady(st) { return st.need.every(function (k) { return !!SOLO.r[k]; }); }
   async function soloDo(key) {
@@ -2218,16 +2252,16 @@ function init() {
     var c = soloCtx();
     if (c.facts.length < 40) { err.textContent = '사건 개요가 너무 짧습니다. 언제, 누가, 무엇을 했는지 40자 이상 적어 주세요.'; err.hidden = false; return false; }
     var st = SOLO_STEPS.filter(function (x) { return x.key === key; })[0];
-    if (!soloReady(st)) { err.textContent = '앞 단계(' + st.need.filter(function (k) { return !SOLO.r[k]; }).join('·').replace('s1', '①').replace('s2', '②') + ')를 먼저 마쳐야 합니다.'; err.hidden = false; return false; }
+    if (!soloReady(st)) { err.textContent = '앞 단계(' + st.need.filter(function (k) { return !SOLO.r[k]; }).join('·').replace('s1', '①').replace('s2', '②').replace('sr', '③') + ')를 먼저 마쳐야 합니다.'; err.hidden = false; return false; }
     SOLO.busy = key; soloPaint();
     try {
-      SOLO[0] = { text: SOLO.r.s1 || '' }; SOLO[1] = { text: SOLO.r.s2 || '' };
+      if (key === 'sr') { await soloRounds(c); return true; }
       var j = await soloCall(soloBody(key, c));
       SOLO.r[key] = j.text; if (j.truncated) SOLO.err[key + 't'] = '출력 한도에서 끝부분이 잘렸을 수 있습니다.';
       return true;
     } catch (e) {
       SOLO.err[key] = e.name === 'AbortError' ? '멈췄습니다.' : (e.message || String(e)); return false;
-    } finally { SOLO.busy = ''; soloPaint(); }
+    } finally { SOLO.busy = ''; SOLO.sub = ''; soloPaint(); }
   }
   async function soloRunAll() {
     if (SOLO.busy || SOLO.all) return;
@@ -2241,6 +2275,10 @@ function init() {
       }
     } finally { SOLO.all = false; soloPaint(); }
   }
+  function soloClearFrom(key) {   // 이 단계와 그 뒤 단계의 결과를 지운다
+    var on = false; SOLO_STEPS.forEach(function (x) { if (x.key === key) on = true; if (on) SOLO.r[x.key] = ''; });
+    if (key === 's1' || key === 's2' || key === 'sr') { SOLO.rounds = []; SOLO.status = ''; }
+  }
   function soloPaint() {
     var c = soloCtx(), ol = $('#soloSteps'), mode = (document.querySelector('input[name=soloMode]:checked') || {}).value || 'step', busy = !!SOLO.busy;
     ol.innerHTML = '';
@@ -2248,21 +2286,22 @@ function init() {
       var done = !!SOLO.r[st.key], run = SOLO.busy === st.key, li = el('li', done ? 'done' : run ? 'run' : SOLO.err[st.key] ? 'err' : '');
       li.appendChild(el('span', 'mk', done ? CHECK : ''));
       li.appendChild(el('span', 'tx', (n + 1) + '. ' + esc(st.label(c))));
-      li.appendChild(el('span', 'sb', esc(st.sub(c)) + (run ? ' — 진행 중…' : '')));
+      li.appendChild(el('span', 'sb', esc(st.sub(c)) + (run ? ' — ' + (st.key === 'sr' && SOLO.sub ? esc(SOLO.sub) : '진행 중…') : '')));
       var b = el('button', 'sbtn' + (!done && !run && soloReady(st) && mode === 'step' ? ' pri' : ''), done ? '다시 실행' : '이 단계 실행'); b.type = 'button';
-      b.disabled = busy || SOLO.all || !soloReady(st) || (st.key === 's3' ? false : false);
-      b.onclick = function () { if (done) { SOLO.r[st.key] = ''; if (st.key !== 's3') SOLO.r.s3 = ''; } soloDo(st.key); };
+      b.disabled = busy || SOLO.all || !soloReady(st);
+      b.onclick = function () { if (done) soloClearFrom(st.key); soloDo(st.key); };
       li.appendChild(b);
       if (mode === 'all' && n < SOLO_STEPS.length - 1) {
         var lb = el('label', 'stp', '<input type="checkbox"' + (SOLO.stopAfter[st.key] ? ' checked' : '') + '> 이 단계 뒤 멈춤'); var cb = lb.querySelector('input');
         cb.onchange = function () { SOLO.stopAfter[st.key] = cb.checked; }; li.appendChild(lb);
       }
       if (SOLO.err[st.key]) li.appendChild(el('div', 'errmsg', esc(SOLO.err[st.key])));
+      if (st.key === 'sr' && done) li.appendChild(el('div', 'sres', '<b>' + (SOLO.status === 'agreed' ? '합의에 이르렀습니다' : SOLO.status === 'stalled' ? '더 이상 간격이 줄지 않아 멈췄습니다' : '최대 라운드(' + SOLO_MAX + ')에서 멈췄습니다') + '</b> · 라운드 ' + (SOLO.rounds.length + 1) + '회'));
       if (done && st.key !== 's3') { var d = el('details', 'sres', '<summary>결과 보기</summary>' + soloMd(SOLO.r[st.key])); li.appendChild(d); }
       ol.appendChild(li);
     });
     $('#soloRun').hidden = mode !== 'all'; $('#soloRun').disabled = busy || SOLO.all || !!SOLO.r.s3;
-    $('#soloRun').textContent = (SOLO.r.s1 || SOLO.r.s2) && !SOLO.r.s3 ? '남은 단계 이어서 진행' : '전체 진행 시작';
+    $('#soloRun').textContent = (SOLO.r.s1 || SOLO.r.s2 || SOLO.rounds.length) && !SOLO.r.s3 ? '남은 단계 이어서 진행' : '전체 진행 시작';
     $('#soloStop').hidden = !(busy || SOLO.all);
     var out = $('#soloOut');
     if (SOLO.r.s3) {
@@ -2270,12 +2309,12 @@ function init() {
       rateAsk('solo', SOLO.rid);
       if (!SOLO.pubTried) { SOLO.pubTried = SOLO.rid; histPublish('solo', SOLO.rid); }
       out.hidden = false;
-      out.innerHTML = '<span class="tag">가상 · 법적 효력 없음 · 한쪽 입력 기반</span>' + soloMd(SOLO.r.s3) + (SOLO.err.s3t ? '<p class="busy">' + esc(SOLO.err.s3t) + '</p>' : '');
+      out.innerHTML = '<span class="tag">가상 조정·중재안 · 법적 효력 없음 · 한쪽 입력 기반</span>' + soloMd(SOLO.r.s3) + (SOLO.err.s3t ? '<p class="busy">' + esc(SOLO.err.s3t) + '</p>' : '');
     } else out.hidden = true;
   }
   function soloReset(note) {
     var had = Object.keys(SOLO.r).some(function (k) { return SOLO.r[k]; });
-    SOLO.r = {}; SOLO.err = {}; SOLO.rid = ''; SOLO.pubTried = ''; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
+    SOLO.r = {}; SOLO.err = {}; SOLO.rounds = []; SOLO.status = ''; SOLO.sub = ''; SOLO.rid = ''; SOLO.pubTried = ''; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
   }
   (function soloInit() {
     Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).onclick = function () { setMode(k); }; });
@@ -2344,7 +2383,7 @@ function init() {
     };
     $('#soloRun').onclick = soloRunAll;
     $('#soloStop').onclick = function () { SOLO.stopFlag = true; ctrls.forEach(function (x) { x.abort(); }); };
-    $('#soloClear').onclick = function () { ta.value = ''; $('#soloWant').value = ''; cnt(); note(''); $('#soloErr').hidden = true; SOLO.r = {}; SOLO.err = {}; SOLO.stopAfter = {}; soloPaint(); };
+    $('#soloClear').onclick = function () { ta.value = ''; $('#soloWant').value = ''; cnt(); note(''); $('#soloErr').hidden = true; SOLO.r = {}; SOLO.err = {}; SOLO.rounds = []; SOLO.status = ''; SOLO.stopAfter = {}; soloPaint(); };
     soloPaint();
   })();
   // 나비웹 화면 안에서 아래로 스크롤하면 바깥 'K-Law' 제목 줄을 걷어 달라고 알린다(위로 되돌아오면 다시 펴 달라고)
