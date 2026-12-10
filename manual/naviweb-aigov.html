@@ -14,20 +14,24 @@ main{display:flex;flex-direction:column;gap:24px;padding:8px 8px 40px}
 .st{background:#f0f4f9;border-radius:20px;padding:20px 24px}
 .st .k{font-size:14px;color:#444746}.st .v{font-size:32px;font-weight:700;margin-top:4px;line-height:1.2}
 .st .v.g{color:#146c2e}.st .v.m{color:#5f6368}
+.toprow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px}
+.toprow .stats{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.toprow .st{display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:12px;font-size:13px;white-space:nowrap}
+.toprow .st .k{font-size:12px}.toprow .st .v{font-size:14px;font-weight:600;margin:0;line-height:20px}
 .find{display:flex;flex-direction:column;gap:16px}
 .sb{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-radius:28px;background:#e9eef6;color:#444746}
 .sb svg{flex:none}.sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px inherit;font-family:inherit;color:#1f1f1f}
 .sb:focus-within{box-shadow:0 0 0 2px #0b57d0;background:#fff}
-.rg{position:relative;display:flex;flex-direction:column;gap:4px;max-width:320px}.rg>label{font-size:12px;line-height:16px;color:#444746;padding-left:16px}
-.rgb{display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;padding:0 12px 0 16px;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:400 16px inherit;font-family:inherit;text-align:left;width:100%}
-.rgb:hover{border-color:#1f1f1f}.rgb:focus-visible,.rgb[aria-expanded=true]{outline:0;border:2px solid #0b57d0;padding:0 11px 0 15px}
+.rg{position:relative;display:flex;flex-direction:column;gap:4px;width:200px;flex:none}.rg>label{font-size:12px;line-height:16px;color:#444746;padding-left:16px}
+.rgb{display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:0 8px 0 12px;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:400 14px inherit;font-family:inherit;text-align:left;width:100%}
+.rgb:hover{border-color:#1f1f1f}.rgb:focus-visible,.rgb[aria-expanded=true]{outline:0;border:2px solid #0b57d0;padding:0 7px 0 11px}
 .rgb svg{flex:none;fill:#444746;transition:transform .15s}.rgb[aria-expanded=true] svg{transform:rotate(180deg)}
-.rgp{position:absolute;z-index:20;left:0;right:0;top:76px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);overflow:hidden}
+.rgp{position:absolute;z-index:20;left:0;right:0;top:60px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);overflow:hidden}
 .rg[hidden],.rgp[hidden]{display:none}
-.rgq{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-bottom:1px solid #e0e3e1;color:#444746}
-.rgq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px inherit;font-family:inherit;color:#1f1f1f}
+.rgq{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-bottom:1px solid #e0e3e1;color:#444746}
+.rgq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 14px inherit;font-family:inherit;color:#1f1f1f}
 .rgl{list-style:none;margin:0;padding:8px 0;max-height:264px;overflow-y:auto}
-.rgl li{display:flex;align-items:center;min-height:48px;padding:0 16px;font-size:16px;cursor:pointer}
+.rgl li{display:flex;align-items:center;min-height:40px;padding:0 12px;font-size:14px;cursor:pointer}
 .rgl li:hover{background:rgba(31,31,31,.04)}.rgl li.act{background:rgba(11,87,208,.12)}.rgl li[aria-selected=true]{color:#0b57d0;font-weight:600}
 .rgl li[aria-selected=true]::after{content:"\2713";margin-left:auto}
 .rgl .em{padding:12px 16px;color:#5f6368;font-size:14px}
@@ -64,11 +68,13 @@ dt{color:#5f6368}dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}dd a{col
 <body>
 <main>
 <p class="lead" id="lead"></p>
-<section class="stats" aria-label="요약"><div class="st"><div class="k" id="k1"></div><div class="v" id="v1"></div></div><div class="st"><div class="k" id="k2"></div><div class="v g" id="v2"></div></div><div class="st"><div class="k" id="k3"></div><div class="v m" id="v3"></div></div></section>
-<section class="find">
+<div class="toprow">
 <div class="rg" id="rgw" hidden><label id="rgl-l">광역자치단체</label>
 <button type="button" class="rgb" id="rg" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rgl-l rg"><span id="rgv"></span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>
 <div class="rgp" id="rgp" hidden><div class="rgq"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="rgq" type="text" role="combobox" aria-expanded="true" aria-controls="rgl" aria-autocomplete="list" aria-label="광역자치단체 검색" autocomplete="off" placeholder="검색 (예: ㅂ, 부산)"></div><ul class="rgl" id="rgl" role="listbox" aria-label="광역자치단체"></ul></div></div>
+<section class="stats" aria-label="요약"><div class="st"><div class="k" id="k1"></div><div class="v" id="v1"></div></div><div class="st"><div class="k" id="k2"></div><div class="v g" id="v2"></div></div><div class="st"><div class="k" id="k3"></div><div class="v m" id="v3"></div></div></section>
+</div>
+<section class="find">
 <label class="sb"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="q" type="search" autocomplete="off" aria-label="찾기"></label>
 <div class="chips" id="chips" role="group" aria-label="종류"></div>
 </section>
