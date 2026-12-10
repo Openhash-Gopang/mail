@@ -23,7 +23,7 @@ main{display:flex;flex-direction:column;gap:24px;padding:8px 8px 40px}
 .rgb:hover{border-color:#1f1f1f}.rgb:focus-visible,.rgb[aria-expanded=true]{outline:0;border:2px solid #0b57d0;padding:0 11px 0 15px}
 .rgb svg{flex:none;fill:#444746;transition:transform .15s}.rgb[aria-expanded=true] svg{transform:rotate(180deg)}
 .rgp{position:absolute;z-index:20;left:0;right:0;top:76px;background:#fff;border-radius:4px;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);overflow:hidden}
-.rgp[hidden]{display:none}
+.rg[hidden],.rgp[hidden]{display:none}
 .rgq{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-bottom:1px solid #e0e3e1;color:#444746}
 .rgq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px inherit;font-family:inherit;color:#1f1f1f}
 .rgl{list-style:none;margin:0;padding:8px 0;max-height:264px;overflow-y:auto}
@@ -141,7 +141,7 @@ $('det').addEventListener('click',function(ev){var b=ev.target.closest('button')
 
 if(KIND==='central'){
  $('lead').textContent='중앙정부의 부·처·청·위원회와 국회·법원, 공공기관·공기업마다 기본 나비(SP)가 있습니다. 이름을 눌러 그 기관의 SP를 열어 보세요.';
- $('q').placeholder='기관 이름, SP 버전(v1.1)·수정일(2026-12)로 찾기';
+ $('q').placeholder='이름·SP 버전·수정일로 찾기';
  CHIPS=[['all','전체'],['min','부'],['agy','처·청'],['com','위원회·직속기구'],['leg','입법·사법'],['pub','공공기관'],['ent','공기업'],['oth','기타공공기관']];
  var KN={min:'정부 · 부',agy:'정부 · 처·청',com:'정부 · 위원회·직속기구',legis:'입법',judi:'사법',pub:'공공기관',ent:'공기업',oth:'기타공공기관'};
  fetch('central-sp-directory.json?v=261210seoul').then(function(r){return r.json()}).then(function(d){
@@ -185,7 +185,7 @@ if(KIND==='central'){
   ALL=[];FILT='all';Q='';SEL=0;$('q').value='';
   var jeju=CUR==='제주특별자치도',me=CUR;
   $('lead').textContent=CUR+' 소재 기관과 부서마다 기본 나비가 있습니다. 코드를 폰으로 비추거나 눌러서, 그 기관의 프로필과 나비를 불러 보세요.';
-  $('q').placeholder='기관·부서 이름, 전화번호, SP 버전(v1.5)·수정일(2026-12)로 찾기';
+  $('q').placeholder='이름·전화번호·SP 버전·수정일로 찾기';
   CHIPS=jeju?[['all','전체'],['do','도 본청·직속기관'],['city','시청'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']]
    :[['all','전체'],['do','본청·직속기관'],['city','시·군·구'],['emd','읍·면·동'],['org','출자·출연'],['nat','국가기관'],['court','법원 법정']];
   if(!DIRS[CUR]){
