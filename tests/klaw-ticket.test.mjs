@@ -13,13 +13,22 @@ const call = async (e, tok, method, path, body) => {
 };
 const mkKey = async () => { const k = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']); const pub = await webcrypto.subtle.exportKey('jwk', k.publicKey); return { k, pub: { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y } }; };
 const signWith = async (K, payload) => Buffer.from(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, K.k.privateKey, new TextEncoder().encode(canonical(payload)))).toString('base64');
-const OV = '사건 개요: 중고 거래 대금 분쟁입니다. 100만 원.';
+const OV = '2019-3 임대차계약 체결\n2024.1.5 신규 임차인 주선 사실을 서면으로 통지\n피고가 신규 임차인과의 계약을 거절';
 
 async function setup(track = 'direct', extra = {}) {
   const e = env();
   const c = await call(e, 'ta', 'POST', '/ticket/create', { role: 'P', inviteeMail: 'b@naviweb.kr', overview: OV, track, ...extra });
   assert.equal(c.status, 200, JSON.stringify(c.j));
   return { e, id: c.j.id, token: c.j.inviteToken };
+}
+
+async function agreeMatters(e, id) {   // 피고(tb)가 원고(ta)의 사건 경과에 동의하고, 쟁점을 올려 원고가 동의
+  let v = await call(e, 'tb', 'GET', '/ticket/get?id=' + id);
+  for (const m of v.j.ticket.matters) await call(e, 'tb', 'POST', '/ticket/matter', { id, op: 'respond', matterId: m.id, v: 'agree' });
+  const refs = [v.j.ticket.matters[2].id];
+  const i = await call(e, 'ta', 'POST', '/ticket/matter', { id, op: 'add', kind: 'issue', refs, text: '피고의 계약 거절은 권리금 회수 방해(상가임대차법 제10조의4)에 해당하는가' });
+  const iid = i.j.ticket.matters.find((m) => m.kind === 'issue').id;
+  return call(e, 'tb', 'POST', '/ticket/matter', { id, op: 'respond', matterId: iid, v: 'agree' });
 }
 async function sign(e, tok, id, kind, K, pledge = true) {
   const p = await call(e, tok, 'GET', '/ticket/sign-payload?id=' + id + '&kind=' + kind);
@@ -51,6 +60,8 @@ test('방식 1: 진술 → S1 양측 → 판결안 → S3 양측 → 냉각기�
   const KA = await mkKey(), KB = await mkKey();
   assert.equal((await sign(e, 'ta', id, 'S1', KA)).j.error, 'statements_missing');
   await call(e, 'ta', 'POST', '/ticket/statement', { id, text: '원고 진술' }); await call(e, 'tb', 'POST', '/ticket/statement', { id, text: '피고 진술' });
+  assert.equal((await sign(e, 'ta', id, 'S1', KA)).j.error, 'issue_missing', '쟁점 합의 없이는 서명 불가');
+  await agreeMatters(e, id);
   assert.equal((await call(e, 'ta', 'POST', '/ticket/sign', { id, kind: 'S1', pledge: false, pubkey: KA.pub, signature: 'x' })).j.error, 'pledge_required');
   const bad = await call(e, 'ta', 'POST', '/ticket/sign', { id, kind: 'S1', pledge: true, pubkey: KA.pub, signature: Buffer.from('bad').toString('base64') });
   assert.equal(bad.j.error, 'bad_signature');
@@ -67,9 +78,55 @@ test('방식 1: 진술 → S1 양측 → 판결안 → S3 양측 → 냉각기�
   assert.equal((await call(e, 'ta', 'GET', '/ticket/mine')).j.tickets[0].status, 'withdrawn');
 });
 
-test('서명 키가 중간에 바뀌면 거부', async () => {
+test('사건 개요·쟁점 합의: 사건은 양쪽 동의, 쟁점은 사건에 연결, 합의 전 S1 불가, 서명 뒤 잠금', async () => {
   const { e, id, token } = await setup(); await call(e, 'tb', 'POST', '/ticket/join', { id, token });
   await call(e, 'ta', 'POST', '/ticket/statement', { id, text: 'a' }); await call(e, 'tb', 'POST', '/ticket/statement', { id, text: 'b' });
+  const M = (tok, body) => call(e, tok, 'POST', '/ticket/matter', { id, ...body });
+  const g = await call(e, 'ta', 'GET', '/ticket/get?id=' + id), ms = g.j.ticket.matters;
+  assert.deepEqual(ms.map((m) => m.when), ['2019-03', '2024-01-05', ''], '날짜는 분리·정규화, 날짜 있는 것이 시간순으로 먼저');
+  assert.equal(g.j.ticket.eventsReady, false); assert.equal(g.j.ticket.mattersReady, false);
+  const KA = await mkKey(); assert.equal((await sign(e, 'ta', id, 'S1', KA)).j.error, 'issue_missing', '쟁점이 없으면 서명 불가');
+  assert.equal((await M('ta', { op: 'respond', matterId: ms[0].id, v: 'agree' })).j.error, 'own_matter');
+  assert.equal((await M('tb', { op: 'respond', matterId: ms[2].id, v: 'object', note: '거절 사유가 다름' })).j.ticket.matters[2].state, 'objected', '사실에 이의');
+  assert.equal((await M('tb', { op: 'edit', matterId: ms[2].id, text: 'x' })).j.error, 'proposer_only');
+  assert.equal((await M('ta', { op: 'edit', matterId: ms[2].id, text: '피고가 신규 임차인과의 계약을 하지 않았다' })).j.ticket.matters[2].state, 'pending', '문구를 합의되는 범위로 고치면 다시 합의');
+  for (const m of ms) await M('tb', { op: 'respond', matterId: m.id, v: 'agree' });
+  assert.equal((await M('ta', { op: 'add', kind: 'issue', refs: ['zz'], text: '쟁점' })).j.error, 'bad_refs');
+  const iss = await M('ta', { op: 'add', kind: 'issue', refs: [ms[2].id], text: '피고의 거절은 법상 방해에 해당하는가' });
+  assert.equal((await sign(e, 'ta', id, 'S1', KA)).j.error, 'matters_unagreed', '쟁점도 동의가 있어야');
+  assert.equal((await M('ta', { op: 'remove', matterId: ms[2].id })).j.error, 'agreed_matter');
+  const iid = iss.j.ticket.matters.find((m) => m.kind === 'issue').id;
+  const r = await M('tb', { op: 'respond', matterId: iid, v: 'agree' }); assert.equal(r.j.ticket.mattersReady, true); assert.equal(r.j.ticket.issuesReady, true);
+  assert.equal((await sign(e, 'ta', id, 'S1', KA)).j.ticket.status, 's1_one');
+  assert.equal((await M('tb', { op: 'add', kind: 'event', text: '서명 뒤 추가' })).j.error, 'matters_locked');
+});
+
+test('PDV 증명: 사건에만 붙이고, 올린 사람만 뗄 수 있으며, 서명 뒤 잠금', async () => {
+  const { e, id, token } = await setup(); await call(e, 'tb', 'POST', '/ticket/join', { id, token });
+  const M = (tok, body) => call(e, tok, 'POST', '/ticket/matter', { id, ...body });
+  const v = await call(e, 'ta', 'GET', '/ticket/get?id=' + id), ev = v.j.ticket.matters[0];
+  assert.equal((await M('tb', { op: 'proof', matterId: ev.id, label: '임대차계약서(PDV)', hash: 'zz' })).j.error, 'bad_proof_hash');
+  const p = await M('tb', { op: 'proof', matterId: ev.id, label: '임대차계약서(PDV)', hash: 'a'.repeat(64) });
+  const pr = p.j.ticket.matters[0].proofs[0]; assert.equal(pr.by, 'D'); assert.equal(pr.source, 'pdv');
+  assert.equal((await M('ta', { op: 'unproof', matterId: ev.id, proofId: pr.id })).j.error, 'proposer_only');
+  assert.equal((await M('tb', { op: 'unproof', matterId: ev.id, proofId: pr.id })).j.ticket.matters[0].proofs.length, 0);
+  await M('ta', { op: 'add', kind: 'issue', text: '쟁점' }); const iss = (await call(e, 'ta', 'GET', '/ticket/get?id=' + id)).j.ticket.matters.find((m) => m.kind === 'issue');
+  assert.equal((await M('ta', { op: 'proof', matterId: iss.id, label: '자료' })).j.error, 'proof_event_only');
+});
+
+test('쟁점이 연결된 사건은 지울 수 없다 · 사건 없이는 서명 불가', async () => {
+  const { e, id, token } = await setup(); await call(e, 'tb', 'POST', '/ticket/join', { id, token });
+  const M = (tok, body) => call(e, tok, 'POST', '/ticket/matter', { id, ...body });
+  const ev = await M('ta', { op: 'add', kind: 'event', when: '2024-9', text: '피고가 제3자에게 더 높은 차임으로 임대' });
+  const eid = ev.j.ticket.matters.find((m) => m.text.includes('제3자')).id; assert.equal(ev.j.ticket.matters.find((m) => m.id === eid).when, '2024-09');
+  await M('ta', { op: 'add', kind: 'issue', refs: [eid], text: '쟁점' });
+  assert.equal((await M('ta', { op: 'remove', matterId: eid })).j.error, 'referenced_event');
+  assert.equal((await call(e, 'ta', 'POST', '/ticket/create', { role: 'P', inviteeMail: 'b@naviweb.kr', events: '  ' })).j.error, 'bad_overview');
+});
+
+test('서명 키가 중간에 바뀌면 거부', async () => {
+  const { e, id, token } = await setup(); await call(e, 'tb', 'POST', '/ticket/join', { id, token });
+  await call(e, 'ta', 'POST', '/ticket/statement', { id, text: 'a' }); await call(e, 'tb', 'POST', '/ticket/statement', { id, text: 'b' }); await agreeMatters(e, id);
   const K1 = await mkKey(), K2 = await mkKey(), KB = await mkKey();
   await sign(e, 'ta', id, 'S1', K1); await sign(e, 'tb', id, 'S1', KB);
   await call(e, 'ta', 'POST', '/ticket/proposal', { id, text: '판결안 본문 열 글자 이상입니다' });
@@ -79,7 +136,7 @@ test('서명 키가 중간에 바뀌면 거부', async () => {
 test('방식 2: 조정인 선임(S2) 뒤에야 조정안·S3, 조정인만 조정안을 올린다', async () => {
   const { e, id, token } = await setup('counsel', { mediator: 'law@naviweb.kr' });
   await call(e, 'tb', 'POST', '/ticket/join', { id, token });
-  await call(e, 'ta', 'POST', '/ticket/statement', { id, text: 'a' }); await call(e, 'tb', 'POST', '/ticket/statement', { id, text: 'b' });
+  await call(e, 'ta', 'POST', '/ticket/statement', { id, text: 'a' }); await call(e, 'tb', 'POST', '/ticket/statement', { id, text: 'b' }); await agreeMatters(e, id);
   const KA = await mkKey(), KB = await mkKey();
   await sign(e, 'ta', id, 'S1', KA); await sign(e, 'tb', id, 'S1', KB);
   assert.equal((await call(e, 'tm', 'POST', '/ticket/proposal', { id, text: '조정안 본문 열 글자 이상' })).j.error, 's2_required');
@@ -104,7 +161,7 @@ import vm from 'node:vm';
 const uiSrc = readFileSync(new URL('../manual/klaw-ticket.js', import.meta.url), 'utf8');
 const pageSrc = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
 const ui = (() => { const w = {}; vm.runInNewContext(uiSrc, { window: w, document: { readyState: 'complete', querySelector: () => null, addEventListener() {} }, location: { hash: '' } }); return w.KlawTicket; })();
-const mkv = (role, o = {}) => ({ me: { role }, statements: o.st || { P: 1, D: 1 }, signatures: { S1: o.s1 || {}, S2: o.s2 || {}, S3: o.s3 || {} }, ticket: { status: o.status || 'joined', track: o.track || 'direct', mediator: o.med || '', proposal: o.pr || null, parties: { P: { joined: true }, D: { joined: o.dj !== false } } } });
+const mkv = (role, o = {}) => ({ me: { role }, statements: o.st || { P: 1, D: 1 }, signatures: { S1: o.s1 || {}, S2: o.s2 || {}, S3: o.s3 || {} }, ticket: { mattersReady: o.mr !== false, status: o.status || 'joined', track: o.track || 'direct', mediator: o.med || '', proposal: o.pr || null, parties: { P: { joined: true }, D: { joined: o.dj !== false } } } });
 
 test('페이지: 티켓 모듈을 불러오고, 링크의 토큰은 주소 조각(#)에 둔다', () => {
   assert.match(pageSrc, /<script src="klaw-ticket\.js/);
@@ -116,10 +173,34 @@ test('페이지: 다음 서명 종류(S1 → S2 → S3)와 막힘 조건', () =>
   assert.equal(ui.nextKind(mkv('P')), 'S1');
   assert.equal(ui.nextKind(mkv('P', { dj: false })), '', '상대 미입장이면 서명 불가');
   assert.equal(ui.nextKind(mkv('P', { st: { P: 1 } })), '', '진술이 양쪽 다 있어야');
+  assert.equal(ui.nextKind(mkv('P', { mr: false })), '', '사실·쟁점 합의가 끝나야');
   assert.equal(ui.nextKind(mkv('P', { s1: { P: 1, D: 1 } })), '');
   assert.equal(ui.nextKind(mkv('P', { s1: { P: 1, D: 1 }, pr: {} })), 'S3');
   assert.equal(ui.nextKind(mkv('P', { s1: { P: 1, D: 1 }, track: 'counsel', med: 'm@x.kr' })), 'S2');
   assert.equal(ui.nextKind(mkv('P', { s1: { P: 1, D: 1 }, s2: { P: 1 }, track: 'counsel', med: 'm', pr: {} })), '', '조정안이 있어도 S2 가 양쪽 끝나야');
   assert.equal(ui.nextKind(mkv('M')), '', '조정인은 서명하지 않는다');
   assert.equal(ui.nextKind(mkv('P', { status: 'cooloff', s1: { P: 1, D: 1 }, pr: {} })), '');
+});
+
+test('페이지: 안내 패널(닫기 ✕·PDV 증명 역할)과 사건 개요·쟁점 화면이 그려진다', async () => {
+  const mk = (id) => ({ id, m: 'x' });
+  const root = { id: 'tk', setAttribute() {}, innerHTML: '', addEventListener() {}, contains: () => false, insertAdjacentElement() {} };
+  const main = { insertBefore() {}, firstChild: null };
+  const doc = { readyState: 'complete', hidden: false, activeElement: null, head: { appendChild() {} }, createElement: () => root,
+    querySelector: (s) => (s === 'main' ? main : s === '#tk' ? (root.__in ? root : null) : null), addEventListener() {} };
+  main.insertBefore = (el) => { root.__in = true; };
+  const ticket = { id: 'KT-1', title: '상가 분쟁', status: 'joined', track: 'direct', mattersReady: false, eventsReady: false, issuesReady: false, mediator: '', proposal: null, cooloffUntil: null, overviewHash: 'ab',
+    parties: { P: { joined: true, mail: 'a@x.kr' }, D: { joined: true, mail: 'b@x.kr' } },
+    matters: [{ id: 'm1', kind: 'event', when: '2019-03', text: '임대차 계약 체결', refs: [], by: 'P', resp: { P: { v: 'agree' } }, state: 'pending', proofs: [{ id: 'p1', by: 'P', label: '계약서', hash: 'a'.repeat(64) }] },
+      { id: 'm2', kind: 'issue', when: '', text: '거절은 방해에 해당하는가', refs: ['m1'], by: 'P', resp: { P: { v: 'agree' } }, state: 'pending', proofs: [] }] };
+  const view = { ok: true, ticket, statements: {}, signatures: { S1: {}, S2: {}, S3: {} }, me: { role: 'D', sub: 'u' }, virtual: true };
+  const fetch = async (u) => ({ ok: true, status: 200, json: async () => (/mine/.test(u) ? { ok: true, tickets: [{ id: 'KT-1', title: 'x', role: 'D', status: 'joined' }] } : view) });
+  const w = {}; vm.runInNewContext(uiSrc, { window: w, document: doc, location: { hash: '', pathname: '/', search: '' }, history: { replaceState() {} }, fetch, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, setInterval() {}, URL, encodeURIComponent, console });
+  await new Promise((r) => setTimeout(r, 30));
+  const h = root.innerHTML;
+  assert.match(h, /data-intro="close"[^>]*aria-label="안내 닫기"/, '닫기(✕) 버튼');
+  assert.match(h, /이미 발생한 사건을 객관적으로 증명/, 'PDV 역할 안내');
+  assert.match(h, /개별 사건 또는 연속된 사건들/); assert.match(h, /사건 개요 — 양쪽이 인정하는/); assert.match(h, /쟁점 — 사건의 법적 해석/);
+  assert.match(h, /PDV 증명 · 원고 · 계약서/); assert.match(h, /data-mact="agree"/, '상대(피고)는 원고의 사건에 동의 가능');
+  assert.match(h, /<span class="chip p">사건 1<\/span>/, '쟁점의 관련 사건 표시');
 });
