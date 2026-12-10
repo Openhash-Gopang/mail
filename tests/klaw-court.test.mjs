@@ -360,3 +360,25 @@ test('K-Law 페이지: 상단 두 탭(가상 판결문 생성·가상 AI 재판)
   for (const id of ['soloFile', 'soloMic', 'soloCam', 'soloSteps']) assert.ok(h.includes('id="' + id + '"'), id);   // 첨부·마이크·카메라와 단계 목록
   assert.match(h, /name="soloMode" value="step"[\s\S]*name="soloMode" value="all"/);
 });
+
+test('K-Law 예상 비용: 모델 묶음별 차감 예정액(원가×2.2)·혼잡/할인 시간대', async () => {
+  const K = require('../manual/klaw-cost.js');
+  assert.equal(K.MULT, 2.2);
+  for (const t of ['low', 'std', 'high']) for (const m of ['solo', 'fast', 'std']) {
+    const off = K.chargeKRW(t, m, false), pk = K.chargeKRW(t, m, true);
+    assert.ok(off > 0 && pk >= off, t + m);   // 혼잡 시간대는 같거나 비싸다
+  }
+  assert.ok(K.chargeKRW('low', 'solo', false) < K.chargeKRW('std', 'solo', false) && K.chargeKRW('std', 'solo', false) < K.chargeKRW('high', 'solo', false));
+  assert.ok(Math.abs(K.chargeKRW('low', 'solo', false) - K.costKRW('low', 'solo', false) * 2.2) < 1e-9);
+  assert.equal(K.isPeak(new Date('2026-12-10T03:00:00Z')), true);    // 목 12시(한국)
+  assert.equal(K.isPeak(new Date('2026-12-10T05:00:00Z')), false);   // 목 14시(한국) — 혼잡 사이 틈
+  assert.equal(K.isPeak(new Date('2026-12-12T03:00:00Z')), false);   // 토요일
+  assert.equal(K.nextOffPeak(new Date('2026-12-10T08:30:00Z')).toISOString(), '2026-12-10T10:00:00.000Z');
+  // 워커: tier 는 low·std·high 만, 없으면 예전 동작
+  assert.equal(validate({ slot: 'plaintiff', user: 'x', tier: 'zz' }), 'bad_tier');
+  assert.equal(validate({ slot: 'plaintiff', user: 'x', tier: 'low' }), '');
+  assert.equal(validate({ slot: 'plaintiff', user: 'x' }), '');
+  const { TIERS } = await import('../ops/klaw-court/worker.js');
+  assert.equal(TIERS.low.claude, 'claude-haiku-5-5'); assert.equal(TIERS.low.deepseek, 'deepseek-flash');
+  assert.ok(page.includes('klaw-cost.js') && page.includes('id="mdlOpts"') && page.includes("body.tier = KlawCost.tier()"));
+});
