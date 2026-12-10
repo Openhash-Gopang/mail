@@ -55,6 +55,33 @@
     if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261210f');
     return pn;
   }
+  // K-Law 제목 오른쪽 단추 셋(2026-12-10): 'K-Law v○.○'(항상 최신 방법론), 합의·판결 설계 근거, 필드 테스트. K-Law 화면이 열려 있을 때만 보인다.
+  // 제목 줄(#nw-pt)은 naviweb-pagetitle.js 가 나중에 만들므로, 생길 때까지 기다렸다가 붙인다.
+  function klawTitleLinks() {
+    var tries = 0;
+    (function go() {
+      var bar = document.getElementById('nw-pt');
+      if (!bar) { if (tries++ < 100) setTimeout(go, 100); return; }
+      if (document.getElementById('nw-pt-klaw')) return;
+      var st = document.createElement('style');
+      st.textContent = '#nw-pt-klaw{display:none;gap:8px;margin-left:16px;flex:none;white-space:nowrap}' +
+        'main.content:has(> #tab-klawcourt.active) #nw-pt-klaw{display:inline-flex}' +
+        '#nw-pt-klaw a{display:inline-flex;align-items:center;height:32px;padding:0 16px;border:1px solid var(--nw-line,#c4c7c5);border-radius:999px;background:#fff;color:#0b57d0;font:500 14px/1 Pretendard,system-ui,sans-serif;text-decoration:none}' +
+        '#nw-pt-klaw a:hover{background:#e9eef6}#nw-pt-klaw a:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}' +
+        '@media (max-width:700px){main.content:has(> #tab-klawcourt.active) #nw-pt-klaw{display:none}}';
+      document.head.appendChild(st);
+      var box = document.createElement('span'); box.id = 'nw-pt-klaw';
+      function mk(id, label, href) { var a = document.createElement('a'); if (id) a.id = id; a.textContent = label; a.href = href; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); return a; }
+      var ver = mk('nw-pt-klaw-ver', 'K-Law', 'manual/klaw-method.html');
+      ver.title = 'K-Law 판결 방법론 — 항상 최신 버전';
+      mk('', 'K-Law 합의·판결 설계 근거', 'manual/klaw-design-basis.html');
+      mk('', '필드 테스트', 'manual/klaw-field-test.html');
+      bar.appendChild(box);
+      if (window.KlawLatest) window.KlawLatest.get().then(function (v) { ver.textContent = 'K-Law v' + v.ver; });
+      else ver.textContent = 'K-Law v19.0';
+    })();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', klawTitleLinks); else klawTitleLinks();
   // K-Med 가상 진단 협의 화면(2026-12-10) — K-Law 와 같은 방식(탭 패널 + 안쪽 문서). 메뉴는 K-Law 바로 아래.
   function kmedPanel(load) {
     var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;

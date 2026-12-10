@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-Law 판결 방법론</title>
+<style>
+:root{--pri:#0b57d0;--pc:#d3e3fd;--ink:#1f1f1f;--mut:#444746;--line:#c4c7c5;--sf:#f0f4f9;--bg:#f8fafd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Roboto","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 20px}
+.bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar h1{margin:0;font-size:22px;font-weight:400;line-height:1.3}
+.ver{font-size:13px;font-weight:500;color:var(--pri);background:var(--pc);border-radius:8px;padding:2px 10px}
+.bar .sp{flex:1}
+.bar a.btn{height:32px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--pri);background:#fff;font-size:14px;font-weight:500;text-decoration:none}
+.bar a.btn:hover{background:#e9eef6}
+.layout{max-width:1120px;margin:20px auto;padding:0 20px;display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+nav{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+nav b{display:block;font-size:13px;font-weight:500;color:var(--mut);padding:4px 12px}
+nav a{display:block;padding:6px 12px;border-radius:8px;color:var(--ink);font-size:14px;line-height:1.45;text-decoration:none}
+nav a:hover{background:var(--sf)}
+nav a.on{background:var(--pc);color:var(--pri)}
+article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 30px;min-width:0}
+article h1{font-size:24px;font-weight:500;line-height:1.4;margin:0 0 8px}
+article h2{font-size:21px;font-weight:500;margin:32px 0 10px;padding-top:6px}
+article h3{font-size:18px;font-weight:500;margin:22px 0 8px}
+article h4,article h5,article h6{font-size:16px;font-weight:500;margin:16px 0 6px}
+article p{margin:8px 0}
+article ul,article ol{margin:6px 0;padding-left:22px}
+article li{margin:3px 0}
+article blockquote{margin:12px 0;padding:10px 16px;background:var(--sf);border-left:4px solid #747775;border-radius:4px 12px 12px 4px;color:var(--mut)}
+article code{background:var(--sf);padding:1px 6px;border-radius:6px;font-size:.92em}
+article hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--sf);font-weight:500}
+.state{padding:40px 0;text-align:center;color:var(--mut)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}article{padding:20px 16px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<h1>K-Law 판결 방법론 <span class="ver" id="ver">…</span></h1>
+<span class="sp"></span>
+<a class="btn" href="klaw-design-basis.html">합의·판결 설계 근거</a>
+<a class="btn" href="klaw-field-test.html">필드 테스트</a>
+</div></header>
+<div class="layout">
+<nav id="toc" aria-label="차례"><b>차례</b></nav>
+<article id="doc"><div class="state">방법론을 불러오는 중입니다…</div></article>
+</div>
+<script src="../klaw-latest.js?v=20261210a"></script>
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, '$1<i>$2</i>');
+    return s;
+  }
+  function cells(line) { return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); }); }
+  function render(md) {
+    var L = md.replace(/\r/g, '').split('\n'), out = [], heads = [], i = 0, hid = 0;
+    var LIST = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+    while (i < L.length) {
+      var ln = L[i];
+      if (!ln.trim()) { i++; continue; }
+      var m = /^(#{1,6})\s+(.*)$/.exec(ln);
+      if (m) {
+        var n = m[1].length, id = 'h' + (++hid);
+        if (n === 2) heads.push({ id: id, t: m[2] });
+        out.push('<h' + n + ' id="' + id + '">' + inline(m[2]) + '</h' + n + '>'); i++; continue;
+      }
+      if (/^\s*-{3,}\s*$/.test(ln)) { out.push('<hr>'); i++; continue; }
+      if (/^\|/.test(ln) && i + 1 < L.length && /^\|?\s*:?-{2,}/.test(L[i + 1])) {
+        var head = cells(ln), rows = []; i += 2;
+        while (i < L.length && /^\|/.test(L[i])) { rows.push(cells(L[i])); i++; }
+        out.push('<div class="tw"><table><thead><tr>' + head.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>');
+        continue;
+      }
+      if (/^>/.test(ln)) {
+        var q = []; while (i < L.length && /^>/.test(L[i])) { q.push(inline(L[i].replace(/^>\s?/, ''))); i++; }
+        out.push('<blockquote>' + q.join('<br>') + '</blockquote>'); continue;
+      }
+      if (LIST.test(ln)) {
+        var stack = [], html = '';
+        while (i < L.length && LIST.test(L[i])) {
+          var lm = LIST.exec(L[i]), depth = Math.floor(lm[1].replace(/\t/g, '  ').length / 2), tag = /\d/.test(lm[2]) ? 'ol' : 'ul';
+          while (stack.length > depth + 1) { html += '</li></' + stack.pop() + '>'; }
+          if (stack.length === depth + 1) { html += '</li><li>'; }
+          else { while (stack.length < depth + 1) { stack.push(tag); html += '<' + tag + '><li>'; } }
+          html += inline(lm[3]); i++;
+        }
+        while (stack.length) html += '</li></' + stack.pop() + '>';
+        out.push(html); continue;
+      }
+      var para = [];
+      while (i < L.length && L[i].trim() && !/^(#{1,6}\s|\||>|\s*-{3,}\s*$)/.test(L[i]) && !LIST.test(L[i])) { para.push(inline(L[i])); i++; }
+      out.push('<p>' + para.join('<br>') + '</p>');
+    }
+    return { html: out.join('\n'), heads: heads };
+  }
+  var q = /[?&]v=(\d+)\.(\d+)/.exec(location.search);
+  var pick = q ? Promise.resolve({ ver: q[1] + '.' + q[2], file: 'klaw_v' + q[1] + '_' + q[2] + '.md' }) : KlawLatest.get();
+  pick.then(function (v) {
+    document.getElementById('ver').textContent = 'v' + v.ver;
+    document.title = 'K-Law 판결 방법론 v' + v.ver;
+    return fetch(KlawLatest.rawUrl(v.file)).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); });
+  }).then(function (md) {
+    var r = render(md), doc = document.getElementById('doc'), toc = document.getElementById('toc');
+    doc.innerHTML = r.html;
+    toc.innerHTML = '<b>차례</b>' + r.heads.map(function (h) { return '<a href="#' + h.id + '">' + inline(h.t) + '</a>'; }).join('');
+    var links = [].slice.call(toc.querySelectorAll('a'));
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); }); });
+      }, { rootMargin: '-80px 0px -70% 0px' });
+      r.heads.forEach(function (h) { var el = document.getElementById(h.id); if (el) io.observe(el); });
+    }
+  }).catch(function () {
+    document.getElementById('doc').innerHTML = '<div class="state">방법론을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.</div>';
+  });
+})();
+</script>
+</body>
+</html>
