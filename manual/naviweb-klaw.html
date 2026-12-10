@@ -149,6 +149,23 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rec-search{display:block;width:100%;max-width:700px;margin:12px 0 0;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line2);border-radius:100px;font:inherit;font-size:14px}
 .rec-snip{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:normal}
 .rec-snip mark{background:#fff1b8;padding:0 1px}
+/* AI 모델 선택·예상 비용(2026-12-10) */
+.mdl{max-width:860px;margin:8px 0 12px;border:1px solid var(--line2);border-radius:12px;padding:14px 18px;background:#fff}
+.mdl-h{font:500 16px/24px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 8px}
+.mdl-opts{display:flex;gap:8px;flex-wrap:wrap}
+.mdl-opts label{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0;margin:0;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;cursor:pointer;font-weight:400}
+.mdl-opts label:hover{background:#f1f3f4}
+.mdl-opts label.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);background:#f0f4fa}
+.mdl-opts input{position:absolute;opacity:0;pointer-events:none}
+.mdl-opts b{font-weight:500}.mdl-opts small{color:var(--sub);font-size:12px}
+.mdl-time{margin:10px 0 6px;padding:8px 12px;border-radius:12px;background:#f0f4f9;color:var(--ink)}
+.mdl-time.peak{background:#fef0cd}
+.mdl-tbl{width:100%;border-collapse:collapse;margin:6px 0}
+.mdl-tbl th,.mdl-tbl td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.mdl-tbl th:first-child,.mdl-tbl td:first-child{text-align:left}
+.mdl-tbl th{font-weight:500;color:var(--sub)}
+.mdl-tbl td.now{font-weight:500;color:var(--pri)}
+.mdl-note{margin:6px 0 0;color:var(--sub);font-size:12px}
 /* 상단 방식 탭(2026-12-10): 가상 판결문 생성(혼자) / 가상 AI 재판(쌍방 동의) */
 .mode-tabs{margin:8px 0 0}html.emb .mode-tabs{margin-top:0}
 body.solo #map{display:none}
@@ -367,6 +384,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <script>try{if(/[?&]emb=1/.test(location.search))document.documentElement.classList.add('emb')}catch(e){}</script>
 <div class="stick" id="stick">K-Law 가상 재판</div>
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
+<section class="mdl" id="mdlCard" aria-label="AI 모델과 예상 비용">
+  <div class="mdl-h">AI 모델 선택과 예상 비용</div>
+  <div class="mdl-opts" id="mdlOpts" role="radiogroup" aria-label="AI 모델"></div>
+  <div class="mdl-time" id="mdlTime" role="status"></div>
+  <table class="mdl-tbl" id="mdlTbl"><thead><tr><th scope="col">사건 1건</th><th scope="col" id="mdlNowH">지금</th><th scope="col">할인 시간대</th><th scope="col">혼잡 시간대</th></tr></thead><tbody></tbody></table>
+  <p class="mdl-note">예상 GDC 차감액 = LLM 원가 × 2.2(공급가액 2배 + 부가세)입니다. 사건이 끝난 뒤 실제 사용량만큼 차감하며, 위 금액은 어림값입니다. 혼잡 시간대는 DeepSeek 호출 요금이 두 배가 되는 시간(평일 한국 시간 10~13시, 15~19시)입니다. 사건이 길어지거나 쟁점이 많으면 늘 수 있습니다.</p>
+</section>
 <div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
   <button type="button" role="tab" id="modeTabSolo" data-mode="solo" aria-selected="true" aria-controls="pane-solo">가상 판결문 생성</button>
   <button type="button" role="tab" id="modeTabCourt" data-mode="court" aria-selected="false" aria-controls="pane-court">가상 AI 재판</button>
@@ -573,6 +597,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 </div>
 </main>
 <aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
+<script src="klaw-cost.js?v=20261210a"></script>
 <script src="klaw-court-engine.js?v=20261210e"></script>
 <script src="klaw-evidence.js?v=20261210a"></script>
 <script src="klaw-ticket.js?v=20261210e"></script>
@@ -1351,6 +1376,7 @@ function errText(status, j) {
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
 }
 async function post(path, body, method) {
+  if (path === '/v1/call' && body && !body.tier && window.KlawCost) body.tier = KlawCost.tier();   // 화면 위에서 고른 모델 묶음
   var ac = new AbortController(); ctrls.push(ac);
   try {
     var r = await fetch(base() + path, { method: method || 'POST', signal: ac.signal, headers: authHeaders(), body: body ? JSON.stringify(body) : undefined });
@@ -1716,6 +1742,38 @@ function init() {
   $('#mapTab').onclick = function (e) { e.stopPropagation(); mapMin = !mapMin; render(); };
   document.addEventListener('click', function (e) { if (!mapMin && !(e.target.closest && e.target.closest('#map'))) { mapMin = true; render(); } });   // 패널 밖을 누르면 접는다
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mapMin) { mapMin = true; render(); $('#mapTab').focus(); } });
+  // ---- 상단: AI 모델 선택과 예상 비용 ----
+  (function mdlInit() {
+    var K = window.KlawCost; if (!K) return;
+    var box = $('#mdlOpts'), tb = $('#mdlTbl tbody');
+    function cur() { return K.tier(); }
+    function paint() {
+      var t = cur(), peak = K.isPeak(new Date()), now = new Date();
+      box.innerHTML = '';
+      Object.keys(K.TIERS).forEach(function (k) {
+        var T = K.TIERS[k], lb = document.createElement('label'); lb.className = k === t ? 'on' : '';
+        lb.innerHTML = '<input type="radio" name="mdlTier" value="' + k + '"' + (k === t ? ' checked' : '') + '><b>' + esc(T.name) + '</b><small>' + esc(T.claude.label) + ' · ' + esc(T.ds.label) + '</small><small>판결문 한 건 약 ' + K.won(K.chargeKRW(k, 'solo', peak)) + '원</small>';
+        lb.querySelector('input').onchange = function () { try { localStorage.setItem('klaw-tier', k); } catch (e) { /* 이 탭에서만 */ } soloReset('모델을 바꿔 이전 단계 결과를 지웠습니다.'); paint(); };
+        box.appendChild(lb);
+      });
+      var tm = $('#mdlTime'), off = K.nextOffPeak(now), save = Math.round((1 - K.chargeKRW(t, 'fast', false) / K.chargeKRW(t, 'fast', true)) * 100);
+      if (peak) {
+        var hh = new Date(off.getTime() + 9 * 3600e3), hm = ('0' + hh.getUTCHours()).slice(-2) + ':' + ('0' + hh.getUTCMinutes()).slice(-2);
+        tm.className = 'mdl-time peak';
+        tm.innerHTML = '<b>지금은 혼잡 시간대입니다.</b> ' + '오늘 ' + hm + ' 이후(할인 시간대)에 진행하시면 빠른 판결 기준 약 ' + save + '% 덜 듭니다. 급하지 않다면 할인 시간대를 권합니다.';
+      } else {
+        tm.className = 'mdl-time';
+        tm.innerHTML = '<b>지금은 할인 시간대입니다.</b> 평일 한국 시간 10~13시와 15~19시(혼잡)는 피하시면 좋습니다. 혼잡 시간대에는 같은 사건이 빠른 판결 기준 약 ' + save + '% 더 듭니다.';
+      }
+      $('#mdlNowH').textContent = peak ? '지금(혼잡)' : '지금(할인)';
+      tb.innerHTML = '';
+      ['solo', 'fast', 'std'].forEach(function (m) {
+        var tr = document.createElement('tr'), c = function (pk) { return '약 ' + K.won(K.chargeKRW(t, m, pk)) + '원'; };
+        tr.innerHTML = '<td>' + esc(K.MODES[m].label) + '</td><td class="now">' + c(peak) + '</td><td>' + c(false) + '</td><td>' + c(true) + '</td>'; tb.appendChild(tr);
+      });
+    }
+    paint(); setInterval(paint, 60000);
+  })();
   // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
   var MODE_KEY = 'klaw-mode';
   function setMode(m) {

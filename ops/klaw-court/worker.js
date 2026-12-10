@@ -16,6 +16,12 @@ export const SLOTS = {
   verify_claude: { secret: 'CLAUDE_VERIFY_KEY', provider: 'claude' },        // 제출 전 근거 검증기(K-Law v18.2 0-8 9항) — 본 재판 키와 따로 써서 비용을 따로 센다
   verify_deepseek: { secret: 'DEEPSEEK_VERIFY_KEY', provider: 'deepseek' },
 };
+// 모델 묶음(2026-12-10): 화면 위에서 사용자가 고른다. 요청에 tier 가 없으면 아래 표를 쓰지 않고 예전 환경 변수·기본값을 그대로 쓴다(K-Med 등 기존 화면).
+export const TIERS = {
+  low:  { claude: 'claude-haiku-5-5',  deepseek: 'deepseek-flash' },
+  std:  { claude: 'claude-sonnet-5-5', deepseek: 'deepseek-v4-pro' },
+  high: { claude: 'claude-opus-5-5',   deepseek: 'deepseek-v4-pro' },
+};
 const MAX_ATTACH = 5, MAX_ATTACH_B64 = 14e6, IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
 const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md';
@@ -465,7 +471,7 @@ async function callClaude(env, key, p, signal, slotName) {
   if (p.evidence) system.push({ type: 'text', text: await evidenceText(env, p.domain), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
   // 근거 검증기는 본문을 쓰지 않고 판정만 하므로 더 빠른 모델을 쓴다(KLAW_VERIFY_MODEL 로 바꿀 수 있다).
-  const model = slotName === 'issue' ? (env.KLAW_ISSUE_MODEL || 'claude-sonnet-5-5') : slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
+  const model = p.tier && TIERS[p.tier] ? TIERS[p.tier].claude : slotName === 'issue' ? (env.KLAW_ISSUE_MODEL || 'claude-sonnet-5-5') : slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
   // 모델의 추론(생각)도 출력 한도에 포함된다. 본문이 비지 않도록 긴 호출은 요청 한도의 2배(최대 32000)를 준다. 짧은 호출(800 이하)은 요청대로.
   const max = p.max_tokens <= 800 ? p.max_tokens : Math.min(32000, p.max_tokens * 2);
   // 첨부(이미지·PDF)가 있으면 같은 사용자 메시지에 블록으로 붙인다(증거 SP 의 직접 첨부 증거 분석)
@@ -505,7 +511,7 @@ async function callClaude(env, key, p, signal, slotName) {
 
 // ---- DeepSeek (OpenAI 호환) ---------------------------------------------------------
 async function callDeepSeek(env, key, p, signal, slotName) {
-  const model = slotName === 'verify_deepseek' ? (env.DEEPSEEK_VERIFY_MODEL || env.DEEPSEEK_MODEL || 'deepseek-v4-pro') : (env.DEEPSEEK_MODEL || 'deepseek-v4-pro');
+  const model = p.tier && TIERS[p.tier] ? TIERS[p.tier].deepseek : slotName === 'verify_deepseek' ? (env.DEEPSEEK_VERIFY_MODEL || env.DEEPSEEK_MODEL || 'deepseek-v4-pro') : (env.DEEPSEEK_MODEL || 'deepseek-v4-pro');
   // 추론(생각)도 출력 한도에 포함되므로 긴 글은 화면이 요청한 값(16000)보다 넉넉히 준다. 짧은 호출(800 이하)은 요청대로.
   const cap = Number(env.DEEPSEEK_MAX_TOKENS || 32000);
   const max = p.max_tokens <= 800 ? p.max_tokens : cap;
@@ -561,6 +567,7 @@ export function validate(req) {
   if (typeof req.user !== 'string' || !req.user.trim() || req.user.length > MAX_USER) return 'bad_user';
   if (req.system != null && (typeof req.system !== 'string' || req.system.length > MAX_SYSTEM)) return 'bad_system';
   if (req.domain != null && req.domain !== 'law' && req.domain !== 'med') return 'bad_domain';
+  if (req.tier != null && !TIERS[req.tier]) return 'bad_tier';
   if (req.attachments != null) {
     if (!Array.isArray(req.attachments) || req.attachments.length > MAX_ATTACH) return 'bad_attachments';
     let total = 0;
@@ -619,7 +626,7 @@ export default {
       if (bad) return json({ error: bad }, 400, c.headers);
       const slot = SLOTS[req.slot], key = env[slot.secret];
       if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
-      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, domain: req.domain === 'med' ? 'med' : 'law', attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      const p = { tier: req.tier || '', system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, domain: req.domain === 'med' ? 'med' : 'law', attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
       if (p.attachments.length && slot.provider !== 'claude') return json({ error: 'attachments_unsupported' }, 400, c.headers);   // 이미지·PDF 는 Claude 슬롯만
       const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
       const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal, req.slot) : await callDeepSeek(env, key, p, signal, req.slot);
