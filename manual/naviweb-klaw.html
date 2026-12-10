@@ -176,6 +176,13 @@ details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{ma
 .evside>.evrow{display:grid;grid-template-columns:repeat(3,minmax(0,210px));gap:12px;align-items:stretch}
 .evside>.evrow .btn{width:100%;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 16px;white-space:nowrap}
 .evside>.evrow .evsim{border-style:dashed}
+.evsec2{margin-top:28px;padding-top:6px;border-top:1px solid var(--line)}
+#evphys>.evrow{display:grid;grid-template-columns:minmax(0,300px);margin-top:10px}
+#evphys>.evrow .btn{width:100%;height:44px;box-sizing:border-box}
+.exbox{margin-top:10px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#f8fafd}
+.exbox .evrow{margin-top:8px}
+.exbox select{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:14px/20px inherit;font-family:inherit;background:#fff;color:var(--ink);max-width:100%}
+.exres{margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:13px;line-height:21px}
 @media(max-width:700px){.evside>.evrow{grid-template-columns:1fr}}
 label.btn{display:inline-flex;align-items:center;cursor:pointer;box-sizing:border-box}
 .evatt.dis{opacity:.45;pointer-events:none}
@@ -426,6 +433,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
           </div></div>
         </div>
       </div>
+      <div class="evid evsec2" id="evphysSec">
+      <h3 style="margin:14px 0 4px;font-size:15px">물리적 증거와 외부 기관 감정</h3>
+      <div class="hint">범행 도구처럼 파일로 낼 수 없는 물건은 이 섹션에 등록합니다. 등록한 물건은 DNA 분석, 지문 감식, 필적 감정, 디지털 포렌식 등 외부 기관의 감정을 의뢰하고 그 결과를 받아 재판 자료로 쓸 수 있습니다. 아직 외부 기관과의 실제 연동은 없으며, 지금은 [가상] 기관의 시뮬레이션 결과로 흐름만 시험합니다.</div>
       <div class="evphys" id="evphys">
         <div class="evrow"><button class="btn evb" type="button" id="phToggle" aria-expanded="false" aria-controls="phPanel">물리적 증거 (범행 도구 등)</button></div>
         <div class="hint" id="phNote" aria-live="polite"></div>
@@ -441,6 +451,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
         </div>
         <ul class="mlist" id="phList"></ul>
         </div></div>
+      </div>
       </div>
       <details class="alt"><summary>고급 설정</summary>
         <div class="row" style="margin-top:10px">
@@ -814,7 +825,7 @@ function evRenderPhys() {
     if (o.photos && o.photos.length) row('사진', o.photos.map(function (p) { return p.name + ' (' + String(p.hash).slice(0, 8) + ')'; }).join(', '));
     if (x) { if (x.issues.length) row('쟁점 연결', x.issues.map(function (q) { return q.issue + ' ' + q.degree; }).join(', ')); dl.appendChild(evLines('보전이 필요한 점', x.preserve)); dl.appendChild(evLines('검증·감정이 필요한 점', x.examine)); dl.appendChild(evLines('보관 연속성의 공백', x.chain)); if (x.note) row('재판 영향', x.note); }
     row('한계', '현물의 진위는 AI가 판단하지 못합니다. 사진은 물건 자체를 증명하지 않으며, 현물 확인과 감정이 필요합니다.');
-    det.appendChild(dl);
+    det.appendChild(dl); det.appendChild(evExamBox(o));
     ul.appendChild(evItemLi((x && x.title) || o.name, who + ' · ' + evFmt(o.at) + (x && x.issues.length ? ' · ' + x.issues.map(function (q) { return q.issue + ' ' + q.degree; }).join(', ') : ''), String(o.desc || '').slice(0, 70), det, !!o.open, function (v) { o.open = v; }, [['미검증', 'gap']]));
   });
 }
@@ -884,6 +895,49 @@ async function evSimAttach(side) {
   } finally { evBusy[side] = 0; }
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-evsim]'); if (b) evSimAttach(b.getAttribute('data-evsim')); });
+
+// ── 외부 기관 감정(DNA 분석 등): 물증을 외부 기관에 의뢰하고 결과를 받아 온다. 실제 기관 연동은 window.hondiExamHook 으로 꽂는다(아직 없음) — 없으면 [가상] 기관의 시뮬레이션 ──
+var EX_KINDS = {
+  dna: { ko: 'DNA 분석', agency: '[가상] 국립과학수사연구원 유전자분석과', need: '시료 채취 부위와 대조 대상(비교 시료)', res: { level: '판단 보류', text: '부착 시료에서 부분 프로파일이 검출됨. 비교 시료가 없어 특정 인물과의 일치 여부는 판단하지 못함.', limits: ['혼합 시료 가능성', '비교 시료 확보 후 재감정 필요'] } },
+  print: { ko: '지문 감식', agency: '[가상] 국립과학수사연구원 지문분석실', need: '지문이 있을 만한 표면과 대조 지문', res: { level: '판단 보류', text: '손잡이 부위에서 융선 일부가 채취되었으나 식별 가능한 특징점이 부족함.', limits: ['채취 면적 부족', '대조 지문과의 비교 불가'] } },
+  hand: { ko: '필적 감정', agency: '[가상] 한국필적감정원', need: '대조할 필적 자료', res: { level: '판단 보류', text: '자료 분량이 적어 동일 필자 여부의 판단에는 부족함.', limits: ['대조 필적 부족'] } },
+  dig: { ko: '디지털 포렌식', agency: '[가상] 디지털포렌식센터', need: '기기 보관 상태와 접근 권한', res: { level: '일치', text: '기기 로그의 생성 시각과 제출 사본의 해시가 일치함(가상 결과).', limits: ['원본 기기의 제출·봉인 여부 확인 필요'] } },
+  mat: { ko: '성분·재질 분석', agency: '[가상] 한국화학융합시험연구원', need: '분석 대상 부위', res: { level: '판단 보류', text: '표면 잔류물은 일반 윤활유 성분으로 보이나 사건과의 관련성은 판단하지 못함.', limits: ['사건과의 관련성은 별도 판단 필요'] } }
+};
+var EX_ST = { req: '의뢰됨', recv: '접수됨', done: '결과 도착' };
+async function evExamRequest(oid, kind) {
+  var o = (S.phys || []).filter(function (x) { return x.id === oid; })[0], K = EX_KINDS[kind]; if (!o || !K || S.ovOk) return;
+  o.exams = o.exams || [];
+  if (o.exams.some(function (x) { return x.kind === kind && x.state !== 'done'; })) { document.getElementById('phNote').textContent = K.ko + ' 의뢰가 진행 중입니다.'; return; }
+  if (!window.confirm(K.ko + '을(를) 외부 기관에 의뢰합니다.\n기관: ' + K.agency + '\n필요한 정보: ' + K.need + '\n\n물건의 보관자와 의뢰인의 동의가 필요하고, 실제 의뢰는 법원·수사기관 등 정해진 절차를 거쳐야 할 수 있습니다. 지금은 가상 기관의 시뮬레이션입니다. 의뢰할까요?')) return;
+  var ex = { id: 'ex' + Date.now().toString(36), kind: kind, kindKo: K.ko, agency: K.agency, state: 'req', reqAt: Date.now(), reqHash: await evHash(new TextEncoder().encode(JSON.stringify({ o: o.id, kind: kind, name: o.name, place: o.place, at: Date.now() }))), sim: !(typeof window.hondiExamHook === 'function') };
+  o.exams.push(ex); o.open = true; save(); render();
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  try {
+    if (!ex.sim) { var R = await window.hondiExamHook({ kind: kind, agency: K.agency, reqHash: ex.reqHash, item: { name: o.name, desc: o.desc, place: o.place, custodian: o.custodian } }); ex.result = { level: String(R.level || '판단 보류'), text: String(R.text || ''), limits: evStrList(R.limits, 5), signedBy: String(R.signedBy || ''), at: R.at || Date.now(), hash: String(R.hash || '') }; }
+    else { await sleep(1200); ex.state = 'recv'; save(); render(); await sleep(1800); ex.result = { level: K.res.level, text: K.res.text, limits: K.res.limits, signedBy: K.agency + ' (시뮬레이션 서명)', at: Date.now(), hash: await evHash(new TextEncoder().encode(ex.reqHash + K.res.text)) }; }
+    ex.state = 'done';
+  } catch (err) { ex.state = 'fail'; ex.err = err.message || String(err); }
+  save(); render();
+}
+function evExamBox(o) {
+  var box = evEl('div', 'exbox'); box.appendChild(evEl('div', 'evh', '외부 기관 감정'));
+  var h = evEl('div', 'hint', '의뢰하면 해당 기관이 현물을 감정하고, 결과가 기관의 서명과 함께 이 물건에 붙습니다. 서명 없는 결과는 [미검증]으로 다룹니다.'); h.style.margin = '4px 0 0'; box.appendChild(h);
+  var row = evEl('div', 'evrow'), sel = document.createElement('select');
+  Object.keys(EX_KINDS).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = EX_KINDS[k].ko + ' — ' + EX_KINDS[k].agency; sel.appendChild(op); });
+  var b = evEl('button', 'btn', '감정 의뢰'); b.type = 'button'; b.disabled = !!S.ovOk;
+  b.addEventListener('click', function () { evExamRequest(o.id, sel.value); });
+  row.appendChild(sel); row.appendChild(b); box.appendChild(row);
+  (o.exams || []).forEach(function (x) {
+    var K = EX_KINDS[x.kind] || { ko: x.kind }, r = evEl('div', 'exres'), t = evEl('div');
+    t.appendChild(evEl('span', 'chip' + (x.state === 'done' ? ' ok' : x.state === 'fail' ? ' warn' : ''), x.state === 'fail' ? '실패' : EX_ST[x.state])); if (x.sim) t.appendChild(evEl('span', 'chip gap', '가상')); t.appendChild(document.createTextNode(K.ko + ' · ' + x.agency + ' · 의뢰 ' + evFmt(x.reqAt)));
+    r.appendChild(t);
+    if (x.result) { r.appendChild(evEl('div', '', '결과: ' + x.result.level + ' — ' + x.result.text)); if (x.result.limits.length) r.appendChild(evEl('div', 'hint', '한계: ' + x.result.limits.join(' / '))); r.appendChild(evEl('div', 'hint', '서명: ' + (x.result.signedBy || '없음 — [미검증]') + (x.result.hash ? ' · ' + String(x.result.hash).slice(0, 8) : '') + ' · ' + evFmt(x.result.at))); }
+    else if (x.state === 'fail') r.appendChild(evEl('div', 'hint', x.err || '')); else r.appendChild(evEl('div', 'hint', '결과를 기다리는 중…'));
+    box.appendChild(r);
+  });
+  return box;
+}
 
 async function evRequest(side) {
   evNote(side, '재판부 서명 요청서를 만드는 중…');

@@ -43,3 +43,14 @@ test('가상 첨부 증거 시뮬레이션: 단추 둘과 모델 호출 없는 �
   assert.ok(!/callModel|evCall/.test(f));
   assert.match(html, /\[가상\] 보일러 고장 사진/);
 });
+test('물리적 증거: 별도 섹션과 외부 기관 감정 의뢰', () => {
+  assert.match(html, /id="evphysSec"[\s\S]*?물리적 증거와 외부 기관 감정[\s\S]*?id="evphys"/);
+  for (const k of ['dna', 'print', 'hand', 'dig', 'mat']) assert.match(html, new RegExp(k + ': \\{ ko:'));
+  assert.match(html, /window\.hondiExamHook/);
+  assert.match(sp, /9-4\. 외부 기관 감정/);
+});
+test('엔진: 외부 감정 결과가 재판 프롬프트에 [서명]·가상 표시와 함께 들어간다', () => {
+  const S = { overview: 'x', phys: [{ side: 'plaintiff', name: '렌치', desc: 'd', ana: { title: '렌치', issues: [] }, exams: [{ state: 'done', kind: 'dna', kindKo: 'DNA 분석', agency: '[가상] 국과수', sim: true, result: { level: '판단 보류', text: '부분 프로파일', signedBy: '' } }] }] };
+  const t = K.attachText(S);
+  assert.ok(t.includes('외부 감정(DNA 분석') && t.includes('가상 시뮬레이션') && t.includes('서명 없음'));
+});
