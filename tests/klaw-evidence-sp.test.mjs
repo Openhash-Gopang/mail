@@ -45,7 +45,7 @@ test('엔진: 증거 SP 연결 표시가 사건 관련 기록 문구에 들어�
 
 test('워커: evidence 플래그를 전달하고 증거 SP 본문을 서버에서 붙인다', () => {
   assert.match(WK, /evidence: !!req\.evidence/);
-  assert.match(WK, /klaw_evidence_sp_v0_1\.md/);
+  assert.match(WK, /klaw_evidence_sp_v0_2\.md/);
   assert.match(WK, /p\.evidence \? await evidenceText\(env\)/);
 });
 
