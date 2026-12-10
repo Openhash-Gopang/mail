@@ -40,6 +40,9 @@ main{max-width:840px;margin:0 auto;padding:16px}
 .tf input:hover,.tf select:hover,.tf textarea:hover{border-color:var(--on)}
 .tf input:focus,.tf select:focus,.tf textarea:focus{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
 .tf input:focus~label,.tf textarea:focus~label,.tf select:focus~label{color:var(--pri)}
+.tf .hq{position:absolute;top:-12px;right:8px;width:24px;height:24px;border-radius:50%;border:1px solid var(--ol);background:var(--sf,#fff);color:var(--pri);font:600 14px/22px inherit;padding:0;cursor:pointer;z-index:2}
+.tf .hq:hover{background:rgba(var(--ov),.08)}.tf .hq[aria-expanded=true]{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
+.tf .hx{margin:6px 0 0;padding:10px 14px;border-radius:4px;background:rgba(var(--ov),.06);font-size:13px;line-height:20px;color:var(--on2)}.tf .hx[hidden]{display:none}
 .tf .hp{margin:4px 16px 0;font-size:12px;color:var(--on2)}
 /* 버튼 */
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:64px;padding:0 16px;border:0;border-radius:4px;font:500 14px/1 inherit;letter-spacing:.04em;cursor:pointer;background:var(--pri);color:var(--on-pri);box-shadow:var(--e1)}
@@ -106,14 +109,10 @@ main{max-width:840px;margin:0 auto;padding:16px}
   <form id="f" class="card" novalidate>
     <h2>제안서 작성</h2>
     <p class="sub">작성자: <b>로그인한 나비웹 사용자</b>(제출하면 자동으로 기록됩니다)</p>
-    <div class="row">
-      <div class="tf"><select id="change_type"><option value="correction">정정(틀린 내용 고침)</option><option value="addition">추가(빠진 내용 보탬)</option><option value="removal">삭제(없어진 내용 뺌)</option></select><label for="change_type">변경 유형</label></div>
-      <div class="tf"><select id="target"><option value="duties">업무·소관</option><option value="contact">전화·팩스</option><option value="address">주소·위치</option><option value="link">누리집·링크</option><option value="name">명칭·조직</option><option value="other">기타</option></select><label for="target">바꿀 항목</label></div>
-    </div>
-    <div class="tf"><textarea id="before_text" maxlength="4000" placeholder=" "></textarea><label for="before_text">현재 내용 (선택)</label><div class="hp">지금 안내가 어떻게 되어 있는지</div></div>
-    <div class="tf"><textarea id="after_text" maxlength="4000" placeholder=" "></textarea><label for="after_text">바꾸려는 내용 (필수)</label><div class="hp">업무는 한 줄에 한 항목. "정정"은 적은 내용 전체가 새 업무 목록이 되니, 한 줄만 고칠 때는 "삭제"와 "추가"로 나눠 내 주세요</div></div>
-    <div class="tf"><textarea id="reason" maxlength="2000" placeholder=" "></textarea><label for="reason">이유와 근거 (필수)</label><div class="hp">어디에서 확인된 내용인지</div></div>
-    <div class="tf"><textarea id="evidence_urls" style="min-height:72px" placeholder=" "></textarea><label for="evidence_urls">근거 주소 (선택)</label><div class="hp">공식 누리집·공고 등. 줄바꿈이나 공백으로 구분, 5개까지. 정부 도메인(.go.kr)만 서버가 읽어 확인합니다</div></div>
+    <div class="tf"><textarea id="before_text" maxlength="4000" placeholder=" "></textarea><label for="before_text">현재 내용 (선택)</label><button type="button" class="hq" aria-label="작성 예시 보기" aria-expanded="false" data-ex="before_text">?</button><div class="hx" hidden>예) 지금 안내에는 "여권 발급은 시청 민원실에서만 접수합니다"라고 되어 있습니다.</div></div>
+    <div class="tf"><textarea id="after_text" maxlength="4000" placeholder=" "></textarea><label for="after_text">바꾸거나 추가할 내용 (필수)</label><button type="button" class="hq" aria-label="작성 예시 보기" aria-expanded="false" data-ex="after_text">?</button><div class="hx" hidden>예) 여권 발급은 시청 민원실과 읍·면·동 행정복지센터 모두에서 접수합니다. (추가만 하는 경우에는 추가할 내용만, 없애야 할 내용이면 "다음 내용을 삭제해 주세요: …"처럼 적어 주세요. 정정·추가·삭제 구분은 검증 단계에서 판단합니다.)</div></div>
+    <div class="tf"><textarea id="reason" maxlength="2000" placeholder=" "></textarea><label for="reason">이유와 근거 (필수)</label><button type="button" class="hq" aria-label="작성 예시 보기" aria-expanded="false" data-ex="reason">?</button><div class="hx" hidden>예) 2026년 11월 조례 개정으로 접수처가 늘었습니다. 시청 누리집 "여권 안내" 페이지에서 확인했습니다.</div></div>
+    <div class="tf"><textarea id="evidence_urls" style="min-height:72px" placeholder=" "></textarea><label for="evidence_urls">근거 주소 (선택)</label><button type="button" class="hq" aria-label="작성 예시 보기" aria-expanded="false" data-ex="evidence_urls">?</button><div class="hx" hidden>예) https://www.jeju.go.kr/… (공식 누리집·공고. 줄바꿈이나 공백으로 구분, 5개까지. 정부 도메인(.go.kr)만 서버가 읽어 확인합니다)</div></div>
     <div class="tf"><input type="date" id="effective_date"><label for="effective_date">시행일 (선택)</label></div>
 
     <div style="margin:20px 0 0">
@@ -278,7 +277,8 @@ main{max-width:840px;margin:0 auto;padding:16px}
     if ($('reason').value.trim().length < 5) return snack('이유와 근거를 적어 주세요.', false);
     if (!(await login())) return snack('로그인이 필요합니다.', false);
     var fd = new FormData();
-    ['change_type', 'target', 'before_text', 'after_text', 'reason', 'evidence_urls', 'effective_date'].forEach(function (k) { fd.set(k, $(k).value); });
+    ['before_text', 'after_text', 'reason', 'evidence_urls', 'effective_date'].forEach(function (k) { fd.set(k, $(k).value); });
+    fd.set('change_type', 'correction'); fd.set('target', 'other');   /* 변경 유형·항목은 사용자가 고르지 않는다 — 갱신 SP 가 내용을 보고 판단한다(서버 필수값이라 자리표시값) */
     fd.set('code', code); fd.set('base_ver', baseVer); fd.set('warn_ver', WARN_VER); fd.set('agree', '1'); fd.set('phone_verify_token', token());
     picked.forEach(function (f) { fd.append('files', f); });
     $('send').disabled = true;
@@ -294,6 +294,7 @@ main{max-width:840px;margin:0 auto;padding:16px}
   });
   head().then(history).then(sanctions);
 })();
+  document.addEventListener('click', function (e) { var b = e.target.closest('.hq'); if (!b) return; var x = b.parentNode.querySelector('.hx'); var on = x.hidden; x.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); });
 </script>
 </body>
 </html>
