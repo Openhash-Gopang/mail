@@ -306,10 +306,15 @@ test('내 재판 기록: 목록·불러오기·삭제와 클라우드 연결이 
   assert.match(page, /연결 설정\(관리자용\)/);
 });
 
-test('안내 문구는 닫기(x) 카드이고 닫은 카드는 다시 나오지 않는다 · 이전 판결문 검색', () => {
-  assert.match(page, /class="ncard" data-nk="lead"/);
-  assert.match(page, /function ncard\(key, html\)/);
-  assert.match(page, /naviweb_klaw_closed_cards_v1/);
+test('안내 문구는 Material 확장 패널이고, 닫으면 다음 방문부터 접힌 채 표시되며 다시 펼칠 수 있다 · 이전 판결문 검색', () => {
+  for (const k of ['lead', 'rec-intro', 'ov-intro', 'refuse', 'ev-help', 'phys-help']) assert.match(page, new RegExp('class="hp" data-nk="' + k + '"'), k);
+  assert.ok(!/class="ncard"/.test(page), '옛 ✕ 카드 표시는 남기지 않는다');
+  assert.match(page, /function ncard\(key, html, title\)/);
+  assert.match(page, /naviweb_klaw_closed_cards_v2:/);           // 사용자별 저장
+  assert.match(page, /naviweb_klaw_closed_cards_v1/);             // 옛 저장값은 접힘으로 이어받는다
+  assert.match(page, /hpSet\(l\[i\], !nkLoad\(\)/);              // 닫은 안내는 접힌 채 시작
+  assert.match(page, /class="hp-x" type="button">닫기/);
+  assert.match(page, /box-shadow:0 1px 3px rgba\(60,64,67,\.30\)/);  // 입체감
   assert.match(page, /ncard\('desc-' \+ R\.id/);
   for (const k of ['id="recQ"', 'id="toRec"', 'recSearch', 'recIndex']) assert.ok(page.includes(k), k);
 });
