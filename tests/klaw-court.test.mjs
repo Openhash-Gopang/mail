@@ -408,3 +408,7 @@ test('모델 선택·예상 비용: 제목만 보이는 접이식 패널, 안내
   assert.ok(page.includes('id="mdlTg"') && page.includes('aria-expanded="false"') && page.includes('.mdl.open .mdl-body'));
   assert.ok(!page.includes('mdl-note') && !page.includes('차액은 나비웹 사용자 전용 LLM'));
 });
+
+test('모델 패널 제목 줄에 선택한 모델과 판결문 예상 비용을 작게 표시', () => {
+  assert.ok(page.includes('id="mdlCur"') && page.includes("$('#mdlCur').textContent"));
+});
