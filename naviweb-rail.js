@@ -121,7 +121,7 @@
   function aigovShow(part) {
     var pn = document.getElementById('tab-aigov'), f = document.getElementById('aigov-frame'); if (!pn || !f) return;
     pn.setAttribute('data-part', part);
-    pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { var on = b.getAttribute('data-part') === part; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    document.querySelectorAll('#aigov-tabs button').forEach(function (b) { var on = b.getAttribute('data-part') === part; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     f.style.display = '';
     var src = 'manual/naviweb-aigov.html?emb=1&part=' + (part === 'gov' ? 'central' : 'local') + '&v=261210ulsan';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
