@@ -37,3 +37,9 @@ test('물리적 증거: 제목 단추만 보이고 양식은 slide-out 패널 �
   assert.ok(m, '단추 → 패널 → 입력 → 목록 순서');
   assert.match(html, /aria-controls="phPanel"/);
 });
+test('가상 첨부 증거 시뮬레이션: 단추 둘과 모델 호출 없는 흐름', () => {
+  assert.equal((html.match(/data-evsim="(plaintiff|defendant)"/g) || []).length, 2);
+  const f = /async function evSimAttach[\s\S]*?\n\}\n/.exec(html)[0];
+  assert.ok(!/callModel|evCall/.test(f));
+  assert.match(html, /\[가상\] 보일러 고장 사진/);
+});
