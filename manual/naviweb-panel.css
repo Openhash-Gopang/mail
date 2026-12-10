@@ -1,0 +1,26 @@
+/* 나비웹 공통 안내 패널(2026-12-11) — Material 확장 패널(입체감). 닫기는 다음 방문부터 접힌 채로 표시.
+   쓰는 곳: manual/naviweb-klaw.html · naviweb-kmed.html 등. 색 변수(--ink --pri --err)는 각 페이지가 정한다. 마크업·동작은 naviweb-panel.js. */
+.hp{background:#fff;border-radius:12px;margin:14px 0;color:var(--ink);box-shadow:0 1px 2px rgba(60,64,67,.30),0 1px 3px 1px rgba(60,64,67,.15);transition:box-shadow .2s,margin .2s}
+.hp:not(.shut){box-shadow:0 1px 3px rgba(60,64,67,.30),0 4px 8px 3px rgba(60,64,67,.15)}
+.hp-h{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:inherit;font:500 15px/24px inherit;font-family:inherit;text-align:left;cursor:pointer}
+.hp-h:hover{background:rgba(11,87,208,.06)}.hp-h:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.hp-i{flex:none;display:inline-flex;width:24px;height:24px;color:var(--pri)}.hp-i svg,.hp-c svg{width:24px;height:24px;fill:currentColor}
+.hp-t{flex:1;min-width:0}
+.hp-c{flex:none;display:inline-flex;color:var(--err);transition:transform .26s cubic-bezier(.2,0,0,1)}
+.hp.shut .hp-c{transform:rotate(180deg)}
+.hp-b{padding:2px 20px 8px 52px;font-size:14px;line-height:1.75}
+.hp-b p{margin:0 0 8px}.hp-b .lead{margin:0 0 8px}.hp-b .more{background:#f8fafd;margin:10px 0 0;border-radius:8px}
+.hp-a{display:flex;justify-content:flex-end;margin-top:4px}
+.hp-x{height:36px;padding:0 16px;border:0;border-radius:100px;background:transparent;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
+.hp-x:hover{background:rgba(11,87,208,.08)}.hp-x:focus-visible{outline:2px solid var(--pri)}
+@media(prefers-reduced-motion:reduce){.hp,.hp-c{transition:none}}
+.slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,0,0,1)}
+.slide.open{grid-template-rows:1fr}
+.slide>div{overflow:hidden;min-height:0}
+/* 접는 항목(<details class="nv-fold">): 오른쪽 화살표, 글 행간 1.65 — 안내 패널과 같은 화살표·간격 */
+details.nv-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;line-height:1.65;font-weight:500}
+details.nv-fold>summary::-webkit-details-marker{display:none}
+details.nv-fold>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--err,#b3261e);border-bottom:2px solid var(--err,#b3261e);transform:rotate(45deg) translateY(-2px);transition:transform .26s cubic-bezier(.2,0,0,1)}
+details.nv-fold[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+details.nv-fold>:not(summary){line-height:1.65}
+@media(prefers-reduced-motion:reduce){details.nv-fold>summary::after{transition:none}}

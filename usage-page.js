@@ -177,12 +177,27 @@
       var st = doc0.createElement('style'); st.id = 'nu-style'; st.textContent = css; doc0.head.appendChild(st);
       var nu = doc0.importNode(d.querySelector('.nu'), true);
       nu.setAttribute('data-base', url); nu.classList.add('nu-emb');
-      var scripts = [];
-      Array.prototype.forEach.call(nu.querySelectorAll('script'), function (s) { if (!s.src) scripts.push(s.textContent); s.parentNode.removeChild(s); });
+      var scripts = [], panelAt = -1;
+      Array.prototype.forEach.call(nu.querySelectorAll('script'), function (s) {
+        if (s.src) { if (/naviweb-panel\.js/.test(s.getAttribute('src'))) panelAt = scripts.length; }
+        else scripts.push(s.textContent);
+        s.parentNode.removeChild(s);
+      });
+      /* 공통 안내 패널(naviweb-panel.css·js): 문서 안에 직접 넣는 방식이라 외부 파일을 따로 불러온다. 설정(앞)·패널 코드·초기화(뒤)는 한 덩어리로 실행한다 */
+      var pcss = d.querySelector('link[href*="naviweb-panel.css"]');
+      if (pcss && !doc0.getElementById('nv-panel-css')) { var lk = doc0.createElement('link'); lk.id = 'nv-panel-css'; lk.rel = 'stylesheet'; lk.href = new URL(pcss.getAttribute('href'), url).href; doc0.head.appendChild(lk); }
       absUrls(nu, url);
       host.textContent = ''; host.appendChild(nu);
       pageBox = makeBox(nu, { hash: false });
-      scripts.forEach(function (c) { run(c, pageBox); });
+      var go = function (pjs) {
+        if (pjs && panelAt >= 1) { scripts.splice(panelAt - 1, 2, scripts[panelAt - 1] + '\n' + pjs + '\n' + (scripts[panelAt] || '')); }
+        scripts.forEach(function (c) { run(c, pageBox); });
+      };
+      if (panelAt >= 1) {
+        var psrc = new URL(nu.ownerDocument && d.querySelector('script[src*="naviweb-panel.js"]') ? d.querySelector('script[src*="naviweb-panel.js"]').getAttribute('src') : 'naviweb-panel.js', url).href;
+        return root.fetch(psrc).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (t) { go(t); return nu; });
+      }
+      go('');
       return nu;
     });
   }

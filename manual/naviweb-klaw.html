@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K-Law 가상 재판</title>
+<link rel="stylesheet" href="naviweb-panel.css?v=20261211a">
 <meta name="description" content="K-Law v19.1 재판 구조: 사건 개요를 넣으면 원고·피고 나비가 법리를 개발하고 검증받아 고치고, 재판부 나비가 심사·균형점 판결안을 내며, 양측이 동의해야 판결이 확정됩니다.">
 <style>
 /* 배치·치수는 Play Console 앱 대시보드(Dashboard)를 그대로 따른다(2026-12-09 실측).
@@ -248,8 +249,8 @@ body.solo #map{display:none}
 .hb:disabled{color:#9aa0a6;background:#f1f3f4;cursor:not-allowed;border-color:var(--line)}
 .hb.fill{background:var(--pri);color:#fff;border-color:var(--pri)}.hb.fill:disabled{background:#c4c7c5;border-color:#c4c7c5;color:#fff}
 .hb.go{margin-left:auto}
-.hp{border-top:1px solid var(--line);background:var(--bg);padding:14px 18px}
-.hp h4{margin:0 0 8px;font:500 13px inherit;font-family:inherit;color:var(--sub)}
+.hev{border-top:1px solid var(--line);background:var(--bg);padding:14px 18px}
+.hev h4{margin:0 0 8px;font:500 13px inherit;font-family:inherit;color:var(--sub)}
 .hrt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin-bottom:12px}
 .hrt div{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px dashed var(--line);padding:3px 0}
 .hrt b{color:#b06000;font-weight:500;letter-spacing:1px}
@@ -306,21 +307,6 @@ details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{ma
 .use{margin-top:16px;color:var(--sub);font-size:12px}
 
 
-/* ---- 안내 패널: Material 확장 패널(입체감), 닫기는 다음 방문부터 접힌 채로 표시 ---- */
-.hp{background:#fff;border-radius:12px;margin:14px 0;color:var(--ink);box-shadow:0 1px 2px rgba(60,64,67,.30),0 1px 3px 1px rgba(60,64,67,.15);transition:box-shadow .2s,margin .2s}
-.hp:not(.shut){box-shadow:0 1px 3px rgba(60,64,67,.30),0 4px 8px 3px rgba(60,64,67,.15)}
-.hp-h{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:inherit;font:500 15px/24px inherit;font-family:inherit;text-align:left;cursor:pointer}
-.hp-h:hover{background:rgba(11,87,208,.06)}.hp-h:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
-.hp-i{flex:none;display:inline-flex;width:24px;height:24px;color:var(--pri)}.hp-i svg,.hp-c svg{width:24px;height:24px;fill:currentColor}
-.hp-t{flex:1;min-width:0}
-.hp-c{flex:none;display:inline-flex;color:var(--err);transition:transform .26s cubic-bezier(.2,0,0,1)}
-.hp.shut .hp-c{transform:rotate(180deg)}
-.hp-b{padding:2px 20px 8px 52px;font-size:14px;line-height:1.75}
-.hp-b p{margin:0 0 8px}.hp-b .lead{margin:0 0 8px}.hp-b .more{background:#f8fafd;margin:10px 0 0;border-radius:8px}
-.hp-a{display:flex;justify-content:flex-end;margin-top:4px}
-.hp-x{height:36px;padding:0 16px;border:0;border-radius:100px;background:transparent;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
-.hp-x:hover{background:rgba(11,87,208,.08)}.hp-x:focus-visible{outline:2px solid var(--pri)}
-@media(prefers-reduced-motion:reduce){.hp,.hp-c{transition:none}}
 /* ---- 데이터 금고에서 인출한 사건 기록: 위아래 두 줄 단추 + 밀려 나오는 패널(Material) ---- */
 .evrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:0}
 .evside>.evrow{display:grid;grid-template-columns:repeat(3,minmax(0,210px));gap:12px;align-items:stretch}
@@ -419,7 +405,7 @@ h2.nxt::after{content:" ▶ 지금 이 단계";font-size:13px;font-weight:500;ma
 
 /* ── Material Design 3 통일(2026-12-10): 글꼴 14px, 너비, 입력·버튼·섹션 ── */
 *:not(h1,h2,h3,.stick,.stick *,h2 *,svg,svg *){font-size:14px!important}
-.card,.form,.ncard,.hp,.rec-list,.rec-search,.rec-join{max-width:none!important}
+.card,.form,.ncard,.hp,.hev,.rec-list,.rec-search,.rec-join{max-width:none!important}
 .form input[type=text],.form input[type=password],.form input[type=number],.form input[type=search],.rec-join input{max-width:none;width:100%;box-sizing:border-box}
 .rec-join input{max-width:560px;display:block}
 .form input[type=text],.form input[type=password],.form input[type=number],.rec-join input{height:56px;padding:0 16px;border:1px solid #79747e;border-radius:4px;background:#fff;color:var(--ink);font-family:inherit;transition:border-color .15s}
@@ -695,6 +681,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
 <div class="rate" id="rateBox" role="dialog" aria-labelledby="rateT" hidden></div>
 <script src="klaw-cost.js?v=20261210a"></script>
+<script>window.NAVI_PANEL = { old: 'naviweb_klaw_closed_cards_v1', key: 'naviweb_klaw_closed_cards_v2' };</script>
+<script src="naviweb-panel.js?v=20261211a"></script>
 <script src="klaw-court-engine.js?v=20261210e"></script>
 <script src="klaw-evidence.js?v=20261210a"></script>
 <script src="klaw-ticket.js?v=20261210e"></script>
@@ -704,39 +692,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 var KC = window.KlawCourt, LS = 'naviweb_klaw_court_v2', DEFAULT_URL = 'https://naviweb-klaw-court.tensor-city.workers.dev';
 var $ = function (s) { return document.querySelector(s); };
 var CHECK = '<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-var INFO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>';
-var CHEV = '<svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
 var S = KC.fresh(), busy = {}, openKeys = {}, collapsed = {}, ctrls = [], health = null, running = false, stopFlag = false, runId = '', mapMin = true;
 var USE_NAME = { plaintiff: '원고 나비', defendant: '피고 나비', verify_claude: '검증기(Claude)', verify_deepseek: '검증기(DeepSeek)', judge_claude: 'Claude 재판관', judge_deepseek: 'DeepSeek 재판관' };
 
 
 // ── 닫을 수 있는 안내 카드: 닫은 카드는 이 브라우저에서 다시 표시하지 않는다 ──
-var NK_OLD = 'naviweb_klaw_closed_cards_v1', nkMem = null;
-function nkUid() { try { var u = JSON.parse(localStorage.getItem('gopang_user_v4') || 'null') || {}; return String(u.id || u.uid || u.email || u.phone || '').replace(/[^\w@.\-]/g, '').slice(0, 60); } catch (e) { return ''; } }
-var NK = 'naviweb_klaw_closed_cards_v2:' + (nkUid() || 'anon');
-function nkLoad() { if (nkMem) return nkMem; var old = {}; try { old = JSON.parse(localStorage.getItem(NK_OLD) || '{}') || {}; } catch (e) { /* 옛 저장값 없음 */ } try { nkMem = Object.assign(old, JSON.parse(localStorage.getItem(NK) || '{}') || {}); } catch (e) { nkMem = old; } return nkMem; }
-function nkClose(key) { nkLoad()[key] = 1; try { localStorage.setItem(NK, JSON.stringify(nkMem)); } catch (e) { /* 저장 못 해도 이번 화면에서는 닫는다 */ } }
-function ncard(key, html, title) {
-  var c = document.createElement('div'); c.innerHTML = HP_TPL.replace('{key}', key).replace('{title}', esc(title || '안내')).replace('{body}', '<p>' + html + '</p>');
-  return c.firstChild;
-}
-var HP_TPL = '<section class="hp" data-nk="{key}"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i">' + INFO_SVG + '</span><span class="hp-t">{title}</span><span class="hp-c">' + CHEV + '</span></button><div class="hp-s slide open"><div><div class="hp-b">{body}<div class="hp-a"><button class="hp-x" type="button">닫기</button></div></div></div></div></section>';
-function hpSet(c, open) {
-  var s2 = c.querySelector('.hp-s'), h = c.querySelector('.hp-h');
-  s2.classList.toggle('open', open); c.classList.toggle('shut', !open); h.setAttribute('aria-expanded', String(open));
-  s2.querySelector('.hp-b').inert = !open;   // 접힌 안내 안의 링크·단추는 Tab 으로 닿지 않게
-}
-function nkInit() {
-  // 닫은 안내는 이 사용자(브라우저)의 다음 방문부터 접힌 채로 표시한다. 머리줄을 누르면 언제든 다시 펼쳐 볼 수 있다(그 방문에서만).
-  var l = document.querySelectorAll('.hp[data-nk]');
-  for (var i = 0; i < l.length; i++) hpSet(l[i], !nkLoad()[l[i].getAttribute('data-nk')]);
-  document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
-    var x = t.closest('.hp .hp-x'), h = t.closest('.hp .hp-h');
-    if (x) { var c = x.closest('.hp'); nkClose(c.getAttribute('data-nk')); hpSet(c, false); var hh = c.querySelector('.hp-h'); if (hh) hh.focus(); }
-    else if (h) { var c2 = h.closest('.hp'); hpSet(c2, c2.classList.contains('shut')); }
-  });
-}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); S.delta = !!x.delta; /* 옛 재판은 전문 재작성 방식으로 읽는다 */ if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false; /* 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) */ S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } pdvQueue(); }
@@ -1548,11 +1508,11 @@ async function histPublish(kind, id) {
 function hCard(x) {
   var c = el('div', 'hc' + (x.mine ? ' mine' : ''));
   c.innerHTML = '<button type="button" class="hh"><b></b><div class="hmeta"><span class="hav"></span><span class="ha"></span><span>·</span><span>' + hWhen(x.t) + '</span><span class="htag ' + (x.kind === 'court' ? 'k2">가상 재판' : 'k1">가상 판결문') + '</span>' + (x.outcome ? '<span class="htag">' + esc(x.outcome) + '</span>' : '') + '</div></button>' +
-    '<div class="hrow"><button type="button" class="hb ev" aria-expanded="false">사용자 평가' + (x.rated ? ' · ' + (x.score || 0).toFixed(1) : '') + '</button><button type="button" class="hb" disabled title="나중에 제공됩니다">K-Law 재평가</button><button type="button" class="hb go dc">토론 ' + (x.cc || 0) + ' ›</button></div><div class="hp" hidden></div>';
+    '<div class="hrow"><button type="button" class="hb ev" aria-expanded="false">사용자 평가' + (x.rated ? ' · ' + (x.score || 0).toFixed(1) : '') + '</button><button type="button" class="hb" disabled title="나중에 제공됩니다">K-Law 재평가</button><button type="button" class="hb go dc">토론 ' + (x.cc || 0) + ' ›</button></div><div class="hev" hidden></div>';
   c.querySelector('b').textContent = x.title; c.querySelector('.hav').textContent = x.author[0]; c.querySelector('.ha').textContent = x.author + (x.mine ? ' (나)' : '');
   c.querySelector('.hh').onclick = function () { hOpenCase(x.id, x.kind); };
   c.querySelector('.dc').onclick = function () { hOpenDisc(x.id, x.kind); };
-  var ev = c.querySelector('.ev'), pn = c.querySelector('.hp');
+  var ev = c.querySelector('.ev'), pn = c.querySelector('.hev');
   ev.onclick = async function () {
     var open = pn.hidden; pn.hidden = !open; ev.setAttribute('aria-expanded', String(open));
     if (open && !pn.getAttribute('data-ok')) { pn.textContent = '불러오는 중…'; var o = await hApi('/public/history/' + x.id, undefined, 'GET'); if (o.r.ok) { hRatingInto(pn, o.j); pn.setAttribute('data-ok', '1'); } else pn.textContent = '불러오지 못했습니다.'; }
