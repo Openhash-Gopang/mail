@@ -84,6 +84,43 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 .out .tag{display:inline-block;margin:0 0 8px;padding:1px 10px;border-radius:8px;font-size:12px;font-weight:500}
 .out .tag.reg{background:#c4eed0;color:#0f5223}.out .tag.rej{background:#f9dedc;color:#8c1d18}
 .out h3{margin:14px 0 4px;font:500 15px/22px inherit;font-family:inherit}
+.wz{display:grid;grid-template-columns:170px 1fr;gap:24px;margin:8px 0 12px;padding:8px 0 4px}
+@media(max-width:720px){.wz{grid-template-columns:1fr}.wz-art{display:none}}
+.wz-art svg{width:140px;height:110px}
+.wz-t{font:500 18px/26px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 4px}
+.wz-d{margin:0 0 12px;color:var(--sub)}
+.wz-pg{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.wz-pg .bar{width:200px;height:6px;border-radius:3px;background:#c4eed0;overflow:hidden}
+.wz-pg .bar i{display:block;height:100%;width:0;background:#0f5223;border-radius:3px;transition:width .25s}
+.wz-tg{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:2px 4px;border-radius:4px}
+.wz-tg:hover{background:#f1f3f4}.wz-tg svg{width:18px;height:18px;fill:currentColor;transition:transform .2s}
+.wz-tg[aria-expanded=false] svg{transform:rotate(180deg)}
+.wz-l{list-style:none;margin:0;padding:0}
+.wz-l.shut{display:none}
+.wz-l .g{margin:18px 0 6px;color:var(--ink);font-weight:400}.wz-l .g:first-child{margin-top:0}
+.wz-l li.st{position:relative;padding-left:30px}
+.wz-l li.st::before{content:"";position:absolute;left:5px;top:22px;bottom:-4px;width:1px;background:var(--line2)}
+.wz-l li.st:last-of-type::before{display:none}
+.wz-l .sb{display:flex;align-items:center;min-height:44px;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;line-height:1.5}
+.wz-l .sb:hover .nm{text-decoration:underline}
+.wz-l .mk{position:absolute;left:0;top:14px;width:11px;height:11px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+.wz-l .done .mk{border:0;width:14px;height:14px;left:-1px;top:13px;background:none}
+.wz-l .done .mk::after{content:"";position:absolute;left:3px;top:0;width:4px;height:9px;border:solid var(--ok);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wz-l .done .nm{text-decoration:line-through;color:var(--sub)}
+.wz-l .nm::after{content:" ›"}
+.wz-l .opt{margin-left:6px;font-size:12px;color:var(--sub)}
+.wz-l .ed{padding:2px 0 14px;max-width:760px}
+.wz-l .ed[hidden]{display:none}
+.wz-l .gd{color:var(--sub);margin:0 0 6px;line-height:1.65}
+.wz-l .exl{margin:0 0 8px;color:var(--sub);line-height:1.65}
+.wz-l .exl i{color:var(--ink)}
+.wz-l textarea,.wz-l input[type=text]{width:100%;padding:10px 12px;border:1px solid #747775;border-radius:4px;background:#fff;color:var(--ink);font:inherit;line-height:1.6}
+.wz-l textarea{resize:vertical}
+.wz-l textarea:focus,.wz-l input:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
+.wz-l .nav{display:flex;gap:8px;align-items:center;margin-top:8px}
+.wz-l .nav .hint{margin-left:auto}
+.pv{margin:10px 0 0;color:var(--sub)}.pv summary{cursor:pointer;line-height:1.8}
+.pv pre{white-space:pre-wrap;word-break:break-word;background:#f8fafd;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13px/1.7 inherit;font-family:inherit;color:var(--ink);margin:6px 0 0;max-height:360px;overflow:auto}
 .hist{color:var(--sub);padding:24px 0}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:0 0 16px}
 .legend div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.6}
@@ -133,23 +170,25 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 <label><input type="radio" name="kind" value="design"><span class="kc"><b>디자인</b><small>물품의 형태. 도면과 물품 분류, 신규성·창작성을 심사</small></span></label>
 </div></div>
 
-<div class="row2" id="rowTitle">
-<div class="f"><label for="fTitle" id="lbTitle">발명의 명칭</label><input type="text" id="fTitle" maxlength="200" placeholder="예: 셀 사이 방열판을 갖는 배터리 팩"></div>
+<h2>1. 출원서 작성 <small style="font-size:14px;font-weight:400;color:var(--sub)">— 항목을 차례로 채우세요. 지식재산처 명세서 서식(특허법 시행규칙 별지 제15호서식) 순서입니다</small></h2>
 <div class="f"><label for="fApplicant">출원인 <b class="opt">(선택)</b> <small>— 심사에는 쓰이지 않습니다</small></label><input type="text" id="fApplicant" maxlength="100" placeholder="예: 에이아이시티(주) / 개인"></div>
-</div>
 
-<div class="f"><label for="fSpec" id="lbSpec">명세서 <b class="opt" style="color:#0f5223">(핵심)</b> — 발명의 설명과 청구범위</label>
-<textarea id="fSpec" rows="12" maxlength="60000" placeholder="기술분야, 배경기술, 해결하려는 과제, 과제의 해결 수단, 발명의 효과, 도면의 간단한 설명, 발명을 실시하기 위한 구체적인 내용, 청구범위 순으로 적으세요. 파일 첨부 단추로 명세서 파일을 읽어 넣을 수도 있습니다."></textarea>
+<section class="wz" id="wz" aria-label="명세서 작성 단계">
+<div class="wz-art" aria-hidden="true"><svg viewBox="0 0 140 110"><path d="M8 100 38 30h34l-8 70z" fill="#dadce0"/><path d="M44 100V56l24-14 24 14v44z" fill="#bdc1c6"/><rect x="58" y="70" width="20" height="30" rx="10" fill="#1a73e8"/><path d="M86 30h22v22z" fill="#fbbc04"/><circle cx="116" cy="66" r="6" fill="#dadce0"/><path d="M106 100c0-12 4-22 10-22s10 10 10 22z" fill="#dadce0"/></svg></div>
+<div class="wz-main">
+<h3 class="wz-t" id="wzT">명세서 작성</h3>
+<p class="wz-d" id="wzD"></p>
+<div class="wz-pg"><div class="bar"><i id="wzBar"></i></div><button type="button" class="wz-tg" id="wzTg" aria-expanded="true"><span id="wzN">0 / 0 완료</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></button></div>
+<ol class="wz-l" id="wzL"></ol>
+</div></section>
 <div class="ovtools">
-<button class="ib" id="bFile" type="button" title="파일 첨부(txt·md·docx — 글자를 읽어 입력칸에 덧붙입니다)" aria-label="파일 첨부"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg></button>
+<button class="btn" id="bFile" type="button" title="【기술분야】【청구범위】처럼 대괄호 제목이 있는 파일은 항목별로 나눠 채웁니다">파일에서 불러오기(txt·md)</button>
 <button class="ib" id="bMic" type="button" title="음성으로 입력" aria-label="음성 입력" disabled><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
 <button class="ib" id="bCam" type="button" title="사진 촬영·이미지 첨부(도면·상표견본)" aria-label="카메라" disabled><svg viewBox="0 0 24 24"><path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button>
-<input type="file" id="fPick" accept=".txt,.md,.csv,.json,.html,.htm,.docx,text/*" multiple hidden>
+<input type="file" id="fPick" accept=".txt,.md,.csv,.json,.html,.htm,text/*" multiple hidden>
 <span class="hint" id="msg" role="status"></span>
 </div>
-<div class="hint"><span id="cnt">0</span> / 60,000자 · 도면, 상표견본 이미지, 선행기술 문헌이 있으면 아래 ‘첨부 파일’에 올리고 어떤 것인지 적으세요.</div>
-</div>
-
+<details class="pv"><summary>조립된 명세서 보기 <small>— 심사 AI에 이 모양으로 전달됩니다</small></summary><pre id="wzPre">아직 채운 항목이 없습니다.</pre></details>
 <div class="f" id="rowKw"><label for="fPrior">알고 있는 선행기술·유사 출원 <b class="opt">(선택)</b> <small>— 있으면 심사관 나비가 먼저 비교합니다</small></label>
 <input type="text" id="fPrior" maxlength="500" placeholder="예: 특허 10-2020-0000000(방열판 하부 배치), 논문 ‘배터리 열관리 기법’(2021)"></div>
 
@@ -167,10 +206,10 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 <button type="button" class="chipb" data-ex="1">상표 ‘나비웹’</button>
 <button type="button" class="chipb" data-ex="2">접이식 우산 실용신안</button></div>
 
-<h2 style="margin-top:24px">1. 출원서 구성 점검 <small style="font:400 14px inherit;color:var(--sub)">— 심사 전에 빠진 항목을 알려 드립니다</small></h2>
+<h2 style="margin-top:24px">2. 출원서 점검 <small style="font-size:14px;font-weight:400;color:var(--sub)">— 심사 전에 빠진 항목과 거절 사유가 될 표현을 알려 드립니다</small></h2>
 <div class="chk" id="chk" aria-live="polite"><ul id="chkList"><li class="na"><span class="m">·</span><span>위 칸을 채우면 여기에 점검 결과가 나옵니다.</span></li></ul></div>
 
-<h2>2. 가상 심사 단계</h2>
+<h2>3. 가상 심사 단계</h2>
 <div class="mode" role="radiogroup" aria-label="진행 방식">
 <label><input type="radio" name="runMode" value="step" checked> <b>한 단계씩</b> — 단계를 직접 눌러 진행합니다</label>
 <label><input type="radio" name="runMode" value="all"> <b>전체 진행</b> — 끝까지 이어서 하되, 멈출 단계를 골라 둘 수 있습니다</label>
@@ -182,7 +221,7 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 </ol>
 <div style="display:flex;gap:8px;margin:0 0 20px"><button class="btn pri" type="button" disabled>전체 진행 시작</button><button class="btn" type="button" id="bClear">지우기</button></div>
 
-<h2>3. 결과 모양</h2>
+<h2>4. 결과 모양</h2>
 <div class="out" aria-label="결과 모양 예시"><span class="tag reg">가상 등록결정</span> <span class="tag rej">가상 거절결정</span>
 <h3>결정 요지</h3><p>주문(등록 또는 거절)과 이유를 한두 문장으로 적습니다.</p>
 <h3>거절이유와 해소 여부</h3><p>조문별로 표시합니다. 특허·실용신안은 신규성·진보성(제29조), 기재불비(제42조), 산업상 이용 가능성 등. 상표는 식별력(제33조)과 선출원·선등록 상표와의 유사(제34조 등). 디자인은 신규성·창작성과 물품 일치.</p>
@@ -212,42 +251,158 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 <script>
 (function () {
   var $ = function (q) { return document.querySelector(q); };
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* 지식재산처 명세서 서식(특허법 시행규칙 별지 제15호서식) 순서. 특허는 '발명', 실용신안은 '고안'으로 바꿔 쓴다. */
+  function patentSteps(w) {
+    var X = function (t) { return t.replace(/발명/g, w); };
+    return [
+      { g: X('발명의 설명') },
+      { id: 'title', n: X('발명의 명칭'), one: 1, d: 8, guide: X('발명의 내용을 간결하게 나타내는 기술 용어로 적습니다. 상품명·광고 문구·약칭은 피하세요.'), ex: X('셀 사이 방열판을 갖는 배터리 팩') },
+      { id: 'field', n: '기술분야', guide: X('청구범위의 발명이 속하는 기술 분야를 한두 문장으로 적습니다.'), ex: X('본 발명은 배터리 팩에 관한 것으로, 보다 상세하게는 인접한 셀 사이에 방열판을 배치한 배터리 팩에 관한 것이다.') },
+      { id: 'bg', n: X('발명의 배경이 되는 기술'), guide: '종래 기술이 무엇이고 어떤 문제가 있는지 객관적으로 적습니다. 알고 있는 특허·논문은 문헌 번호와 함께 적으면 심사관 나비가 먼저 비교합니다. 배경기술을 적지 않으면 거절이유가 됩니다.', ex: '종래의 배터리 팩은 방열판이 하부에만 있어 중앙 셀의 온도가 주변 셀보다 높았다(특허 10-2020-0000000).' },
+      { g: X('발명의 내용') },
+      { id: 'problem', n: '해결하려는 과제', guide: X('배경기술의 문제를 이 발명이 해결하려는 목적으로 바꿔 적습니다. 효과가 아니라 풀어야 할 문제를 적습니다.'), ex: '셀 사이의 온도 편차를 줄일 수 있는 배터리 팩을 제공한다.' },
+      { id: 'solution', n: '과제의 해결 수단', guide: X('과제를 푸는 구성을 적습니다. 청구항 1의 구성요소와 같은 용어를 쓰고, 청구범위를 그대로 풀어서 쓰는 것이 안전합니다.'), ex: '복수의 셀과, 인접한 셀 사이에 배치된 방열판을 포함하는 배터리 팩을 제공한다.' },
+      { id: 'effect', n: X('발명의 효과'), guide: '구성에서 비롯되는 효과를 적습니다. 가능하면 수치로 적고 “획기적” 같은 평가는 쓰지 마세요.', ex: '셀 사이 온도 편차가 3℃ 이내로 줄어든다.' },
+      { g: '도면과 실시 방법' },
+      { id: 'drawings', n: '도면의 간단한 설명', guide: '도면마다 한 줄로 무엇을 나타내는지 적습니다. 도면이 없으면 “해당 없음”이라고 적고, 도면은 첨부 파일로 올립니다.', ex: '도 1은 배터리 팩의 사시도이다.\n도 2는 도 1의 A-A선 단면도이다.' },
+      { id: 'detail', n: X('발명을 실시하기 위한 구체적인 내용'), rows: 9, guide: '그 기술분야의 통상의 기술자가 읽고 그대로 만들 수 있게 구조·재료·치수·동작을 구체적으로 적습니다. 실시예를 여러 개 적으면 권리범위를 넓게 뒷받침합니다. 청구항에 쓴 말은 반드시 여기에도 나와야 합니다.', ex: '실시예에서는 18650 셀(10) 12개와 알루미늄 방열판(20) 11장을 번갈아 배치한다. 방열판(20)의 두께는 0.5mm이다.' },
+      { id: 'symbols', n: '부호의 설명', opt: 1, rows: 3, guide: '도면에 부호를 썼다면 부호와 구성요소 이름을 짝지어 적습니다.', ex: '10: 셀, 20: 방열판, 30: 케이스' },
+      { g: '권리범위와 요약' },
+      { id: 'claims', n: X('청구범위(청구항)'), rows: 9, guide: '보호받고 싶은 범위를 항별로 적습니다. 독립항(청구항 1)을 가장 넓게, 종속항은 “제1항에 있어서”로 한 가지씩 더합니다. “도면에 도시된 바와 같이”처럼 설명·도면을 인용하는 표현은 쓸 수 없습니다.', ex: '청구항 1. 복수의 셀과, 인접한 셀 사이에 배치된 방열판을 포함하는 배터리 팩.\n청구항 2. 제1항에 있어서, 상기 방열판은 알루미늄인 배터리 팩.' },
+      { id: 'abstract', n: '요약서', rows: 4, guide: '기술분야·해결할 과제·해결 수단·효과를 합쳐 150자 안팎으로 적습니다. 요약서는 권리범위를 정하는 데 쓰이지 않고 기술정보로만 쓰입니다.', ex: '본 발명은 인접한 셀 사이에 방열판을 배치하여 셀 사이 온도 편차를 3℃ 이내로 줄이는 배터리 팩에 관한 것이다.' }
+    ];
+  }
   var KINDS = {
-    patent: { title: '발명의 명칭', ph: '예: 셀 사이 방열판을 갖는 배터리 팩', spec: '명세서 — 발명의 설명과 청구범위', sph: '기술분야, 배경기술, 해결하려는 과제, 과제의 해결 수단, 발명의 효과, 도면의 간단한 설명, 발명을 실시하기 위한 구체적인 내용, 청구범위 순으로 적으세요. 파일 첨부 단추로 명세서 파일을 읽어 넣을 수도 있습니다.', prior: '알고 있는 선행기술·유사 출원', need: [['기술분야', /기술\s*분야/], ['배경기술', /배경\s*기술/], ['해결하려는 과제', /해결하려는\s*과제|발명이\s*이루고자|기술적\s*과제/], ['과제의 해결 수단', /해결\s*수단|과제의\s*해결/], ['발명의 효과', /발명의\s*효과|유리한\s*효과/], ['도면의 간단한 설명', /도면의\s*간단한\s*설명/], ['발명을 실시하기 위한 구체적인 내용', /실시하기\s*위한|구체적인\s*내용|실시예/], ['청구범위(청구항)', /청구\s*범위|청구항/]], claim: /청구항\s*1|제\s*1\s*항|【청구항\s*1】/ },
-    utility: { title: '고안의 명칭', ph: '예: 접이식 우산의 손잡이 잠금 구조', spec: '명세서 — 고안의 설명과 실용신안등록청구범위', sph: '기술분야, 배경기술, 해결하려는 과제, 과제의 해결 수단, 고안의 효과, 도면의 간단한 설명, 고안을 실시하기 위한 구체적인 내용, 실용신안등록청구범위 순으로 적으세요. 물품의 형상·구조·조합이어야 하며 방법은 대상이 아닙니다.', prior: '알고 있는 선행기술·유사 출원', need: [['기술분야', /기술\s*분야/], ['배경기술', /배경\s*기술/], ['해결하려는 과제', /해결하려는\s*과제|기술적\s*과제/], ['과제의 해결 수단', /해결\s*수단|과제의\s*해결/], ['고안의 효과', /고안의\s*효과|유리한\s*효과/], ['도면의 간단한 설명', /도면의\s*간단한\s*설명/], ['고안을 실시하기 위한 구체적인 내용', /실시하기\s*위한|구체적인\s*내용|실시예/], ['실용신안등록청구범위', /청구\s*범위|청구항/]], claim: /청구항\s*1|제\s*1\s*항|【청구항\s*1】/ },
-    trademark: { title: '상표(문자 또는 도형 설명)', ph: '예: 나비웹 / 노란 나비 도형과 NAVIWEB 문자의 결합', spec: '지정상품·서비스업과 상표 설명', sph: '상품류 구분과 지정상품(서비스업)을 한 줄씩 적으세요. 상표의 뜻·발음·사용 방법, 실제 사용 사례도 적습니다. 상표견본 이미지는 첨부 파일로 올립니다.', prior: '비슷하다고 아는 선등록·선출원 상표', need: [['상표(견본) 설명', /상표|견본|도형|문자/], ['상품류 구분', /\d+\s*류|상품류|서비스업류/], ['지정상품·서비스업', /지정\s*상품|서비스업|상품/], ['상표의 뜻·사용', /뜻|의미|사용|호칭/]], claim: /\d+\s*류/ },
-    design: { title: '디자인을 적용할 물품', ph: '예: 휴대용 선풍기', spec: '디자인 설명 — 물품, 형태, 창작 포인트', sph: '물품의 용도, 형태(전체·부분), 창작 포인트를 적으세요. 도면(정면·배면·평면·저면·좌우측면·사시도)은 첨부 파일로 올립니다.', prior: '알고 있는 비슷한 디자인', need: [['물품과 용도', /물품|용도/], ['디자인의 설명(형태)', /형태|모양|형상|설명/], ['창작 포인트', /창작|특징|포인트|차별/], ['도면 설명', /도면|사시도|정면도|평면도/]], claim: /물품/ }
+    patent: { label: '특허', head: '명세서 작성', desc: '특허 명세서를 항목별로 채웁니다. 각 항목을 누르면 쓰는 요령과 예시가 나옵니다.', steps: patentSteps('발명'), hasCl: 1 },
+    utility: { label: '실용신안', head: '명세서 작성', desc: '실용신안은 물품의 형상·구조·조합에 관한 고안만 대상입니다(방법은 제외). 항목은 특허 명세서와 같습니다.', steps: patentSteps('고안').map(function (s) { if (s.id === 'claims') { s.n = '실용신안등록청구범위'; } return s; }), hasCl: 1 },
+    trademark: { label: '상표', head: '상표 출원서 작성', desc: '상표견본과 지정상품이 심사의 중심입니다. 상표견본 이미지는 첨부 파일로 올립니다.', steps: [
+      { g: '상표' },
+      { id: 'mark', n: '상표(견본) 설명', one: 1, d: 8, guide: '문자라면 글자 그대로, 도형이라면 모양을 말로 설명합니다. 문자와 도형이 결합되었으면 둘 다 적습니다.', ex: '한글 ‘나비웹’' },
+      { id: 'meaning', n: '상표의 뜻·호칭·관념', guide: '읽는 법(호칭)과 뜻을 적습니다. 지정상품의 성질을 그대로 말하는 표현이면 식별력이 없다고 거절될 수 있습니다.', ex: '호칭은 [나비웹]. ‘나비’는 AI 비서를 부르는 이름이고 ‘웹’은 웹 서비스를 뜻하는 조어이다.' },
+      { g: '지정상품' },
+      { id: 'goods', n: '상품류 구분과 지정상품·서비스업', rows: 6, guide: '상품류(1~45류)별로 지정상품을 한 줄씩 적습니다. 류 번호를 빠뜨리면 보정을 요구받습니다.', ex: '9류: 컴퓨터 소프트웨어, 모바일 애플리케이션\n42류: 소프트웨어 개발업, 인공지능 소프트웨어 제공업' },
+      { g: '사용 사례' },
+      { id: 'use', n: '실제 사용 사례', opt: 1, rows: 3, guide: '이미 사용해 널리 알려졌다면 언제부터 어떻게 썼는지 적습니다. 식별력이 약한 상표에서 도움이 됩니다.', ex: '2026년부터 서비스 화면과 앱 아이콘에 사용 중.' }
+    ] },
+    design: { label: '디자인', head: '디자인 출원서 작성', desc: '물품과 형태가 심사의 중심입니다. 도면은 첨부 파일로 올리고 여기에는 구성을 적습니다.', steps: [
+      { g: '물품' },
+      { id: 'article', n: '디자인을 적용할 물품과 용도', one: 1, d: 8, guide: '물품 이름은 물품류 구분표의 이름을 쓰는 것이 안전합니다.', ex: '휴대용 선풍기(개인용 냉각 장치)' },
+      { g: '형태' },
+      { id: 'form', n: '디자인의 설명(형태)', rows: 6, guide: '전체 형상과 모양·색채를 말로 설명합니다. 부분디자인이면 보호받을 부분을 구분해 적습니다.', ex: '원통형 본체의 상단에 고리형 손잡이가 있고, 앞면에 원형 격자 보호망이 있다.' },
+      { id: 'point', n: '창작 포인트', rows: 4, guide: '비슷한 기존 디자인과 달라 보이는 점을 적습니다. 신규성·창작성 판단의 핵심입니다.', ex: '손잡이와 보호망이 하나의 곡선으로 이어지는 형태.' },
+      { g: '도면' },
+      { id: 'drawings', n: '도면 구성', rows: 4, guide: '정면도·배면도·평면도·저면도·좌측면도·우측면도·사시도 중 올릴 도면을 적습니다. 도면은 첨부 파일로 올립니다.', ex: '정면도, 배면도, 평면도, 저면도, 좌·우측면도, 사시도 7면을 첨부.' }
+    ] }
   };
-  var EX = [
-    { kind: 'patent', title: '셀 사이 방열판을 갖는 배터리 팩', spec: '【기술분야】 본 발명은 배터리 팩에 관한 것이다.\n【배경기술】 종래 배터리 팩은 방열판이 하부에만 있어 중앙 셀의 온도가 높았다.\n【해결하려는 과제】 셀 간 온도 편차를 줄인다.\n【과제의 해결 수단】 인접한 셀 사이에 방열판을 끼운다.\n【발명의 효과】 온도 편차가 3℃ 이내로 줄어든다.\n【도면의 간단한 설명】 도 1은 배터리 팩의 사시도이다.\n【발명을 실시하기 위한 구체적인 내용】 실시예에서는 18650 셀 12개와 알루미늄 방열판 11장을 번갈아 배치한다.\n【청구범위】 청구항 1. 복수의 셀과, 인접한 셀 사이에 배치된 방열판을 포함하는 배터리 팩.', prior: '특허 10-2020-0000000(방열판 하부 배치)', want: '청구항 1을 방열판 구조까지 넓게' },
-    { kind: 'trademark', title: '나비웹', spec: '상품류 구분: 9류, 42류\n지정상품: 9류 컴퓨터 소프트웨어, 모바일 애플리케이션 / 42류 소프트웨어 개발업, 인공지능 소프트웨어 제공업\n상표 설명: 한글 ‘나비웹’. ‘나비’는 AI 비서를 부르는 이름이며 ‘웹’은 웹 서비스를 뜻한다. 서비스 화면과 앱 아이콘에 사용 중.', prior: '‘나비’ 이름이 들어간 선등록 상표가 있는지 모름', want: '9류·42류로 등록' },
-    { kind: 'utility', title: '접이식 우산의 손잡이 잠금 구조', spec: '【기술분야】 접이식 우산에 관한 것이다.\n【배경기술】 종래에는 손잡이가 접힌 상태에서 풀리기 쉬웠다.\n【해결하려는 과제】 접힌 상태를 확실히 고정한다.\n【과제의 해결 수단】 손잡이에 스프링 잠금 돌기를 둔다.\n【고안의 효과】 가방 안에서 펼쳐지지 않는다.\n【도면의 간단한 설명】 도 1은 손잡이 단면도이다.\n【고안을 실시하기 위한 구체적인 내용】 돌기는 스프링으로 밀려 홈에 끼워진다.\n【실용신안등록청구범위】 청구항 1. 손잡이 본체와, 스프링에 의해 돌출되는 잠금 돌기를 포함하는 접이식 우산.', prior: '', want: '' }
-  ];
+  Object.keys(KINDS).forEach(function (k) { KINDS[k].steps.forEach(function (s) { if (s.id) { s.min = s.min || 2; } }); });
+
+  var V = { patent: {}, utility: {}, trademark: {}, design: {} }, openId = null;
   function kind() { return document.querySelector('input[name=kind]:checked').value; }
-  function apply() {
-    var k = KINDS[kind()];
-    $('#lbTitle').textContent = k.title; $('#fTitle').placeholder = k.ph; $('#lbSpec').innerHTML = k.spec.split(' — ').map(function (x, i) { return i ? ' — ' + x : x; }).join('') + ' <b class="opt" style="color:#0f5223">(핵심)</b>'; $('#fSpec').placeholder = k.sph;
-    $('#rowKw label').firstChild.textContent = k.prior + ' ';
-    check();
+  function K() { return KINDS[kind()]; }
+  function items() { return K().steps.filter(function (s) { return s.id; }); }
+  function val(id) { return (V[kind()][id] || '').trim(); }
+  function isDone(s) { return val(s.id).length >= s.min; }
+
+  function render() {
+    var k = K(), html = '', first = true;
+    $('#wzT').textContent = k.head; $('#wzD').textContent = k.desc;
+    k.steps.forEach(function (s) {
+      if (s.g) { html += '<li class="g">' + esc(s.g) + '</li>'; return; }
+      var open = openId === s.id, ph = s.ex ? '예) ' + s.ex : '';
+      html += '<li class="st' + (isDone(s) ? ' done' : '') + '" data-id="' + s.id + '"><span class="mk"></span>' +
+        '<button type="button" class="sb" aria-expanded="' + open + '"><span class="nm">' + esc(s.n) + '</span>' + (s.opt ? '<span class="opt">선택</span>' : '') + '</button>' +
+        '<div class="ed"' + (open ? '' : ' hidden') + '><p class="gd">' + esc(s.guide) + '</p>' +
+        '<p class="exl">예시 <i>' + esc(s.ex).replace(/\n/g, '<br>') + '</i> <button type="button" class="chipb" data-fill="' + s.id + '">예시 넣기</button></p>' +
+        (s.one ? '<input type="text" data-in="' + s.id + '" maxlength="200" placeholder="' + esc(ph.split('\n')[0]) + '">' : '<textarea data-in="' + s.id + '" rows="' + (s.rows || 5) + '" maxlength="30000" placeholder="' + esc(ph.split('\n')[0]) + '"></textarea>') +
+        '<div class="nav"><button type="button" class="btn" data-prev="' + s.id + '">‹ 이전</button><button type="button" class="btn pri" data-next="' + s.id + '">다음 ›</button><span class="hint" data-cnt="' + s.id + '"></span></div></div></li>';
+    });
+    $('#wzL').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-in]'), function (el) { el.value = V[kind()][el.getAttribute('data-in')] || ''; count(el.getAttribute('data-in')); });
+    progress(); assemble(); check();
   }
+  function count(id) { var c = document.querySelector('[data-cnt="' + id + '"]'); if (c) c.textContent = (V[kind()][id] || '').length.toLocaleString('ko-KR') + '자'; }
+  function progress() {
+    var it = items().filter(function (s) { return !s.opt; }), n = it.filter(isDone).length;
+    $('#wzN').textContent = n + ' / ' + it.length + ' 완료'; $('#wzBar').style.width = (it.length ? n / it.length * 100 : 0) + '%';
+  }
+  function assemble() {
+    var out = [];
+    items().forEach(function (s) { var v = val(s.id); if (v) out.push('【' + s.n + '】\n' + v); });
+    $('#wzPre').textContent = out.length ? out.join('\n\n') : '아직 채운 항목이 없습니다.';
+    return out.join('\n\n');
+  }
+  function openStep(id) { openId = openId === id ? null : id; render(); if (openId) { var el = document.querySelector('[data-in="' + openId + '"]'); if (el) el.focus({ preventScroll: false }); } }
+  function move(id, d) { var it = items(), i = it.findIndex(function (s) { return s.id === id; }), j = i + d; openId = it[j] ? it[j].id : null; render(); if (openId) { var el = document.querySelector('[data-in="' + openId + '"]'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } }
+
+  $('#wzL').addEventListener('click', function (e) {
+    var sb = e.target.closest('.sb'), fill = e.target.closest('[data-fill]'), pv = e.target.closest('[data-prev]'), nx = e.target.closest('[data-next]');
+    if (sb) openStep(sb.parentNode.getAttribute('data-id'));
+    else if (fill) { var s = items().filter(function (x) { return x.id === fill.getAttribute('data-fill'); })[0]; V[kind()][s.id] = s.ex; render(); }
+    else if (pv) move(pv.getAttribute('data-prev'), -1);
+    else if (nx) move(nx.getAttribute('data-next'), 1);
+  });
+  $('#wzL').addEventListener('input', function (e) {
+    var id = e.target.getAttribute('data-in'); if (!id) return;
+    V[kind()][id] = e.target.value; count(id);
+    var li = e.target.closest('li.st'), s = items().filter(function (x) { return x.id === id; })[0];
+    li.classList.toggle('done', isDone(s)); progress(); assemble(); check();
+  });
+  $('#wzTg').addEventListener('click', function () { var b = $('#wzTg'), shut = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!shut)); $('#wzL').classList.toggle('shut', shut); });
+
+  /* 【항목】 제목이 있는 글을 단계별로 나눠 채운다(예시·파일 불러오기 공용) */
+  var ALIAS = [['해결수단', 'solution'], ['해결하려는과제', 'problem'], ['해결하고자하는과제', 'problem'], ['과제', 'problem'], ['명칭', 'title'], ['기술분야', 'field'], ['배경', 'bg'], ['효과', 'effect'], ['도면의간단한설명', 'drawings'], ['구체적인내용', 'detail'], ['실시예', 'detail'], ['부호의설명', 'symbols'], ['청구', 'claims'], ['요약', 'abstract'], ['뜻', 'meaning'], ['호칭', 'meaning'], ['상표', 'mark'], ['상품', 'goods'], ['지정', 'goods'], ['사용', 'use'], ['물품', 'article'], ['형태', 'form'], ['창작', 'point'], ['도면', 'drawings']];
+  function norm(h) { return h.replace(/\s/g, '').replace(/발명\(고안\)/g, '발명').replace(/고안/g, '발명').replace(/실용신안등록/g, ''); }
+  function parse(text) {
+    var re = /【([^】]+)】/g, m, marks = [], hit = 0, ids = {}; items().forEach(function (s) { ids[s.id] = 1; });
+    while ((m = re.exec(text))) marks.push({ h: m[1], at: m.index, end: re.lastIndex });
+    marks.forEach(function (mk, i) {
+      var body = text.slice(mk.end, i + 1 < marks.length ? marks[i + 1].at : text.length).trim(), h = norm(mk.h), id = null, cm = /^청구항(\d+)$/.exec(h);
+      if (!body) return;
+      if (cm) { V[kind()].claims = ((V[kind()].claims || '') + (V[kind()].claims ? '\n' : '') + '청구항 ' + cm[1] + '. ' + body).trim(); hit++; return; }
+      for (var a = 0; a < ALIAS.length && !id; a++) if (h.indexOf(ALIAS[a][0]) >= 0 && ids[ALIAS[a][1]]) id = ALIAS[a][1];
+      if (id) { V[kind()][id] = body; hit++; }
+    });
+    return hit;
+  }
+
+  /* 점검: 글자만 읽는 규칙 검사(AI 아님) */
   function check() {
-    var k = KINDS[kind()], t = $('#fSpec').value, ti = $('#fTitle').value.trim(), ul = $('#chkList'); $('#cnt').textContent = t.length.toLocaleString('ko-KR');
-    if (!t.trim() && !ti) { ul.innerHTML = '<li class="na"><span class="m">·</span><span>위 칸을 채우면 여기에 점검 결과가 나옵니다.</span></li>'; return; }
-    var rows = [[!!ti, k.title + '이 있음', '심사 대상을 가리키는 이름입니다.']];
-    k.need.forEach(function (n) { rows.push([n[1].test(t), n[0], '빠지면 방식심사에서 보정을 요구받거나 거절이유가 됩니다.']); });
-    rows.push([k.claim.test(t), kind() === 'trademark' ? '상품류 번호가 적혀 있음' : kind() === 'design' ? '물품이 적혀 있음' : '청구항 1이 있음', '권리범위를 정하는 핵심입니다.']);
-    if (/세계\s*최초|획기적|혁신적인|누구도|완벽한/.test(t)) rows.push([false, '과장 표현이 없음', '심사에서 근거 없는 표현으로 지적될 수 있으니 구체적 수치·구조로 바꾸세요.']);
-    ul.innerHTML = rows.map(function (r) { return '<li class="' + (r[0] ? 'ok' : 'no') + '"><span class="m">' + (r[0] ? '✓' : '✕') + '</span><span>' + r[1] + (r[0] ? '' : ' <span class="why">— ' + r[2] + '</span>') + '</span></li>'; }).join('');
+    var ul = $('#chkList'), it = items(), any = it.some(function (s) { return val(s.id); }), rows = [], all = it.map(function (s) { return val(s.id); }).join('\n');
+    if (!any) { ul.innerHTML = '<li class="na"><span class="m">·</span><span>위 단계를 채우면 여기에 점검 결과가 나옵니다.</span></li>'; return; }
+    it.filter(function (s) { return !s.opt; }).forEach(function (s) { rows.push([isDone(s), s.n, '비어 있으면 방식심사에서 보정을 요구받거나 거절이유가 됩니다.']); });
+    var kd = kind();
+    if (K().hasCl) {
+      var cl = val('claims');
+      rows.push([/청구항\s*1|제\s*1\s*항|^\s*1\s*[.)]/.test(cl), '청구항 1이 있음', '청구범위는 권리범위를 정하는 핵심이며 항마다 번호를 붙입니다.']);
+      rows.push([!/도면에\s*(도시|표시|나타)|명세서(에|의)\s*기재된?\s*바와\s*같이|발명의\s*설명(에|의)\s*기재/.test(cl), '청구범위가 도면·설명을 인용하지 않음', '청구범위에는 “도면에 도시된 바와 같이” 같은 인용 표현을 쓸 수 없습니다.']);
+      if (/\(\d{2,3}\)/.test(all) && !val('symbols')) rows.push([false, '도면 부호의 설명', '본문에 (10) 같은 도면 부호가 있으면 부호의 설명을 적으세요.']);
+      var ps = val('problem'), so = val('solution'); if (ps && so && cl) { var w = (so.match(/[가-힣]{2,}/g) || []).slice(0, 6), miss = w.filter(function (x) { return cl.indexOf(x) < 0 && so.indexOf(x) >= 0; }); /* 해결 수단의 핵심어가 청구항에 없으면 알림 */ if (miss.length >= 5) rows.push([false, '해결 수단과 청구항이 같은 용어를 씀', '청구범위가 해결 수단과 달라 보입니다. 같은 구성요소 이름을 쓰세요.']); }
+    }
+    if (kd === 'trademark') rows.push([/\d+\s*류/.test(val('goods')), '상품류 번호가 적혀 있음', '류 번호가 없으면 지정상품을 특정할 수 없습니다.']);
+    if (kd === 'design') rows.push([/정면|사시|평면|배면|저면|측면/.test(val('drawings')), '도면 종류가 적혀 있음', '정면도·사시도 등 올릴 도면을 적으세요.']);
+    if (/세계\s*최초|획기적|혁신적인|누구도|완벽한|최고의/.test(all)) rows.push([false, '과장 표현이 없음', '근거 없는 평가 표현은 지적될 수 있으니 구체적 수치·구조로 바꾸세요.']);
+    ul.innerHTML = rows.map(function (r) { return '<li class="' + (r[0] ? 'ok' : 'no') + '"><span class="m">' + (r[0] ? '✓' : '✕') + '</span><span>' + esc(r[1]) + (r[0] ? '' : ' <span class="why">— ' + esc(r[2]) + '</span>') + '</span></li>'; }).join('');
   }
-  Array.prototype.forEach.call(document.querySelectorAll('input[name=kind]'), function (r) { r.addEventListener('change', apply); });
-  ['#fSpec', '#fTitle'].forEach(function (q) { $(q).addEventListener('input', check); });
-  Array.prototype.forEach.call(document.querySelectorAll('.chipb'), function (b) { b.addEventListener('click', function () { var x = EX[+b.getAttribute('data-ex')]; document.querySelector('input[name=kind][value=' + x.kind + ']').checked = true; $('#fTitle').value = x.title; $('#fSpec').value = x.spec; $('#fPrior').value = x.prior; $('#fWant').value = x.want; apply(); }); });
-  $('#bClear').addEventListener('click', function () { ['#fTitle', '#fApplicant', '#fSpec', '#fPrior', '#fWant'].forEach(function (q) { $(q).value = ''; }); check(); });
+
+  /* 예시: 【항목】 형식 글을 parse 로 단계에 채운다 */
+  var EX = [
+    { kind: 'patent', prior: '특허 10-2020-0000000(방열판 하부 배치)', want: '청구항 1을 방열판 구조까지 넓게', text: '【발명의 명칭】 셀 사이 방열판을 갖는 배터리 팩\n【기술분야】 본 발명은 배터리 팩에 관한 것이다.\n【발명의 배경이 되는 기술】 종래 배터리 팩은 방열판이 하부에만 있어 중앙 셀의 온도가 높았다.\n【해결하려는 과제】 셀 간 온도 편차를 줄인다.\n【과제의 해결 수단】 인접한 셀 사이에 방열판을 끼운다.\n【발명의 효과】 온도 편차가 3℃ 이내로 줄어든다.\n【도면의 간단한 설명】 도 1은 배터리 팩의 사시도이다.\n【발명을 실시하기 위한 구체적인 내용】 실시예에서는 18650 셀(10) 12개와 알루미늄 방열판(20) 11장을 번갈아 배치한다.\n【부호의 설명】 10: 셀, 20: 방열판\n【청구범위】\n【청구항 1】 복수의 셀과, 인접한 셀 사이에 배치된 방열판을 포함하는 배터리 팩.\n【청구항 2】 제1항에 있어서, 상기 방열판은 알루미늄인 배터리 팩.\n【요약서】 본 발명은 인접한 셀 사이에 방열판을 배치해 온도 편차를 3℃ 이내로 줄이는 배터리 팩에 관한 것이다.' },
+    { kind: 'trademark', prior: '‘나비’ 이름이 들어간 선등록 상표가 있는지 모름', want: '9류·42류로 등록', text: '【상표(견본) 설명】 한글 ‘나비웹’\n【상표의 뜻·호칭·관념】 호칭은 [나비웹]. ‘나비’는 AI 비서를 부르는 이름이며 ‘웹’은 웹 서비스를 뜻한다.\n【상품류 구분과 지정상품·서비스업】 9류: 컴퓨터 소프트웨어, 모바일 애플리케이션\n42류: 소프트웨어 개발업, 인공지능 소프트웨어 제공업\n【실제 사용 사례】 2026년부터 서비스 화면과 앱 아이콘에 사용 중.' },
+    { kind: 'utility', prior: '', want: '', text: '【고안의 명칭】 접이식 우산의 손잡이 잠금 구조\n【기술분야】 접이식 우산에 관한 것이다.\n【고안의 배경이 되는 기술】 종래에는 손잡이가 접힌 상태에서 풀리기 쉬웠다.\n【해결하려는 과제】 접힌 상태를 확실히 고정한다.\n【과제의 해결 수단】 손잡이에 스프링 잠금 돌기를 둔다.\n【고안의 효과】 가방 안에서 펼쳐지지 않는다.\n【도면의 간단한 설명】 도 1은 손잡이 단면도이다.\n【고안을 실시하기 위한 구체적인 내용】 돌기는 스프링으로 밀려 홈에 끼워진다.\n【실용신안등록청구범위】\n【청구항 1】 손잡이 본체와, 스프링에 의해 돌출되는 잠금 돌기를 포함하는 접이식 우산.\n【요약서】 스프링 잠금 돌기로 접힌 상태를 고정하는 접이식 우산의 손잡이 구조에 관한 것이다.' }
+  ];
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=kind]'), function (r) { r.addEventListener('change', function () { openId = null; render(); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.chipb[data-ex]'), function (b) { b.addEventListener('click', function () {
+    var x = EX[+b.getAttribute('data-ex')]; document.querySelector('input[name=kind][value=' + x.kind + ']').checked = true; V[x.kind] = {}; openId = null; parse(x.text); $('#fPrior').value = x.prior; $('#fWant').value = x.want; render();
+  }); });
+  $('#bClear').addEventListener('click', function () { V[kind()] = {}; openId = null; ['#fApplicant', '#fPrior', '#fWant'].forEach(function (q) { $(q).value = ''; }); render(); });
   $('#bFile').addEventListener('click', function () { $('#fPick').click(); });
   $('#fPick').addEventListener('change', async function () {
-    var fs = Array.prototype.slice.call(this.files || []); this.value = ''; var done = [];
-    for (var f of fs) { try { if (f.size > 3e6) throw new Error('3MB 초과'); if (/\.docx$/i.test(f.name)) throw new Error('docx 읽기는 연결 후 지원'); var t = await f.text(); $('#fSpec').value += (($('#fSpec').value ? '\n\n' : '') + t).slice(0, 60000); done.push(f.name); } catch (e) { $('#msg').textContent = f.name + ': ' + e.message; } }
-    if (done.length) $('#msg').textContent = done.join(', ') + ' 읽어 넣었습니다.'; check();
+    var fs = Array.prototype.slice.call(this.files || []); this.value = ''; var done = [], hit = 0;
+    for (var f of fs) { try { if (f.size > 3e6) throw new Error('3MB 초과'); if (/\.docx$/i.test(f.name)) throw new Error('docx 읽기는 연결 후 지원'); var t = await f.text(), n = parse(t); if (!n) { var it = items().filter(function (s) { return s.id === 'detail' || s.id === 'article' || s.id === 'goods'; })[0]; if (it) V[kind()][it.id] = t.slice(0, 30000); } hit += n; done.push(f.name); } catch (e) { $('#msg').textContent = f.name + ': ' + e.message; } }
+    if (done.length) $('#msg').textContent = done.join(', ') + (hit ? ' — ' + hit + '개 항목으로 나눠 채웠습니다.' : ' — 【항목】 제목이 없어 한 칸에 넣었습니다. 항목별로 나눠 주세요.');
+    render();
   });
   /* 탭 */
   var TABS = { tabSolo: 'paneSolo', tabFull: 'paneFull', tabHS: 'paneHist', tabHC: 'paneHist' };
@@ -258,9 +413,11 @@ ol.tl .sb{color:var(--sub);font-size:12px}
   }); });
   /* 나비웹 화면 안(?emb=1)에서 아래로 스크롤하면 바깥 'K-Intel' 제목 줄을 걷는다 */
   var fold = false; window.addEventListener('scroll', function () { var f = (window.scrollY || document.documentElement.scrollTop) > 40; if (f !== fold) { fold = f; try { window.parent.postMessage({ type: 'kintel-fold', fold: f }, location.origin); } catch (e) { /* 바깥 화면 없음 */ } } }, { passive: true });
-  apply();
+  window.kintelSpec = function () { return { kind: kind(), applicant: $('#fApplicant').value.trim(), spec: assemble(), prior: $('#fPrior').value.trim(), want: $('#fWant').value.trim() }; };
+  render();
 })();
 </script>
+
 <script>window.NAVI_PANEL = { old: '', key: 'naviweb_kintel_closed_cards_v1' };</script>
 <script src="naviweb-panel.js?v=20261211a"></script>
 <script>try { nkInit(); } catch (e) { /* 안내 패널을 못 써도 화면은 쓴다 */ }</script>

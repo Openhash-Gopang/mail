@@ -100,3 +100,15 @@ test('K-Intel: 메뉴는 K-Law 바로 아래·K-Med 위, 화면은 공용 패널
   for (const w of ['특허', '실용신안', '상표', '디자인', '명세서', '가상 등록결정', '가상 거절결정']) assert.ok(pg.includes(w), w);
   assert.doesNotMatch(pg, /승소|패소/);
 });
+
+test('K-Intel: 명세서는 지식재산처 서식 순서의 단계 카드로 입력한다(2026-12-11)', () => {
+  const pg = readFileSync(new URL('../manual/naviweb-kintel.html', import.meta.url), 'utf8');
+  const order = ['발명의 명칭', "'기술분야'", '발명의 배경이 되는 기술', '해결하려는 과제', '과제의 해결 수단', '발명의 효과', '도면의 간단한 설명', '구체적인 내용', '부호의 설명', '청구범위(청구항)', '요약서'];
+  let at = pg.indexOf('function patentSteps');
+  assert.ok(at > 0, 'patentSteps');
+  for (const w of order) { const i = pg.indexOf(w, at); assert.ok(i >= at, w + ' 순서'); at = i; }
+  assert.match(pg, /별지 제15호서식/);
+  assert.match(pg, /id="wzBar"/); assert.match(pg, /완료/);
+  assert.doesNotMatch(pg, /id="fSpec"/, '한 덩어리 입력칸 없음');
+  assert.match(pg, /도면에\\s\*\(도시/, '청구범위 도면 인용 점검');
+});
