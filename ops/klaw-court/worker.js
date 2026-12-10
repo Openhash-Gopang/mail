@@ -74,7 +74,7 @@ export async function signEvidenceRequest(env, q, now) {
 // 한 당사자(P=원고, D=피고)가 티켓을 열고 상대방에게 메일 링크를 보내면, 상대방이 로그인해 같은 사건에 들어와 서명한다.
 // 서명 3종: S1 절차 합의(양방식) · S2 조정인 선임(방식 2) · S3 판결안/조정안 수락(양방식). 지금은 mode='virtual' 뿐이며 서명은 시험용(효력 없음)이다.
 // 저장소는 KV 바인딩 KLAW_TICKETS. 키: t:<id> 티켓 · ts:<id>:<P|D> 진술 · sg:<id>:<S1|S2|S3>:<P|D> 서명 · tk:<sha256> 초대 토큰 · u:<sub> 내 티켓 목록.
-const TK = { ttlDays: 7, cooloffH: 72, maxOverview: 20000, maxStmt: 8000, maxProposal: 120000, maxMail: 120 };
+const TK = { maxMatter: 1000, maxMatters: 40, ttlDays: 7, cooloffH: 72, maxOverview: 20000, maxStmt: 8000, maxProposal: 120000, maxMail: 120 };
 const TK_KINDS = ['S1', 'S2', 'S3'], TK_ROLES = ['P', 'D'];
 const nowMs = () => Date.now();
 const sha = async (t) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t))));
@@ -89,10 +89,30 @@ const ttlDays = (env) => Math.max(1, Math.min(60, Number(env.KLAW_TICKET_TTL_DAY
 
 export function pledgeText(kind, t, fp, ctx) {
   const v = '[가상 시험·법적 효력 없음] ';
-  if (kind === 'S1') return v + '나는 이 사건을 AI 재판 절차(' + t.methodVersion + ', 재판부 키 지문 ' + fp + ')로 진행하는 데 동의합니다. 사건 개요와 각자의 진술이 서명 뒤에는 바뀌지 않음을 확인했습니다. 실제 서비스(구속 모드)에서는 재판받을 권리와 다툴 범위에 영향이 있을 수 있음을 확인했습니다.';
+  if (kind === 'S1') return v + '나는 이 사건을 AI 재판 절차(' + t.methodVersion + ', 재판부 키 지문 ' + fp + ')로 진행하는 데 동의합니다. 원고와 피고가 서로 합의한 ‘사건 경과’(다툼 없는 일련의 사건)와, 그 사건들의 법적 해석에 관한 ‘쟁점’(합의 해시 ' + String((ctx && ctx.mattersHash) || '').slice(0, 16) + ')을 재판의 전제로 삼으며, 재판은 합의된 사건 경과를 법적으로 해석하는 절차이고, 사건 경과·쟁점·진술이 서명 뒤에는 바뀌지 않음을 확인했습니다. 실제 서비스(구속 모드)에서는 재판받을 권리와 다툴 범위에 영향이 있을 수 있음을 확인했습니다.';
   if (kind === 'S2') return v + '변호사 ' + (t.mediator || '(미지정)') + '을(를) 중립 조정인으로 선임하는 데 동의합니다. 조정인은 어느 한쪽의 대리인이 아니며, 비용은 ' + (t.costSplit || '균등 분담') + ' 방식으로 부담합니다.';
   return v + (t.track === 'counsel' ? '조정인이 확정한 조정안' : '변호사 검토 없이 AI 재판 결과로 확정된 판결안') + '(해시 ' + String((ctx && ctx.proposalHash) || '').slice(0, 16) + ')을 수락합니다. 서명 뒤 ' + (ctx && ctx.cooloffH) + '시간 안에는 철회할 수 있음을 확인했습니다.';
 }
+// 사건 개요 = 두 당사자가 동의한 일련의 사건(event, 시간순). 재판 = 그 사건들(개별 또는 연속)의 법적 해석이며, 다툼은 사실이 아니라 법적 해석(issue)에서만 생긴다.
+// 사건 항목은 한쪽이 올리면 상대가 동의/이의를 하고, 이의가 나면 합의되는 범위로 문구를 고친다. 쟁점 항목은 관련 사건(refs, 비면 사건 경과 전체)과 함께 문구에 양쪽이 합의한다.
+// 모든 항목이 양쪽 동의이고 사건·쟁점이 각각 1개 이상이어야 절차 합의(S1)에 서명할 수 있다.
+export const matterState = (m) => { const a = m.resp && m.resp.P && m.resp.P.v, b = m.resp && m.resp.D && m.resp.D.v; return a === 'agree' && b === 'agree' ? 'agreed' : (a === 'object' || b === 'object') ? 'objected' : 'pending'; };
+const allAgreed = (xs) => xs.length > 0 && xs.every((m) => matterState(m) === 'agreed');
+export const eventsReady = (t) => allAgreed((t.matters || []).filter((m) => m.kind === 'event'));
+export const issuesReady = (t) => allAgreed((t.matters || []).filter((m) => m.kind === 'issue'));
+export function mattersReady(t) { const ms = t.matters || []; return eventsReady(t) && issuesReady(t) && ms.every((m) => matterState(m) === 'agreed'); }
+const normWhen = (w) => String(w || '').trim().replace(/[./]/g, '-').split('-').map((p, i) => (i ? p.padStart(2, '0') : p)).join('-').slice(0, 20);
+export function parseEvents(text) {   // 한 줄에 사건 하나. 앞의 날짜(2019-03, 2024.1.5)는 시각으로 분리한다
+  return String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    const m = /^(\d{4}(?:[-./]\d{1,2}(?:[-./]\d{1,2})?)?)\s*[:\-–—,]?\s+(.+)$/.exec(l);
+    return m ? { when: normWhen(m[1]), text: m[2].trim() } : { when: '', text: l };
+  }).filter((x) => x.text.length >= 2 && x.text.length <= TK.maxMatter).slice(0, 20);
+}
+const sortedMatters = (t) => {
+  const ms = (t.matters || []).map((m, i) => ({ ...m, _i: i })), ev = ms.filter((m) => m.kind === 'event').sort((a, b) => (a.when && b.when ? (a.when < b.when ? -1 : a.when > b.when ? 1 : 0) : a.when ? -1 : b.when ? 1 : 0) || a._i - b._i);
+  return ev.concat(ms.filter((m) => m.kind === 'issue')).map(({ _i, ...m }) => m);
+};
+const mattersHash = (t) => sha(canonical(sortedMatters(t).filter((m) => matterState(m) === 'agreed').map((m) => ({ id: m.id, kind: m.kind, when: m.when || '', text: m.text, refs: m.refs || [], proofs: (m.proofs || []).map((x) => ({ by: x.by, label: x.label, hash: x.hash })) }))));
 export function ticketStatus(t, sg, now) {
   now = now || nowMs();
   if (t.withdrawnAt) return 'withdrawn';
@@ -120,24 +140,24 @@ function ticketView(L, who) {
   const { t, sg, st, status } = L, role = roleOf(t, who), med = isMediator(t, who);
   const sigView = {}; for (const k of TK_KINDS) { sigView[k] = {}; for (const r of TK_ROLES) if (sg[k][r]) sigView[k][r] = { at: sg[k][r].at, keyFp: sg[k][r].keyFp, payloadHash: sg[k][r].payloadHash, receipt: sg[k][r].receipt || null }; }
   return { ok: true, ticket: { id: t.id, title: t.title, mode: t.mode, track: t.track, status, createdAt: t.createdAt, expiresAt: t.expiresAt, cooloffH: t.cooloffH, cooloffUntil: t.cooloffUntil || null, costSplit: t.costSplit,
-    overview: t.overview, overviewHash: t.overviewHash, methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || null, mediator: t.mediator || null, withdrawnAt: t.withdrawnAt || null, withdrawnBy: t.withdrawnBy || null,
+    overview: t.overview, overviewHash: t.overviewHash, mattersReady: mattersReady(t), eventsReady: eventsReady(t), issuesReady: issuesReady(t), matters: sortedMatters(t).map((m) => ({ id: m.id, kind: m.kind, when: m.when || '', refs: m.refs || [], proofs: m.proofs || [], text: m.text, by: m.by, at: m.at, resp: m.resp, state: matterState(m) })), methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || null, mediator: t.mediator || null, withdrawnAt: t.withdrawnAt || null, withdrawnBy: t.withdrawnBy || null,
     parties: { P: t.parties.P ? { joined: true, mail: t.parties.P.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'P' ? t.invitee.mail : '' }, D: t.parties.D ? { joined: true, mail: t.parties.D.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'D' ? t.invitee.mail : '' } },
     proposal: t.proposal ? { by: t.proposal.by, at: t.proposal.at, hash: t.proposal.hash, text: t.proposal.text, conclusion: t.proposal.conclusion || '' } : null },
     statements: st, signatures: sigView, me: { role: role || (med ? 'M' : ''), sub: who.sub }, virtual: t.mode === 'virtual' };
 }
 async function signPayload(env, L, kind, role, who) {
   const { t, st } = L, cp = await courtPublic(env);
-  const ctx = { proposalHash: t.proposal ? t.proposal.hash : '', cooloffH: t.cooloffH };
+  const ctx = { proposalHash: t.proposal ? t.proposal.hash : '', cooloffH: t.cooloffH, mattersHash: await mattersHash(t) };
   const pledge = pledgeText(kind, t, t.courtKeyFp || (cp && cp.id) || '', ctx);
   const payload = { ticketId: t.id, kind, mode: t.mode, track: t.track, role, signerSub: who.sub, methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || (cp && cp.id) || '', pledgeHash: await sha(pledge),
-    overviewHash: t.overviewHash, statementHashP: st.P ? st.P.hash : '', statementHashD: st.D ? st.D.hash : '', costSplit: t.costSplit || '', mediator: t.mediator || '', proposalHash: kind === 'S3' ? ctx.proposalHash : '', cooloffH: kind === 'S3' ? t.cooloffH : 0 };
+    overviewHash: t.overviewHash, mattersHash: ctx.mattersHash, statementHashP: st.P ? st.P.hash : '', statementHashD: st.D ? st.D.hash : '', costSplit: t.costSplit || '', mediator: t.mediator || '', proposalHash: kind === 'S3' ? ctx.proposalHash : '', cooloffH: kind === 'S3' ? t.cooloffH : 0 };
   return { payload, pledge };
 }
 function signGate(L, kind, role) {   // 서명할 수 있는 상태인가. 막히면 사유 코드
   const { t, sg, st, status } = L;
   if (['withdrawn', 'expired', 'agreed', 'cooloff'].includes(status)) return 'ticket_closed';
   if (sg[kind][role]) return 'already_signed';
-  if (kind === 'S1') { if (!(t.parties.P && t.parties.D)) return 'counterpart_not_joined'; if (!(st.P && st.D)) return 'statements_missing'; return ''; }
+  if (kind === 'S1') { if (!(t.parties.P && t.parties.D)) return 'counterpart_not_joined'; if (!(st.P && st.D)) return 'statements_missing'; if (!(t.matters || []).some((m) => m.kind === 'event')) return 'event_missing'; if (!(t.matters || []).some((m) => m.kind === 'issue')) return 'issue_missing'; if (!mattersReady(t)) return 'matters_unagreed'; return ''; }
   if (!(sg.S1.P && sg.S1.D)) return 's1_required';
   if (kind === 'S2') { if (t.track !== 'counsel') return 'not_counsel_track'; if (!t.mediator) return 'mediator_missing'; return ''; }
   if (t.track === 'counsel' && !(sg.S2.P && sg.S2.D)) return 's2_required';
@@ -172,7 +192,7 @@ export async function ticketRoute(request, env, who, url, h) {
     const mail = normMail(q.inviteeMail); if (!okMail(mail)) return tkErr('bad_invitee_mail', 400, h);
     if ((who.mails || []).includes(mail)) return tkErr('invitee_is_self', 400, h);
     const track = q.track === 'counsel' ? 'counsel' : 'direct';
-    const overview = String(q.overview || '').trim(); if (overview.length < 10 || overview.length > TK.maxOverview) return tkErr('bad_overview', 400, h);
+    const evs = parseEvents(q.events != null ? q.events : q.overview); if (!evs.length) return tkErr('bad_overview', 400, h); const overview = evs.map((e) => (e.when ? e.when + ' ' : '') + e.text).join('\n');
     const med = q.mediator ? normMail(q.mediator) : ''; if (med && !okMail(med)) return tkErr('bad_mediator_mail', 400, h);
     if (track === 'counsel' && med && ((who.mails || []).includes(med) || med === mail)) return tkErr('mediator_not_neutral', 400, h);
     const cp = await courtPublic(env), id = 'KT-' + Date.now().toString(36) + rnd(3), now = nowMs();
@@ -180,6 +200,7 @@ export async function ticketRoute(request, env, who, url, h) {
       costSplit: String(q.costSplit || '균등 분담').slice(0, 60), overview, overviewHash: await sha(overview), mediator: track === 'counsel' ? med : '',
       opener: { sub: who.sub, role }, invitee: { role: role === 'P' ? 'D' : 'P', mail }, parties: { P: null, D: null } };
     t.parties[role] = { sub: who.sub, mail: (who.mails || [])[0] || '' };
+    t.matters = evs.map((e, i) => ({ id: 'm' + (i + 1), kind: 'event', when: e.when, text: e.text, by: role, at: now, resp: { [role]: { v: 'agree', at: now } } })); t.nextM = evs.length;
     const token = rnd(24); await kvput(env, 't:' + id, t); await kvput(env, 'tk:' + await sha(token), { id, exp: t.expiresAt }, { expirationTtl: ttlDays(env) * 86400 });
     await addToUser(env, who.sub, id);
     return json({ ok: true, id, inviteToken: token, expiresAt: t.expiresAt }, 200, h);
@@ -208,6 +229,52 @@ export async function ticketRoute(request, env, who, url, h) {
     if (['withdrawn', 'expired'].includes(L.status)) return tkErr('ticket_closed', 409, h);
     const text = String(q.text || '').trim(); if (!text || text.length > TK.maxStmt) return tkErr('bad_statement', 400, h);
     await kvput(env, 'ts:' + id + ':' + role, { text, hash: await sha(text), at: nowMs() });
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  if (path === '/ticket/matter' && method === 'POST') {
+    if (!role) return tkErr('party_only', 403, h);
+    if (L.sg.S1.P || L.sg.S1.D) return tkErr('matters_locked', 409, h);
+    if (['withdrawn', 'expired'].includes(L.status)) return tkErr('ticket_closed', 409, h);
+    const t = L.t, ms = t.matters || (t.matters = []), op = String(q.op || ''), m = ms.find((x) => x.id === q.matterId);
+    const text = String(q.text || '').trim(), now = nowMs(), okText = text.length >= 2 && text.length <= TK.maxMatter;
+    const refsOf = (r) => [...new Set((Array.isArray(r) ? r : []).map(String))].slice(0, 12);
+    if (op === 'add') {
+      const kind = q.kind === 'event' ? 'event' : q.kind === 'issue' ? 'issue' : ''; if (!kind) return tkErr('bad_kind', 400, h);
+      if (!okText) return tkErr('bad_matter', 400, h);
+      if (ms.length >= TK.maxMatters) return tkErr('too_many_matters', 409, h);
+      const refs = kind === 'issue' ? refsOf(q.refs) : []; if (refs.some((r) => !ms.some((x) => x.id === r && x.kind === 'event'))) return tkErr('bad_refs', 400, h);
+      t.nextM = (t.nextM || 0) + 1; ms.push({ id: 'm' + t.nextM, kind, when: kind === 'event' ? normWhen(q.when) : '', refs, text, by: role, at: now, resp: { [role]: { v: 'agree', at: now } } });
+    } else {
+      if (!m) return tkErr('matter_not_found', 404, h);
+      if (op === 'respond') {
+        if (m.by === role) return tkErr('own_matter', 409, h);
+        if (q.v !== 'agree' && q.v !== 'object') return tkErr('bad_response', 400, h);
+        m.resp[role] = { v: q.v, note: String(q.note || '').trim().slice(0, 300), at: now };
+      } else if (op === 'edit') {
+        if (m.by !== role) return tkErr('proposer_only', 403, h);
+        if (!okText) return tkErr('bad_matter', 400, h);
+        if (m.kind === 'issue' && q.refs !== undefined) { const refs = refsOf(q.refs); if (refs.some((r) => !ms.some((x) => x.id === r && x.kind === 'event'))) return tkErr('bad_refs', 400, h); m.refs = refs; }
+        if (m.kind === 'event' && q.when !== undefined) m.when = normWhen(q.when);
+        m.text = text; m.at = now; m.resp = { [role]: { v: 'agree', at: now } };   // 고치면 상대의 동의·이의는 처음부터 다시
+      } else if (op === 'proof') {   // 사건을 PDV 자료로 증명한다(PDV 의 역할 = 이미 발생한 사건의 객관적 증명). 해석·주장은 여기에 붙이지 않는다
+        if (m.kind !== 'event') return tkErr('proof_event_only', 400, h);
+        const label = String(q.label || '').trim(), hash = String(q.hash || '').trim().toLowerCase();
+        if (label.length < 2 || label.length > 100) return tkErr('bad_proof', 400, h);
+        if (hash && !/^[0-9a-f]{64}$/.test(hash)) return tkErr('bad_proof_hash', 400, h);
+        m.proofs = m.proofs || []; if (m.proofs.filter((x) => x.by === role).length >= 5) return tkErr('too_many_proofs', 409, h);
+        m.proofs.push({ id: 'p' + (m.proofs.length + 1) + now.toString(36), by: role, label, hash, source: 'pdv', at: now });
+      } else if (op === 'unproof') {
+        const pr = (m.proofs || []).find((x) => x.id === q.proofId); if (!pr) return tkErr('proof_not_found', 404, h);
+        if (pr.by !== role) return tkErr('proposer_only', 403, h);
+        m.proofs = m.proofs.filter((x) => x !== pr);
+      } else if (op === 'remove') {
+        if (m.by !== role) return tkErr('proposer_only', 403, h);
+        if (matterState(m) === 'agreed') return tkErr('agreed_matter', 409, h);
+        if (m.kind === 'event' && ms.some((x) => x.kind === 'issue' && (x.refs || []).includes(m.id))) return tkErr('referenced_event', 409, h);
+        t.matters = ms.filter((x) => x !== m);
+      } else return tkErr('bad_op', 400, h);
+    }
+    await kvput(env, 't:' + id, t);
     return json(ticketView(await ticketLoad(env, id), who), 200, h);
   }
   if (path === '/ticket/mediator' && method === 'POST') {
