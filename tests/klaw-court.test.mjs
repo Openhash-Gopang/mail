@@ -155,7 +155,8 @@ test('화면: 한 단계씩 직접 시작 — 다음 단계는 파란 깜박임,
 });
 
 test('화면: 안쪽을 스크롤하면 바깥 K-Law 제목 줄이 걷힌다', () => {
-  assert.match(rail, /body\.klaw-fold main\.content:has\(> #tab-klawcourt\.active\) #nw-pt\{display:none\}/);
+  assert.match(rail, /main\.content:has\(> #tab-klawcourt\.active\) \.user-row #nw-pt \.nw-pt-t\{font-size:32px!important/);
+  assert.match(rail, /body\.klaw-fold main\.content:has\(> #tab-klawcourt\.active\) \.user-row #nw-pt \.nw-pt-t\{font-size:18px!important\}/);
   assert.match(rail, /type === 'klaw-fold'/); assert.match(rail, /e\.origin !== location\.origin/);
   assert.match(page, /type: 'klaw-fold', fold: f/); assert.match(page, /y > 40/);
 });
