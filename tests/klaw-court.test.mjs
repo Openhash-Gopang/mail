@@ -354,7 +354,9 @@ test('K-Law 페이지: 상단 두 탭(가상 판결문 생성·가상 AI 재판)
   assert.match(h, /id="modeTabSolo"[^>]*>가상 판결문 생성</);
   assert.match(h, /id="modeTabCourt"[^>]*>가상 AI 재판</);
   assert.match(h, /id="pane-court"[\s\S]*id="sec-ov"[\s\S]*id="sec-fin"/);   // 기존 재판 화면은 두 번째 탭 안에 그대로 있다
-  const solo = h.slice(h.indexOf('async function soloRun'), h.indexOf('(function soloInit'));
+  const solo = h.slice(h.indexOf('var SOLO_STEPS'), h.indexOf('function soloReady'));
   assert.ok(!/issue|쟁점 SP|evidence\s*:\s*true|slot:\s*'verify_/.test(solo.replace(/쟁점 정리 절차와 PDV[^']*/, '')), '간이판은 쟁점 SP·증거 인출을 부르지 않는다');
   assert.match(solo, /법적 효력이 없는/);
+  for (const id of ['soloFile', 'soloMic', 'soloCam', 'soloSteps']) assert.ok(h.includes('id="' + id + '"'), id);   // 첨부·마이크·카메라와 단계 목록
+  assert.match(h, /name="soloMode" value="step"[\s\S]*name="soloMode" value="all"/);
 });
