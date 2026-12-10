@@ -170,6 +170,7 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .mdl-tbl th,.mdl-tbl td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
 .mdl-tbl th:first-child,.mdl-tbl td:first-child{text-align:left}
 .mdl-tbl th{font-weight:500;color:var(--sub)}
+.mdl-cmp thead th{border:1px solid var(--line);text-align:center;vertical-align:middle}.mdl-cmp thead th:first-child{text-align:left}
 .mdl-tbl td.now{font-weight:500;color:var(--pri)}
 .mdl-cmp-h{margin:12px 0 0;font-weight:500}.mdl-cmp-h small{font-weight:400;color:var(--sub)}
 .mdl-cmp td small{display:block;color:var(--sub);font-size:11px}
@@ -472,7 +473,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
   <div class="mdl-time" id="mdlTime" role="status"></div>
   <table class="mdl-tbl" id="mdlTbl"><thead><tr><th scope="col">사건 1건</th><th scope="col" id="mdlNowH">지금</th><th scope="col">할인 시간대</th><th scope="col">혼잡 시간대</th></tr></thead><tbody></tbody></table>
   <div class="mdl-cmp-h">모델별 비교 <small>(할인 시간대 / 혼잡 시간대, 부가세 포함)</small></div>
-  <table class="mdl-tbl mdl-cmp" id="mdlCmp"><thead><tr><th scope="col">모델</th><th scope="col">가상 판결문 생성</th><th scope="col">빠른 판결</th><th scope="col">표준 재판</th></tr></thead><tbody></tbody></table>
+  <table class="mdl-tbl mdl-cmp" id="mdlCmp"><thead><tr><th scope="col" rowspan="2">모델</th><th scope="col" rowspan="2">가상 판결문 생성</th><th scope="colgroup" colspan="2" class="grp-h">가상 AI 재판</th></tr><tr><th scope="col">신속</th><th scope="col">표준</th></tr></thead><tbody></tbody></table>
   </div></div>
 </section>
 <div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
@@ -595,7 +596,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
       </details>
       <div class="grp" style="margin:16px 0 6px">판결 방식</div>
       <div class="modes" role="radiogroup" aria-label="판결 방식">
-        <label><input type="radio" name="mode" value="fast"><span class="mc"><b>빠른 판결</b><span class="tm">목표 10분 안팎 · 비용 낮음</span><small>재판관 1명, 사전 검증 1회(자체 수정·상대 근거 검증 생략), 합의 라운드 3회까지. 제재 패소는 확정하지 않습니다.</small></span></label>
+        <label><input type="radio" name="mode" value="fast"><span class="mc"><b>가상 AI 재판(신속)</b><span class="tm">목표 10분 안팎 · 비용 낮음</span><small>재판관 1명, 사전 검증 1회(자체 수정·상대 근거 검증 생략), 합의 라운드 3회까지. 제재 패소는 확정하지 않습니다.</small></span></label>
         <label><input type="radio" name="mode" value="slow"><span class="mc"><b>정밀 판결</b><span class="tm">약 1시간 · 비용 높음</span><small>재판관 2명, 개요 정합성 점검, 사전 검증 3회와 자체 수정, 상대 근거 검증, 판결안 일치까지 재작성, 합의 라운드 8회까지.</small></span></label>
       </div>
       <section class="hp" data-nk="refuse"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">사건 개요를 쓸 때 유의할 점</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b"><p>성폭력·아동 등 서술 수위가 높은 사건은 모델이 응답을 거절할 수 있습니다. 거절되면 그 재판은 중단되고 기록됩니다. 법원 기록처럼 사실을 간결하게 적고 불필요한 상세 묘사는 줄이세요.</p><div class="hp-a"><button class="hp-x" type="button">닫기</button></div></div></div></div></section>
@@ -2116,10 +2117,10 @@ function init() {
       if (peak) {
         var hh = new Date(off.getTime() + 9 * 3600e3), hm = ('0' + hh.getUTCHours()).slice(-2) + ':' + ('0' + hh.getUTCMinutes()).slice(-2);
         tm.className = 'mdl-time peak';
-        tm.innerHTML = '<b>지금은 혼잡 시간대입니다.</b> ' + '오늘 ' + hm + ' 이후(할인 시간대)에 진행하시면 빠른 판결 기준 약 ' + save + '% 덜 듭니다. 급하지 않다면 할인 시간대를 권합니다.';
+        tm.innerHTML = '<b>지금은 혼잡 시간대입니다.</b> ' + '오늘 ' + hm + ' 이후(할인 시간대)에 진행하시면 신속 기준 약 ' + save + '% 덜 듭니다. 급하지 않다면 할인 시간대를 권합니다.';
       } else {
         tm.className = 'mdl-time';
-        tm.innerHTML = '<b>지금은 할인 시간대입니다.</b> 평일 한국 시간 10~13시와 15~19시(혼잡)는 피하시면 좋습니다. 혼잡 시간대에는 같은 사건이 빠른 판결 기준 약 ' + save + '% 더 듭니다.';
+        tm.innerHTML = '<b>지금은 할인 시간대입니다.</b> 평일 한국 시간 10~13시와 15~19시(혼잡)는 피하시면 좋습니다. 혼잡 시간대에는 같은 사건이 신속 기준 약 ' + save + '% 더 듭니다.';
       }
       $('#mdlNowH').textContent = peak ? '지금(혼잡)' : '지금(할인)';
       tb.innerHTML = '';
