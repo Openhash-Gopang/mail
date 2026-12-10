@@ -97,3 +97,21 @@ test('워커: 공개 이력 읽기는 로그인 앞에, 토론·알림은 로그
   const pub = w.indexOf("startsWith('/public/history')"), who = w.indexOf('const who = await whoIs(request, env)'), route = w.indexOf("startsWith('/notifications')");
   assert.ok(pub > 0 && pub < who && who < route);
 });
+
+test('AI 호출: 로그인 필요, 한 번에 의견 1개, 하루 한도, 모델명 표기, 키 없으면 503', async () => {
+  const e = env(); await pub(e);
+  assert.equal((await call(e, '', 'POST', '/history/court-1/ai', {})).status, 401);
+  assert.equal((await call(e, 'tb', 'POST', '/history/court-1/ai', { ask: '근거는?' })).status, 503, '키가 없으면 503');
+  e.KLAW_KEY_JUDGE = 'k'; e.KLAW_AI_USER_DAILY = '2';
+  let seen = null; const real = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('anthropic')) { seen = JSON.parse(o.body); const sse = 'data: {"type":"message_start","message":{"usage":{"input_tokens":5}}}\n\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"[판결문 이유] 입주 사진 근거는 미확인입니다."}}\n\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":9}}\n\n'; return new Response(sse, { status: 200 }); } return real(u, o); };
+  try {
+    const r1 = await call(e, 'tb', 'POST', '/history/court-1/ai', { ask: '근거는?', name: '박영희' });
+    assert.equal(r1.status, 200); assert.equal(r1.j.ai.left, 1); assert.match(seen.model, /haiku/); assert.match(JSON.stringify(seen.messages), /근거는\?/);
+    const t = await call(e, 'tc', 'GET', '/history/court-1/comments'); const a = t.j.items.find((c) => c.ai);
+    assert.equal(a.u, 'K-Law AI'); assert.equal(a.ai.label, 'Claude Haiku'); assert.equal(a.ai.by, '박○○'); assert.equal(a.ul, 0); assert.equal(t.j.ai.label, 'Claude Haiku');
+    assert.equal((await call(e, 'tb', 'POST', '/history/court-1/ai', {})).status, 200);
+    assert.equal((await call(e, 'tb', 'POST', '/history/court-1/ai', {})).j.error, 'ai_limit_user', '하루 2회 한도');
+    e.KLAW_AI_PROVIDER = 'deepseek';
+  } finally { globalThis.fetch = real; }
+});
