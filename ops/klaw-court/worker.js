@@ -6,7 +6,7 @@
 //            KLAW_TOKEN(Bearer)은 로그인 없이 쓰는 예비 수단이며, 비워 두면 꺼진다.
 // 비밀값: KLAW_OPERATORS, KLAW_TOKEN(선택), KLAW_KEY_PLAINTIFF(Claude, 원고 나비), KLAW_KEY_DEFENDANT(DeepSeek, 피고 나비), KLAW_KEY_JUDGE(Claude, 재판관), DEEPSEEK_API_KEY(DeepSeek, 재판관), CLAUDE_VERIFY_KEY·DEEPSEEK_VERIFY_KEY(근거 검증기)
 // 변수:   AUTH_VERIFY_URL, 서비스 바인딩 HONDI_PROXY(로그인 확인 때 hondi-proxy 를 부른다)
-// 변수:   KLAW_MODEL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, KLAW_SP_URL, ALLOWED_ORIGINS, CALL_TIMEOUT_MS
+// 변수:   KLAW_MODEL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, KLAW_SP_URL, KMED_SP_URL, KMED_EVIDENCE_URL, ALLOWED_ORIGINS, CALL_TIMEOUT_MS
 
 export const SLOTS = {
   plaintiff: { secret: 'KLAW_KEY_PLAINTIFF', provider: 'claude' },
@@ -19,6 +19,8 @@ export const SLOTS = {
 const MAX_ATTACH = 5, MAX_ATTACH_B64 = 14e6, IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
 const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md';
+const DEFAULT_KMED_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md';
+const DEFAULT_KMED_EVIDENCE_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md';
 const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_2.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -88,33 +90,43 @@ export async function whoIs(request, env) {
   } catch { return null; }
 }
 
-let spCache = { text: '', at: 0 };
-async function klawText(env) {
-  if (spCache.text && Date.now() - spCache.at < 3600e3) return spCache.text;
-  const r = await fetch(env.KLAW_SP_URL || DEFAULT_SP_URL, { cf: { cacheTtl: 3600 } });
-  if (!r.ok) throw Object.assign(new Error('K-Law v18.2 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
+// 방법론 본문: 법(K-Law v18.2)과 의료(K-Med v1.0)를 domain 으로 가른다. 요청의 domain 이 'med' 일 때만 K-Med 를 쓴다.
+const spCache = { law: { text: '', at: 0 }, med: { text: '', at: 0 } };
+async function klawText(env, domain) {
+  const d = domain === 'med' ? 'med' : 'law', c = spCache[d];
+  if (c.text && Date.now() - c.at < 3600e3) return c.text;
+  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : 'K-Law v18.2';
+  const r = await fetch(url, { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw Object.assign(new Error(name + ' 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
-  if (text.length < 20000) throw Object.assign(new Error('K-Law v18.2 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
-  spCache = { text, at: Date.now() };
+  if (text.length < (d === 'med' ? 15000 : 20000)) throw Object.assign(new Error(name + ' 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
+  spCache[d] = { text, at: Date.now() };
   return text;
 }
 
-let evCache = { text: '', at: 0 };
-async function evidenceText(env) {
-  if (evCache.text && Date.now() - evCache.at < 3600e3) return evCache.text;
-  const r = await fetch(env.EVIDENCE_SP_URL || DEFAULT_EVIDENCE_SP_URL, { cf: { cacheTtl: 3600 } });
-  if (!r.ok) throw Object.assign(new Error('증거 SP 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'evidence_sp_unavailable' });
+// 증거 SP: 공통 본문 + (의료일 때) K-Med 적용 부록
+const evCache = { law: { text: '', at: 0 }, med: { text: '', at: 0 } };
+async function fetchSp(url, minLen, name) {
+  const r = await fetch(url, { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw Object.assign(new Error(name + ' 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'evidence_sp_unavailable' });
   const text = await r.text();
-  if (text.length < 3000) throw Object.assign(new Error('증거 SP 본문이 비정상적으로 짧습니다'), { status: 502, code: 'evidence_sp_unavailable' });
-  evCache = { text, at: Date.now() };
+  if (text.length < minLen) throw Object.assign(new Error(name + ' 본문이 비정상적으로 짧습니다'), { status: 502, code: 'evidence_sp_unavailable' });
+  return text;
+}
+async function evidenceText(env, domain) {
+  const d = domain === 'med' ? 'med' : 'law', c = evCache[d];
+  if (c.text && Date.now() - c.at < 3600e3) return c.text;
+  let text = await fetchSp(env.EVIDENCE_SP_URL || DEFAULT_EVIDENCE_SP_URL, 3000, '증거 SP');
+  if (d === 'med') text += '\n\n' + await fetchSp(env.KMED_EVIDENCE_URL || DEFAULT_KMED_EVIDENCE_URL, 1500, '증거 SP K-Med 부록');
+  evCache[d] = { text, at: Date.now() };
   return text;
 }
 
 // ---- Claude (스트리밍으로 받아 한 덩어리로 돌려준다) -------------------------------
 async function callClaude(env, key, p, signal, slotName) {
   const system = [];
-  if (p.klaw) system.push({ type: 'text', text: await klawText(env), cache_control: { type: 'ephemeral' } });
-  if (p.evidence) system.push({ type: 'text', text: await evidenceText(env), cache_control: { type: 'ephemeral' } });
+  if (p.klaw) system.push({ type: 'text', text: await klawText(env, p.domain), cache_control: { type: 'ephemeral' } });
+  if (p.evidence) system.push({ type: 'text', text: await evidenceText(env, p.domain), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
   // 근거 검증기는 본문을 쓰지 않고 판정만 하므로 더 빠른 모델을 쓴다(KLAW_VERIFY_MODEL 로 바꿀 수 있다).
   const model = slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
@@ -164,7 +176,7 @@ async function callDeepSeek(env, key, p, signal, slotName) {
   // 스트리밍으로 받는다: 긴 추론 동안 연결이 끊기지 않고, 본문과 추론을 나눠 셀 수 있다.
   // thinkingOff 는 추론(생각) 단계를 끄는 재시도용 — 추론이 출력 한도를 다 써서 본문이 빈 경우에만 쓴다.
   const run = async (withKlaw, thinkingOff) => {
-    const sys = [withKlaw ? await klawText(env) : '', p.evidence ? await evidenceText(env) : '', p.system || ''].filter(Boolean).join('\n\n');
+    const sys = [withKlaw ? await klawText(env, p.domain) : '', p.evidence ? await evidenceText(env, p.domain) : '', p.system || ''].filter(Boolean).join('\n\n');
     const messages = []; if (sys) messages.push({ role: 'system', content: sys }); messages.push({ role: 'user', content: p.user });
     const body = { model, messages, max_tokens: max, stream: true, stream_options: { include_usage: true } };
     if (thinkingOff) body.thinking = { type: 'disabled' };
@@ -212,6 +224,7 @@ export function validate(req) {
   if (!SLOTS[req.slot]) return 'bad_slot';
   if (typeof req.user !== 'string' || !req.user.trim() || req.user.length > MAX_USER) return 'bad_user';
   if (req.system != null && (typeof req.system !== 'string' || req.system.length > MAX_SYSTEM)) return 'bad_system';
+  if (req.domain != null && req.domain !== 'law' && req.domain !== 'med') return 'bad_domain';
   if (req.attachments != null) {
     if (!Array.isArray(req.attachments) || req.attachments.length > MAX_ATTACH) return 'bad_attachments';
     let total = 0;
@@ -267,7 +280,7 @@ export default {
       if (bad) return json({ error: bad }, 400, c.headers);
       const slot = SLOTS[req.slot], key = env[slot.secret];
       if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
-      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, domain: req.domain === 'med' ? 'med' : 'law', attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
       if (p.attachments.length && slot.provider !== 'claude') return json({ error: 'attachments_unsupported' }, 400, c.headers);   // 이미지·PDF 는 Claude 슬롯만
       const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
       const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal, req.slot) : await callDeepSeek(env, key, p, signal, req.slot);
