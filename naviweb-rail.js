@@ -41,8 +41,11 @@
     var pn = document.getElementById('tab-klawcourt');
     if (!pn) {
       var st = document.createElement('style'); st.textContent = '#tab-klawcourt iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}' +
-        /* 안쪽 화면을 아래로 스크롤하면(klaw-fold) 바깥의 'K-Law' 제목 줄을 걷어 본문 공간을 넓힌다(2026-12-09) */
-        'body.klaw-fold main.content:has(> #tab-klawcourt.active) #nw-pt{display:none}body.klaw-fold #tab-klawcourt iframe{height:calc(100vh - 60px)}'; document.head.appendChild(st);
+        /* 'K-Law' 제목은 크게(32px) 보이다가, 안쪽 화면을 아래로 스크롤하면(klaw-fold) 작아진다(18px). 제목은 맨 위 줄 높이(알림 단추 52px) 안에 들어가 줄 높이는 변하지 않고, 줄어든 만큼 본문 공간이 넓어진다(2026-12-10) */
+        'main.content:has(> #tab-klawcourt.active) .user-row #nw-pt .nw-pt-t{font-size:32px!important;transition:font-size .22s ease}' +
+        '@media (max-width:960px){main.content:has(> #tab-klawcourt.active) .user-row #nw-pt .nw-pt-t{font-size:26px!important}}' +
+        'body.klaw-fold main.content:has(> #tab-klawcourt.active) .user-row #nw-pt .nw-pt-t{font-size:18px!important}body.klaw-fold #tab-klawcourt iframe{height:calc(100vh - 60px)}' +
+        '@media (prefers-reduced-motion:reduce){main.content:has(> #tab-klawcourt.active) .user-row #nw-pt .nw-pt-t{transition:none}}'; document.head.appendChild(st);
       window.addEventListener('message', function (e) { if (e.origin !== location.origin) return; var d = e.data; if (d && d.type === 'klaw-fold') document.body.classList.toggle('klaw-fold', !!d.fold); });
       pn = document.createElement('div'); pn.id = 'tab-klawcourt'; pn.className = 'tab-panel';
       var fr = document.createElement('iframe'); fr.id = 'klawcourt-frame'; fr.title = 'K-Law 가상 재판'; fr.setAttribute('allow', 'clipboard-write; microphone; camera'); pn.appendChild(fr);
