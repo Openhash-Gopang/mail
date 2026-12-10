@@ -2201,19 +2201,19 @@ function init() {
   var SOLO_COMMON = '입력된 사실만 쓰고 없는 사실을 만들지 않습니다. 법령·판례는 확실히 아는 것만 쓰고 확인되지 않으면 [미검증]으로 표시합니다. 사회 통념·상식·법의 기본 정신의 테두리를 벗어나지 않습니다.';
   var SOLO_STEPS = [
     { key: 's1', label: function (c) { return c.own + ' 나비가 법리를 세웁니다'; }, sub: function (c) { return '내 입장(' + c.own + ')에 가장 유리한 법리·약점'; }, need: [] },
-    { key: 's2', label: function (c) { return c.opp + ' 나비가 예상 반박을 씁니다'; }, sub: function (c) { return '상대방(' + c.opp + ')이 다툴 만한 점 — 입력된 사실만으로 예상'; }, need: [] },
+    { key: 's2', label: function (c) { return c.opp + ' 나비가 ' + c.own + ' 나비의 주장을 듣고 반박합니다'; }, sub: function (c) { return '앞 단계 주장에 이어서 조목별로 반박 — 입력된 사실만으로'; }, need: ['s1'] },
     { key: 'sr', label: function () { return '양쪽 나비가 합의될 때까지 라운드를 이어갑니다'; }, sub: function () { return '라운드마다 새 양보·제안만 · 합의되거나 간격이 더 줄지 않으면 멈춤(최대 ' + SOLO_MAX + '라운드)'; }, need: ['s1', 's2'] },
     { key: 's3', label: function () { return '재판관 나비가 조정안·중재안을 냅니다'; }, sub: function () { return '합의가 멈춘 시점에 등장 · 판결은 쓰지 않음 · 법적 효력 없음'; }, need: ['s1', 's2', 'sr'] }
   ];
   function soloBody(key, c) {
     if (key === 's1') return { slot: c.ownSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.own + ' 나비입니다. K-Law 제0부에 따라 ' + c.own + '에게 가장 유리하되 ' + SOLO_COMMON + ' 최종 법리를 주장 조목별로 [근거 법령] [법의 정신] [사회 통념·상식]과 함께 쓰고, 입력되지 않아 약점이 되는 사실을 따로 적습니다.', user: c.head + '\n\n' + c.own + ' 측 법리를 쓰십시오.' };
-    if (key === 's2') return { slot: c.oppSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.opp + ' 나비입니다. K-Law 제0부에 따라, ' + c.opp + '가 이 사건에서 어떻게 다툴지를 입력된 사실만으로 예상해 ' + c.opp + '에게 가장 유리한 반박 법리를 씁니다. ' + SOLO_COMMON + ' 새 사실을 지어내지 말고, 필요하지만 입력되지 않은 사실은 “상대방이 주장할 수 있는 사실”로 따로 표시합니다. 입력된 사실을 다시 요약해 옮기지 말고 반박 법리만 씁니다.', user: c.head + '\n\n' + c.opp + ' 측이 할 만한 반박 법리를 쓰십시오.' };
+    if (key === 's2') return { slot: c.oppSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.opp + ' 나비입니다. K-Law 제0부에 따라, 앞서 ' + c.own + ' 나비가 한 주장을 듣고 이어서 ' + c.opp + '에게 가장 유리한 반박 법리를 씁니다. ' + c.own + ' 나비의 주장 조목에 맞춰 받아들일 점과 다투는 점을 가려 반박합니다. ' + SOLO_COMMON + ' 새 사실을 지어내지 말고, 필요하지만 입력되지 않은 사실은 “상대방이 주장할 수 있는 사실”로 따로 표시합니다. 입력된 사실과 ' + c.own + ' 나비의 주장을 다시 요약해 옮기지 말고 반박 법리만 씁니다.', user: c.head + '\n\n[' + c.own + ' 나비의 주장]\n' + SOLO.r.s1 + '\n\n위 주장을 듣고 ' + c.opp + ' 측의 반박 법리를 쓰십시오.' };
     var why = SOLO.status === 'agreed' ? '양쪽 나비가 합의에 이르렀다(합의 내용을 조정안으로 정리한다)' : SOLO.status === 'stalled' ? '라운드를 거듭해도 양쪽의 간격이 더 줄지 않았다(중재안으로 균형점을 제시한다)' : '최대 라운드에 이르도록 합의하지 못했다(남은 간격을 메우는 중재안을 제시한다)';
     var system = '귀하는 K-Law 재판관 나비입니다. K-Law 조정심 규칙에 따라 법적 효력이 없는 “가상 조정안” 또는 “가상 중재안”을 냅니다. 이 화면은 조정·중재안까지만 진행하며 승소·패소를 가르는 판결은 쓰지 않습니다. 쟁점 정리 절차와 PDV 증거 인출은 이 간이판에서 생략되어 있으므로, 입력자의 사실은 확인되지 않은 것으로 다룹니다. ' + SOLO_COMMON
       + ' 입력자(' + c.own + ')에게 치우치지 않고 양쪽이 받아들일 수 있는 선을 찾습니다. 합의에 이르렀으면 “조정안”, 합의하지 못했으면 “중재안”이라고 제목에 밝힙니다. 중재안은 어느 쪽도 동의하지 않았으므로 제안일 뿐임을 적습니다. '
       + (c.type === 'criminal' ? '형사 사건이므로 유죄·무죄와 형량을 쓰지 않고, 쟁점·증명할 사실·합의(피해 회복 등)의 가능성과 위험 요인만 평가합니다. ' : '금액은 입력된 사실에서 계산 가능한 범위만 제시합니다. ')
       + '일반인이 읽을 수 있게 쉽게 씁니다. 앞 단계의 법리·반박·라운드 문장을 그대로 옮기거나 되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 새로 정하는 것만 씁니다. 순서와 제목: 가상 조정안(또는 중재안)(예상) 제목 한 줄 / 합의된 점 / 남은 간격과 이유 / 제안(금액·조건·기한을 조목별로) / ' + c.own + '와 ' + c.opp + '가 이 안을 받아들이면 얻고 잃는 것 / 받아들이지 않으면 / 결과를 바꿀 수 있는 사실과 준비할 증거. 마지막에 “가상이며 법적 효력이 없습니다”를 한 줄로 적습니다.';
-    return { slot: 'judge_claude', klaw: true, max_tokens: 5000, system: system, user: c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO.r.s1 + '\n\n[' + c.opp + ' 나비가 예상한 반박]\n' + SOLO.r.s2 + soloRoundText() + '\n\n[라운드 종료 사유] ' + why + '\n\n위를 바탕으로 조정안 또는 중재안을 쓰십시오.' };
+    return { slot: 'judge_claude', klaw: true, max_tokens: 5000, system: system, user: c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO.r.s1 + '\n\n[' + c.opp + ' 나비의 반박]\n' + SOLO.r.s2 + soloRoundText() + '\n\n[라운드 종료 사유] ' + why + '\n\n위를 바탕으로 조정안 또는 중재안을 쓰십시오.' };
   }
   // 라운드 n(2~): 입력자 쪽 나비가 먼저, 상대 나비가 이어서 응답한다. 앞에서 나온 내용은 되풀이하지 않고 바뀐 것만 쓴다.
   var TAIL_RE = /={2,}\s*입장\s*={2,}[^\n]*/g;
@@ -2224,7 +2224,7 @@ function init() {
     var me = who === 'own' ? c.own : c.opp, you = who === 'own' ? c.opp : c.own;
     var system = '귀하는 ' + me + ' 나비입니다. K-Law 제0부에 따라 합의 라운드 ' + n + '에서 ' + me + '의 입장을 정합니다. ' + SOLO_COMMON + ' 앞에서 이미 나온 법리·반박·사실은 되풀이하지 말고 이번 라운드에서 달라진 것만 씁니다: ① ' + you + ' 쪽 주장 중 받아들이는(양보하는) 점 ② 끝까지 유지하는 점과 새 근거 한두 줄 ③ 합의를 위한 구체적 제안(금액·조건·기한). 바라는 결과를 무조건 고집하지 말고 현실적으로 합의할 수 있는 선을 찾되, ' + me + '의 이익을 포기하지는 않습니다. 새 사실을 지어내지 않습니다. '
       + '마지막 줄에 정확히 다음 형식으로 적습니다: “===입장=== 합의: 가능 또는 불가 / 입장차: 줄었음 또는 같음 또는 커졌음 / 남은 쟁점: 숫자”. 합의: 가능은 ' + you + '의 직전 제안(또는 그와 겹치는 선)으로 합의할 수 있다는 뜻이고, 입장차는 직전 라운드보다 양쪽 거리가 어떻게 달라졌는지입니다.';
-    var user = c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO.r.s1 + '\n\n[' + c.opp + ' 나비가 예상한 반박]\n' + SOLO.r.s2 + soloRoundText();
+    var user = c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO.r.s1 + '\n\n[' + c.opp + ' 나비의 반박]\n' + SOLO.r.s2 + soloRoundText();
     var last = SOLO.rounds[SOLO.rounds.length - 1];
     if (who === 'opp' && last && last.n === n) user += '\n\n(위 마지막 [라운드 ' + n + ' · ' + c.own + ' 나비]에 응답하십시오)'; else user += '\n\n라운드 ' + n + ' ' + me + ' 쪽 응답을 쓰십시오.';
     return { slot: who === 'own' ? c.ownSlot : c.oppSlot, klaw: true, max_tokens: 2500, system: system, user: user };
