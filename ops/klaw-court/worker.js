@@ -70,6 +70,199 @@ export async function signEvidenceRequest(env, q, now) {
   r.sig = toHex(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(canonical({ org: r.org, case: r.case, side: r.side, scope: r.scope, ts: r.ts, nonce: r.nonce }))));
   return { request: r };
 }
+// ── 재판 티켓·서명(2026-12-10, 가상 모드) ─────────────────────────────────────────
+// 한 당사자(P=원고, D=피고)가 티켓을 열고 상대방에게 메일 링크를 보내면, 상대방이 로그인해 같은 사건에 들어와 서명한다.
+// 서명 3종: S1 절차 합의(양방식) · S2 조정인 선임(방식 2) · S3 판결안/조정안 수락(양방식). 지금은 mode='virtual' 뿐이며 서명은 시험용(효력 없음)이다.
+// 저장소는 KV 바인딩 KLAW_TICKETS. 키: t:<id> 티켓 · ts:<id>:<P|D> 진술 · sg:<id>:<S1|S2|S3>:<P|D> 서명 · tk:<sha256> 초대 토큰 · u:<sub> 내 티켓 목록.
+const TK = { ttlDays: 7, cooloffH: 72, maxOverview: 20000, maxStmt: 8000, maxProposal: 120000, maxMail: 120 };
+const TK_KINDS = ['S1', 'S2', 'S3'], TK_ROLES = ['P', 'D'];
+const nowMs = () => Date.now();
+const sha = async (t) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t))));
+const normMail = (m) => String(m || '').trim().toLowerCase();
+const okMail = (m) => m.length <= TK.maxMail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+const rnd = (n) => toHex(crypto.getRandomValues(new Uint8Array(n)));
+const kvj = async (env, k) => { const v = await env.KLAW_TICKETS.get(k); if (!v) return null; try { return JSON.parse(v); } catch { return null; } };
+const kvput = (env, k, v, opt) => env.KLAW_TICKETS.put(k, JSON.stringify(v), opt);
+const tkErr = (code, status, h, extra) => json({ error: code, ...(extra || {}) }, status, h);
+const cooloffHours = (env) => Math.max(0, Math.min(720, Number(env.KLAW_COOLOFF_HOURS || TK.cooloffH)));
+const ttlDays = (env) => Math.max(1, Math.min(60, Number(env.KLAW_TICKET_TTL_DAYS || TK.ttlDays)));
+
+export function pledgeText(kind, t, fp, ctx) {
+  const v = '[가상 시험·법적 효력 없음] ';
+  if (kind === 'S1') return v + '나는 이 사건을 AI 재판 절차(' + t.methodVersion + ', 재판부 키 지문 ' + fp + ')로 진행하는 데 동의합니다. 사건 개요와 각자의 진술이 서명 뒤에는 바뀌지 않음을 확인했습니다. 실제 서비스(구속 모드)에서는 재판받을 권리와 다툴 범위에 영향이 있을 수 있음을 확인했습니다.';
+  if (kind === 'S2') return v + '변호사 ' + (t.mediator || '(미지정)') + '을(를) 중립 조정인으로 선임하는 데 동의합니다. 조정인은 어느 한쪽의 대리인이 아니며, 비용은 ' + (t.costSplit || '균등 분담') + ' 방식으로 부담합니다.';
+  return v + (t.track === 'counsel' ? '조정인이 확정한 조정안' : '변호사 검토 없이 AI 재판 결과로 확정된 판결안') + '(해시 ' + String((ctx && ctx.proposalHash) || '').slice(0, 16) + ')을 수락합니다. 서명 뒤 ' + (ctx && ctx.cooloffH) + '시간 안에는 철회할 수 있음을 확인했습니다.';
+}
+export function ticketStatus(t, sg, now) {
+  now = now || nowMs();
+  if (t.withdrawnAt) return 'withdrawn';
+  const has = (k, r) => !!(sg[k] && sg[k][r]), both = (k) => has(k, 'P') && has(k, 'D'), any = (k) => has(k, 'P') || has(k, 'D');
+  if (both('S3')) return now < t.cooloffUntil ? 'cooloff' : 'agreed';
+  if (any('S3')) return 's3_one';
+  if (t.proposal) return 'proposal';
+  if (t.track === 'counsel') { if (both('S2')) return 'mediation'; if (any('S2') && both('S1')) return 's2_one'; }
+  const pre = both('S1') ? 'trial' : any('S1') ? 's1_one' : t.parties.P && t.parties.D ? 'joined' : 'open';
+  if (['open', 'joined', 's1_one'].includes(pre) && now > t.expiresAt) return 'expired';
+  return pre;
+}
+async function ticketLoad(env, id) {
+  const t = await kvj(env, 't:' + id); if (!t) return null;
+  const sg = {}; const jobs = [];
+  for (const k of TK_KINDS) { sg[k] = {}; for (const r of TK_ROLES) jobs.push(kvj(env, 'sg:' + id + ':' + k + ':' + r).then((x) => { if (x) sg[k][r] = x; })); }
+  const st = {}; for (const r of TK_ROLES) jobs.push(kvj(env, 'ts:' + id + ':' + r).then((x) => { if (x) st[r] = x; }));
+  await Promise.all(jobs);
+  const bothS3 = sg.S3.P && sg.S3.D; if (bothS3) t.cooloffUntil = Math.max(sg.S3.P.at, sg.S3.D.at) + (t.cooloffH || 0) * 3600e3;
+  return { t, sg, st, status: ticketStatus(t, sg) };
+}
+const roleOf = (t, who) => (t.parties.P && t.parties.P.sub === who.sub ? 'P' : t.parties.D && t.parties.D.sub === who.sub ? 'D' : '');
+const isMediator = (t, who) => !!(t.mediator && (who.mails || []).includes(t.mediator));
+function ticketView(L, who) {
+  const { t, sg, st, status } = L, role = roleOf(t, who), med = isMediator(t, who);
+  const sigView = {}; for (const k of TK_KINDS) { sigView[k] = {}; for (const r of TK_ROLES) if (sg[k][r]) sigView[k][r] = { at: sg[k][r].at, keyFp: sg[k][r].keyFp, payloadHash: sg[k][r].payloadHash, receipt: sg[k][r].receipt || null }; }
+  return { ok: true, ticket: { id: t.id, title: t.title, mode: t.mode, track: t.track, status, createdAt: t.createdAt, expiresAt: t.expiresAt, cooloffH: t.cooloffH, cooloffUntil: t.cooloffUntil || null, costSplit: t.costSplit,
+    overview: t.overview, overviewHash: t.overviewHash, methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || null, mediator: t.mediator || null, withdrawnAt: t.withdrawnAt || null, withdrawnBy: t.withdrawnBy || null,
+    parties: { P: t.parties.P ? { joined: true, mail: t.parties.P.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'P' ? t.invitee.mail : '' }, D: t.parties.D ? { joined: true, mail: t.parties.D.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'D' ? t.invitee.mail : '' } },
+    proposal: t.proposal ? { by: t.proposal.by, at: t.proposal.at, hash: t.proposal.hash, text: t.proposal.text, conclusion: t.proposal.conclusion || '' } : null },
+    statements: st, signatures: sigView, me: { role: role || (med ? 'M' : ''), sub: who.sub }, virtual: t.mode === 'virtual' };
+}
+async function signPayload(env, L, kind, role, who) {
+  const { t, st } = L, cp = await courtPublic(env);
+  const ctx = { proposalHash: t.proposal ? t.proposal.hash : '', cooloffH: t.cooloffH };
+  const pledge = pledgeText(kind, t, t.courtKeyFp || (cp && cp.id) || '', ctx);
+  const payload = { ticketId: t.id, kind, mode: t.mode, track: t.track, role, signerSub: who.sub, methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || (cp && cp.id) || '', pledgeHash: await sha(pledge),
+    overviewHash: t.overviewHash, statementHashP: st.P ? st.P.hash : '', statementHashD: st.D ? st.D.hash : '', costSplit: t.costSplit || '', mediator: t.mediator || '', proposalHash: kind === 'S3' ? ctx.proposalHash : '', cooloffH: kind === 'S3' ? t.cooloffH : 0 };
+  return { payload, pledge };
+}
+function signGate(L, kind, role) {   // 서명할 수 있는 상태인가. 막히면 사유 코드
+  const { t, sg, st, status } = L;
+  if (['withdrawn', 'expired', 'agreed', 'cooloff'].includes(status)) return 'ticket_closed';
+  if (sg[kind][role]) return 'already_signed';
+  if (kind === 'S1') { if (!(t.parties.P && t.parties.D)) return 'counterpart_not_joined'; if (!(st.P && st.D)) return 'statements_missing'; return ''; }
+  if (!(sg.S1.P && sg.S1.D)) return 's1_required';
+  if (kind === 'S2') { if (t.track !== 'counsel') return 'not_counsel_track'; if (!t.mediator) return 'mediator_missing'; return ''; }
+  if (t.track === 'counsel' && !(sg.S2.P && sg.S2.D)) return 's2_required';
+  if (!t.proposal) return 'proposal_missing';
+  return '';
+}
+async function verifySig(jwk, payload, sigB64) {
+  try {
+    if (!jwk || jwk.kty !== 'EC' || jwk.crv !== 'P-256' || !jwk.x || !jwk.y) return false;
+    const pub = { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y };
+    const key = await crypto.subtle.importKey('jwk', pub, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const bin = Uint8Array.from(atob(String(sigB64)), (c) => c.charCodeAt(0));
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, bin, new TextEncoder().encode(canonical(payload)));
+  } catch { return false; }
+}
+async function addToUser(env, sub, id) { const k = 'u:' + sub, a = (await kvj(env, k)) || []; if (!a.includes(id)) { a.unshift(id); await kvput(env, k, a.slice(0, 100)); } }
+
+export async function ticketRoute(request, env, who, url, h) {
+  if (!env.KLAW_TICKETS || typeof env.KLAW_TICKETS.get !== 'function') return tkErr('tickets_unavailable', 503, h);
+  const path = url.pathname, method = request.method;
+  const body = async () => { try { return await request.json(); } catch { return null; } };
+  const idOf = (x) => String((x && x.id) || '').trim().slice(0, 40);
+  if (path === '/ticket/mine' && method === 'GET') {
+    const ids = (await kvj(env, 'u:' + who.sub)) || [], out = [];
+    for (const id of ids.slice(0, 30)) { const L = await ticketLoad(env, id); if (L) out.push({ id, title: L.t.title, track: L.t.track, status: L.status, role: roleOf(L.t, who), createdAt: L.t.createdAt }); }
+    return json({ ok: true, tickets: out }, 200, h);
+  }
+  if (path === '/ticket/create' && method === 'POST') {
+    const q = await body(); if (!q) return tkErr('bad_json', 400, h);
+    if (q.mode && q.mode !== 'virtual') return tkErr('binding_mode_disabled', 403, h);
+    const role = q.role === 'D' ? 'D' : q.role === 'P' ? 'P' : ''; if (!role) return tkErr('bad_role', 400, h);
+    const mail = normMail(q.inviteeMail); if (!okMail(mail)) return tkErr('bad_invitee_mail', 400, h);
+    if ((who.mails || []).includes(mail)) return tkErr('invitee_is_self', 400, h);
+    const track = q.track === 'counsel' ? 'counsel' : 'direct';
+    const overview = String(q.overview || '').trim(); if (overview.length < 10 || overview.length > TK.maxOverview) return tkErr('bad_overview', 400, h);
+    const med = q.mediator ? normMail(q.mediator) : ''; if (med && !okMail(med)) return tkErr('bad_mediator_mail', 400, h);
+    if (track === 'counsel' && med && ((who.mails || []).includes(med) || med === mail)) return tkErr('mediator_not_neutral', 400, h);
+    const cp = await courtPublic(env), id = 'KT-' + Date.now().toString(36) + rnd(3), now = nowMs();
+    const t = { id, title: String(q.title || '').trim().slice(0, 80), mode: 'virtual', track, methodVersion: 'K-Law v18.2', courtKeyFp: cp ? cp.id : '', createdAt: now, expiresAt: now + ttlDays(env) * 864e5, cooloffH: cooloffHours(env),
+      costSplit: String(q.costSplit || '균등 분담').slice(0, 60), overview, overviewHash: await sha(overview), mediator: track === 'counsel' ? med : '',
+      opener: { sub: who.sub, role }, invitee: { role: role === 'P' ? 'D' : 'P', mail }, parties: { P: null, D: null } };
+    t.parties[role] = { sub: who.sub, mail: (who.mails || [])[0] || '' };
+    const token = rnd(24); await kvput(env, 't:' + id, t); await kvput(env, 'tk:' + await sha(token), { id, exp: t.expiresAt }, { expirationTtl: ttlDays(env) * 86400 });
+    await addToUser(env, who.sub, id);
+    return json({ ok: true, id, inviteToken: token, expiresAt: t.expiresAt }, 200, h);
+  }
+  if (path === '/ticket/join' && method === 'POST') {
+    const q = await body(); if (!q) return tkErr('bad_json', 400, h); const id = idOf(q);
+    const tk = await kvj(env, 'tk:' + await sha(q.token || ''));
+    if (!tk || tk.id !== id || tk.exp < nowMs()) return tkErr('invite_invalid', 403, h);
+    const L = await ticketLoad(env, id); if (!L) return tkErr('not_found', 404, h);
+    const { t } = L, already = roleOf(t, who); if (already) return json(ticketView(L, who), 200, h);
+    if (!(who.mails || []).includes(t.invitee.mail)) return tkErr('mail_mismatch', 403, h);
+    if (t.parties[t.invitee.role]) return tkErr('already_joined', 409, h);
+    if (['withdrawn', 'expired'].includes(L.status)) return tkErr('ticket_closed', 409, h);
+    t.parties[t.invitee.role] = { sub: who.sub, mail: t.invitee.mail }; await kvput(env, 't:' + id, t); await env.KLAW_TICKETS.delete('tk:' + await sha(q.token));
+    await addToUser(env, who.sub, id);
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  const q = method === 'GET' ? Object.fromEntries(url.searchParams.entries()) : await body(); if (!q) return tkErr('bad_json', 400, h);
+  const id = idOf(q), L = id ? await ticketLoad(env, id) : null; if (!L) return tkErr('not_found', 404, h);
+  const role = roleOf(L.t, who), med = isMediator(L.t, who);
+  if (!role && !med) return tkErr('not_member', 403, h);   // 참여자·조정인이 아니면 티켓의 존재 여부 외에는 아무것도 보이지 않는다
+  if (path === '/ticket/get' && method === 'GET') return json(ticketView(L, who), 200, h);
+  if (path === '/ticket/statement' && method === 'POST') {
+    if (!role) return tkErr('party_only', 403, h);
+    if (L.sg.S1.P || L.sg.S1.D) return tkErr('statements_locked', 409, h);
+    if (['withdrawn', 'expired'].includes(L.status)) return tkErr('ticket_closed', 409, h);
+    const text = String(q.text || '').trim(); if (!text || text.length > TK.maxStmt) return tkErr('bad_statement', 400, h);
+    await kvput(env, 'ts:' + id + ':' + role, { text, hash: await sha(text), at: nowMs() });
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  if (path === '/ticket/mediator' && method === 'POST') {
+    if (!role) return tkErr('party_only', 403, h);
+    if (L.t.track !== 'counsel') return tkErr('not_counsel_track', 409, h);
+    if (L.sg.S2.P || L.sg.S2.D) return tkErr('mediator_locked', 409, h);
+    const m = normMail(q.mediator); if (!okMail(m)) return tkErr('bad_mediator_mail', 400, h);
+    if (L.t.parties.P && L.t.parties.P.mail === m || L.t.parties.D && L.t.parties.D.mail === m || L.t.invitee.mail === m) return tkErr('mediator_not_neutral', 400, h);
+    L.t.mediator = m; await kvput(env, 't:' + id, L.t);
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  if (path === '/ticket/proposal' && method === 'POST') {
+    const can = L.t.track === 'counsel' ? med : !!role;   // 방식 1은 당사자가, 방식 2는 조정인이 올린다
+    if (!can) return tkErr(L.t.track === 'counsel' ? 'mediator_only' : 'party_only', 403, h);
+    if (!(L.sg.S1.P && L.sg.S1.D)) return tkErr('s1_required', 409, h);
+    if (L.t.track === 'counsel' && !(L.sg.S2.P && L.sg.S2.D)) return tkErr('s2_required', 409, h);
+    if (L.sg.S3.P || L.sg.S3.D) return tkErr('proposal_locked', 409, h);
+    if (['withdrawn', 'expired'].includes(L.status)) return tkErr('ticket_closed', 409, h);
+    const text = String(q.text || '').trim(); if (text.length < 10 || text.length > TK.maxProposal) return tkErr('bad_proposal', 400, h);
+    L.t.proposal = { by: role || 'M', at: nowMs(), text, hash: await sha(text), conclusion: String(q.conclusion || '').slice(0, 2000) }; await kvput(env, 't:' + id, L.t);
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  if (path === '/ticket/sign-payload' && method === 'GET') {
+    if (!role) return tkErr('party_only', 403, h);
+    const kind = String(q.kind || ''); if (!TK_KINDS.includes(kind)) return tkErr('bad_kind', 400, h);
+    const gate = signGate(L, kind, role); if (gate) return tkErr(gate, 409, h);
+    const { payload, pledge } = await signPayload(env, L, kind, role, who);
+    return json({ ok: true, payload, pledge, canonical: canonical(payload) }, 200, h);
+  }
+  if (path === '/ticket/sign' && method === 'POST') {
+    if (!role) return tkErr('party_only', 403, h);
+    const kind = String(q.kind || ''); if (!TK_KINDS.includes(kind)) return tkErr('bad_kind', 400, h);
+    if (q.pledge !== true) return tkErr('pledge_required', 400, h);   // 서약 체크 없이는 서명되지 않는다
+    const gate = signGate(L, kind, role); if (gate) return tkErr(gate, 409, h);
+    const { payload } = await signPayload(env, L, kind, role, who);
+    const pub = q.pubkey && { kty: 'EC', crv: 'P-256', x: q.pubkey.x, y: q.pubkey.y };
+    if (!(await verifySig(pub, payload, q.signature))) return tkErr('bad_signature', 400, h);
+    const keyFp = (await sha(canonical(pub))).slice(0, 16);
+    for (const k of TK_KINDS) { const e = L.sg[k][role]; if (e && e.keyFp !== keyFp) return tkErr('key_changed', 409, h); }   // 같은 티켓에서 서명 키가 바뀌면 거부(처음 쓴 키를 신뢰)
+    const at = nowMs(), payloadHash = await sha(canonical(payload));
+    const rec = { payload, payloadHash, signature: String(q.signature), pubkey: pub, keyFp, at, receipt: null, anchor: null };
+    const cj = courtJwk(env);
+    if (cj) { try { const key = await crypto.subtle.importKey('jwk', cj, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); const r = { ticketId: id, kind, role, payloadHash, at }; rec.receipt = { ...r, courtKeyFp: payload.courtKeyFp, sig: toHex(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(canonical(r)))) }; } catch { /* 영수증 없이 저장 */ } }
+    await kvput(env, 'sg:' + id + ':' + kind + ':' + role, rec);
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  if (path === '/ticket/withdraw' && method === 'POST') {
+    if (!role) return tkErr('party_only', 403, h);
+    if (!['open', 'joined', 's1_one', 'trial', 's2_one', 'mediation', 'proposal', 's3_one', 'cooloff'].includes(L.status)) return tkErr('cannot_withdraw', 409, h);
+    L.t.withdrawnAt = nowMs(); L.t.withdrawnBy = role; await kvput(env, 't:' + id, L.t);
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
+  return tkErr('not_found', 404, h);
+}
+
 export function operatorList(env) { return String(env.KLAW_OPERATORS || '').split(',').map((s) => s.trim()).filter(Boolean); }
 // 누가 부르는가. { sub, operator } — 로그인이 확인되지 않으면 null. operator 가 거짓이면 로그인은 했지만 사용 권한이 없는 사용자다.
 export async function whoIs(request, env) {
@@ -86,7 +279,8 @@ export async function whoIs(request, env) {
     const j = await r.json().catch(() => ({}));
     const sub = j.id || j.guid || j.user_id || j.sub || j.mail_id || j.kmail_address || (j.user && (j.user.id || j.user.guid));
     if (!sub) return null;
-    return { sub: String(sub).slice(0, 80), operator: operatorList(env).includes(String(sub)) };
+    const mails = [j.kmail_address, j.kmail_address_fixed].filter((x) => typeof x === 'string' && x).map((x) => x.trim().toLowerCase()).slice(0, 4);   // 티켓 초대 확인용(메일 주소 일치)
+    return { sub: String(sub).slice(0, 80), operator: operatorList(env).includes(String(sub)), mails };
   } catch { return null; }
 }
 
@@ -266,7 +460,9 @@ export default {
       const who = await whoIs(request, env);
       if (!who) return json({ error: 'unauthorized' }, 401, c.headers);   // 로그인이 확인되지 않음
       // 내 식별자 알려 주기: 로그인한 사용자라면 누구나 자기 식별자를 볼 수 있다(사용 권한 등록에 쓴다). 다른 정보는 없다.
-      if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
+      if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, mails: who.mails || [], allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
+      // 재판 티켓(2026-12-10): 로그인한 사용자라면 누구나(사용 권한 등록 없이) 자기 티켓에 참여할 수 있다. 모델 호출(/v1/call)은 여전히 사용 권한자만.
+      if (url.pathname.startsWith('/ticket/')) return await ticketRoute(request, env, who, url, c.headers);
       if (!who.operator) return json({ error: 'not_operator' }, 403, c.headers);
       if (url.pathname === '/health') return json(await health(env), 200, c.headers);
       if (url.pathname === '/evidence-request' && request.method === 'POST') {
