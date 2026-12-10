@@ -2700,37 +2700,37 @@
   "types": {
    "AGENCY": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-AGENCY_v1.0.md"
    },
    "COURT": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-COURT_v1.0.md"
    },
    "DEPT": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-DEPT_v1.0.md"
    },
    "EMD": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-EMD_v1.0.md"
    },
    "MAIN": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-MAIN_v1.0.md"
    },
    "NATIONAL": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-NATIONAL_v1.0.md"
    },
    "SIGUNGU": {
     "v": "v1.0",
-    "d": "2026-12-10",
+    "d": "2026-12-11",
     "f": "SP-LOCAL-AGENCY-TYPE-SIGUNGU_v1.0.md"
    }
   },
