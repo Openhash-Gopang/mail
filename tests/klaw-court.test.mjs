@@ -500,3 +500,13 @@ test('K-Law 페이지 행간: 긴 글(결과 본문·댓글·공개 문구·방�
   assert.match(h, /\.pubrow\{[^}]*line-height:1\.65/);
   assert.match(h, /\.modes \.mc small\{[^}]*line-height:1\.7/);
 });
+
+test('전 페이지 행간(2026-12-11): 긴 글은 1.6배 이상으로 통일', () => {
+  const r = (f) => readFileSync(f, 'utf8');
+  for (const f of ['manual/naviweb-myai.html', 'manual/naviweb-sp-example.html', 'manual/ilmeori-example.html', 'manual/naviweb-kmed.html']) assert.match(r(f), /p,dd,blockquote\{line-height:1\.65\}/, f);
+  for (const f of ['emergency', 'logistics', 'medical', 'police', 'traffic']) { const c = r(f + '.css'); assert.match(c, /\.bcap\{[^}]*line-height:1\.6/, f); assert.match(c, /\.hintbn\{[^}]*line-height:1\.6/, f); assert.match(c, /\.stx span\{[^}]*line-height:1\.6/, f); }
+  assert.match(r('manual/naviweb-usage.html'), /font:14px\/1\.65 "Google Sans Text"/);
+  assert.match(r('agency-proposal.html'), /font:14px\/1\.6 Roboto/);
+  assert.ok(!/line-height:1\.55/.test(r('manual/hondi_interactive_manual.html')));
+  assert.match(r('manual/naviweb-aigov.html'), /\.lead\{[^}]*line-height:1\.65/);
+});

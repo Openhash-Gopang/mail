@@ -151,7 +151,7 @@
 .emg .tick.cur::before{top:5px;height:14px;border-radius:7px;background:var(--pri)}
 .emg .tick:hover:not(:disabled)::before{filter:brightness(.9)}
 .emg .tick:disabled{cursor:default}
-.emg .bcap{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--on2);margin-top:4px}
+.emg .bcap{font-size:14px;line-height:1.6;letter-spacing:.25px;color:var(--on2);margin-top:4px}
 .emg .srow{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:12px 16px;margin:2px 0;border:0;border-radius:16px;background:transparent;font:inherit;text-align:left;color:var(--on);cursor:pointer;overflow:hidden}
 .emg .srow::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--on);opacity:0;transition:opacity .15s var(--md-ease);pointer-events:none}
 .emg .srow:hover:not(:disabled)::before{opacity:.08}
@@ -164,7 +164,7 @@
 .emg .srow:disabled .sid{background:rgba(28,27,31,.08);color:rgba(28,27,31,.38)}
 .emg .stx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
 .emg .stx b{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px}
-.emg .stx span{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--on2)}
+.emg .stx span{font-size:14px;line-height:1.6;letter-spacing:.25px;color:var(--on2)}
 .emg .srow:disabled .stx span{color:inherit}
 .emg .sst{position:relative;flex:none;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:8px;border:1px solid var(--m3-outline);font-size:12px;font-weight:500;letter-spacing:.5px;color:var(--on2)}
 .emg .srow.cur .sst{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -202,7 +202,7 @@
 @keyframes emg-blink{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 55%,transparent);background-color:transparent}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pri) 0%,transparent);background-color:color-mix(in srgb,var(--pri) 18%,transparent)}}
 .emg .srow.blink{border-radius:16px}
 .emg .blink.slow{animation-duration:2.6s}
-.emg .hintbn{position:relative;margin-top:8px;padding:12px 16px 12px 56px;border-radius:12px;font-weight:500;font-size:14px;line-height:20px;letter-spacing:.25px}
+.emg .hintbn{position:relative;margin-top:8px;padding:12px 16px 12px 56px;border-radius:12px;font-weight:500;font-size:14px;line-height:1.6;letter-spacing:.25px}
 .emg .hintbn::before{content:'i';position:absolute;left:16px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;font-style:italic}
 @media (prefers-reduced-motion:reduce){.emg .blink{animation:none;background-color:color-mix(in srgb,var(--pri) 14%,transparent)}}
 /* 나비웹 상단 헤더(높이 54px, 가려지면 0)에 막대·패널이 가려지지 않게 한다 */

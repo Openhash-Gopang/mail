@@ -4221,7 +4221,7 @@ function _insureShow(view) {
 }
 function _insureOpen(view) { _switchTab('insure'); _insureShow(view); }
 // 나비웹 응급(2026-11-23): 인프라 AI → 응급을 고르면 응급 화면을 이 문서 안에 직접 그려 연다(emergency.css·emergency-app.js). 기기(폰·워치·링) 호출·출동·병원 자원 연동은 아직 연결되어 있지 않다(설계 단계). 자원 조합은 가상 값의 모의 체험이다.
-const _EMG_V = '20261125m'; let _emgChat = false;
+const _EMG_V = '20261211a'; let _emgChat = false;
 function _emgLoad(cb) {
   if (window.NaviEmergency) { cb(); return; }
   if (!document.getElementById('emg-css')) { const l = document.createElement('link'); l.id = 'emg-css'; l.rel = 'stylesheet'; l.href = 'emergency.css?v=' + _EMG_V; document.head.appendChild(l); }
@@ -4241,7 +4241,7 @@ function _emgShow(view) {
 }
 function _emgOpen(view) { _switchTab('emg'); _emgShow(view); }
 // 나비웹 치안(2026-11-23): 인프라 AI → 치안을 고르면 치안 화면을 이 문서 안에 직접 그려 연다(police.css·police-app.js). CCTV 제어·범죄자 특정·경찰 전송·출동 지시는 아직 연결되어 있지 않다(설계 단계, 개인 위치·통신 기록 활용은 법적 근거 필요). 화면에 112 직접 연락 안내를 둔다.
-const _POL_V = '20261125a'; let _polChat = false;
+const _POL_V = '20261211a'; let _polChat = false;
 function _polLoad(cb) {
   if (window.NaviPolice) { cb(); return; }
   if (!document.getElementById('pol-css')) { const l = document.createElement('link'); l.id = 'pol-css'; l.rel = 'stylesheet'; l.href = 'police.css?v=' + _POL_V; document.head.appendChild(l); }
@@ -4291,7 +4291,7 @@ function _infraRender(key) {
   root.append(h1, lead, card);
 }
 function _infraOpen(key) { _infraVia = key; _infraRender(key); _switchTab('infra'); }
-const _MED_V = '20261125i'; let _medChat = false;
+const _MED_V = '20261211a'; let _medChat = false;
 function _medLoad(cb) {
   if (window.NaviMedical) { cb(); return; }
   if (!document.getElementById('med-css')) { const l = document.createElement('link'); l.id = 'med-css'; l.rel = 'stylesheet'; l.href = 'medical.css?v=' + _MED_V; document.head.appendChild(l); }
@@ -4370,7 +4370,7 @@ function _mktShow(view) {
   });
 }
 function _mktOpen(view) { _switchTab('mkt'); _mktShow(view); }
-const _TRF_V = '20261125a'; let _trfChat = false;
+const _TRF_V = '20261211a'; let _trfChat = false;
 function _trfLoad(cb) {
   if (window.NaviTraffic) { cb(); return; }
   if (!document.getElementById('trf-css')) { const l = document.createElement('link'); l.id = 'trf-css'; l.rel = 'stylesheet'; l.href = 'traffic.css?v=' + _TRF_V; document.head.appendChild(l); }
@@ -4389,7 +4389,7 @@ function _trfShow(view) {
   });
 }
 function _trfOpen(view) { _switchTab('trf'); _trfShow(view); }
-const _LGS_V = '20261125i'; let _lgsChat = false;
+const _LGS_V = '20261211a'; let _lgsChat = false;
 function _lgsLoad(cb) {
   if (window.NaviLogistics) { cb(); return; }
   if (!document.getElementById('lgs-css')) { const l = document.createElement('link'); l.id = 'lgs-css'; l.rel = 'stylesheet'; l.href = 'logistics.css?v=' + _LGS_V; document.head.appendChild(l); }
