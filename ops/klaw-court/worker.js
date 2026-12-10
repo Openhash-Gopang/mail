@@ -28,7 +28,7 @@ const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopa
 const DEFAULT_KMED_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md';
 const DEFAULT_KMED_EVIDENCE_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md';
 const DEFAULT_ISSUE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/issue_sp_v0_1.md';
-const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_0.md';
+const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_1.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
@@ -295,7 +295,7 @@ export async function ticketRoute(request, env, who, url, h) {
     const med = q.mediator ? normMail(q.mediator) : ''; if (med && !okMail(med)) return tkErr('bad_mediator_mail', 400, h);
     if (track === 'counsel' && med && ((who.mails || []).includes(med) || med === mail)) return tkErr('mediator_not_neutral', 400, h);
     const cp = await courtPublic(env), id = 'KT-' + Date.now().toString(36) + rnd(3), now = nowMs();
-    const t = { id, title: String(q.title || '').trim().slice(0, 80), caseType: CASE_TYPES[q.caseType] ? q.caseType : 'civil', mode: 'virtual', track, methodVersion: 'K-Law v19.0', courtKeyFp: cp ? cp.id : '', createdAt: now, expiresAt: now + ttlDays(env) * 864e5, cooloffH: cooloffHours(env),
+    const t = { id, title: String(q.title || '').trim().slice(0, 80), caseType: CASE_TYPES[q.caseType] ? q.caseType : 'civil', mode: 'virtual', track, methodVersion: 'K-Law v19.1', courtKeyFp: cp ? cp.id : '', createdAt: now, expiresAt: now + ttlDays(env) * 864e5, cooloffH: cooloffHours(env),
       costSplit: String(q.costSplit || '균등 분담').slice(0, 60), overview, overviewHash: await sha(overview), mediator: track === 'counsel' ? med : '',
       opener: { sub: who.sub, role }, invitee: { role: role === 'P' ? 'D' : 'P', mail }, parties: { P: null, D: null } };
     t.parties[role] = { sub: who.sub, mail: (who.mails || [])[0] || '' };
@@ -470,18 +470,37 @@ export async function whoIs(request, env) {
   } catch { return null; }
 }
 
-// 방법론 본문: 법(K-Law v19.0)과 의료(K-Med v1.0)를 domain 으로 가른다. 요청의 domain 이 'med' 일 때만 K-Med 를 쓴다.
+// 방법론 본문: 법(K-Law v19.1)과 의료(K-Med v1.0)를 domain 으로 가른다. 요청의 domain 이 'med' 일 때만 K-Med 를 쓴다.
 const spCache = { law: { text: '', at: 0 }, med: { text: '', at: 0 } };
-async function klawText(env, domain) {
+// 역할별 조립(v19.1): 양측 나비(원고·피고)는 재판부 전용 부분(합의 확정 절차 0-4~0-5, 불합의 처리 0-9, 조정심·판결심·불복 0-C-3·5·6,
+// 판결문 생성·검증 STEP B·C, 부록 C 감점표)을 받지 않는다. 공통 코어(서문·공리·STEP 0·A·부록 A·B)는 같아 앞부분이 일치한다.
+// env.KLAW_ROLE_SLICE = 'off' 이면 모두 전체 본문을 받는다.
+export const PARTY_SLOTS = ['plaintiff', 'defendant'];
+export const PARTY_CUTS = [['**0-4.', '**0-6.'], ['**0-9.', '## 제0-B부'], ['**0-C-3.', '**0-C-4.'], ['**0-C-5.', '**0-C-7.'], ['### STEP B', '## 제3부'], ['## 부록 C', null]];
+export function cutBlocks(text, cuts) {
+  const lines = text.split('\n'); let out = [], skip = null;
+  for (const l of lines) {
+    if (skip) { if (skip === 'END' || l.startsWith(skip)) skip = null; else continue; }
+    const c = cuts.find(x => l.startsWith(x[0]));
+    if (c) { skip = c[1] === null ? 'END' : c[1]; if (skip !== 'END' && l.startsWith(skip)) skip = null; continue; }
+    out.push(l);
+  }
+  return out.join('\n');
+}
+export function klawForRole(text, slot, env) {
+  if (!PARTY_SLOTS.includes(slot) || (env && env.KLAW_ROLE_SLICE === 'off')) return text;
+  return cutBlocks(text, PARTY_CUTS);
+}
+async function klawText(env, domain, slot) {
   const d = domain === 'med' ? 'med' : 'law', c = spCache[d];
-  if (c.text && Date.now() - c.at < 3600e3) return c.text;
-  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : 'K-Law v19.0';
+  if (c.text && Date.now() - c.at < 3600e3) return d === 'law' ? klawForRole(c.text, slot, env) : c.text;
+  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : 'K-Law v19.1';
   const r = await fetch(url, { cf: { cacheTtl: 3600 } });
   if (!r.ok) throw Object.assign(new Error(name + ' 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
   if (text.length < (d === 'med' ? 15000 : 20000)) throw Object.assign(new Error(name + ' 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
   spCache[d] = { text, at: Date.now() };
-  return text;
+  return d === 'law' ? klawForRole(text, slot, env) : text;
 }
 
 // 증거 SP: 공통 본문 + (의료일 때) K-Med 적용 부록
@@ -505,7 +524,7 @@ async function evidenceText(env, domain) {
 // ---- Claude (스트리밍으로 받아 한 덩어리로 돌려준다) -------------------------------
 async function callClaude(env, key, p, signal, slotName) {
   const system = [];
-  if (p.klaw) system.push({ type: 'text', text: await klawText(env, p.domain), cache_control: { type: 'ephemeral' } });
+  if (p.klaw) system.push({ type: 'text', text: await klawText(env, p.domain, slotName), cache_control: { type: 'ephemeral' } });
   if (p.evidence) system.push({ type: 'text', text: await evidenceText(env, p.domain), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
   // 근거 검증기는 본문을 쓰지 않고 판정만 하므로 더 빠른 모델을 쓴다(KLAW_VERIFY_MODEL 로 바꿀 수 있다).
@@ -556,7 +575,7 @@ async function callDeepSeek(env, key, p, signal, slotName) {
   // 스트리밍으로 받는다: 긴 추론 동안 연결이 끊기지 않고, 본문과 추론을 나눠 셀 수 있다.
   // thinkingOff 는 추론(생각) 단계를 끄는 재시도용 — 추론이 출력 한도를 다 써서 본문이 빈 경우에만 쓴다.
   const run = async (withKlaw, thinkingOff) => {
-    const sys = [withKlaw ? await klawText(env, p.domain) : '', p.evidence ? await evidenceText(env, p.domain) : '', p.system || ''].filter(Boolean).join('\n\n');
+    const sys = [withKlaw ? await klawText(env, p.domain, slotName) : '', p.evidence ? await evidenceText(env, p.domain) : '', p.system || ''].filter(Boolean).join('\n\n');
     const messages = []; if (sys) messages.push({ role: 'system', content: sys }); messages.push({ role: 'user', content: p.user });
     const body = { model, messages, max_tokens: max, stream: true, stream_options: { include_usage: true } };
     if (thinkingOff) body.thinking = { type: 'disabled' };

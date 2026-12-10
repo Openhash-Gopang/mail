@@ -78,7 +78,7 @@
       mk('', '필드 테스트', 'manual/klaw-field-test.html');
       bar.appendChild(box);
       if (window.KlawLatest) window.KlawLatest.get().then(function (v) { ver.textContent = 'K-Law v' + v.ver; });
-      else ver.textContent = 'K-Law v19.0';
+      else ver.textContent = 'K-Law v19.1';
     })();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', klawTitleLinks); else klawTitleLinks();

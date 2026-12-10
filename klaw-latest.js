@@ -2,7 +2,7 @@
    목록을 읽지 못하면(오프라인·호출 한도) 마지막으로 알려진 버전으로 돌아간다. 결과는 10분 동안 기억한다. */
 (function (root) {
   'use strict';
-  var FALLBACK = { ver: '19.0', file: 'klaw_v19_0.md' };
+  var FALLBACK = { ver: '19.1', file: 'klaw_v19_1.md' };
   var KEY = 'klaw-latest-v1', TTL = 600000;
   var API = 'https://api.github.com/repos/Openhash-Gopang/mail/contents/ops/klaw-court';
   var RAW = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/';

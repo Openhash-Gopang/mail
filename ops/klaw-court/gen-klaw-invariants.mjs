@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const dir = dirname(fileURLToPath(import.meta.url));
-const sp = readFileSync(join(dir, 'klaw_v19_0.md'), 'utf8');
+const sp = readFileSync(join(dir, 'klaw_v19_1.md'), 'utf8');
 const uniq = (a) => [...new Set(a)];
 const sec = (h) => { const i = sp.indexOf(h); const j = sp.indexOf('\n## ', i + 3); return sp.slice(i, j < 0 ? undefined : j); };
 const nums = (t) => uniq([...t.matchAll(/[−+-]?\d+(?:\.\d+)?/g)].map(m => m[0]));

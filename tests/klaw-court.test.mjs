@@ -124,7 +124,7 @@ test('질문 내용: 검증기는 점검만, 수정은 지적을 담고, 동의�
   const pf = KC.build(S, 'pf1'); assert.match(pf.user, /글 p0/); assert.match(pf.user, /오류: 1/);
   const px = KC.build(S, 'px'); assert.match(px.user, /글 d0/); assert.match(px.user, /\[사전 검증 기록\]/, '상대 제출물에 사전 검증 기록이 붙는다'); assert.equal(px.klaw, true);
   assert.match(KC.build(S, 'dx').user, /글 pf1/, '원고 제출물은 수정본(최신)이다');
-  const jc = KC.build(S, 'jc1'); assert.equal(jc.slot, 'judge_claude'); assert.match(jc.user, /글 px/); assert.match(jc.user, /===심사===/); assert.match(jc.system, /K-Law v19\.0/);
+  const jc = KC.build(S, 'jc1'); assert.equal(jc.slot, 'judge_claude'); assert.match(jc.user, /글 px/); assert.match(jc.user, /===심사===/); assert.match(jc.system, /K-Law v19\.1/);
   const bd2 = KC.build(filled([...toProp, 'bc2', 'bd2'], propT), 'bd2'); assert.match(bd2.user, /글 bc1/);
   const pc2 = KC.build(S, 'pc2'); assert.match(pc2.user, /글 jr2/); assert.match(pc2.user, /금액 이견/); assert.match(pc2.user, /===동의===/);
   S.judgeKlaw = false; assert.equal(KC.build(S, 'jc1').klaw, false); assert.equal(KC.build(S, 'p0').klaw, true);
@@ -429,7 +429,7 @@ test('출력 방식: 단계마다 앞 단계 출력을 되풀이하지 않고 �
   // 옛 재판(delta 없음)은 전문 재작성으로 읽는다
   const O = filled([...toProp, 'jr2', 'pv1', 'pf1'], propT); O.delta = false;
   assert.equal(KC.submission(O, 'p').includes('같은 조목을 대체'), false); assert.equal(KC.currentProposal(O, 2), '글 jr2');
-  assert.match(readFileSync('ops/klaw-court/klaw_v19_0.md', 'utf8'), /단계 출력 비중복/, '방법론 서문에 비중복 원칙');
+  assert.match(readFileSync('ops/klaw-court/klaw_v19_1.md', 'utf8'), /단계 출력 비중복/, '방법론 서문에 비중복 원칙');
   // 간이판 화면 프롬프트
   const html = readFileSync('manual/naviweb-klaw.html', 'utf8');
   assert.match(html, /되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 새로 정하는 것만/); assert.match(html, /S\.delta = !!x\.delta/);
@@ -458,4 +458,17 @@ test('가상 판결문 생성: 1라운드는 원고·피고 나비가 같은 개
   assert.match(h, /사건 개요는 제3자의 눈으로, 가장 객관적으로/); assert.match(h, /크게 달라질 가능성이 높습니다/);
   assert.match(h, /승소·패소가 아니라 합의를 지향합니다/); assert.match(h, /한쪽이 100% 이기는 결론도 상대방의 동의가/);
   assert.match(h, /아직 아무도 PDV가 없어서/); assert.match(h, /같은 입력에도 같은 출력을 보장하지 않아/);
+});
+
+test('v19.1 역할별 조립: 양측 나비는 재판부 전용 부분을 받지 않고 재판부는 전체를 받는다', async () => {
+  const W = await import('../ops/klaw-court/worker.js');
+  const sp = readFileSync('ops/klaw-court/klaw_v19_1.md', 'utf8');
+  assert.ok(sp.startsWith('# K-Law 판결 방법론 v19.1'));
+  const party = W.klawForRole(sp, 'plaintiff', {}), def = W.klawForRole(sp, 'defendant', {});
+  assert.equal(party, def);
+  assert.ok(party.length < sp.length * 0.9);
+  for (const k of ['\n**0-4.', '\n**0-5.', '\n**0-9.', '\n**0-C-3.', '\n**0-C-5.', '\n### STEP B', '\n## 부록 C']) { assert.ok(sp.includes(k), k); assert.ok(!party.includes(k), k); }
+  for (const k of ['\n**공리 A ', '\n**공리 B ', '\n**0-8.', '\n### STEP A', '\n## 부록 A', '\n## 부록 B', '\n## 추가 강제규칙']) assert.ok(party.includes(k), k);
+  assert.equal(W.klawForRole(sp, 'judge_claude', {}), sp);
+  assert.equal(W.klawForRole(sp, 'plaintiff', { KLAW_ROLE_SLICE: 'off' }), sp);
 });

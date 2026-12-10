@@ -7,7 +7,7 @@ compatibility_date = "2026-11-01"
 KLAW_MODEL = "claude-opus-5-5"
 DEEPSEEK_MODEL = "deepseek-v4-pro"
 DEEPSEEK_MAX_TOKENS = "32000"
-KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_0.md"
+KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_1.md"
 # K-Med(의료 진단 방법론) 본문과 증거 SP 의료 부록 — 요청의 domain 이 med 일 때만 쓴다
 KMED_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md"
 KMED_EVIDENCE_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md"
