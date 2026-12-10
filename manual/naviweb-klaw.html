@@ -421,8 +421,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
         </div>
       </div>
       <div class="evphys" id="evphys">
-        <h3 style="margin:18px 0 4px;font-size:15px">물리적 증거 (범행 도구 등)</h3>
-        <div class="hint">파일로 낼 수 없는 물건은 여기에 등록합니다. 증거 SP는 쟁점 연결, 보전이 필요한 점, 검증·감정이 필요한지, 보관 연속성의 공백을 정리합니다. 현물 자체의 진위는 AI가 판단하지 못하며, 현물 확인과 감정이 필요합니다.</div>
+        <div class="evrow"><button class="btn evb" type="button" id="phToggle" aria-expanded="false" aria-controls="phPanel">물리적 증거 (범행 도구 등)</button></div>
+        <div class="hint" id="phNote" aria-live="polite"></div>
+        <div class="slide" id="phPanel"><div>
+<div class="hint">파일로 낼 수 없는 물건은 여기에 등록합니다. 증거 SP는 쟁점 연결, 보전이 필요한 점, 검증·감정이 필요한지, 보관 연속성의 공백을 정리합니다. 현물 자체의 진위는 AI가 판단하지 못하며, 현물 확인과 감정이 필요합니다.</div>
+
         <div class="evform">
           <label>제출 <select id="phSide"><option value="plaintiff">원고</option><option value="defendant">피고</option></select></label>
           <input id="phName" type="text" maxlength="60" placeholder="물건 이름(예: 작업용 렌치)">
@@ -430,8 +433,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
           <div class="evrow"><input id="phPlace" type="text" maxlength="60" placeholder="보관 장소"><input id="phCust" type="text" maxlength="40" placeholder="보관자"></div>
           <div class="evrow"><label class="btn evatt" id="phPhotoLbl">사진 첨부(선택, 3장까지)<input type="file" id="phPhotos" multiple hidden accept="image/*"></label><span class="hint" id="phPhotoN"></span><button class="btn pri" type="button" id="phAdd">물증 등록</button></div>
         </div>
-        <div class="hint" id="phNote" aria-live="polite"></div>
         <ul class="mlist" id="phList"></ul>
+        </div></div>
       </div>
       <details class="alt"><summary>고급 설정</summary>
         <div class="row" style="margin-top:10px">
@@ -822,6 +825,7 @@ async function evPhysAdd() {
     o.ana = { title: String(J.title || '').slice(0, 80), issues: evIssues(J.issues), preserve: evStrList(J.preserve, 6), examine: evStrList(J.examine, 6), chain: evStrList(J.chain, 6), note: String(J.note || '').slice(0, 200) };
     S.phys = S.phys || []; S.phys.push(o); S.ev.cur = null; save(); render();
     ['phName', 'phDesc', 'phPlace', 'phCust'].forEach(function (id) { document.getElementById(id).value = ''; }); evPhotoFiles = []; document.getElementById('phPhotoN').textContent = '';
+    document.getElementById('phPanel').classList.add('open'); document.getElementById('phToggle').setAttribute('aria-expanded','true');
     note.textContent = who2(side) + ' 물리적 증거 1건을 정리했습니다. 제목을 누르면 상세가 열립니다.';
   } catch (err) { if (S.ev) S.ev.cur = null; note.textContent = '물증을 정리하지 못했습니다: ' + (err.message || err); }
   finally { evBusy.phys = 0; }
@@ -833,7 +837,11 @@ document.addEventListener('change', function (e) {
   if (side) { var fs = Array.prototype.slice.call(i.files || []); i.value = ''; if (fs.length) evAttachFiles(side, fs); return; }
   if (i.id === 'phPhotos') { evPhotoFiles = Array.prototype.slice.call(i.files || []).slice(0, 3); i.value = ''; document.getElementById('phPhotoN').textContent = evPhotoFiles.length ? evPhotoFiles.length + '장 선택' : ''; }
 });
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#phAdd'); if (b) evPhysAdd(); });
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('#phToggle');
+  if (t) { var o = document.getElementById('phPanel').classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); return; }
+  var b = e.target.closest && e.target.closest('#phAdd'); if (b) evPhysAdd();
+});
 
 async function evRequest(side) {
   evNote(side, '재판부 서명 요청서를 만드는 중…');
