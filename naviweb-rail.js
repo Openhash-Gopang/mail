@@ -75,7 +75,7 @@
     pn.setAttribute('data-part', part);
     pn.querySelectorAll('#aigov-tabs button').forEach(function (b) { var on = b.getAttribute('data-part') === part; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     f.style.display = '';
-    var src = 'manual/naviweb-aigov.html?emb=1&part=' + (part === 'gov' ? 'central' : 'local') + '&v=261210seoul';
+    var src = 'manual/naviweb-aigov.html?emb=1&part=' + (part === 'gov' ? 'central' : 'local') + '&v=261210incheon';
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }
   window._aigovOpen = function (p) {
