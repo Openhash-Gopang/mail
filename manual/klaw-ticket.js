@@ -21,6 +21,9 @@ var ERR = { unauthorized: '나비웹 로그인이 확인되지 않습니다. 로
 function eText(o) { return ERR[o.j && o.j.error] || (o.status === 401 ? ERR.unauthorized : '오류 ' + o.status + (o.j && o.j.error ? ' (' + o.j.error + ')' : '')); }
 var STATUS = { open: '상대방 입장 대기', joined: '진술 작성 중', s1_one: '절차 합의 서명 1/2', trial: '재판 진행(판결안 대기)', s2_one: '조정인 선임 서명 1/2', mediation: '조정인 조정 중', proposal: '판결안 수락 대기', s3_one: '수락 서명 1/2', cooloff: '냉각기간(철회 가능)', agreed: '합의 확정', withdrawn: '철회됨', expired: '기한 만료' };
 var ROLE = { P: '원고', D: '피고', M: '조정인', S: '쟁점 SP' };
+var CT = { civil: { n: '민사', P: '원고', D: '피고' }, family: { n: '가사', P: '청구인', D: '상대방' }, criminal: { n: '형사', P: '검사', D: '피고인' }, admin: { n: '행정', P: '원고', D: '피고(행정청)' } };
+var CTNOTE = { civil: '', family: '가사 사건은 자녀의 복리가 합의보다 우선합니다. 가정폭력·학대 징후가 있으면 합의 압박을 풀고 상대방과의 직접 협상을 요구하지 않으며 전문 지원기관을 안내합니다. 자녀·신분 쟁점은 거래 대상이 아닙니다.', criminal: '형사는 시뮬레이션 전용입니다. 합의 압박 장치를 쓰지 않으며, 쟁점 SP는 피고인에게 진술거부권과 변호인의 조력을 먼저 고지합니다. 유무죄와 형은 흥정할 수 없고, 어떤 진술·합의의 거부도 불이익이 되지 않습니다.', admin: '행정 사건의 합의는 법률이 행정청에 허용한 재량 범위 안에서만 다룹니다. 법률에 어긋나는 합의안은 제시되지 않습니다.' };
+function setRoles(ct) { var c = CT[ct] || CT.civil; ROLE.P = c.P; ROLE.D = c.D; }
 
 // ── 서명 키(이 기기, 내보낼 수 없는 개인키) ──
 function idb() { return new Promise(function (ok, no) { var q = indexedDB.open('naviweb_klaw_ticket', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); }
@@ -33,7 +36,7 @@ async function deviceKey() {
 }
 function b64(buf) { var s = ''; new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s); }
 
-var V = { me: null, mine: [], cur: null, view: null, busy: '', msg: '', msgBad: false, timer: 0, form: { role: 'P', track: 'direct' }, draft: {}, ui: {} };
+var V = { me: null, mine: [], cur: null, view: null, busy: '', msg: '', msgBad: false, timer: 0, form: { role: 'P', track: 'direct', caseType: 'civil' }, draft: {}, ui: {} };
 function say(t, bad) { V.msg = t || ''; V.msgBad = !!bad; }
 function dv(id, d) { return V.draft[id] != null ? V.draft[id] : (d || ''); }
 
@@ -70,7 +73,7 @@ function stepOf(v) {
 async function createTicket() {
   var f = V.form, mail = dv('tkMail').trim(), med = dv('tkMed').trim(), title = dv('tkTitle').trim();
   if (V.busy) return; V.busy = 'create'; say(''); draw();
-  var o = await api('/ticket/create', { role: f.role, track: f.track, inviteeMail: mail, mediator: med, title: title });
+  var o = await api('/ticket/create', { role: f.role, track: f.track, caseType: f.caseType, inviteeMail: mail, mediator: med, title: title });
   V.busy = '';
   if (!o.ok) { say(eText(o), true); draw(); return; }
   V.cur = o.j.id; var link = PAGE + '#kticket=' + o.j.id + '.' + o.j.inviteToken; V.draft = {};
@@ -150,16 +153,17 @@ function introHtml() {
     '<li><b>서명</b> — 사건 개요와 쟁점이 모두 합의되어야 절차 합의에 서명할 수 있고, 서명 뒤에는 바꿀 수 없습니다. 지금은 시험용이며 법적 효력이 없습니다.</li></ol></div>';
 }
 function drawCreate() {
-  var f = V.form, other = f.role === 'P' ? '피고' : '원고';
+  var f = V.form; setRoles(f.caseType); var other = ROLE[f.role === 'P' ? 'D' : 'P'];
   return '<div class="top"><h2>재판 티켓 열기</h2><span class="chip wn">시험용 · 효력 없음</span></div>' +
     '<p class="sub">한 당사자가 티켓을 열고 상대방에게 메일로 초대 링크를 보냅니다. 상대방이 입장하면 <b>사건 개요(양쪽이 인정하는 일련의 사건)</b>와 <b>쟁점(그 사건들의 법적 해석)</b>을 합의하고, 각자 서명한 뒤 판결 결과를 수락합니다.</p>' + introHtml() +
     '<div class="card"><div class="sec"><span class="n">1</span><h3>누가, 어떤 방식으로</h3></div><div class="grid">' +
-    sel('tkRole', '나는', f.role, [['P', '원고(P)'], ['D', '피고(D)']]) +
+    sel('tkCase', '사건 유형', f.caseType, [['civil', '민사'], ['family', '가사'], ['criminal', '형사(시뮬레이션 전용)'], ['admin', '행정']]) +
+    sel('tkRole', '나는', f.role, [['P', ROLE.P + '(P)'], ['D', ROLE.D + '(D)']]) +
     sel('tkTrack', '진행 방식', f.track, [['direct', '방식 1 · 당사자 합의(변호사 없음, 무료)'], ['counsel', '방식 2 · 변호사 조정(추가 비용)']]) +
     fld('tkMail', other + ' 메일(초대할 상대방)', { type: 'email', hint: '상대방이 나비웹에서 쓰는 메일 주소입니다. 이 주소로 로그인한 계정만 입장할 수 있습니다.' }) +
     (f.track === 'counsel' ? fld('tkMed', '조정인(중립 변호사) 메일', { type: 'email', hint: '나중에 지정해도 됩니다. 당사자와 다른 사람이어야 합니다.' }) : '<div></div>') + '</div></div>' +
     '<div class="card"><div class="sec"><span class="n">2</span><h3>사건 제목</h3></div>' + fld('tkTitle', '제목', { max: 80, hint: '예: 상가 임대차 권리금 분쟁' }) +
-    '<p class="note" style="margin:0">사건 개요(다툼 없는 사실)와 쟁점은 <b>당사자가 쓰지 않습니다.</b> 티켓을 열면 <b>쟁점 SP</b>와의 대화창이 열리고, 원고와 피고가 각자 SP와 대화하면 SP가 두 당사자가 모두 인정한 사실과 다툼을 나누어 목록에 하나씩 적습니다.</p>' + warnHtml() + '</div>' +
+    (CTNOTE[f.caseType] ? '<div class="warn" role="note">' + esc(CTNOTE[f.caseType]) + '</div>' : '') + '<p class="note" style="margin:0">사건 개요(다툼 없는 사실)와 쟁점은 <b>당사자가 쓰지 않습니다.</b> 티켓을 열면 <b>쟁점 SP</b>와의 대화창이 열리고, 원고와 피고가 각자 SP와 대화하면 SP가 두 당사자가 모두 인정한 사실과 다툼을 나누어 목록에 하나씩 적습니다.</p>' + warnHtml() + '</div>' +
     msgHtml() + '<div class="row"><button class="btn f" id="tkCreate" type="button"' + dis() + '>티켓 열고 초대 메일 보내기</button></div>';
 }
 function warnHtml() {
@@ -214,7 +218,7 @@ function issuesCard(v) {
     '</div>';
 }
 function chatCard(v) {
-  var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), chat = v.chat || [], other = r === 'P' ? '피고' : '원고';
+  var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), chat = v.chat || [], other = ROLE[r === 'P' ? 'D' : 'P'];
   if (!party) return '';
   var h = '<div class="card"><div class="sec"><span class="n">SP</span><h3>쟁점 SP와 나의 대화</h3><span class="chip p">' + ROLE[r] + '(나) 전용 · ' + other + '에게는 보이지 않음</span></div>' +
     '<p class="note" style="margin:0 0 12px"><b>쟁점 SP</b>는 원고와 피고 각자와 <b>따로</b> 대화하며, 두 당사자가 모두 인정한 문장을 아래 <b>‘다툼 없는 사실’</b>과 <b>‘쟁점’</b> 목록에 <b>하나씩 추가</b>합니다. 두 목록은 원고와 피고가 같이 봅니다. SP는 판단하거나 확정하지 않으며, 추가된 문장은 두 당사자가 각자 <b>동의</b>를 눌러야 합의가 됩니다. 상대 당사자에게 전달되는 것은 문장 형태의 사실·쟁점 후보뿐입니다. <b>대화는 전부 기록</b>되어 아래에 남습니다.<br>예) “2019년 3월에 피고 건물 1층을 보증금 5천만 원, 월 250만 원에 2년 임차했습니다.” · “거절한 건 맞지만 건물을 직접 쓰려던 것입니다.” · “그 날짜는 기억이 불확실합니다.” · “그 문장은 인정합니다.”</p>';
@@ -232,8 +236,9 @@ function importText(v) {
   return '[다툼 없는 사건 경과(원고·피고 합의)]\n' + ev.map(function (m, i) { return (i + 1) + '. ' + (m.when ? m.when + ' ' : '') + m.text; }).join('\n') + '\n\n[쟁점(합의된 사건의 법적 해석)]\n' + is.map(function (m, i) { return (i + 1) + '. ' + m.text + (m.refs && m.refs.length ? ' (관련 사건: ' + m.refs.map(function (id) { return ev.findIndex(function (x) { return x.id === id; }) + 1; }).join(', ') + ')' : ' (사건 경과 전체)'); }).join('\n');
 }
 function drawTicket() {
-  var v = V.view, t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', k = party ? nextKind(v) : '', locked = !!(v.signatures.S1.P || v.signatures.S1.D), st = v.statements, closed = ['withdrawn', 'expired'].indexOf(t.status) >= 0;
-  var h = '<div class="top"><h2>' + esc(t.title || '재판 티켓') + '</h2><span class="chip p">' + esc(STATUS[t.status] || t.status) + '</span><span class="chip wn">시험용 · 법적 효력 없음</span></div>' +
+  var v = V.view, t = v.ticket; setRoles(t.caseType);
+  var r = v.me.role, party = r === 'P' || r === 'D', k = party ? nextKind(v) : '', locked = !!(v.signatures.S1.P || v.signatures.S1.D), st = v.statements, closed = ['withdrawn', 'expired'].indexOf(t.status) >= 0;
+  var h = '<div class="top"><h2>' + esc(t.title || '재판 티켓') + '</h2><span class="chip p">' + esc(STATUS[t.status] || t.status) + '</span><span class="chip">' + esc((CT[t.caseType] || CT.civil).n) + '</span><span class="chip wn">시험용 · 법적 효력 없음</span></div>' +
     '<p class="sub">티켓 ' + esc(t.id) + ' · ' + (t.track === 'counsel' ? '방식 2(변호사 조정) · 조정인 ' + esc(t.mediator || '미지정') : '방식 1(당사자 합의)') + ' · 내 역할 ' + esc(ROLE[r] || '참관') + '</p>' + msgHtml();
   h += introHtml(); if (!closed) h += stepper(v);
   h += '<div class="sg">' + sigCard(v, 'P') + sigCard(v, 'D') + '</div>';
@@ -303,6 +308,7 @@ function on(e) {
 function onInput(e) { var t = e.target; if (t.id && /^(tk|m)/.test(t.id) && t.id !== 'tkPledge') V.draft[t.id] = t.value; }
 function onChange(e) {
   var rf = e.target.getAttribute && e.target.getAttribute('data-ref'); if (rf) { V.refSel = V.refSel || {}; V.refSel[rf] = e.target.checked; draw(); return; }
+  if (e.target.id === 'tkCase') { V.form.caseType = e.target.value; draw(); }
   if (e.target.id === 'tkRole') { V.form.role = e.target.value; draw(); }
   if (e.target.id === 'tkTrack') { V.form.track = e.target.value; draw(); }
 }

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-Law 합의·판결 설계 근거 (v0.3)</title>
+<style>
+:root{--pri:#1a56db;--pri2:#e8f0fe;--ink:#1f2328;--mut:#5b6470;--line:#dfe3e8;--ok:#0b7a3b;--okbg:#e6f4ea;--wn:#8a5a00;--wnbg:#fff4d6;--er:#b3261e;--erbg:#fdecea;--bg:#f6f8fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:28px 20px 20px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+h1{margin:0 0 6px;font-size:28px;line-height:1.35}
+.sub{color:var(--mut);margin:0;font-size:14px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:20px 0}
+nav.toc b{font-size:14px;color:var(--mut)}
+nav.toc ol{margin:8px 0 0;padding-left:22px;columns:2;column-gap:28px;font-size:15px}
+nav.toc a{color:var(--pri);text-decoration:none}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin:18px 0}
+h2{margin:0 0 12px;font-size:21px}
+h2 .n{display:inline-block;min-width:30px;height:30px;line-height:30px;text-align:center;border-radius:15px;background:var(--pri2);color:var(--pri);font-size:15px;margin-right:8px}
+h3{margin:22px 0 8px;font-size:17px}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+.box{border-radius:10px;padding:14px 18px;margin:14px 0;font-size:15px}
+.box.k{background:var(--pri2);border:1px solid #c6d7fb}
+.box.w{background:var(--wnbg);border:1px solid #f0d58a;color:#4d3300}
+.box.e{background:var(--erbg);border:1px solid #f1b8b3;color:#5c1511}
+.box.o{background:var(--okbg);border:1px solid #b7dfc3}
+.box b.t{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f4f9}
+td.c,th.c{text-align:center}
+.eq{background:#0f172a;color:#e6edf7;border-radius:10px;padding:14px 18px;margin:12px 0;font:14.5px/1.9 "JetBrains Mono","D2Coding",Consolas,monospace;overflow-x:auto;white-space:pre}
+code{background:#eef1f6;padding:1px 6px;border-radius:5px;font-size:.92em}
+.chip{display:inline-block;padding:1px 10px;border-radius:12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.wn{background:var(--wnbg);color:var(--wn)}
+.chip.er{background:var(--erbg);color:var(--er)}
+.chip.pl{background:#eceff3;color:#4b5563}
+.thm{border-left:4px solid var(--pri);background:#f7faff;padding:10px 16px;margin:14px 0;border-radius:0 10px 10px 0}
+.thm b.h{color:var(--pri)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+.flow .st{flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:14px}
+.flow .st h4{margin:0 0 4px;font-size:15px}
+.flow .ar{align-self:center;color:var(--mut);font-size:20px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.calc label{font-size:13px;color:var(--mut);display:block}
+.calc input{width:100%;padding:8px 10px;border:1px solid #b9c2cf;border-radius:8px;font:inherit;font-size:15px}
+.out{background:#f1f4f9;border-radius:10px;padding:12px 16px;margin:10px 0;font-size:15px}
+.out b{color:var(--pri)}
+footer{max-width:900px;margin:0 auto;padding:10px 20px 50px;color:var(--mut);font-size:13px}
+@media(max-width:640px){nav.toc ol{columns:1}section{padding:18px 16px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>K-Law 합의·판결 설계 근거</h1>
+<p class="sub">쟁점 SP → 조정심 → 판결심(서로 독립된 세 AI의 평균) → 인간 법원 · 문서 v0.3 · 2026-12-10 · K-Law v19.0 · 시험용(가상 재판) 기준</p>
+</div></header>
+<div class="wrap">
+
+<section id="sum">
+<h2><span class="n">0</span>요약</h2>
+<p>원고(P)와 피고(D)는 각자 자기 이익을 최대화하려 하면서도 합의에 이르러야 합니다. 이 문서는 그 긴장을 푸는 근거를 <b>사실·원칙·상식</b>에서 찾고, 절차의 유인(인센티브)을 설계한 뒤, 그 효과와 한계를 단순화한 모형으로 보입니다.</p>
+<div class="box k"><b class="t">핵심 결론 여덟 가지</b>
+<ol>
+<li><b>합의 영역은 조건부로 존재합니다.</b> P와 D가 같은 사실·원칙·상식으로 판결을 예측하고, 판결까지 가는 비용이 양수이면, 두 당사자가 모두 받아들일 조정액의 구간이 비어 있지 않습니다. "반드시 합의에 이른다"는 증명되지 않습니다(§2).</li>
+<li><b>협조를 이끄는 압박은 작동하지만, 압박의 크기가 곧 합의의 본안 이탈 크기입니다.</b> 둘은 같은 변수이므로 상한이 필요합니다(§3).</li>
+<li><b>압박은 공지해야 효과가 있습니다.</b> 비공개 규칙은 사전 유인이 없고, 절차적 정의도 해칩니다(§3).</li>
+<li><b>같은 효과를 왜곡 없이 얻는 방식</b>은, 판결심이 조정 내용을 모른 채 본안을 판단하고 판결 뒤에 봉인된 조정안과 비교해 비용을 정하는 것입니다(§4).</li>
+<li><b>판결심은 서로 독립된 세 AI의 평균</b>입니다. 평균은 분산을 줄이지만 이상치에 약하므로 규칙이 필요합니다(§5). AI 판결에 불복하면 인간 법원으로 가며, 그 비용이 마지막 출구 비용입니다. AI 판결의 정확도가 AI 단계에서 사건이 끝나는 비율을 정합니다(§6).</li>
+<li><b>구조는 민사·가사·형사·행정에 공통이지만 유형별 어댑터가 필요합니다.</b> 형사에서는 협조 압박 장치를 쓰지 않고(진술거부권), 유죄는 세 AI 전원 일치로만 인정합니다(§7). K-Law v19.0 방법론 제0-B부가 이를 규정합니다.</li>
+<li><b>‘대리 AI가 인간 대리인보다 낫다’는 일반적으로 증명되지 않습니다.</b> 합의 구간의 폭 W = S − X·Δ로 보면, 대리 AI가 추정 불일치 Δ를 충분히 줄일 때에 한해 낫다는 <b>조건부 명제</b>와 <b>검증 가능한 가설</b>이 됩니다(§8).</li>
+<li><b>이상적인 체제는 이원 구조입니다.</b> 일상·소액 분쟁은 AI 재판부, 가치·원칙이 충돌하는 중대 사건은 인간 법원이 맡고, 불복은 언제나 인간 법원으로 열어 둡니다. 비교우위로 정당화되는 설계 가설이며 실험으로 확인해야 합니다(§9).</li>
+</ol></div>
+<div class="box w"><b class="t">이 문서의 지위</b>
+아래 정리들은 단순화한 모형에서 도출한 <b>조건부 명제</b>이며 형식 검증을 받지 않았습니다. 구속력 있는 모드로 가기 전에는 법률 전문가의 검토가 필요합니다(§8). 시험용(가상 재판)에서는 법적 효력이 없습니다.</div>
+</section>
+
+<nav class="toc"><b>차례</b>
+<ol>
+<li><a href="#flow">절차 개요</a></li>
+<li><a href="#agree">합의 영역: 사실·원칙·상식</a></li>
+<li><a href="#press">협조 압박 모형</a></li>
+<li><a href="#cost">왜곡 없는 압박: 본안 비공개 + 비용 전가</a></li>
+<li><a href="#panel">판결심: 서로 독립된 세 AI의 평균</a></li>
+<li><a href="#appeal">불복과 인간 법원</a></li>
+<li><a href="#types">사건 유형별 적용</a></li>
+<li><a href="#agent">대리 주체: 인간 대리인 대 대리 AI</a></li>
+<li><a href="#dual">이원 구조: AI 재판부와 인간 법원의 분업</a></li>
+<li><a href="#calc">계산기</a></li>
+<li><a href="#state">구현 상태·결정 사항·법률 검토</a></li>
+<li><a href="#sym">기호표</a></li>
+</ol></nav>
+
+<section id="flow">
+<h2><span class="n">1</span>절차 개요</h2>
+<div class="flow">
+<div class="st"><h4>① 쟁점 SP</h4>P·D와 각각 따로 대화해, 양쪽이 인정한 문장만 ‘다툼 없는 사실’과 ‘쟁점’ 목록에 하나씩 추가합니다.</div><div class="ar">→</div>
+<div class="st"><h4>② 조정심</h4>기존 재판부 AI. 균형점 조정안을 내고 합의 라운드를 진행합니다. 목표는 중재와 합의입니다.</div><div class="ar">→</div>
+<div class="st"><h4>③ 판결심</h4>조정이 실패하면, P·D용 모델과 독립된 세 AI(서로 다른 공급자)가 각자 판단하고 값의 <b>평균</b>이 판결입니다.</div><div class="ar">→</div>
+<div class="st"><h4>④ 인간 법원</h4>AI 판결에 불복하면 인간 법원으로 갑니다. 이 비용이 마지막 출구 비용입니다.</div>
+</div>
+<table>
+<tr><th>단계</th><th>담당</th><th>입력</th><th>산출</th><th>현재 상태</th></tr>
+<tr><td>① 사실 합의</td><td>쟁점 SP(전용 키 1개)</td><td>P·D 각각과의 별도 대화</td><td>다툼 없는 사실 목록, 쟁점 목록, 전체 대화 기록</td><td><span class="chip ok">시험용 구현</span> 키 등록 필요</td></tr>
+<tr><td>② 조정·중재</td><td>조정심(현행 재판관 나비)</td><td>①의 목록, 각자의 법적 주장</td><td>조정안, 합의 또는 결렬</td><td><span class="chip wn">부분 구현</span> 현행 균형점 판결안·합의 라운드가 해당</td></tr>
+<tr><td>③ 판결</td><td>판결심(서로 독립된 세 AI)</td><td>최종 주장, 쟁점 목록</td><td>쟁점별 값 3개와 평균, 편차</td><td><span class="chip pl">설계 확정·미구현</span> 세 공급자 키 필요</td></tr>
+<tr><td>④ 불복</td><td>인간 법원</td><td>AI 판결과 이유서, 합의된 사실 기록</td><td>법원 판단</td><td><span class="chip pl">안내만</span></td></tr>
+</table>
+<p>원칙: <b>사건 개요(다툼 없는 사실)와 쟁점은 당사자가 쓰지 않고 쟁점 SP가 작성합니다.</b> 쟁점 SP와의 대화는 전부 기록되고 지워지지 않으며, 기록의 요약값(해시)이 절차 합의 서명에 묶입니다. 당사자는 SP가 올린 문장에 동의·이의를 내고 PDV 증명을 연결할 수 있습니다.</p>
+<div class="box w"><b class="t">당사자에게 알리는 경고(화면과 SP가 모두 고지)</b>
+대화는 전부 기록됩니다. 본인에게 불리한 사실도 상대가 인정하면 ‘다툼 없는 사실’이 되어 재판의 전제가 됩니다. 모르거나 불확실한 것은 그렇게 말해도 됩니다. 쟁점 SP는 변호사가 아니며 유불리를 판단하지 않습니다.</div>
+</section>
+
+<section id="agree">
+<h2><span class="n">2</span>합의 영역: 사실·원칙·상식</h2>
+<h3>2.1 모순처럼 보이는 구조</h3>
+<p>P와 D는 각자 이익을 최대화합니다. 동시에 합의하려면 상대의 입장을 어느 정도 받아들여야 합니다. 이 모순은 합의가 ‘양보’가 아니라 <b>판결까지 갔을 때의 자기 기대값을 정직하게 추정하는 일</b>임을 보면 풀립니다. 그 추정에는 상대가 같은 사실과 법으로 내놓을 최선의 반론이 들어갑니다(법의 그림자 아래의 협상, Mnookin·Kornhauser 1979).</p>
+<h3>2.2 세 요소의 역할</h3>
+<table>
+<tr><th>요소</th><th>논증 안에서 하는 일</th></tr>
+<tr><td><b>사실 E</b></td><td>양쪽이 인정하는 기록(PDV로 증명). 사실 다툼은 증거 문제로 환원되어 쟁점에서 빠집니다.</td></tr>
+<tr><td><b>원칙 N</b></td><td>공개된 규칙. 사건에 적용 가능한 해석의 범위를 정합니다.</td></tr>
+<tr><td><b>상식 C</b></td><td>합리적 일반인의 기준. 범위 안에서 터무니없는 해석을 걸러내는 제약입니다.</td></tr>
+</table>
+<p>E, N, C로 정당화되는 해석의 집합을 R(I)라 하면, 어느 쟁점 I에 대한 주장도 R(I) 안에서만 정당화됩니다. 그러면 양쪽이 보는 승소확률의 차이에 상한이 생깁니다.</p>
+<h3>2.3 합의 영역이 존재할 조건</h3>
+<div class="eq">p_P : P가 본 P의 승소확률      p_D : D가 본 P의 승소확률      X : 청구액
+c_P, c_D : 판결까지 가는 비용(수임료·시간·위험)   > 0
+
+P가 받아들일 최소액 = p_P·X − c_P
+D가 낼 수 있는 최대액 = p_D·X + c_D
+
+합의 영역이 비어 있지 않을 조건:
+    (p_P − p_D)·X  ≤  c_P + c_D</div>
+<div class="thm"><b class="h">정리 0 (조건부).</b> P와 D가 같은 E, N, C로 평가하고 성실하게 진술한다면 p_P ≈ p_D가 되어 좌변이 0에 가깝고, 비용이 양수이므로 위 조건이 성립합니다. 즉 합의 영역은 비어 있지 않습니다. (공통 사전확률과 정보 공유 아래에서 정직한 합리적 행위자는 의견 불일치를 유지할 수 없다는 Aumann의 합의 정리가 이론적 근거입니다.)</div>
+<div class="box k"><b class="t">쟁점 SP의 이론적 역할</b>Aumann 조건의 핵심은 정보 공유(공통지식)입니다. 쟁점 SP가 사실을 합의해 공통지식을 만드는 것은 p_P와 p_D의 차이를 줄이는 일입니다.</div>
+<h3>2.4 이 증명이 깨지는 경우</h3>
+<ul>
+<li><b>정보가 불완전하거나 비공개·허위인 경우</b>(Aumann의 조건 위반).</li>
+<li><b>법의 열린 구조.</b> 같은 사건에 정당화되는 해석이 둘 이상 있습니다.</li>
+<li><b>상식의 비일치.</b> 상식은 하나가 아니고, 이해관계가 상식을 편향시킵니다.</li>
+<li><b>이기는 것 자체가 목적인 경우</b>(낙관 편향, 평판, 감정, 선례 가치). 사실상 비용 c가 음수처럼 작동합니다.</li>
+<li><b>금전으로 쪼갤 수 없는 쟁점.</b></li>
+</ul>
+<p><b>“원칙과 상식은 모순되지 않는다”는 증명이 아니라 공리입니다.</b> 법체계가 신의칙·사회통념·합리적 일반인 기준으로 상식을 법 해석에 들여오기 때문에, 상식은 법과 병렬이 아니라 <b>법 해석의 기준</b>으로 읽는 것이 안전합니다. 둘이 충돌하면 그 충돌 자체를 쟁점으로 올립니다.</p>
+<div class="box k"><b class="t">제품이 약속할 수 있는 것</b>“전부 합의”가 아니라 <b>합의 불가능한 잔여 쟁점의 최소화와, 어디서부터 합의가 불가능한지의 명시</b>입니다.</div>
+</section>
+
+<section id="press">
+<h2><span class="n">3</span>협조 압박 모형</h2>
+<p>각 당사자는 C(조정안 수용·성실 협조) 또는 N(거부·지연)을 고릅니다. 조정은 둘 다 C일 때만 성립합니다. 조정이 실패하면 판결심이 판단하는데, 비협조 당사자에게 불리하게 <b>δ</b>만큼 기울인다고 가정합니다(원 구상). q는 본안만 본 기대 인용액, m은 조정안, k는 조정 비용입니다.</p>
+<table>
+<tr><th>P의 이득</th><th class="c">D가 C</th><th class="c">D가 N</th></tr>
+<tr><th>P가 C</th><td class="c">m − k_P</td><td class="c">q + δ − c_P</td></tr>
+<tr><th>P가 N</th><td class="c">q − δ − c_P</td><td class="c">q − c_P</td></tr>
+</table>
+<div class="thm"><b class="h">정리 1 (압박은 작동한다).</b> 조정안 m이 구간<br><code>[ q − δ − c_P + k_P , q + δ + c_D − k_D ]</code> 안에 있으면 C가 P와 D 모두의 우월전략이고, (C, C)가 유일한 균형입니다. 구간의 폭은 <code>2δ + (c_P + c_D) − (k_P + k_D)</code>로 항상 양수입니다. (D가 N일 때 P가 C를 고르는 이득이 정확히 δ입니다.)</div>
+<div class="thm"><b class="h">따름정리 (효과 = 왜곡).</b> δ는 구간을 양쪽으로 δ씩 넓힙니다. 즉 <b>본안 기대값 q보다 δ만큼 더 불리한 조정안도 합리적으로 수용됩니다.</b> 압박이 세질수록 조정이 잘 성립하고, 같은 크기로 합의가 본안에서 멀어집니다. 둘은 분리되지 않으므로 δ에는 상한이 필요합니다.</div>
+<div class="thm"><b class="h">정리 2 (공지 필요).</b> 당사자의 선택은 실제 δ가 아니라 믿는 δ̂에 의해 정해집니다. 규칙이 비공개이면 δ̂ = 0이어서 정리 1의 δ 항이 사라지고 사전 압박이 없습니다. 효과는 판결 뒤에야 불이익으로만 나타납니다. <b>“무언의” 압박은 유인이 아니라 숨겨진 불이익입니다.</b> 규칙은 공통지식이 되도록 공지해야 합니다.</div>
+<div class="box e"><b class="t">δ 방식의 문제</b>δ는 협조 여부와 무관하게 <b>본안 판단 자체를 기울입니다.</b> 정당한 이유로 거부한 당사자도 불이익을 받으며, 자력이 약한 쪽이 더 크게 압박받습니다. 판결의 공정성을 해칠 수 있으므로 시험용(가상 재판)에서만 허용하고, 구속 모드에서는 §4의 방식을 권고합니다.</div>
+</section>
+
+<section id="cost">
+<h2><span class="n">4</span>왜곡 없는 압박: 본안 비공개 + 비용 전가</h2>
+<p>영국 Part 36과 미국 Rule 68처럼 <b>제안을 거절하고도 결과가 나아지지 않으면 비용을 부담</b>하게 하는 제도와 같은 구조입니다.</p>
+<ol>
+<li>조정심의 조정안은 <b>봉인</b>합니다. 판결심은 조정 내용을 모른 채 본안(q)을 판단합니다.</li>
+<li>판결이 확정된 뒤 봉인을 열어, 조정안을 거부한 당사자의 결과가 그 안보다 나쁘거나 같으면 그 당사자가 φ(상대방의 추가 비용 등)를 부담합니다.</li>
+<li>‘협조했는가’는 LLM이 주관적으로 평가하지 않고 <b>최종 결과와 조정안의 비교</b>로 객관 측정합니다. 협조하는 척하는 전략이 통하지 않습니다.</li>
+</ol>
+<div class="thm"><b class="h">정리 3.</b> P가 조정안 m을 거부하고 판결로 갈 때 기대 이득은 <code>E[A] − c_P − φ·Pr(A ≤ m)</code>이고, 수용하면 <code>m − k_P</code>입니다. P는 <code>E[A] − m &gt; c_P − k_P + φ·Pr(A ≤ m)</code>일 때만 거부합니다. 불이익은 <b>거부가 틀렸을 때만</b> 발생합니다. m이 중립적 추정이고 본안에 대한 믿음이 정확한 당사자는 왜곡을 겪지 않습니다.</div>
+<p>δ는 <b>거부 행위</b>를 벌하고, φ는 <b>비합리적인 거부</b>를 벌합니다. “합리적 범위에서 협조”라는 목표에는 φ가 맞습니다. 또한 본안은 조정을 모른 채 판단하므로, 조정 중의 양보가 판결에서 불리한 증거로 쓰일 걱정이 없어 조정 중 솔직한 대화가 유지됩니다.</p>
+<h3>운영 규칙</h3>
+<ul>
+<li>규칙은 티켓을 열 때와 조정이 시작될 때 <b>공지</b>합니다.</li>
+<li>φ·δ에는 <b>청구액과 당사자 자력에 비례하는 상한</b>을 둡니다(자력이 약한 쪽이 더 크게 압박받는 비대칭 방지).</li>
+<li>판결심에는 조정의 내용이 아니라 <b>판결 후 열리는 봉인 조정안</b>과 객관적 협조 기록(응답 기한 준수 등)만 전달합니다.</li>
+</ul>
+</section>
+
+<section id="panel">
+<h2><span class="n">5</span>판결심: 서로 독립된 세 AI의 평균</h2>
+<p>P·D용 모델과 독립된 세 AI(서로 다른 공급자)가 병렬로, 서로의 출력을 보지 못한 채 같은 입력으로 쟁점별 판단을 내고, <b>값의 평균</b>이 판결입니다.</p>
+<h3>5.1 평균의 이점: 흔들림이 줄어든다</h3>
+<div class="eq">모델 i의 판단  A_i = a + e_i      (a: 공통 정답, e_i: 오차, 분산 σ², 모델 간 오차 상관 ρ)
+
+Var(평균) = σ² · (1 + 2ρ) / 3
+유효 판사 수  n_eff = 3 / (1 + 2ρ)
+
+ρ = 0 → 분산 σ²/3 (한 모델의 1/3)     ρ = 1 → 분산 σ² (한 모델과 같음)</div>
+<p>세 모델의 오차 상관이 클수록 이득이 줄어듭니다. <b>독립은 가정이 아니라 측정해야 합니다.</b> 서로 다른 계열의 공급자를 고르고, 같은 사건 묶음에 대한 판단 일치율로 ρ를 추정합니다. 정확히 옳을 확률이 p &gt; ½인 독립 판사 셋의 다수결 정확도는 3p² − 2p³(콩도르세)이지만, 이것도 독립을 전제합니다.</p>
+<h3>5.2 평균의 약점과 규칙</h3>
+<p>한 모델이 Δ만큼 벗어나면 평균은 Δ/3만큼 끌려가며 상한이 없습니다. 중앙값은 한 모델이 아무리 벗어나도 움직이지 않습니다. 평균을 쓰려면 다음을 함께 적용합니다.</p>
+<ul>
+<li><b>범위 제한.</b> 각 값을 쟁점별 허용 범위(0 ~ 청구액)로 잘라낸 뒤 평균합니다.</li>
+<li><b>이상치 표시.</b> 가장 먼 값이 나머지 둘의 평균에서 τ 이상 벗어나면 ‘모델 간 합의 낮음’으로 표시하고 재심 또는 사람 검토로 넘깁니다.</li>
+<li><b>쟁점 단위 평균.</b> 최종 금액이 아니라 쟁점별 인용 확률 μ_i(I)를 평균한 뒤 금액으로 조합합니다(비선형이라 순서에 따라 결과가 다릅니다). 어느 쟁점에서 모델이 갈렸는지 드러납니다.</li>
+<li><b>세 값과 편차를 그대로 공개</b>합니다. 평균만 제시하면 이유를 검증할 수 없습니다.</li>
+</ul>
+<h3>5.3 조정 압박 모형에 미치는 영향</h3>
+<p>판결의 기대값 q는 평균의 기대값이 됩니다. 분산이 줄면 위험 회피 당사자의 위험 프리미엄(약 γ/2·Var)이 줄어 합의 구간이 좁아집니다. 반면 판결이 예측 가능해지면 p_P와 p_D의 차이가 줄어 합의 조건의 좌변이 작아지므로 구간이 넓어집니다. 후자가 보통 더 크므로, 평균으로 예측 가능성을 높이는 것은 합의에 순이득입니다.</p>
+<div class="box w"><b class="t">개인정보·계약</b>구속 모드에서는 당사자 정보가 세 공급자로 전달되므로 동의, 국외 이전, 각 공급자의 이용 약관(법률 판단 용도 제한 여부)을 검토해야 합니다.</div>
+</section>
+
+<section id="appeal">
+<h2><span class="n">6</span>불복과 인간 법원</h2>
+<p>AI 판결을 받아들이지 않으면 인간 법원으로 갑니다. 그 추가 비용이 AI 판결을 확정시키는 힘입니다.</p>
+<div class="eq">q_H : 인간 법원의 기대 결과     c_H^P, c_H^D : 인간 법원까지 가는 추가 비용
+A   : 판결심의 평균(D가 P에게 지급할 금액)
+
+P는  A ≥ q_H − c_H^P      이면 AI 판결을 수용
+D는  A ≤ q_H + c_H^D      이면 AI 판결을 수용
+
+두 당사자가 모두 수용하는 범위:  q_H − c_H^P ≤ A ≤ q_H + c_H^D     (폭 = c_H^P + c_H^D)</div>
+<div class="thm"><b class="h">정리 4.</b> AI 판결이 인간 법원 결과에서 위 폭 이내로만 벗어나면 누구도 불복하지 않습니다. 따라서 AI 단계에서 사건이 끝나는 확률은 Pr(|A − q_H| ≤ 폭)이며, <b>AI 판결의 정확도</b>가 결정합니다. 불복 비용은 압박이고, 정확도는 그 압박의 정당성입니다.</div>
+<h3>압박의 합과 소액 사건</h3>
+<ul>
+<li>조정 단계의 압박(φ 또는 δ)과 인간 법원 비용은 합산됩니다. 총 압박이 곧 총 왜곡이므로, 인간 법원 비용이 높으면 설계자가 더하는 압박은 줄여야 합니다.</li>
+<li><b>소액 사건이 위험합니다.</b> c_H^P + c_H^D가 청구액 X에 가깝거나 넘으면 어떤 AI 판결이든 사실상 불복할 수 없습니다. <b>압박이 가장 센 곳에서 AI에게 요구되는 정확도가 가장 높습니다.</b> 접근성(재판청구권)과 맞닿아 있으므로 불복 비용을 높이는 것을 목적으로 설계하지 않습니다.</li>
+</ul>
+<h3>설계자가 조절할 수 있는 것</h3>
+<ol>
+<li><b>합의된 사실 기록의 재사용.</b> 쟁점 SP 단계에서 확정한 ‘다툼 없는 사실’이 인간 법원에서 쟁점 정리에 쓰이면 c_H가 줄어듭니다(압박도 줄지만 접근성이 좋아지므로 우선합니다).</li>
+<li><b>이유서 제공.</b> 쟁점별 세 모델의 판단과 편차를 함께 줍니다.</li>
+<li><b>총 압박 상한.</b> (조정 단계 압박 + 불복 비용)이 청구액과 자력에 비례해 상한을 넘지 않게 합니다.</li>
+<li><b>불복 냉각기간.</b> 서명 후 72시간 냉각기간을 불복 결정에도 적용합니다.</li>
+</ol>
+<h3>자기 보정</h3>
+<p>인간 법원 결과와 AI 판결의 차이 |A − q_H|, 쟁점별 번복률, 모델 간 상관 ρ를 쌓습니다. 번복률이 높은 쟁점 유형은 AI 판결을 구속력 있게 쓰지 않고 조정 지원으로만 쓰는 범위를 정합니다. 시험용 단계에서 이 데이터를 모으는 것이 구속 모드로 가는 근거입니다.</p>
+</section>
+
+<section id="types">
+<h2><span class="n">7</span>사건 유형별 적용: 민사·가사·형사·행정</h2>
+<p>절차의 골격(쟁점 SP → 조정심 → 판결심 → 인간 법원)은 모든 유형에 같습니다. 달라지는 것은 일곱 가지뿐이며, K-Law v19.0 방법론 제0-B부가 규정합니다: 당사자의 지위·호칭, 증명책임, 당사자의 처분 범위, 압박 장치의 허용, 판결 합산 방식, 불복 경로, 필수 고지.</p>
+<table>
+<tr><th></th><th>민사</th><th>가사</th><th>형사</th><th>행정</th></tr>
+<tr><td>호칭</td><td>원고·피고</td><td>청구인·상대방</td><td>검사·피고인</td><td>원고·피고(행정청)</td></tr>
+<tr><td>처분 범위</td><td>넓음</td><td>재산은 넓음, 신분·자녀는 제한</td><td>유무죄·형은 흥정 불가</td><td>법률 위반 합의 불가, 재량 범위만</td></tr>
+<tr><td>압박 장치(§4)</td><td>허용</td><td>재산 쟁점만</td><td><b>금지</b></td><td>금지</td></tr>
+<tr><td>판결 합산</td><td>연속 값 평균, 이진 쟁점 평균 확률 &gt; 0.5</td><td>민사와 같되 자녀 안전은 보수적</td><td>유죄는 세 AI 전원 일치, 양형은 범위로 자른 평균</td><td>이진 쟁점 평균 확률 &gt; 0.5</td></tr>
+<tr><td>필수 고지</td><td>불리한 진술</td><td>+ 자녀·안전 안내</td><td>+ 진술거부권·변호인 조력·무죄 추정</td><td>+ 제소기간·집행정지</td></tr>
+</table>
+<h3>7.1 왜 형사에는 압박 장치를 쓰지 않는가</h3>
+<p>§2~§4의 합의 영역 모형은 당사자가 처분할 수 있는 청구가 있고(금전 환산 가능), 협조하지 않을 자유가 있다는 전제 위에 서 있습니다. 형사에서 유무죄와 형은 당사자가 흥정할 대상이 아니고, 진술을 거부할 권리가 보장되어 있습니다. 협조 거부에 불이익을 주는 설계는 이 권리와 충돌하므로, 형사 유형에서는 조정심의 압박 모듈을 끕니다. 쟁점 SP는 진술거부권을 먼저 고지하고 불리한 진술을 유도하지 않습니다. 형사 판단은 <b>시뮬레이션 전용</b>이며 자유를 박탈하는 판단에 구속 모드를 쓰지 않습니다.</p>
+<h3>7.2 형사의 판결 합산: 평균이 아니라 오류의 비대칭</h3>
+<p>유죄 선고의 최적 문턱은 무고한 사람을 처벌하는 손실 L_FP와 죄 있는 사람을 놓치는 손실 L_FN의 비율로 정해집니다. P(유죄 | 증거) &gt; L_FP / (L_FP + L_FN)일 때만 유죄입니다. 비율이 10:1이면 문턱은 약 0.91입니다. 세 AI의 평균 확률이 0.5를 넘는 정도로는 부족합니다.</p>
+<div class="eq">각 AI가 무고한 사람을 유죄로 볼 확률(위양성률) = α, 오류가 서로 독립이라면
+
+다수결(2/3 이상)의 위양성률 = 3α²(1−α) + α³      α = 0.1 → 0.028
+전원 일치의 위양성률           = α³                  α = 0.1 → 0.001</div>
+<p>오류에 상관이 있으면 두 값 모두 커지므로(§5.1) 독립 가정은 측정으로 확인해야 합니다. 그래서 형사에서 유죄는 <b>세 AI 전원이 합리적 의심 없는 증명으로 판단한 경우에만</b> 인정하고, 나머지는 무죄로 둡니다. 양형은 법정형 범위로 자른 평균을 씁니다.</p>
+<h3>7.3 가사와 행정</h3>
+<ul>
+<li><b>가사.</b> 자녀의 복리는 합의와 압박보다 우선하고, 거래 대상이 아닙니다. 가정폭력·학대의 징후가 보이면 합의 압박을 즉시 풀고 직접 협상을 요구하지 않으며 지원기관을 안내합니다. 쟁점 SP가 당사자와 따로 대화하는 구조는 이런 사안에서 장점입니다. 자녀 안전처럼 되돌릴 수 없는 위험의 판단은 평균 대신 가장 보수적인 값을 채택하는 방안을 권합니다.</li>
+<li><b>행정.</b> 행정청은 법률적합성에 구속되므로 법률이 허용하지 않은 합의를 할 수 없습니다. 조정은 재량 범위 안에서만 다루고, 쟁점은 권한·절차·형식·내용, 재량의 일탈·남용 순으로 정리합니다.</li>
+</ul>
+<div class="box w"><b class="t">미검증 사항</b>가사 사건의 조정 전치, 신분관계 합의의 효력, 행정심판 전치와 제소기간, 형사 자백의 임의성·보강증거 규칙 등 개별 법령은 이 문서가 확인하지 않았습니다. 방법론은 확인 수단이 기억뿐인 법령을 [미검증]으로 표시하도록 규정합니다.</div>
+</section>
+
+<section id="agent">
+<h2><span class="n">8</span>대리 주체: 인간 대리인 대 대리 AI</h2>
+<div class="box w"><b class="t">먼저, 증명의 지위</b>“대리 AI(원고 나비·피고 나비)에 의한 중재·조정이 인간 당사자와 인간 법률가에 의한 것보다 합리적이고 효과적이다”는 <b>일반적으로는 증명되지 않습니다.</b> 증명되는 것은 조건부 명제이고, 그 조건이 현실에서 성립하는지는 실험으로 검증할 가설입니다. 인간과 AI가 법과 원칙을 적용하는 방식에 본질적 차이가 있다는 전제도, 본질이 아니라 <b>설계 선택</b>의 문제로 보는 편이 정확합니다.</div>
+<h3>8.1 비교의 기준: 합의 구간의 폭</h3>
+<div class="eq">S = (c_P + c_D) − (k_P + k_D)      합의로 절감되는 비용
+Δ = p_P − p_D                       두 쪽이 추정한 승소확률의 불일치
+W = S − X·Δ                          합의 구간의 폭 (W ≥ 0이면 합의 가능)</div>
+<div class="thm"><b class="h">정리 5 (조건부).</b> 인간 대리 체제(H)와 대리 AI 체제(A)에서 W_A &gt; W_H일 필요충분조건은 <code>X·(Δ_H − Δ_A) &gt; S_H − S_A</code>입니다. 즉 <b>추정 불일치를 줄여서 얻는 가치가, 비용 절감이 작아져서 잃는 합의 유인보다 클 때</b> 대리 AI가 낫습니다.</div>
+<p><b>주의: 대리 AI는 비용도 낮춥니다.</b> 판결까지 가는 비용 c가 작아지면 합의로 절감되는 S도 작아져 압박이 약해집니다. 그래서 대리 AI의 이점은 비용이 아니라 <b>추정 불일치 Δ의 축소</b>에서 나와야 합니다. 판결 뒤의 인간 법원 비용(c_H)은 두 체제에서 같으므로 압박의 기저는 유지됩니다.</p>
+<h3>8.2 합의 확률로 보면</h3>
+<p>불일치를 Δ ~ N(b, v²)로 보면 합의 확률은 <code>Pr(합의) = Φ( (S/X − b) / v )</code>입니다. b는 평균적인 낙관 편향입니다. 당사자들이 자신의 승소 가능성을 높게 보는 자기 서비스 편향(Babcock·Loewenstein 1997)이 있으면 b &gt; 0입니다.</p>
+<ul>
+<li>b와 v가 줄면 합의 확률이 오릅니다. 대리 AI가 옹호와 추정을 분리하고 공통 프로토콜로 같은 사실·원칙·상식을 쓰면 b와 v가 줄 수 있습니다(§2).</li>
+<li>b &gt; S/X이면 인간 체제의 합의는 우연(노이즈)으로만 생깁니다. 이 경우 분산만 줄이면 오히려 합의 확률이 내려갈 수 있으므로, <b>편향 b를 먼저 줄여야</b> 합니다.</li>
+</ul>
+<p>계산 예(§10의 10.4): 인간 체제 S = 2,400만 원, b = 0.15, v = 0.15이면 Pr ≈ 0.73. 대리 AI 체제 S = 800만 원, b = 0.02, v = 0.06이면 Pr ≈ 0.84(비용 절감은 줄었어도 불일치가 크게 줄어 우세). 대리 AI의 편향이 b = 0.07로 남으면 Pr ≈ 0.57로 오히려 불리합니다.</p>
+<h3>8.3 구조적 차이는 ‘법 적용의 본질’이 아니라 설계 가능한 속성입니다</h3>
+<table>
+<tr><th>속성</th><th>대리 AI가 유리할 수 있는 점</th><th>대리 AI의 한계·위험</th></tr>
+<tr><td>이해관계·감정</td><td>보수 구조나 감정적 몰입에서 자유롭게 설계할 수 있음(대리인의 보수가 소송 지속과 연동되면 합의 문턱이 의뢰인보다 높아질 수 있음)</td><td>의뢰인의 견해에 맞추려는 아첨 경향이 자기 서비스 편향을 AI 안에 다시 들여올 수 있음</td></tr>
+<tr><td>약속(commitment)</td><td>공개·고정된 SP와 프로토콜로 협상 규칙을 믿을 수 있게 약속할 수 있음</td><td>약속이 경직되면 상황 변화에 대응하지 못함</td></tr>
+<tr><td>일관성·비용·속도</td><td>같은 입력에 비슷한 출력, 낮은 비용, 빠른 응답</td><td>일관성이 곧 정확성은 아님. 환각, 서로 다른 AI 사이의 상관 오류</td></tr>
+<tr><td>정보 공유</td><td>공통지식(사실 목록)을 만드는 데 유리(§2)</td><td>상대방 AI의 조작(프롬프트 주입), 비공개 정보 은닉</td></tr>
+<tr><td>책임·윤리</td><td>-</td><td>책임 소재, 비밀유지특권 부재, 변호사의 직업윤리와 재량적 판단을 대체하지 못함</td></tr>
+</table>
+<p>또 하나의 한계: <b>대리 AI도 합의 불가 영역을 없애지 못합니다.</b> 사적 정보가 있는 양자 협상에서 효율·유인양립·개인합리성·예산균형을 동시에 만족하는 메커니즘이 없다는 Myerson–Satterthwaite 정리는 AI에도 적용됩니다.</p>
+<h3>8.4 대리 AI가 정말 낫게 만드는 규칙</h3>
+<ol>
+<li><b>옹호와 추정의 분리.</b> 대리 AI는 유리한 주장을 하되, 승소확률과 합의 구간의 추정은 정직하게 따로 냅니다. 과대 추정을 금지하고 불리한 사실·법리도 추정에 반영합니다(방법론 0-C-7).</li>
+<li><b>사람이 최종 결정자.</b> 대리 AI는 조정안을 제안·검토할 뿐이며, 수락과 서명은 항상 사람이 합니다.</li>
+<li><b>인간 법률가의 조력을 받을 권리를 막지 않습니다.</b> 대리 AI는 대체가 아니라 선택지입니다.</li>
+<li><b>추정 정확도의 기록과 보정.</b> 예측과 결과의 차이(Brier 점수 등)를 쌓아 대리 AI의 추정 품질을 측정합니다.</li>
+</ol>
+<h3>8.5 검증 계획 (가설을 증거로)</h3>
+<p>사전 등록한 가설 H1: <code>E|Δ_A| &lt; E|Δ_H|</code>, H2: 합의율·소요 시간·비용·의뢰인 만족·번복률이 인간 체제보다 낫다. 방법: 과거에 판결이 난 사건 N건으로 같은 사건에서 인간 대리인과 대리 AI의 추정(승소확률·합의 구간)을 받아 실제 결과와 비교(보정, Brier 점수)하고, 시험용 운영에서 사건을 두 방식에 무작위 배정해 합의율을 비교합니다. <b>이 증거가 쌓이기 전에는 “인간보다 낫다”를 입증된 사실처럼 쓰지 않습니다.</b></p>
+<div class="box w"><b class="t">법률 검토</b>대리 AI가 당사자를 대신해 법률사무를 처리하는 것이 변호사법상 법률사무 취급 제한에 해당하는지, 보수 수취 여부와 함께 확인이 필요합니다(이 문서는 확인하지 않았습니다).</div>
+</section>
+
+<section id="dual">
+<h2><span class="n">9</span>이원 구조: AI 재판부와 인간 법원의 분업</h2>
+<p>두 체제를 하나만 고르는 대신, <b>비교우위</b>에 따라 사건을 나누는 설계입니다. 절대우위(어느 쪽이 더 잘하는가)와 비교우위(어느 쪽이 상대적으로 덜 손해 보는가)를 나누어 적습니다. 아래 표는 <b>설계 가설</b>이며 대부분 §8.5의 검증 실험으로 확인되기 전까지 추정입니다.</p>
+<table>
+<tr><th>구분</th><th>AI 재판부</th><th>인간 법원</th></tr>
+<tr><td><b>절대우위</b></td><td>비용, 속도(분·시간 단위), 24시간 접근성, 같은 사실에 같은 결론을 내는 일관성, 대량 처리, 판단 근거의 전수 기록</td><td>정당성(헌법상 재판받을 권리와 국가 권위), 집행력, 증인·당사자 신문과 현장 판단, 가치 충돌의 최종 판단, 책임 소재, 선례 형성과 법의 발전</td></tr>
+<tr><td><b>비교우위</b></td><td>사실 관계가 단순하고 규범이 명확하며 금액이 작은 사건에서 비용 대비 정확도, 사건을 쟁점으로 정리하는 일, 법리의 일률적 적용</td><td>규범이 모호하거나 충돌하는 사건, 증거의 신빙성이 핵심인 사건, 되돌릴 수 없는 결과(자유·신분·생명), 새로운 법적 문제</td></tr>
+<tr><td><b>절대열위</b></td><td>정당성·집행력(자체로는 없음), 환각과 오류, 모델 간 상관 오류, 조작·프롬프트 주입에 취약, 책임의 귀속</td><td>비용, 시간, 접근성, 판사에 따라 달라지는 편차, 처리 용량의 한계</td></tr>
+<tr><td><b>비교열위</b></td><td>가치 판단이 결과를 좌우하는 사건, 새로운 사정, 신빙성 판단, 비언어적 정보</td><td>소액·단순 사건(비용이 다툼 가액을 넘음), 반복적·정형적 사건</td></tr>
+</table>
+<h3>9.1 배정 규칙의 골격</h3>
+<p>사건을 AI 재판부에 일임할지는 기대 손실의 비교로 정합니다. 사건 i에서 AI의 기대 비용을 C_A(i), 인간 법원의 기대 비용을 C_H(i)라 하면</p>
+<div class="eq">C_A(i) = c_A + e_A(i)·L(i) + (1 − 수용률)·(불복 비용)
+C_H(i) = c_H + e_H(i)·L(i)
+
+AI 배정 조건: C_A(i) &lt; C_H(i)     (c: 절차 비용, e: 오판 확률, L: 오판 손실)</div>
+<p>소액·단순 사건은 L이 작고 c_H가 상대적으로 커서 조건이 쉽게 성립합니다. 반대로 L이 크거나(자유·신분·거액) 되돌릴 수 없는 사건은 e_A의 작은 차이도 크게 작용하므로 인간 법원이 맡는 것이 옳습니다. 이 설계는 <b>불복권으로 안전판</b>을 둡니다(§6). 불복은 언제나 인간 법원으로 열려 있으므로 AI 판단은 확정이 아니라 첫 단계입니다.</p>
+<h3>9.2 사건 분류 기준(제안)</h3>
+<table>
+<tr><th>구분</th><th>기준</th><th>처리</th></tr>
+<tr><td>A. 일상·소액</td><td>금액 작음, 사실 다툼 적음, 규범 명확(예: 소액 대금, 보증금 반환, 층간소음 초기 조정, 환불)</td><td>AI 재판부(합의 우선), 불복 시 인간 법원</td></tr>
+<tr><td>B. 중간</td><td>금액이 크거나 사실 다툼이 있음</td><td>AI 조정까지(합의 시도), 판결은 당사자가 AI 판결을 선택한 경우에 한함</td></tr>
+<tr><td>C. 첨예·중대</td><td>가치·도덕·법원칙 충돌, 신분·자유·생명, 형사 유죄, 헌법·새로운 법적 쟁점</td><td>인간 법원. AI는 쟁점 정리와 자료 정리만 보조</td></tr>
+</table>
+<h3>9.3 이 전환이 일으키는 변화와 위험</h3>
+<ul>
+<li><b>접근성 변화.</b> 법원이 특별한 순간의 일이 아니라 일상적 호출이 되면, 현재 비용 때문에 포기되던 소액 분쟁이 제기됩니다. 이는 권리 구제를 늘리지만 <b>분쟁 건수의 폭증</b>도 일으킬 수 있습니다(제소 비용이 내려가면 제소가 늘어남). 남용 방지(건당 소액 수수료, 반복 제소 제한)가 필요합니다.</li>
+<li><b>법의 발전.</b> 소액·일상 사건에서 판례가 생기지 않으면 규범이 고정될 수 있습니다. AI 재판의 결과를 익명 통계로 환류해 입법·판례 변화의 신호로 쓰는 방안이 필요합니다.</li>
+<li><b>분류 자체가 판단.</b> 사건을 A·B·C로 나누는 일을 누가 하는지가 핵심입니다. 당사자 합의(양쪽이 AI 재판을 동의)를 원칙으로 하고, 한쪽이 거부하면 인간 법원으로 가게 하는 것이 안전합니다. 그러나 이 거부권은 §4의 압박 설계와 충돌하지 않도록 ‘거부해도 불이익 없음’과 ‘협조 거부 시 비용 전가’를 구분해야 합니다.</li>
+<li><b>접근의 불평등.</b> AI 재판이 ‘값싼 이류 재판’이 되어 소액 사건의 당사자(주로 저소득층)에게만 적용되지 않도록, 불복권과 인간 법원 접근을 실질적으로 보장해야 합니다.</li>
+<li><b>법적 근거.</b> 재판받을 권리, 법관에 의한 재판, 중재 합의의 효력, 소액사건·조정 제도와의 관계는 이 문서가 확인하지 않았습니다. 시험용을 넘어서려면 법률 검토가 선행되어야 합니다.</li>
+</ul>
+<div class="box w"><b class="t">증명의 지위</b>이원 구조가 현행 체제보다 사회 전체의 후생을 높인다는 주장은 <b>비교우위 논거와 위 부등식으로 정당화되는 설계 가설</b>입니다. e_A·e_H의 실제 값과 수용률은 측정되지 않았으므로 §8.5의 실험(사건 유형별 오판률, 불복률, 비용, 만족도)으로 확인해야 합니다.</div>
+</section>
+
+<section id="calc">
+<h2><span class="n">10</span>계산기</h2>
+<p>숫자를 바꿔 구간과 평균을 확인합니다. 단위는 원입니다. 기본값은 계산 예시이며 실제 사건의 값이 아닙니다.</p>
+<h3>10.1 조정 합의 구간 (정리 1)</h3>
+<div class="calc">
+<div><label>청구액 X</label><input id="X" type="number" value="100000000"></div>
+<div><label>본안 인용 확률 μ (0~1)</label><input id="mu" type="number" step="0.05" value="0.6"></div>
+<div><label>P의 재판 비용 c_P</label><input id="cP" type="number" value="15000000"></div>
+<div><label>D의 재판 비용 c_D</label><input id="cD" type="number" value="15000000"></div>
+<div><label>P의 조정 비용 k_P</label><input id="kP" type="number" value="3000000"></div>
+<div><label>D의 조정 비용 k_D</label><input id="kD" type="number" value="3000000"></div>
+<div><label>편향 δ(원 구상, 0이면 없음)</label><input id="dl" type="number" value="0"></div>
+</div>
+<div class="out" id="o1"></div>
+<h3>10.2 비용 전가 (정리 3)</h3>
+<div class="calc">
+<div><label>P가 본 기대 인용액 E[A]</label><input id="eA" type="number" value="70000000"></div>
+<div><label>조정안 m</label><input id="m" type="number" value="58000000"></div>
+<div><label>Pr(A ≤ m) (P의 믿음, 0~1)</label><input id="pr" type="number" step="0.05" value="0.3"></div>
+<div><label>부담액 φ</label><input id="ph" type="number" value="8000000"></div>
+</div>
+<div class="out" id="o2"></div>
+<h3>10.3 세 AI의 평균 (§5)</h3>
+<div class="calc">
+<div><label>모델 1 판단</label><input id="a1" type="number" value="55000000"></div>
+<div><label>모델 2 판단</label><input id="a2" type="number" value="60000000"></div>
+<div><label>모델 3 판단</label><input id="a3" type="number" value="80000000"></div>
+<div><label>이상치 기준 τ</label><input id="tau" type="number" value="10000000"></div>
+<div><label>오차 상관 ρ (0~1)</label><input id="rho" type="number" step="0.1" value="0.3"></div>
+</div>
+<div class="out" id="o3"></div>
+<h3>10.4 합의 확률: 인간 체제 대 대리 AI 체제 (§8)</h3>
+<div class="calc">
+<div><label>청구액 X</label><input id="hX" type="number" value="100000000"></div>
+<div><label>인간: 합의 절감 S_H</label><input id="hS" type="number" value="24000000"></div>
+<div><label>인간: 평균 낙관 편향 b_H</label><input id="hb" type="number" step="0.01" value="0.15"></div>
+<div><label>인간: 불일치 표준편차 v_H</label><input id="hv" type="number" step="0.01" value="0.15"></div>
+<div><label>대리 AI: 합의 절감 S_A</label><input id="aS" type="number" value="8000000"></div>
+<div><label>대리 AI: 평균 편향 b_A</label><input id="ab" type="number" step="0.01" value="0.02"></div>
+<div><label>대리 AI: 표준편차 v_A</label><input id="av" type="number" step="0.01" value="0.06"></div>
+</div>
+<div class="out" id="o4"></div>
+</section>
+
+<section id="state">
+<h2><span class="n">11</span>구현 상태·결정 사항·법률 검토</h2>
+<h3>8.1 구현 상태</h3>
+<table>
+<tr><th>항목</th><th>상태</th><th>비고</th></tr>
+<tr><td>쟁점 SP, 당사자별 별도 대화, 전체 기록, 기록 해시 서명 결속</td><td><span class="chip ok">시험용 구현</span></td><td>전용 키 <code>KLAW_KEY_ISSUE</code> 등록 후 동작. 실제 호출·두 계정 동시 접속은 미확인</td></tr>
+<tr><td>사건·쟁점은 SP만 작성, 당사자는 동의·이의·PDV 증명</td><td><span class="chip ok">시험용 구현</span></td><td>서버가 당사자의 직접 입력을 거부</td></tr>
+<tr><td>조정심(균형점 조정안·합의 라운드)</td><td><span class="chip wn">부분</span></td><td>현행 재판관 나비의 균형점 판결안과 합의 라운드. 조정안 봉인·비용 전가는 미구현</td></tr>
+<tr><td>판결심(서로 독립된 세 AI 평균)</td><td><span class="chip pl">미구현</span></td><td>세 공급자 키·호출 어댑터, 쟁점별 평균, 이상치 규칙, 상관 측정 필요</td></tr>
+<tr><td>사건 유형(민사·가사·형사·행정) 선택, 유형별 호칭·고지·SP 지침</td><td><span class="chip ok">시험용 구현</span></td><td>티켓에 유형 저장, 쟁점 SP에 유형별 지침 전달. 형사는 시뮬레이션 전용</td></tr>
+<tr><td>K-Law v19.0 방법론(제0-B 유형 어댑터, 제0-C 합의·판결 구조)</td><td><span class="chip ok">작성·배포</span></td><td>기존 6단계 시뮬레이션 엔진의 동작은 바꾸지 않았음</td></tr>
+<tr><td>이원 구조(사건 분류 A·B·C, 배정 규칙)</td><td><span class="chip pl">설계</span></td><td>§9. 분류 기준·법적 근거 미확정</td></tr>
+<tr><td>대리 AI의 추정 정확도 기록·검증 실험</td><td><span class="chip pl">설계</span></td><td>§8.5</td></tr>
+<tr><td>협조 규칙 공지, 총 압박 상한</td><td><span class="chip pl">설계</span></td><td>구현 시 티켓 열기·조정 시작 화면에 공지</td></tr>
+<tr><td>번복률·정확도 기록</td><td><span class="chip pl">설계</span></td><td>구속 모드 전 데이터 수집</td></tr>
+</table>
+<h3>8.2 이 문서가 임의로 정한 사항(바꾸실 수 있음)</h3>
+<ul>
+<li>구속 모드의 기본은 <b>§4(본안 비공개 + 비용 전가)</b>로 하고, 원 구상(δ 편향)은 시험용에서만 허용한다고 적었습니다.</li>
+<li>판결의 합산은 평균이되, 범위 제한과 이상치 표시를 둔다고 적었습니다(중앙값은 대안).</li>
+<li>인간 법원 비용을 높이는 것은 목적이 아니며, 합의된 사실 기록을 재사용하는 방향을 우선합니다.</li>
+</ul>
+<h3>8.3 구속 모드 전 법률 검토가 필요한 항목</h3>
+<ul>
+<li>재판청구권과 불복 비용의 관계, 비용 전가의 한도.</li>
+<li>조정 중 진술의 비밀 보호와 후속 절차에서의 증거 사용 제한(국제적으로는 미국 연방증거규칙 408, UNCITRAL 조정 모델법 등이 참고되지만, 국내법 확인은 이 문서가 하지 않았습니다).</li>
+<li>AI 판결에 중재의 효력을 약정하는 경우의 요건과 취소 사유.</li>
+<li>세 공급자로의 당사자 정보 이전(개인정보, 국외 이전, 이용 약관).</li>
+<li>쟁점 SP가 하는 고지의 문구(불리한 진술의 위험), 형사 진술거부권 고지.</li>
+<li>대리 AI의 법률사무 취급 가능 여부(변호사법).</li>
+</ul>
+<h3>8.4 참고</h3>
+<p>Mnookin &amp; Kornhauser (1979), “Bargaining in the Shadow of the Law” · Aumann (1976), “Agreeing to Disagree” · 콩도르세 배심정리 · 영국 민사소송규칙 Part 36, 미국 연방민사소송규칙 Rule 68(제안 거절 시 비용 부담) · Halsey v Milton Keynes (2004, 영국, 대체적 분쟁해결 부당 거부와 비용) · Babcock &amp; Loewenstein (1997), “Explaining Bargaining Impasse: The Role of Self-Serving Biases” · Myerson &amp; Satterthwaite (1983), “Efficient Mechanisms for Bilateral Trading”. 위 출처는 제가 문헌을 직접 열람해 확인한 것이 아니므로 인용 전에 원문을 확인하시기 바랍니다.</p>
+</section>
+
+<section id="sym">
+<h2><span class="n">12</span>기호표</h2>
+<table>
+<tr><th>기호</th><th>뜻</th></tr>
+<tr><td>P, D</td><td>원고, 피고</td></tr>
+<tr><td>X</td><td>청구액</td></tr>
+<tr><td>q = μX</td><td>본안만 본 기대 인용액(μ: 인용 확률)</td></tr>
+<tr><td>p_P, p_D</td><td>P가 본 / D가 본 P의 승소확률</td></tr>
+<tr><td>c_P, c_D</td><td>판결까지 가는 비용</td></tr>
+<tr><td>k_P, k_D</td><td>조정 비용(c보다 작음)</td></tr>
+<tr><td>m</td><td>조정안(D가 P에게 지급할 금액)</td></tr>
+<tr><td>δ, δ̂</td><td>비협조 당사자에게 불리한 판결 편향(실제 / 당사자가 믿는 값)</td></tr>
+<tr><td>φ</td><td>조정안 거부 후 결과가 나아지지 않을 때 부담하는 비용</td></tr>
+<tr><td>A_i, A</td><td>판결심 i의 판단 / 세 값의 평균</td></tr>
+<tr><td>σ², ρ, n_eff</td><td>오차 분산, 모델 간 오차 상관, 유효 판사 수</td></tr>
+<tr><td>q_H, c_H</td><td>인간 법원의 기대 결과 / 추가 비용</td></tr>
+<tr><td>R(I)</td><td>쟁점 I에 대해 사실·원칙·상식으로 정당화되는 해석의 집합</td></tr>
+</table>
+</section>
+</div>
+<footer>K-Law 합의·판결 설계 근거 v0.3 · 시험용(가상 재판) 기준이며 법적 효력이 없습니다. 모형은 단순화한 것으로 형식 검증을 받지 않았습니다.</footer>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var n = function (id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+  var w = function (x) { return Math.round(x).toLocaleString('ko-KR') + '원'; };
+  function c1() {
+    var X = n('X'), q = n('mu') * X, cP = n('cP'), cD = n('cD'), kP = n('kP'), kD = n('kD'), d = n('dl');
+    var lo0 = q - cP + kP, hi0 = q + cD - kD, lo = lo0 - d, hi = hi0 + d;
+    $('o1').innerHTML = '본안 기대 인용액 q = <b>' + w(q) + '</b><br>δ 없음: 합의 구간 <b>' + w(lo0) + ' ~ ' + w(hi0) + '</b> (폭 ' + w(hi0 - lo0) + ')<br>δ 적용: 합의 구간 <b>' + w(lo) + ' ~ ' + w(hi) + '</b> (폭 ' + w(hi - lo) + ')' +
+      (hi0 < lo0 ? '<br><b style="color:#b3261e">합의 구간이 비어 있습니다(비용 가정을 확인하세요).</b>' : '') +
+      (d ? '<br>δ 때문에 q보다 불리한 조정안도 최대 ' + w(d) + '만큼 더 수용됩니다(압박의 크기 = 본안에서의 이탈).' : '');
+  }
+  function c2() {
+    var eA = n('eA'), m = n('m'), pr = n('pr'), ph = n('ph'), cP = n('cP'), kP = n('kP');
+    var gain = eA - m, need = cP - kP + ph * pr, refuse = gain > need;
+    $('o2').innerHTML = '거부의 기대 이점 E[A] − m = <b>' + w(gain) + '</b>, 거부에 드는 몫 c_P − k_P + φ·Pr = <b>' + w(need) + '</b><br>P에게 합리적인 선택: <b>' + (refuse ? '거부(판결로 간다)' : '조정안 수용') + '</b>';
+  }
+  function c3() {
+    var a = [n('a1'), n('a2'), n('a3')], tau = n('tau'), rho = Math.max(0, Math.min(1, n('rho')));
+    var mean = (a[0] + a[1] + a[2]) / 3, s = a.slice().sort(function (x, y) { return x - y; }), med = s[1], worst = 0, wi = 0;
+    for (var i = 0; i < 3; i++) { var others = (a[0] + a[1] + a[2] - a[i]) / 2, dv = Math.abs(a[i] - others); if (dv > worst) { worst = dv; wi = i; } }
+    var neff = 3 / (1 + 2 * rho), vr = (1 + 2 * rho) / 3;
+    $('o3').innerHTML = '평균 <b>' + w(mean) + '</b> · 중앙값 <b>' + w(med) + '</b> (차이 ' + w(Math.abs(mean - med)) + ')<br>가장 먼 값: 모델 ' + (wi + 1) + ' (나머지 둘의 평균에서 ' + w(worst) + ' 떨어짐) → <b>' + (worst >= tau ? '이상치 표시(모델 간 합의 낮음, 재심·검토 대상)' : '기준 이내') + '</b><br>유효 판사 수 n_eff = <b>' + neff.toFixed(2) + '</b>, 평균의 분산은 한 모델의 <b>' + vr.toFixed(2) + '</b>배';
+  }
+  function phi(z) { var t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return 0.5 * (1 + (z < 0 ? -y : y)); }
+  function c4() {
+    var X = n('hX') || 1, h = phi((n('hS') / X - n('hb')) / (n('hv') || 1e-9)), a = phi((n('aS') / X - n('ab')) / (n('av') || 1e-9));
+    $('o4').innerHTML = '합의 확률 Pr = Φ((S/X − b)/v)<br>인간 체제 <b>' + (h * 100).toFixed(1) + '%</b> · 대리 AI 체제 <b>' + (a * 100).toFixed(1) + '%</b> → ' + (a > h ? '대리 AI 체제가 ' + ((a - h) * 100).toFixed(1) + '%p 높음' : a < h ? '대리 AI 체제가 ' + ((h - a) * 100).toFixed(1) + '%p 낮음(편향·불일치 축소가 부족하거나 비용 절감 손실이 큼)' : '같음');
+  }
+  function all() { c1(); c2(); c3(); c4(); }
+  Array.prototype.forEach.call(document.querySelectorAll('.calc input'), function (e) { e.addEventListener('input', all); });
+  all();
+})();
+</script>
+</body>
+</html>

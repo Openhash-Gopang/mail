@@ -260,3 +260,26 @@ test('쟁점 SP: 전용 키 · 당사자별 따로 대화(서로 안 보임) · 
   assert.deepEqual(parseIssueReply('말만 있음'), { body: '말만 있음', act: null });
   assert.deepEqual(parseIssueReply('a\n===추가===\n쟁점|1, 2|거절은 방해인가?\n사건||둘째\n=====').act, { type: 'issue', refs: [1, 2], text: '거절은 방해인가?' }, '첫 줄만');
 });
+
+test('사건 유형: 생성 시 저장·조회되고 기본은 민사이며 알 수 없는 값은 민사로 처리된다', async () => {
+  const e = env();
+  const mk = async (extra) => (await call(e, 'ta', 'POST', '/ticket/create', { role: 'P', inviteeMail: 'b@naviweb.kr', track: 'direct', ...extra }));
+  for (const ct of ['civil', 'family', 'criminal', 'admin']) {
+    const c = await mk({ caseType: ct }); assert.equal(c.status, 200, JSON.stringify(c.j));
+    const g = await call(e, 'ta', 'GET', '/ticket/get?id=' + c.j.id);
+    assert.equal(g.j.ticket.caseType, ct);
+    assert.equal(g.j.ticket.methodVersion, 'K-Law v19.0');
+  }
+  const d = await mk({}); assert.equal((await call(e, 'ta', 'GET', '/ticket/get?id=' + d.j.id)).j.ticket.caseType, 'civil');
+  const x = await mk({ caseType: 'weird' }); assert.equal((await call(e, 'ta', 'GET', '/ticket/get?id=' + x.j.id)).j.ticket.caseType, 'civil');
+});
+
+test('사건 유형: UI 에 사건 유형 선택이 있고 방법론에 유형 어댑터와 합의·판결 구조가 있다', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../manual/klaw-ticket.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('tkCase')); for (const k of ['형사', '가사', '행정', '검사', '피고인', '청구인']) assert.ok(ui.includes(k), k);
+  const sp = readFileSync(new URL('../ops/klaw-court/klaw_v19_0.md', import.meta.url), 'utf8');
+  for (const k of ['제0-B부', '제0-C부', '진술거부권', '0-C-7', '옹호와 추정']) assert.ok(sp.includes(k), k);
+  const page = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
+  assert.ok(page.includes('K-Law v19.0')); assert.ok(!page.includes('K-Law v18.2')); assert.ok(page.includes('klaw-design-basis.html'));
+});
