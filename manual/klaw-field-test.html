@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K-Law 필드 테스트 (초안 v0.3)</title>
+<title>K-Law 필드 테스트 (초안 v0.4)</title>
 <style>
 :root{--pri:#0b57d0;--pc:#d3e3fd;--ink:#1f1f1f;--mut:#444746;--line:#c4c7c5;--sf:#f0f4f9;--bg:#f8fafd}
 *{box-sizing:border-box}
@@ -49,7 +49,7 @@ footer{max-width:900px;margin:0 auto;padding:10px 20px 50px;color:var(--mut);fon
 </head>
 <body>
 <header><div class="wrap">
-<h1>K-Law 필드 테스트 <span class="ver">초안 v0.3</span></h1>
+<h1>K-Law 필드 테스트 <span class="ver">초안 v0.4</span></h1>
 <p class="sub">K-Law의 예상을 실제 운영에서 평가하는 계획 · 2026-12-10 · 시험용(가상 재판) 기준 · 관련: <a href="klaw-design-basis.html">합의·판결 설계 근거</a>, <a href="klaw-method.html">방법론</a></p>
 </div></header>
 <div class="wrap">
@@ -75,6 +75,7 @@ footer{max-width:900px;margin:0 auto;padding:10px 20px 50px;color:var(--mut);fon
 <li><a href="#risks">위험과 한계</a></li>
 <li><a href="#decide">판정 기준과 정해야 할 것</a></li>
 <li><a href="#phases">진행 단계</a></li>
+<li><a href="#ratings">이용자 만족도 평가 (실시간 공개)</a></li>
 </ol></nav>
 
 <section id="areas">
@@ -215,7 +216,44 @@ footer{max-width:900px;margin:0 auto;padding:10px 20px 50px;color:var(--mut);fon
 </ol>
 </section>
 
+<section id="ratings">
+<h2><span class="n">9</span>이용자 만족도 평가 (실시간 공개)</h2>
+<p>가상 판결문과 가상 AI 재판을 마친 이용자는 만족도(1~5점)를 반드시 남겨야 다음 AI 호출을 할 수 있습니다. 아래는 받은 평가를 고치거나 가리지 않고 그대로 보여 줍니다. 평가자의 신원은 저장하지 않으며, 점수가 낮은 평가도 같은 방식으로 표시합니다.</p>
+<div id="rtSum" class="box" role="status">불러오는 중…</div>
+<div id="rtChart" style="overflow-x:auto"></div>
+<h3 style="font-size:16px;margin:18px 0 6px">전체 평가 목록 (최신순)</h3>
+<div style="overflow-x:auto"><table id="rtTbl"><thead><tr><th>일시(한국 시간)</th><th>구분</th><th>모델</th><th>점수</th><th>의견</th></tr></thead><tbody></tbody></table></div>
+</section>
+<script>
+(function () {
+  var URL0 = 'https://naviweb-klaw-court.tensor-city.workers.dev', KIND = { solo: '가상 판결문', court: '가상 AI 재판' }, TIER = { low: '최저가', std: '표준', high: '고성능' };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kst(t) { var d = new Date(t + 9 * 3600e3); return d.toISOString().slice(0, 16).replace('T', ' '); }
+  function day(t) { return new Date(t + 9 * 3600e3).toISOString().slice(0, 10); }
+  function draw(items) {
+    var sum = document.getElementById('rtSum'), ch = document.getElementById('rtChart'), tb = document.querySelector('#rtTbl tbody');
+    if (!items.length) { sum.textContent = '아직 받은 평가가 없습니다.'; ch.textContent = ''; tb.innerHTML = ''; return; }
+    var avg = items.reduce(function (a, x) { return a + x.score; }, 0) / items.length, dist = [0, 0, 0, 0, 0]; items.forEach(function (x) { dist[x.score - 1]++; });
+    function av(k) { var a = items.filter(function (x) { return x.kind === k; }); return a.length ? (a.reduce(function (s, x) { return s + x.score; }, 0) / a.length).toFixed(2) + '점(' + a.length + '건)' : '없음'; }
+    sum.innerHTML = '평가 <b>' + items.length + '건</b> · 전체 평균 <b>' + avg.toFixed(2) + '점</b> · 가상 판결문 ' + av('solo') + ' · 가상 AI 재판 ' + av('court') + '<br>점수별 건수 — ' + dist.map(function (n, i) { return (i + 1) + '점 ' + n; }).join(' · ');
+    // 시계열: 일별 평균(선) + 개별 평가(점). 개별 점은 모두 그린다.
+    var W = 760, H = 280, L = 40, R = 14, T = 14, B = 34, t0 = items[0].t, t1 = Math.max(items[items.length - 1].t, t0 + 86400e3);
+    function X(t) { return L + (t - t0) / (t1 - t0) * (W - L - R); } function Y(v) { return T + (5 - v) / 4 * (H - T - B); }
+    var byDay = {}; items.forEach(function (x) { (byDay[day(x.t)] = byDay[day(x.t)] || []).push(x); });
+    var pts = Object.keys(byDay).sort().map(function (d) { var a = byDay[d]; return { x: X(a.reduce(function (s, x) { return s + x.t; }, 0) / a.length), y: Y(a.reduce(function (s, x) { return s + x.score; }, 0) / a.length), d: d, n: a.length, m: a.reduce(function (s, x) { return s + x.score; }, 0) / a.length }; });
+    var g = '';
+    for (var v = 1; v <= 5; v++) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#c4c7c5" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="12" fill="#444746">' + v + '</text>';
+    var ticks = 5; for (var i = 0; i <= ticks; i++) { var tt = t0 + (t1 - t0) * i / ticks; g += '<text x="' + X(tt) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#444746">' + day(tt).slice(5) + '</text>'; }
+    var dots = items.map(function (x) { var jy = (x.t % 7 - 3) * 1.2; return '<circle cx="' + X(x.t) + '" cy="' + (Y(x.score) + jy) + '" r="3.5" fill="' + (x.kind === 'court' ? '#b3261e' : '#0b57d0') + '" fill-opacity=".45"><title>' + esc(kst(x.t) + ' ' + KIND[x.kind] + ' ' + x.score + '점') + '</title></circle>'; }).join('');
+    var line = pts.length > 1 ? '<polyline fill="none" stroke="#1f1f1f" stroke-width="2" points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : '';
+    var pm = pts.map(function (p) { return '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="#1f1f1f"><title>' + esc(p.d + ' 일 평균 ' + p.m.toFixed(2) + '점(' + p.n + '건)') + '</title></circle>'; }).join('');
+    ch.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="만족도 시계열: 평가 시각별 점수와 일별 평균">' + g + dots + line + pm + '</svg><div style="font-size:13px;color:#444746">● 검은 선·점: 일별 평균 &nbsp; <span style="color:#0b57d0">●</span> 가상 판결문 개별 평가 &nbsp; <span style="color:#b3261e">●</span> 가상 AI 재판 개별 평가 (세로축 1~5점, 가로축 날짜)</div>';
+    tb.innerHTML = items.slice().reverse().map(function (x) { return '<tr><td>' + kst(x.t) + '</td><td>' + (KIND[x.kind] || '') + '</td><td>' + (TIER[x.tier] || '') + '</td><td>' + x.score + '</td><td>' + (esc(x.comment) || '—') + '</td></tr>'; }).join('');
+  }
+  fetch(URL0 + '/public/ratings').then(function (r) { return r.json(); }).then(function (j) { draw(j.items || []); }).catch(function () { document.getElementById('rtSum').textContent = '평가를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.'; });
+})();
+</script>
 </div>
-<footer>K-Law 필드 테스트 초안 v0.3 · 시험용(가상 재판) 기준이며 법적 효력이 없습니다. 지표의 ‘상태’는 저장소에서 확인한 범위만 적었습니다.</footer>
+<footer>K-Law 필드 테스트 초안 v0.4 · 시험용(가상 재판) 기준이며 법적 효력이 없습니다. 지표의 ‘상태’는 저장소에서 확인한 범위만 적었습니다.</footer>
 </body>
 </html>
