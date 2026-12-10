@@ -220,6 +220,70 @@ body.solo #map{display:none}
 .rec-tabs button[aria-selected=true]{color:var(--pri)}
 .rec-tabs button[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--pri)}
 .rec-tabs .cnt{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:10px;background:#ecf0f9;font-size:12px;line-height:20px;text-align:center}
+/* ---- 공개 이력·토론(Material) ---- */
+.mode-tabs{align-items:flex-end}
+.mode-tabs .tabsp{flex:1}
+.mode-tabs .htab{display:inline-flex;align-items:center;gap:6px;padding:0 16px}
+.mode-tabs .htab svg{width:18px;height:18px;fill:currentColor}
+.hbar{display:flex;gap:8px;align-items:center;margin:16px 0 6px;flex-wrap:wrap}
+.hbar .hs{flex:1;min-width:180px;height:40px;border-radius:100px;border:1px solid var(--line2);padding:0 16px;font:inherit;background:#fff}
+.hchip{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;font:500 13px inherit;font-family:inherit;color:var(--sub);cursor:pointer}
+.hchip[aria-pressed=true]{background:#d3e3fd;border-color:#d3e3fd;color:#041e49}
+.hsum{font-size:12px;color:var(--sub);margin:4px 2px 10px}
+.hc{border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:12px;box-shadow:0 1px 2px rgba(60,64,67,.12);overflow:hidden}
+.hc:hover{box-shadow:0 2px 8px rgba(60,64,67,.18)}.hc.mine{border-color:var(--pri);background:#f4f8ff}
+.hc .hh{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 18px 8px;cursor:pointer;font-family:inherit;color:inherit}
+.hc .hh b{display:block;font-weight:500;font-size:15px}
+.hmeta{display:flex;gap:6px 12px;flex-wrap:wrap;color:var(--sub);font-size:12px;margin-top:4px;align-items:center}
+.hav{width:22px;height:22px;border-radius:50%;background:#d3e3fd;color:#041e49;display:inline-grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.htag{border-radius:6px;padding:1px 8px;font-size:11px;font-weight:500;background:#e8eaed;color:var(--sub)}
+.htag.k1{background:#e8f0fe;color:#0842a0}.htag.k2{background:#fce8e6;color:#8c1d18}
+.hrow{display:flex;gap:8px;flex-wrap:wrap;padding:6px 18px 14px;align-items:center}
+.hb{height:34px;padding:0 16px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 13px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hb:hover{background:#eef3fd}.hb[aria-expanded=true]{background:#d3e3fd;border-color:#d3e3fd;color:#041e49}
+.hb:disabled{color:#9aa0a6;background:#f1f3f4;cursor:not-allowed;border-color:var(--line)}
+.hb.fill{background:var(--pri);color:#fff;border-color:var(--pri)}.hb.fill:disabled{background:#c4c7c5;border-color:#c4c7c5;color:#fff}
+.hb.go{margin-left:auto}
+.hp{border-top:1px solid var(--line);background:var(--bg);padding:14px 18px}
+.hp h4{margin:0 0 8px;font:500 13px inherit;font-family:inherit;color:var(--sub)}
+.hrt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin-bottom:12px}
+.hrt div{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px dashed var(--line);padding:3px 0}
+.hrt b{color:#b06000;font-weight:500;letter-spacing:1px}
+.hbx{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:10px;white-space:pre-wrap}
+.hbx .hw{font-size:12px;color:var(--sub);margin-bottom:4px}
+.hempty{color:var(--sub);font-size:13px;padding:8px 2px}
+.hback{display:inline-flex;align-items:center;border:0;background:none;color:var(--pri);font:500 14px inherit;font-family:inherit;cursor:pointer;padding:12px 8px 6px 0}
+.hcase{border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 1px 2px rgba(60,64,67,.12);margin:6px 0 14px;background:#fff}
+.hcase.lnk{cursor:pointer}.hcase b.t{font-weight:500;font-size:16px;display:block}
+.hdoc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px;margin-bottom:12px}
+.hdoc h3{margin:0 0 6px;font:500 14px inherit;font-family:inherit;color:var(--sub)}
+.hdoc .body{white-space:pre-wrap;font-size:14px;line-height:1.65;max-height:520px;overflow:auto}
+.hgate{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line2);border-left:4px solid var(--pri);border-radius:8px;padding:12px 16px;font-size:13px;margin:10px 0}
+.hrb textarea,.hcompose textarea,.hrp textarea{flex:1;width:100%;border:1px solid var(--line2);border-radius:12px;padding:8px 12px;font:inherit;resize:vertical;min-height:44px;background:#fff}
+.hcompose{display:flex;gap:10px;margin:0 0 18px;align-items:flex-end}
+.hdbar{display:flex;align-items:center;gap:10px;margin:0 0 10px}.hdbar h3{margin:0;font:500 15px inherit;font-family:inherit}.hdbar .sp{flex:1}
+.hcm>.hr{display:flex;gap:10px;padding:8px 0}
+.hcm .hbd{flex:1;min-width:0}
+.hcm .hwho{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hnm{display:inline-flex;flex-direction:column;line-height:1.25}.hnm b{font-weight:500;font-size:13px}
+.hnm .lk{align-self:flex-end;font-size:11px;color:#c5221f;display:inline-flex;align-items:center;gap:2px;margin-top:1px}
+.hnm .lk svg{width:11px;height:11px;fill:currentColor}
+.hwhen{font-size:12px;color:var(--sub)}.hbadge{font-size:11px;border-radius:6px;padding:0 6px;background:#e8f0fe;color:#0842a0;margin-left:4px}
+.htx{margin:2px 0 4px;font-size:14px;white-space:pre-wrap}.htx.del{color:var(--sub);font-style:italic}
+.hact{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.hic{height:30px;border-radius:100px;border:0;background:none;color:var(--sub);font:500 12px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:0 10px}
+.hic:hover{background:#f1f3f4}.hic svg{width:18px;height:18px;fill:currentColor}.hic.on{color:#c5221f}.hic:disabled{opacity:.4;cursor:default}
+.hkids{margin-left:15px;padding-left:25px;border-left:2px solid var(--line)}.hkids .hkids{border-left-color:var(--line2)}
+.hrp{display:flex;gap:8px;margin:2px 0 8px;align-items:flex-end}.hrp[hidden]{display:none}
+.hmn{color:var(--pri);font-weight:500}
+.hpop{position:absolute;z-index:30;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 4px 14px rgba(60,64,67,.25);min-width:200px;padding:4px;display:none}
+.hpop.on{display:block}.hpop button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;padding:6px 10px;border-radius:8px;font:inherit;cursor:pointer;text-align:left}
+.hpop button:hover{background:#eef3fd}.hpop small{color:#c5221f;margin-left:auto;font-size:11px}.hpop .hh2{font-size:11px;color:var(--sub);padding:4px 10px}
+.hnt{position:relative}.hnt .dot{background:#c5221f;color:#fff;border-radius:10px;font-size:11px;padding:0 6px}
+.hnl{position:absolute;right:0;top:40px;width:300px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 4px 14px rgba(60,64,67,.25);padding:6px;display:none;z-index:31}.hnl.on{display:block}
+.hnl div{padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}.hnl div:hover{background:#eef3fd}.hnl small{display:block;color:var(--sub)}
+.pubrow{margin-top:8px;font-size:13px;color:var(--sub);display:flex;gap:8px;align-items:flex-start}.pubrow input{margin-top:3px}
+.pubmsg{font-size:12px;color:var(--sub);margin-top:4px}
 .rec-who{color:var(--sub);font-size:12px}
 .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .btn{height:40px;padding:0 24px;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--pri);font:500 14px/20px inherit;font-family:inherit;cursor:pointer}
@@ -412,7 +476,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
   <button type="button" role="tab" id="modeTabSolo" data-mode="solo" aria-selected="true" aria-controls="pane-solo">가상 판결문 생성</button>
   <button type="button" role="tab" id="modeTabCourt" data-mode="court" aria-selected="false" aria-controls="pane-court">가상 AI 재판</button>
+  <span class="tabsp"></span>
+  <button type="button" role="tab" class="htab" id="modeTabHS" data-mode="hsolo" aria-selected="false" aria-controls="pane-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 판결문 이력</button>
+  <button type="button" role="tab" class="htab" id="modeTabHC" data-mode="hcourt" aria-selected="false" aria-controls="pane-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 재판 이력</button>
 </div>
+<div id="pane-hist" role="tabpanel" hidden>
+  <div class="hbar"><input class="hs" id="hQ" type="search" placeholder="사건 개요·작성자로 찾기" aria-label="이력 검색"><button type="button" class="hchip" data-f="all" aria-pressed="true">전체</button><button type="button" class="hchip" data-f="mine" aria-pressed="false">내 이력</button><button type="button" class="hchip" data-f="rated" aria-pressed="false">평가 있는 것</button><button type="button" class="hchip" data-f="talk" aria-pressed="false">토론 많은 순</button></div>
+  <h2 id="hTitle" style="font:500 16px inherit;font-family:inherit;margin:10px 0 0">가상 재판 이력</h2>
+  <div class="hsum" id="hSum" role="status"></div><div id="hList"></div><div style="text-align:center"><button type="button" class="hb" id="hMore" hidden>더 보기</button></div>
+</div>
+<div id="pane-case" role="tabpanel" hidden></div>
+<div id="pane-disc" role="tabpanel" hidden></div>
 <div id="pane-solo" role="tabpanel" aria-labelledby="modeTabSolo">
   <section class="sec" id="sec-solo">
     <div class="card solo">
@@ -434,7 +508,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
           <input type="file" id="soloPick" accept=".txt,.md,.csv,.json,.html,.htm,.docx,text/*" multiple hidden>
           <div class="hint" id="soloMsg" role="status"></div>
         </div>
-        <div class="solo-hint"><span id="soloCnt">0</span> / 8,000자 · 갖고 있는 증거(문자, 계약서, 영수증, 사진)가 있으면 어떤 것인지 같이 적으세요.</div></div>
+        <div class="solo-hint"><span id="soloCnt">0</span> / 8,000자 · 갖고 있는 증거(문자, 계약서, 영수증, 사진)가 있으면 어떤 것인지 같이 적으세요.</div><label class="pubrow"><input type="checkbox" id="soloPub"><span>이 사건을 이력에 공개합니다. 완료되면 사건 개요와 판결문 전문이 모든 이용자에게 보이고, 작성자 이름은 일부만 표시됩니다. 이력에서 언제든 공개를 철회할 수 있습니다.</span></label><div class="pubmsg" id="soloPubMsg" aria-live="polite"></div></div>
       <div class="solo-f"><label for="soloWant">내가 바라는 결과 (선택)</label>
         <input type="text" id="soloWant" maxlength="300" placeholder="예: 보증금 5,000만 원 반환 / 수리비 120만 원 지급 / 대금 800만 원 지급"></div>
       <div class="solo-ex"><span>예시로 채워 보기</span>
@@ -536,6 +610,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
         <div class="hint" id="ovLen">0자</div>
       </div>
       <div class="hint" id="ovMsg" aria-live="polite"></div>
+      <label class="pubrow"><input type="checkbox" id="ovPub"><span>이 사건을 이력에 공개합니다. 완료되면 사건 개요와 판결문 전문이 모든 이용자에게 보이고, 작성자 이름은 일부만 표시됩니다. 이력에서 언제든 공개를 철회할 수 있습니다.</span></label><div class="pubmsg" id="ovPubMsg" aria-live="polite"></div>
       <div class="evid" id="evid">
         <h3 style="margin:14px 0 4px;font-size:15px">데이터 금고에서 관련 데이터 인출</h3>
         <section class="hp" data-nk="ev-help"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">데이터 금고 인출과 증거 제출 안내</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b"><p>원고 또는 피고의 "데이터 금고(PDV)"를 누르면 재판부가 해당 당사자의 나비와 협의해 사건과 관련된 데이터를 그 당사자의 데이터 금고(PDV)에서 꺼내 옵니다. 기록마다 데이터 제공 기관의 디지털 서명이 검증된 것만 나타나며, 기록 시점 이후 위·변조가 없었음은 OpenHash Network가 보장합니다.</p><p><b>지금은 가상의 데이터로 흐름을 시험하는 화면입니다.</b> 나비웹 PDV는 아직 완성되지 않았으므로, 각 당사자는 자기 주장을 뒷받침할 증거(문서, 스캔한 문서, 이미지, 음성, 영상)를 "증거를 직접 첨부"로 낼 수 있습니다. 증거 SP가 핵심 사실을 요약하고 진위 징후를 평가해 아래 패널에 정리합니다. "가상 증거로 시험"은 파일 없이 이 흐름을 미리 보는 단추입니다.</p><p>직접 첨부한 자료에는 제공 기관의 서명이 없어 모두 [미검증] 자료이며, 진위 평가는 감정이 아니라 참고 의견입니다. 첨부한 파일은 분석을 위해 AI 서비스로 전송되고, 원본은 이 화면에 보관되지 않으며 해시와 분석 결과만 남습니다.</p><p id="evAgree"><b>승인의 의미:</b> 원고와 피고가 각자 자기 데이터 금고(PDV)에서 사건 자료의 인출을 승인하는 것은, 두 당사자가 모두 승인했을 때 두 당사자가 이 가상 판결의 결과에 따르기로 합의하는 계약입니다. <span id="evAgreeState"></span></p><div class="hp-a"><button class="hp-x" type="button">닫기</button></div></div></div></div></section>
@@ -1441,6 +1516,190 @@ function rateShow() {
     } catch (e) { er.textContent = e.message || String(e); this.disabled = false; }
   };
 }
+// ---- 공개 이력·토론(2026-12-10) ----
+// 작성자가 "이력에 공개"를 고른 사건만 올라간다. 목록·사건 보기는 누구나, 토론(의견·좋아요·알림)은 로그인한 이용자만.
+var HK = { kind: 'court', items: [], cursor: '', f: 'all', q: '', cur: null, thread: [], sort: 'likes', gate: false };
+var H_ICON = { h: '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', r: '<svg viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>' };
+var H_OUT = { final: '합의 확정', sanction: '허위 근거 제재 패소', referral: '인간 법원 이첩' };
+function hWhen(t) { var d = new Date(t), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function hStars(n) { n = Math.max(0, Math.min(5, Math.round(n))); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+function hApi(path, body, method) { return post(path, body, method || (body !== undefined ? 'POST' : 'GET')); }
+function hLogged() { return !!(auth && auth.ok); }
+// 완료한 사건을 이력에 공개(작성자가 체크한 경우만). 같은 id 로 다시 올려도 같은 항목이 갱신된다.
+async function histPublish(kind, id) {
+  var box = $(kind === 'solo' ? '#soloPub' : '#ovPub'), msg = $(kind === 'solo' ? '#soloPubMsg' : '#ovPubMsg');
+  if (!box || !box.checked || !id) return;
+  var overview, verdict, mode = '', outcome = '';
+  if (kind === 'solo') { overview = $('#soloFacts').value.trim(); verdict = SOLO.r.s3 || ''; outcome = '가상 판결문'; }
+  else { var oc = KC.outcomeOf(S); overview = S.overview.trim(); verdict = oc === 'final' ? KC.finalize(S) : oc === 'sanction' ? (S.t.sanc || '') : oc === 'referral' ? (S.t.ref || '') : ''; mode = S.mode; outcome = H_OUT[oc] || ''; }
+  if (!verdict) return;
+  msg.textContent = '이력에 공개하는 중…';
+  try {
+    if (!auth) await checkAuth();
+    var o = await hApi('/history', { id: id, kind: kind, overview: overview, verdict: verdict, mode: mode, outcome: outcome, tier: window.KlawCost ? KlawCost.tier() : '', name: authorName() });
+    if (!o.r.ok || !o.j.ok) throw new Error(errText(o.r.status, o.j));
+    msg.innerHTML = '이력에 공개했습니다. <a href="#" data-h="' + kind + '">이력 보기</a>';
+    msg.querySelector('a').onclick = function (e) { e.preventDefault(); window.__klawMode(kind === 'solo' ? 'hsolo' : 'hcourt'); };
+  } catch (e) { msg.textContent = '이력에 공개하지 못했습니다: ' + (e.message || e); }
+}
+function hCard(x) {
+  var c = el('div', 'hc' + (x.mine ? ' mine' : ''));
+  c.innerHTML = '<button type="button" class="hh"><b></b><div class="hmeta"><span class="hav"></span><span class="ha"></span><span>·</span><span>' + hWhen(x.t) + '</span><span class="htag ' + (x.kind === 'court' ? 'k2">가상 재판' : 'k1">가상 판결문') + '</span>' + (x.outcome ? '<span class="htag">' + esc(x.outcome) + '</span>' : '') + '</div></button>' +
+    '<div class="hrow"><button type="button" class="hb ev" aria-expanded="false">사용자 평가' + (x.rated ? ' · ' + (x.score || 0).toFixed(1) : '') + '</button><button type="button" class="hb" disabled title="나중에 제공됩니다">K-Law 재평가</button><button type="button" class="hb go dc">토론 ' + (x.cc || 0) + ' ›</button></div><div class="hp" hidden></div>';
+  c.querySelector('b').textContent = x.title; c.querySelector('.hav').textContent = x.author[0]; c.querySelector('.ha').textContent = x.author + (x.mine ? ' (나)' : '');
+  c.querySelector('.hh').onclick = function () { hOpenCase(x.id, x.kind); };
+  c.querySelector('.dc').onclick = function () { hOpenDisc(x.id, x.kind); };
+  var ev = c.querySelector('.ev'), pn = c.querySelector('.hp');
+  ev.onclick = async function () {
+    var open = pn.hidden; pn.hidden = !open; ev.setAttribute('aria-expanded', String(open));
+    if (open && !pn.getAttribute('data-ok')) { pn.textContent = '불러오는 중…'; var o = await hApi('/public/history/' + x.id, undefined, 'GET'); if (o.r.ok) { hRatingInto(pn, o.j); pn.setAttribute('data-ok', '1'); } else pn.textContent = '불러오지 못했습니다.'; }
+  };
+  return c;
+}
+function hRatingInto(pn, d) {
+  pn.innerHTML = '<h4>사용자 평가</h4>';
+  var r = d.rating;
+  if (r) {
+    var g = el('div', 'hrt'); RATE_ITEMS.forEach(function (it) { var n = (r.items || {})[it[0]]; if (n) g.appendChild(el('div', '', '<span>' + esc(it[1]) + '</span><b>' + hStars(n) + '</b>')); }); pn.appendChild(g);
+    if (r.comment) { var b = el('div', 'hbx'); b.innerHTML = '<div class="hw">평가 의견 · ' + hWhen(r.t) + '</div>'; b.appendChild(document.createTextNode(r.comment)); pn.appendChild(b); }
+  } else pn.appendChild(el('div', 'hempty', '아직 사용자 평가가 없습니다.'));
+  if (d.rebuttal) { pn.appendChild(el('h4', '', 'AI 판결문에 대한 사용자의 반박 판결문')); var rb = el('div', 'hbx'); rb.innerHTML = '<div class="hw">' + esc(d.item.author) + '(작성자) · ' + hWhen(d.rebuttal.t) + '</div>'; rb.appendChild(document.createTextNode(d.rebuttal.text)); pn.appendChild(rb); }
+}
+async function hLoad(more) {
+  var list = $('#hList'), sum = $('#hSum');
+  if (!more) { HK.items = []; HK.cursor = ''; list.textContent = ''; sum.textContent = '불러오는 중…'; }
+  var o = await hApi('/public/history?kind=' + HK.kind + (more && HK.cursor ? '&cursor=' + encodeURIComponent(HK.cursor) : ''), undefined, 'GET');
+  if (!o.r.ok) { sum.textContent = '이력을 불러오지 못했습니다(' + errText(o.r.status, o.j) + ').'; return; }
+  HK.items = HK.items.concat(o.j.items || []); HK.cursor = o.j.cursor || ''; hPaintList();
+}
+function hPaintList() {
+  var list = $('#hList'), q = HK.q.trim(), n = 0; list.textContent = '';
+  var its = HK.items.filter(function (x) { return (HK.f !== 'mine' || x.mine) && (HK.f !== 'rated' || x.rated) && (!q || x.title.indexOf(q) >= 0 || x.author.indexOf(q) >= 0); });
+  if (HK.f === 'talk') its = its.slice().sort(function (a, b) { return (b.cc || 0) - (a.cc || 0); });
+  its.forEach(function (x) { list.appendChild(hCard(x)); n++; });
+  $('#hSum').innerHTML = '공개된 ' + (HK.kind === 'court' ? '가상 재판' : '가상 판결문') + ' <b>' + n + '</b>건 · 최신순 · 모든 이용자의 이력(작성자 이름은 일부만 표시)';
+  if (!n) list.appendChild(el('div', 'hempty', HK.items.length ? '조건에 맞는 이력이 없습니다.' : '아직 공개된 이력이 없습니다. 사건을 시작하기 전에 “이력에 공개”를 선택하면 완료 뒤 이곳에 올라옵니다.'));
+  $('#hMore').hidden = !HK.cursor;
+}
+function hShowPane(id) { ['hist', 'case', 'disc'].forEach(function (p) { $('#pane-' + p).hidden = p !== id; }); }
+function hOpenList(kind) { HK.kind = kind; $('#hTitle').textContent = kind === 'court' ? '가상 재판 이력' : '가상 판결문 이력'; hShowPane('hist'); hLoad(false); }
+async function hOpenCase(id, kind) {
+  HK.kind = kind; window.__klawMode(kind === 'solo' ? 'hsolo' : 'hcourt', 'case'); hShowPane('case');
+  var p = $('#pane-case'); p.textContent = '불러오는 중…';
+  var o = await hApi('/public/history/' + id, undefined, 'GET');
+  if (!o.r.ok) { p.innerHTML = ''; var b0 = el('button', 'hback', '‹ 이력으로'); b0.onclick = function () { hOpenList(kind); }; p.appendChild(b0); p.appendChild(el('div', 'hempty', '이 사건은 공개가 철회되었거나 찾을 수 없습니다.')); return; }
+  var d = o.j, it = d.item; HK.cur = it; p.textContent = '';
+  var bk = el('button', 'hback', '‹ ' + (kind === 'court' ? '가상 재판 이력' : '가상 판결문 이력') + '으로'); bk.onclick = function () { hOpenList(kind); }; p.appendChild(bk);
+  var cs = el('div', 'hcase'); cs.innerHTML = '<b class="t"></b><div class="hmeta"><span class="hav"></span><span class="ha"></span><span>·</span><span>' + hWhen(it.t) + '</span><span class="htag ' + (it.kind === 'court' ? 'k2">가상 재판' : 'k1">가상 판결문') + '</span>' + (it.outcome ? '<span class="htag">' + esc(it.outcome) + '</span>' : '') + '</div>';
+  cs.querySelector('.t').textContent = it.title; cs.querySelector('.hav').textContent = it.author[0]; cs.querySelector('.ha').textContent = it.author + (it.mine ? ' (나)' : ''); p.appendChild(cs);
+  var dd = el('div', 'hdoc', '<h3>사건 개요</h3><div class="body"></div>'); dd.querySelector('.body').textContent = d.overview; p.appendChild(dd);
+  var dv = el('div', 'hdoc', '<h3>' + (it.kind === 'court' ? '판결문' : '가상 판결문(AI)') + ' · 법적 효력 없음</h3><div class="body"></div>'); dv.querySelector('.body').textContent = d.verdict; p.appendChild(dv);
+  var ev = el('div', 'hdoc'); hRatingInto(ev, d); p.appendChild(ev);
+  if (it.mine) {
+    var rb = el('div', 'hdoc hrb', '<h3>AI 판결문에 대한 나의 반박 판결문(공개)</h3><textarea rows="5" maxlength="8000" placeholder="AI 판결이 마음에 들지 않으면 내가 생각하는 판결문을 써서 올릴 수 있습니다(20자 이상)."></textarea><div class="hrow" style="padding:8px 0 0"><button type="button" class="hb fill">반박 판결문 게시</button><button type="button" class="hb un">이력에서 내리기(공개 철회)</button><span class="pubmsg"></span></div>');
+    var ta = rb.querySelector('textarea'), pm = rb.querySelector('.pubmsg'); if (d.rebuttal) ta.value = d.rebuttal.text;
+    rb.querySelector('.fill').onclick = async function () { var r2 = await hApi('/history/' + it.id + '/rebuttal', { text: ta.value }); pm.textContent = r2.r.ok ? '게시했습니다.' : errText(r2.r.status, r2.j); if (r2.r.ok) hOpenCase(id, kind); };
+    var un = rb.querySelector('.un'); un.onclick = async function () {
+      if (un.getAttribute('data-c') !== '1') { un.setAttribute('data-c', '1'); un.textContent = '정말 내리시겠습니까? 의견과 좋아요도 함께 지워집니다 — 한 번 더 누르면 내려갑니다'; return; }
+      var r3 = await hApi('/history/' + it.id + '/unpublish', {}); if (r3.r.ok) hOpenList(kind); else pm.textContent = errText(r3.r.status, r3.j);
+    };
+    p.appendChild(rb);
+  }
+  var rw = el('div', 'hrow', '<button type="button" class="hb" disabled title="나중에 제공됩니다">K-Law 재평가</button><button type="button" class="hb go dc">토론 ' + (it.cc || 0) + ' ›</button>'); rw.style.padding = '0'; rw.querySelector('.dc').onclick = function () { hOpenDisc(it.id, kind); }; p.appendChild(rw);
+  window.scrollTo(0, 0);
+}
+// ---- 토론 ----
+function hBell() {
+  var w = el('span', 'hnt', '<button type="button" class="hb">알림 <span class="dot" hidden></span></button><div class="hnl"></div>'), dot = w.querySelector('.dot'), box = w.querySelector('.hnl');
+  async function load() {
+    if (!hLogged()) return; var o = await hApi('/notifications', undefined, 'GET'); if (!o.r.ok) return;
+    dot.hidden = !o.j.unread; dot.textContent = o.j.unread; box.textContent = '';
+    if (!o.j.items.length) box.appendChild(el('div', '', '알림이 없습니다.'));
+    o.j.items.forEach(function (n) { var d = el('div', '', '<b></b>' + ({ mention: '님이 회원님을 언급했습니다', reply: '님이 회원님의 의견에 답글을 남겼습니다', comment: '님이 회원님의 사건에 의견을 남겼습니다' }[n.kind] || '') + '<small></small>'); d.querySelector('b').textContent = n.from; d.querySelector('small').textContent = n.ex + ' · ' + hWhen(n.t); d.onclick = function () { hOpenDisc(n.id, HK.kind, n.cid); }; box.appendChild(d); });
+  }
+  w.querySelector('button').onclick = async function () { var on = !box.classList.contains('on'); box.classList.toggle('on', on); if (on && dot.textContent) { await hApi('/notifications/read', {}); dot.hidden = true; } };
+  load(); return w;
+}
+async function hOpenDisc(id, kind, focus) {
+  HK.kind = kind; window.__klawMode(kind === 'solo' ? 'hsolo' : 'hcourt', 'disc'); hShowPane('disc');
+  var p = $('#pane-disc'); p.textContent = '불러오는 중…';
+  var o = await hApi('/public/history/' + id, undefined, 'GET');
+  if (!o.r.ok) { p.textContent = '이 사건은 공개가 철회되었거나 찾을 수 없습니다.'; return; }
+  var it = o.j.item; HK.cur = it; p.textContent = '';
+  var top = el('div', '', ''); top.style.cssText = 'display:flex;align-items:center'; var bk = el('button', 'hback', '‹ ' + (kind === 'court' ? '가상 재판 이력' : '가상 판결문 이력') + '으로'); bk.onclick = function () { hOpenList(kind); }; top.appendChild(bk); top.appendChild(el('span', '')).style.flex = '1'; if (hLogged()) top.appendChild(hBell()); p.appendChild(top);
+  var cs = el('div', 'hcase lnk'); cs.innerHTML = '<b class="t"></b><div class="hmeta"><span>작성자 </span><span>·</span><span>' + hWhen(it.t) + '</span><span class="htag ' + (it.kind === 'court' ? 'k2">가상 재판' : 'k1">가상 판결문') + '</span></div><span style="color:var(--pri);font-weight:500;font-size:13px;display:inline-block;margin-top:8px">사건 페이지로 이동 ›</span>';
+  cs.querySelector('.t').textContent = it.title; cs.querySelector('.hmeta span').textContent = '작성자 ' + it.author; cs.onclick = function () { hOpenCase(id, kind); }; p.appendChild(cs);
+  if (!hLogged()) { var g = el('div', 'hgate', '토론은 나비웹에 로그인한 이용자만 볼 수 있고 의견을 남길 수 있습니다. 로그인한 뒤 이 화면을 새로 고침하세요.'); var rf = el('button', 'hb fill', '새로 고침'); rf.style.marginLeft = 'auto'; rf.onclick = function () { location.reload(); }; g.appendChild(rf); p.appendChild(g); return; }
+  var box = el('div', ''); p.appendChild(box); await hThread(id, box, focus);
+}
+async function hThread(id, box, focus) {
+  var o = await hApi('/history/' + id + '/comments', undefined, 'GET');
+  if (!o.r.ok) { box.textContent = errText(o.r.status, o.j); return; }
+  HK.thread = o.j.items; hPaintThread(id, box, focus);
+}
+function hPaintThread(id, box, focus) {
+  var T = HK.thread, kids = {}, roots = [], names = {}; box.textContent = '';
+  T.forEach(function (c) { if (!c.mine) names[c.u] = c.ul; if (c.p) (kids[c.p] = kids[c.p] || []).push(c); else roots.push(c); });
+  var live = T.filter(function (c) { return !c.del; }).length;
+  var bar = el('div', 'hdbar', '<h3>토론 · 의견 ' + live + '개</h3><span class="sp"></span>'); [['likes', '좋아요순'], ['new', '최신순']].forEach(function (s) { var b = el('button', 'hchip', s[1]); b.setAttribute('aria-pressed', String(HK.sort === s[0])); b.onclick = function () { HK.sort = s[0]; hPaintThread(id, box); }; bar.appendChild(b); }); box.appendChild(bar);
+  var cp = el('div', 'hcompose', '<textarea class="mt" rows="2" maxlength="2000" placeholder="이 사건의 AI 판결에 대한 의견을 남기세요. @를 치면 토론 참여자를 고를 수 있습니다"></textarea><button type="button" class="hb fill">게시</button>'); box.appendChild(cp);
+  cp.querySelector('button').onclick = function () { hPost(id, box, '', cp.querySelector('textarea')); };
+  roots.sort(function (a, b) { return HK.sort === 'likes' ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t; });
+  if (!roots.length) box.appendChild(el('div', 'hempty', '첫 의견을 남겨 보세요.'));
+  function node(c, dep) {
+    var w = el('div', 'hcm'); w.id = 'hc-' + c.cid;
+    var r = el('div', 'hr'); r.innerHTML = '<span class="hav" style="width:32px;height:32px;font-size:13px"></span><div class="hbd"><div class="hwho"><span class="hnm"><b></b></span><span class="hwhen"></span></div><div class="htx"></div><div class="hact"></div></div>';
+    r.querySelector('.hav').textContent = c.u[0];
+    var nm = r.querySelector('.hnm'); nm.querySelector('b').textContent = c.u; if (c.au) nm.querySelector('b').appendChild(el('span', 'hbadge', '작성자'));
+    if (c.ul > 0) nm.appendChild(el('span', 'lk', H_ICON.h + '<span>' + c.ul + '</span>')).title = '받은 좋아요 합계';
+    r.querySelector('.hwhen').textContent = hWhen(c.t);
+    var tx = r.querySelector('.htx');
+    if (c.del) { tx.className = 'htx del'; tx.textContent = '(삭제된 의견)'; }
+    else { var parts = String(c.text).split(/(@[^\s@]{1,14})/); parts.forEach(function (s) { if (/^@/.test(s) && names[s.slice(1)] !== undefined || /^@/.test(s) && T.some(function (x) { return x.u === s.slice(1); })) { var sp = el('span', 'hmn'); sp.textContent = s; tx.appendChild(sp); } else tx.appendChild(document.createTextNode(s)); }); }
+    var act = r.querySelector('.hact');
+    if (!c.del) {
+      var lk = el('button', 'hic' + (c.liked ? ' on' : ''), H_ICON.h + '<span>' + c.likes + '</span>'); lk.disabled = c.mine; lk.title = c.mine ? '내 의견에는 누를 수 없습니다' : '좋아요';
+      lk.onclick = async function () { var o2 = await hApi('/comments/like', { id: id, cid: c.cid }); if (o2.r.ok) hThread(id, box); }; act.appendChild(lk);
+      var rp = el('button', 'hic', H_ICON.r + '답글'); act.appendChild(rp);
+      var fm = el('div', 'hrp', '<textarea class="mt" rows="2" maxlength="2000"></textarea><button type="button" class="hb fill">게시</button>'); fm.hidden = true; fm.querySelector('textarea').placeholder = c.u + '님에게 답글 · @로 다른 참여자도 부를 수 있습니다';
+      rp.onclick = function () { fm.hidden = !fm.hidden; var t = fm.querySelector('textarea'); if (!fm.hidden) { if (dep >= 3 && !t.value) t.value = '@' + c.u + ' '; t.focus(); } };
+      fm.querySelector('button').onclick = function () { hPost(id, box, c.cid, fm.querySelector('textarea')); };
+      var bd = r.querySelector('.hbd'); bd.appendChild(fm);
+      if (c.mine) { var dl = el('button', 'hic', '삭제'); dl.onclick = async function () { if (dl.getAttribute('data-c') !== '1') { dl.setAttribute('data-c', '1'); dl.textContent = '삭제 확인'; return; } var o3 = await hApi('/comments/delete', { id: id, cid: c.cid }); if (o3.r.ok) hThread(id, box); }; act.appendChild(dl); }
+    }
+    w.appendChild(r);
+    var ch = (kids[c.cid] || []).slice().sort(function (a, b) { return a.t - b.t; });
+    if (ch.length) {
+      var kd = el('div', 'hkids'); w.appendChild(kd);
+      var fold = el('button', 'hic', '답글 ' + ch.length + '개 접기'); fold.style.color = 'var(--pri)'; act.appendChild(fold);
+      fold.onclick = function () { kd.hidden = !kd.hidden; fold.textContent = kd.hidden ? '답글 ' + ch.length + '개 보기' : '답글 ' + ch.length + '개 접기'; };
+      ch.forEach(function (k) { kd.appendChild(node(k, Math.min(dep + 1, 3))); });
+    }
+    return w;
+  }
+  roots.forEach(function (c) { box.appendChild(node(c, 1)); });
+  if (focus) { var f = document.getElementById('hc-' + focus); if (f) f.scrollIntoView({ block: 'center' }); }
+}
+async function hPost(id, box, parent, ta) {
+  var text = ta.value.trim(); if (!text) return;
+  var o = await hApi('/history/' + id + '/comments', { text: text, parent: parent, name: authorName() });
+  if (!o.r.ok) { ta.placeholder = errText(o.r.status, o.j); return; }
+  ta.value = ''; hThread(id, box);
+}
+// @ 멘션: 이 토론에 글을 쓴 사람만 고를 수 있다
+(function () {
+  var pop = el('div', 'hpop'); document.body.appendChild(pop); var cur = null;
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t.classList || !t.classList.contains('mt')) return;
+    var m = /@([^\s@]*)$/.exec(t.value.slice(0, t.selectionStart)); if (!m) { pop.classList.remove('on'); return; }
+    cur = t; var seen = {}, L = [];
+    HK.thread.forEach(function (c) { if (!c.mine && !c.del && !seen[c.u] && c.u.indexOf(m[1]) === 0) { seen[c.u] = 1; L.push(c); } });
+    pop.textContent = ''; pop.appendChild(el('div', 'hh2', L.length ? '이 토론에 참여한 사람' : '일치하는 참여자가 없습니다'));
+    L.forEach(function (c) { var b = el('button', '', '<span class="hav" style="width:24px;height:24px;font-size:11px"></span><span></span>' + (c.ul > 0 ? '<small>♥ ' + c.ul + '</small>' : '')); b.children[0].textContent = c.u[0]; b.children[1].textContent = c.u; b.onmousedown = function (ev) { ev.preventDefault(); var v = t.value, pos = t.selectionStart; t.value = v.slice(0, pos).replace(/@([^\s@]*)$/, '@' + c.u + ' ') + v.slice(pos); t.focus(); pop.classList.remove('on'); }; pop.appendChild(b); });
+    var r = t.getBoundingClientRect(); pop.style.left = (r.left + window.scrollX + 12) + 'px'; pop.style.top = (r.bottom + window.scrollY + 4) + 'px'; pop.classList.add('on');
+  });
+  document.addEventListener('click', function (e) { if (!pop.contains(e.target)) pop.classList.remove('on'); });
+})();
 async function post(path, body, method) {
   if (path === '/v1/call' && ratePending()) { rateShow(); throw new Error('이전 ' + (ratePending().kind === 'court' ? '가상 재판' : '가상 판결문') + '의 만족도 평가를 먼저 남겨 주세요.'); }
   if (path === '/v1/call' && body && !body.tier && window.KlawCost) body.tier = KlawCost.tier();   // 화면 위에서 고른 모델 묶음
@@ -1500,7 +1759,7 @@ async function runStep(id) {
   } finally {
     running = false; runId = ''; save(); render();
     // 이번에 끝난 재판에서만 평가를 묻는다(저장된 옛 사건을 다시 열 때는 묻지 않는다)
-    if (outcome() && !S.rateId) { S.rateId = 'court-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); save(); rateAsk('court', S.rateId); }
+    if (outcome() && !S.rateId) { S.rateId = 'court-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); save(); rateAsk('court', S.rateId); histPublish('court', S.rateId); }
   }
   if (S.status === 'idle') setTimeout(function () { var n = nextId(), el = n && document.getElementById('sec-' + n); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
 }
@@ -1859,14 +2118,20 @@ function init() {
   })();
   // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
   var MODE_KEY = 'klaw-mode';
-  function setMode(m) {
-    var solo = m !== 'court';
-    $('#pane-solo').hidden = !solo; $('#pane-court').hidden = solo;
-    $('#modeTabSolo').setAttribute('aria-selected', solo ? 'true' : 'false'); $('#modeTabCourt').setAttribute('aria-selected', solo ? 'false' : 'true');
-    document.body.classList.toggle('solo', solo);
-    try { localStorage.setItem(MODE_KEY, solo ? 'solo' : 'court'); } catch (e) { /* 저장소를 못 쓰면 건너뜀 */ }
+  var MODE_TABS = { solo: '#modeTabSolo', court: '#modeTabCourt', hsolo: '#modeTabHS', hcourt: '#modeTabHC' };
+  // m: solo | court | hsolo(가상 판결문 이력) | hcourt(가상 재판 이력). sub: 이력 탭 안에서 case(사건 보기)·disc(토론)일 때
+  function setMode(m, sub) {
+    if (!MODE_TABS[m]) m = 'solo';
+    var hist = m === 'hsolo' || m === 'hcourt';
+    $('#pane-solo').hidden = m !== 'solo'; $('#pane-court').hidden = m !== 'court';
+    if (!hist) { $('#pane-hist').hidden = true; $('#pane-case').hidden = true; $('#pane-disc').hidden = true; }
+    else if (!sub) { HK.kind = m === 'hsolo' ? 'solo' : 'court'; hOpenList(HK.kind); }
+    Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).setAttribute('aria-selected', k === m ? 'true' : 'false'); });
+    document.body.classList.toggle('solo', m !== 'court');
+    if (!hist) { try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 저장소를 못 쓰면 건너뜀 */ } }
     try { window.dispatchEvent(new Event('resize')); } catch (e) { /* 무시 */ }
   }
+  window.__klawMode = setMode;
   var SOLO_EX = [
     { side: 'plaintiff', type: 'civil', facts: '2024년 3월 1일 임대차 계약을 맺었다(보증금 5,000만 원, 기간 2년). 2026년 3월 1일 계약이 끝나 이사를 나갔고 열쇠도 돌려주었다. 임대인은 한 달이 지나도록 보증금을 돌려주지 않고, 벽지가 훼손되었다며 300만 원을 빼겠다고 문자로 말했다. 입주할 때와 이사 나갈 때 찍은 사진이 있고, 계약서와 보증금 송금 내역이 있다. 벽지는 오래되어 군데군데 변색된 상태였다.', want: '보증금 5,000만 원 반환' },
     { side: 'defendant', type: 'civil', facts: '2026년 8월 중고 거래 앱으로 노트북을 90만 원에 샀다. 판매자는 “사용감 거의 없음”이라고 적었다. 받아 보니 액정 모서리에 깨진 자국이 있어 앱 채팅으로 항의했고, 판매자는 환불을 거절했다. 대금은 이미 보냈다. 채팅 기록과 받은 날 찍은 사진이 있다. 판매 글에는 액정 상태 사진이 한 장도 없었다.', want: '대금 90만 원 환불' },
@@ -1980,17 +2245,21 @@ function init() {
     if (SOLO.r.s3) {
       if (!SOLO.rid) SOLO.rid = 'solo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       rateAsk('solo', SOLO.rid);
+      if (!SOLO.pubTried) { SOLO.pubTried = SOLO.rid; histPublish('solo', SOLO.rid); }
       out.hidden = false;
       out.innerHTML = '<span class="tag">가상 · 법적 효력 없음 · 한쪽 입력 기반</span>' + soloMd(SOLO.r.s3) + (SOLO.err.s3t ? '<p class="busy">' + esc(SOLO.err.s3t) + '</p>' : '');
     } else out.hidden = true;
   }
   function soloReset(note) {
     var had = Object.keys(SOLO.r).some(function (k) { return SOLO.r[k]; });
-    SOLO.r = {}; SOLO.err = {}; SOLO.rid = ''; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
+    SOLO.r = {}; SOLO.err = {}; SOLO.rid = ''; SOLO.pubTried = ''; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
   }
   (function soloInit() {
-    $('#modeTabSolo').onclick = function () { setMode('solo'); }; $('#modeTabCourt').onclick = function () { setMode('court'); };
-    var tabs = $('#modeTabs'); tabs.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var m = $('#modeTabSolo').getAttribute('aria-selected') === 'true' ? 'court' : 'solo'; setMode(m); $(m === 'solo' ? '#modeTabSolo' : '#modeTabCourt').focus(); } });
+    Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).onclick = function () { setMode(k); }; });
+    $('#hQ').addEventListener('input', function () { HK.q = this.value; hPaintList(); });
+    [].forEach.call(document.querySelectorAll('.hchip[data-f]'), function (b) { b.onclick = function () { HK.f = b.getAttribute('data-f'); [].forEach.call(document.querySelectorAll('.hchip[data-f]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); hPaintList(); }; });
+    $('#hMore').onclick = function () { hLoad(true); };
+    var tabs = $('#modeTabs'); tabs.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var ks = Object.keys(MODE_TABS), cur = ks.filter(function (k) { return $(MODE_TABS[k]).getAttribute('aria-selected') === 'true'; })[0] || 'solo', m = ks[(ks.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; setMode(m); $(MODE_TABS[m]).focus(); } });
     var saved = 'solo'; try { saved = localStorage.getItem(MODE_KEY) || 'solo'; } catch (e) { /* 기본값 */ }
     if (/[?&]mode=court/.test(location.search)) saved = 'court'; else if (/[?&]mode=solo/.test(location.search)) saved = 'solo';
     setMode(saved);
