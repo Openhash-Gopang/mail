@@ -396,7 +396,7 @@ test('만족도 평가: 워커 저장·공개 조회, 평가 전 호출 차단, 
   assert.equal(w.cleanRating({ items: all(4), kind: 'solo', id: '' }).error, 'bad_id');
   const r = w.cleanRating({ items: { ...all(4.4), acc: 2 }, kind: 'court', id: 'c-1', tier: 'low', comment: ' ' + 'x'.repeat(600) });
   assert.equal(r.score, 4); assert.equal(r.items.acc, 2); assert.equal(r.comment.length, 500);
-  assert.ok(page.includes("outcome() && !S.rateId"));   // 방금 끝난 재판에서만 평가를 묻는다
+  assert.ok(page.includes("outcome() && !S.rateId")); assert.ok(page.includes("klaw-rate-pending-v2") && page.includes('function rateFlush'));   // 서버가 못 받으면 보관 후 재전송   // 방금 끝난 재판에서만 평가를 묻는다
   const src = readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8');
   assert.ok(src.includes("'/public/ratings'") && src.indexOf("'/public/ratings'") < src.indexOf('const who = await whoIs(request, env)'));   // 로그인 없이 읽을 수 있어야 한다
   assert.ok(page.includes("path === '/v1/call' && ratePending()") && page.includes("rateAsk('solo'") && page.includes("rateAsk('court'"));
