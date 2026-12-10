@@ -218,41 +218,56 @@ footer{max-width:900px;margin:0 auto;padding:10px 20px 50px;color:var(--mut);fon
 
 <section id="ratings">
 <h2><span class="n">9</span>이용자 만족도 평가 (실시간 공개)</h2>
-<p>가상 판결문과 가상 AI 재판을 마친 이용자는 만족도(1~5점)를 반드시 남겨야 다음 AI 호출을 할 수 있습니다. 아래는 받은 평가를 고치거나 가리지 않고 그대로 보여 줍니다. 평가자의 신원은 저장하지 않으며, 점수가 낮은 평가도 같은 방식으로 표시합니다.</p>
+<p>가상 판결문 생성 또는 가상 AI 재판이 끝나면 이용자는 여섯 항목(전체 만족도·편리성·신속성·정확성(신뢰성)·이해 용이성·비용 대비 가치)을 1~5점으로 모두 평가해야 다음 AI 호출을 할 수 있습니다. 아래는 받은 평가를 고치거나 가리지 않고 그대로 보여 줍니다. 평가자의 신원은 저장하지 않으며, 낮은 점수와 비판적인 의견도 같은 방식으로 표시합니다.</p>
 <div id="rtSum" class="box" role="status">불러오는 중…</div>
+<table id="rtAvg"><thead><tr><th>항목</th><th>평균</th><th>가상 판결문</th><th>가상 AI 재판</th><th>1점</th><th>2점</th><th>3점</th><th>4점</th><th>5점</th></tr></thead><tbody></tbody></table>
+<p style="margin:10px 0 0"><label>시계열로 볼 항목 <select id="rtItem"></select></label></p>
 <div id="rtChart" style="overflow-x:auto"></div>
 <h3 style="font-size:16px;margin:18px 0 6px">전체 평가 목록 (최신순)</h3>
-<div style="overflow-x:auto"><table id="rtTbl"><thead><tr><th>일시(한국 시간)</th><th>구분</th><th>모델</th><th>점수</th><th>의견</th></tr></thead><tbody></tbody></table></div>
-</section>
+<div style="overflow-x:auto"><table id="rtTbl"><thead><tr><th>일시(한국 시간)</th><th>구분</th><th>모델</th><th>전체</th><th>편리성</th><th>신속성</th><th>정확성</th><th>이해</th><th>비용 대비</th><th>의견</th></tr></thead><tbody></tbody></table></div>
 <script>
 (function () {
   var URL0 = 'https://naviweb-klaw-court.tensor-city.workers.dev', KIND = { solo: '가상 판결문', court: '가상 AI 재판' }, TIER = { low: '최저가', std: '표준', high: '고성능' };
+  var KEYS = [['overall', '전체 만족도'], ['conv', '편리성'], ['speed', '신속성'], ['acc', '정확성(신뢰성)'], ['clear', '이해 용이성'], ['value', '비용 대비 가치']];
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function kst(t) { var d = new Date(t + 9 * 3600e3); return d.toISOString().slice(0, 16).replace('T', ' '); }
+  function kst(t) { return new Date(t + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); }
   function day(t) { return new Date(t + 9 * 3600e3).toISOString().slice(0, 10); }
-  function draw(items) {
-    var sum = document.getElementById('rtSum'), ch = document.getElementById('rtChart'), tb = document.querySelector('#rtTbl tbody');
-    if (!items.length) { sum.textContent = '아직 받은 평가가 없습니다.'; ch.textContent = ''; tb.innerHTML = ''; return; }
-    var avg = items.reduce(function (a, x) { return a + x.score; }, 0) / items.length, dist = [0, 0, 0, 0, 0]; items.forEach(function (x) { dist[x.score - 1]++; });
-    function av(k) { var a = items.filter(function (x) { return x.kind === k; }); return a.length ? (a.reduce(function (s, x) { return s + x.score; }, 0) / a.length).toFixed(2) + '점(' + a.length + '건)' : '없음'; }
-    sum.innerHTML = '평가 <b>' + items.length + '건</b> · 전체 평균 <b>' + avg.toFixed(2) + '점</b> · 가상 판결문 ' + av('solo') + ' · 가상 AI 재판 ' + av('court') + '<br>점수별 건수 — ' + dist.map(function (n, i) { return (i + 1) + '점 ' + n; }).join(' · ');
-    // 시계열: 일별 평균(선) + 개별 평가(점). 개별 점은 모두 그린다.
-    var W = 760, H = 280, L = 40, R = 14, T = 14, B = 34, t0 = items[0].t, t1 = Math.max(items[items.length - 1].t, t0 + 86400e3);
+  function val(x, k) { return x.items && x.items[k] ? x.items[k] : (k === 'overall' ? x.score : null); }
+  function avg(a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : null; }
+  function f(v) { return v == null ? '—' : v.toFixed(2); }
+  var ALL = [], sel = document.getElementById('rtItem');
+  KEYS.forEach(function (k) { var o = document.createElement('option'); o.value = k[0]; o.textContent = k[1]; sel.appendChild(o); });
+  function chart(items, key) {
+    var ch = document.getElementById('rtChart'), p0 = items.filter(function (x) { return val(x, key) != null; });
+    if (!p0.length) { ch.textContent = '이 항목의 평가가 아직 없습니다.'; return; }
+    var W = 760, H = 280, L = 40, R = 14, T = 14, B = 34, t0 = p0[0].t, t1 = Math.max(p0[p0.length - 1].t, t0 + 86400e3);
     function X(t) { return L + (t - t0) / (t1 - t0) * (W - L - R); } function Y(v) { return T + (5 - v) / 4 * (H - T - B); }
-    var byDay = {}; items.forEach(function (x) { (byDay[day(x.t)] = byDay[day(x.t)] || []).push(x); });
-    var pts = Object.keys(byDay).sort().map(function (d) { var a = byDay[d]; return { x: X(a.reduce(function (s, x) { return s + x.t; }, 0) / a.length), y: Y(a.reduce(function (s, x) { return s + x.score; }, 0) / a.length), d: d, n: a.length, m: a.reduce(function (s, x) { return s + x.score; }, 0) / a.length }; });
-    var g = '';
-    for (var v = 1; v <= 5; v++) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#c4c7c5" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="12" fill="#444746">' + v + '</text>';
-    var ticks = 5; for (var i = 0; i <= ticks; i++) { var tt = t0 + (t1 - t0) * i / ticks; g += '<text x="' + X(tt) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#444746">' + day(tt).slice(5) + '</text>'; }
-    var dots = items.map(function (x) { var jy = (x.t % 7 - 3) * 1.2; return '<circle cx="' + X(x.t) + '" cy="' + (Y(x.score) + jy) + '" r="3.5" fill="' + (x.kind === 'court' ? '#b3261e' : '#0b57d0') + '" fill-opacity=".45"><title>' + esc(kst(x.t) + ' ' + KIND[x.kind] + ' ' + x.score + '점') + '</title></circle>'; }).join('');
+    var by = {}; p0.forEach(function (x) { (by[day(x.t)] = by[day(x.t)] || []).push(x); });
+    var pts = Object.keys(by).sort().map(function (d) { var a = by[d], m = avg(a.map(function (x) { return val(x, key); })); return { x: X(avg(a.map(function (x) { return x.t; }))), y: Y(m), d: d, n: a.length, m: m }; });
+    var g = ''; for (var v = 1; v <= 5; v++) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#c4c7c5"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="12" fill="#444746">' + v + '</text>';
+    for (var i = 0; i <= 5; i++) { var tt = t0 + (t1 - t0) * i / 5; g += '<text x="' + X(tt) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#444746">' + day(tt).slice(5) + '</text>'; }
+    var dots = p0.map(function (x) { var jy = (x.t % 7 - 3) * 1.2; return '<circle cx="' + X(x.t) + '" cy="' + (Y(val(x, key)) + jy) + '" r="3.5" fill="' + (x.kind === 'court' ? '#b3261e' : '#0b57d0') + '" fill-opacity=".45"><title>' + esc(kst(x.t) + ' ' + KIND[x.kind] + ' ' + val(x, key) + '점') + '</title></circle>'; }).join('');
     var line = pts.length > 1 ? '<polyline fill="none" stroke="#1f1f1f" stroke-width="2" points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : '';
     var pm = pts.map(function (p) { return '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="#1f1f1f"><title>' + esc(p.d + ' 일 평균 ' + p.m.toFixed(2) + '점(' + p.n + '건)') + '</title></circle>'; }).join('');
-    ch.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="만족도 시계열: 평가 시각별 점수와 일별 평균">' + g + dots + line + pm + '</svg><div style="font-size:13px;color:#444746">● 검은 선·점: 일별 평균 &nbsp; <span style="color:#0b57d0">●</span> 가상 판결문 개별 평가 &nbsp; <span style="color:#b3261e">●</span> 가상 AI 재판 개별 평가 (세로축 1~5점, 가로축 날짜)</div>';
-    tb.innerHTML = items.slice().reverse().map(function (x) { return '<tr><td>' + kst(x.t) + '</td><td>' + (KIND[x.kind] || '') + '</td><td>' + (TIER[x.tier] || '') + '</td><td>' + x.score + '</td><td>' + (esc(x.comment) || '—') + '</td></tr>'; }).join('');
+    ch.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="만족도 시계열(선택한 항목): 평가 시각별 점수와 일별 평균">' + g + dots + line + pm + '</svg><div style="font-size:13px;color:#444746">● 검은 선·점: 일별 평균 &nbsp; <span style="color:#0b57d0">●</span> 가상 판결문 개별 평가 &nbsp; <span style="color:#b3261e">●</span> 가상 AI 재판 개별 평가 (세로축 1~5점)</div>';
   }
-  fetch(URL0 + '/public/ratings').then(function (r) { return r.json(); }).then(function (j) { draw(j.items || []); }).catch(function () { document.getElementById('rtSum').textContent = '평가를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.'; });
+  function col(k, kind) { return ALL.filter(function (x) { return !kind || x.kind === kind; }).map(function (x) { return val(x, k); }).filter(function (v) { return v != null; }); }
+  function draw() {
+    var sum = document.getElementById('rtSum'), ab = document.querySelector('#rtAvg tbody'), tb = document.querySelector('#rtTbl tbody');
+    if (!ALL.length) { sum.textContent = '아직 받은 평가가 없습니다.'; ab.innerHTML = ''; tb.innerHTML = ''; document.getElementById('rtChart').textContent = ''; return; }
+    sum.innerHTML = '평가 <b>' + ALL.length + '건</b> (가상 판결문 ' + col('overall', 'solo').length + ' · 가상 AI 재판 ' + col('overall', 'court').length + ') · 전체 만족도 평균 <b>' + f(avg(col('overall'))) + '점</b>';
+    ab.innerHTML = KEYS.map(function (k) {
+      var a = col(k[0]), d = [1, 2, 3, 4, 5].map(function (n) { return a.filter(function (v) { return v === n; }).length; });
+      return '<tr><td>' + k[1] + '</td><td><b>' + f(avg(a)) + '</b> (' + a.length + '건)</td><td>' + f(avg(col(k[0], 'solo'))) + '</td><td>' + f(avg(col(k[0], 'court'))) + '</td>' + d.map(function (n) { return '<td>' + n + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    chart(ALL, sel.value);
+    tb.innerHTML = ALL.slice().reverse().map(function (x) { return '<tr><td>' + kst(x.t) + '</td><td>' + (KIND[x.kind] || '') + '</td><td>' + (TIER[x.tier] || '') + '</td>' + KEYS.map(function (k) { var v = val(x, k[0]); return '<td>' + (v == null ? '—' : v) + '</td>'; }).join('') + '<td>' + (esc(x.comment) || '—') + '</td></tr>'; }).join('');
+  }
+  sel.onchange = function () { chart(ALL, sel.value); };
+  fetch(URL0 + '/public/ratings').then(function (r) { return r.json(); }).then(function (j) { ALL = j.items || []; draw(); }).catch(function () { document.getElementById('rtSum').textContent = '평가를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.'; });
 })();
 </script>
+</section>
 </div>
 <footer>K-Law 필드 테스트 초안 v0.4 · 시험용(가상 재판) 기준이며 법적 효력이 없습니다. 지표의 ‘상태’는 저장소에서 확인한 범위만 적었습니다.</footer>
 </body>

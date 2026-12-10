@@ -33,16 +33,17 @@ const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/m
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
 // ── 만족도 평가: 가상 판결문·가상 재판을 마친 이용자가 반드시 남긴다. 한 사건(id)에 한 번, 평점 1~5 + 선택 의견. 평가자 식별 정보는 저장하지 않는다.
+export const RATE_KEYS = ['overall', 'conv', 'speed', 'acc', 'clear', 'value'];   // 전체 만족도·편리성·신속성·정확성(신뢰성)·이해 용이성·비용 대비 가치
 export function cleanRating(b) {
   b = b || {};
-  const score = Math.round(Number(b.score));
-  if (!(score >= 1 && score <= 5)) return { error: 'bad_score' };
+  const it = {};
+  for (const k of RATE_KEYS) { const n = Math.round(Number((b.items || {})[k])); if (!(n >= 1 && n <= 5)) return { error: 'bad_score' }; it[k] = n; }   // 모든 항목 필수
   const kind = b.kind === 'court' ? 'court' : b.kind === 'solo' ? 'solo' : '';
   if (!kind) return { error: 'bad_kind' };
   const id = String(b.id || '').replace(/[^\w\-]/g, '').slice(0, 60);
   if (!id) return { error: 'bad_id' };
   const tier = ['low', 'std', 'high'].includes(b.tier) ? b.tier : '';
-  return { score, kind, id, tier, comment: String(b.comment || '').trim().slice(0, 500) };
+  return { items: it, score: it.overall, kind, id, tier, comment: String(b.comment || '').trim().slice(0, 500) };
 }
 async function ratingPost(request, env, who, h) {
   if (!env.KLAW_TICKETS || typeof env.KLAW_TICKETS.get !== 'function') return json({ error: 'ratings_unavailable' }, 503, h);
@@ -51,7 +52,7 @@ async function ratingPost(request, env, who, h) {
   const dk = 'ratingid:' + (await sha256hex(String(who.sub) + ':' + r.id));   // 같은 사람이 같은 사건에 두 번 남기지 못하게만 쓰고, 공개 값에는 넣지 않는다
   if (await env.KLAW_TICKETS.get(dk)) return json({ ok: true, duplicate: true }, 200, h);
   const t = Date.now();
-  await kvput(env, 'rating:' + String(t).padStart(13, '0') + ':' + Math.random().toString(36).slice(2, 8), { t, kind: r.kind, score: r.score, tier: r.tier, comment: r.comment });
+  await kvput(env, 'rating:' + String(t).padStart(13, '0') + ':' + Math.random().toString(36).slice(2, 8), { t, kind: r.kind, score: r.score, items: r.items, tier: r.tier, comment: r.comment });
   await kvput(env, dk, 1);
   return json({ ok: true }, 200, h);
 }

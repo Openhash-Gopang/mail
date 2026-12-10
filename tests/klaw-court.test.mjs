@@ -389,14 +389,17 @@ test('K-Law 예상 비용: 모델별 비교 표(최저가·표준·고성능)', 
 
 test('만족도 평가: 워커 저장·공개 조회, 평가 전 호출 차단, 필드 테스트 공개 그래프', async () => {
   const w = await import('../ops/klaw-court/worker.js');
-  assert.equal(w.cleanRating({ score: 0, kind: 'solo', id: 'a' }).error, 'bad_score');
-  assert.equal(w.cleanRating({ score: 4, kind: 'x', id: 'a' }).error, 'bad_kind');
-  assert.equal(w.cleanRating({ score: 4, kind: 'solo', id: '' }).error, 'bad_id');
-  const r = w.cleanRating({ score: 4.4, kind: 'court', id: 'c-1', tier: 'low', comment: ' ' + 'x'.repeat(600) });
-  assert.equal(r.score, 4); assert.equal(r.comment.length, 500);
+  const all = (n) => Object.fromEntries(w.RATE_KEYS.map((k) => [k, n]));
+  assert.equal(w.cleanRating({ items: { ...all(4), speed: 0 }, kind: 'solo', id: 'a' }).error, 'bad_score');
+  assert.equal(w.cleanRating({ items: { overall: 4 }, kind: 'solo', id: 'a' }).error, 'bad_score');   // 항목 하나라도 비면 거부
+  assert.equal(w.cleanRating({ items: all(4), kind: 'x', id: 'a' }).error, 'bad_kind');
+  assert.equal(w.cleanRating({ items: all(4), kind: 'solo', id: '' }).error, 'bad_id');
+  const r = w.cleanRating({ items: { ...all(4.4), acc: 2 }, kind: 'court', id: 'c-1', tier: 'low', comment: ' ' + 'x'.repeat(600) });
+  assert.equal(r.score, 4); assert.equal(r.items.acc, 2); assert.equal(r.comment.length, 500);
+  assert.ok(page.includes("outcome() && !S.rateId"));   // 방금 끝난 재판에서만 평가를 묻는다
   const src = readFileSync(new URL('../ops/klaw-court/worker.js', import.meta.url), 'utf8');
   assert.ok(src.includes("'/public/ratings'") && src.indexOf("'/public/ratings'") < src.indexOf('const who = await whoIs(request, env)'));   // 로그인 없이 읽을 수 있어야 한다
   assert.ok(page.includes("path === '/v1/call' && ratePending()") && page.includes("rateAsk('solo'") && page.includes("rateAsk('court'"));
   const ft = readFileSync(new URL('../manual/klaw-field-test.html', import.meta.url), 'utf8');
-  assert.ok(ft.includes('/public/ratings') && ft.includes('id="rtChart"') && ft.includes('polyline'));
+  assert.ok(ft.includes('/public/ratings') && ft.includes('id="rtChart"') && ft.includes('polyline') && ft.includes('id="rtItem"'));
 });
