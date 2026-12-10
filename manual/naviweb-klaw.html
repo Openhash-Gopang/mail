@@ -660,7 +660,7 @@ function nkInit() {
   });
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false; /* 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) */ S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
+function load() { try { var x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x && x.t) { S = Object.assign(KC.fresh(), x); S.delta = !!x.delta; /* 옛 재판은 전문 재작성 방식으로 읽는다 */ if (x.mode === undefined) { S.mode = 'slow'; if (x.maxRounds === undefined) S.maxRounds = 8; } if (x.t && x.t.p0 && !x.t.ck && S.mode !== 'fast') S.checkOverview = false; /* 점검 호출이 생기기 전에 시작한 재판은 점검 없이 이어 간다(진행 지도가 되돌아가지 않게) */ S.status = S.status === 'running' ? 'paused' : S.status; S.meta = S.meta || {}; } } catch (e) { /* 저장값 없음 */ } S.meta = S.meta || {}; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* 용량 부족 — 화면 상태만 유지 */ } pdvQueue(); }
 // ── 내 데이터 금고(PDV) 기록 · 클라우드(L1 PocketBase) 보관 ──
 // 재판 전 과정(사건 개요·단계 산출물·합의·판결문·호출 사용량)을 로그인한 사용자의 PDV 에 사건 1건(kind='history')으로 보관한다.
@@ -1114,7 +1114,7 @@ function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·�
   var steps = Object.keys(S.t).map(function (k) { var L = {}; try { L = KC.labelOf(k, S) || {}; } catch (e) { /* 이름 없음 */ } return { key: k, label: L.label || k, at: S.tk[k], chars: String(S.t[k] == null ? '' : (typeof S.t[k] === 'string' ? S.t[k] : JSON.stringify(S.t[k]))).length }; });
   return { service: 'klaw', version: KC.VER, user: auth && auth.sub ? auth.sub : '', created: S.pdvAt, updated: now,
     author: authorName(), authorKey: authorKey(), who: '본인(로그인한 사용자)', where: 'K-Law 가상 재판(나비웹)', why: '가상 판결문 생성 과정 보관',
-    how: { mode: S.mode, maxRounds: S.maxRounds, judgeKlaw: S.judgeKlaw, crossVerify: S.crossVerify, usage: S.u },
+    how: { mode: S.mode, maxRounds: S.maxRounds, judgeKlaw: S.judgeKlaw, crossVerify: S.crossVerify, delta: !!S.delta, usage: S.u },
     status: S.status, err: S.err || '', overview: S.overview, ovOk: !!S.ovOk, records: S.records || null, attach: S.attach || null, attSum: S.attSum || null, phys: S.phys || null, steps: steps, outputs: S.t, tk: S.tk, meta: S.meta || {} };
 }
 function authorName() {   // 화면에 보이는 작성자 이름(이 기기의 나비웹 프로필). 없으면 '본인'
@@ -1280,7 +1280,7 @@ async function recOpen(r) {
   } catch (e) { $('#stat').textContent = '재판 기록을 불러오지 못했습니다(' + (e.message || e) + ')'; return; }
   if (!rec) { $('#stat').textContent = '재판 기록을 찾지 못했습니다.'; return; }
   S = KC.fresh(); S.overview = rec.overview || ''; S.ovOk = !!rec.ovOk; S.mode = (rec.how && rec.how.mode) || 'fast'; S.maxRounds = (rec.how && rec.how.maxRounds) || (S.mode === 'fast' ? 3 : 8);
-  S.judgeKlaw = !(rec.how && rec.how.judgeKlaw === false); S.crossVerify = !(rec.how && rec.how.crossVerify === false); S.t = rec.outputs || {}; S.u = (rec.how && rec.how.usage) || {}; S.meta = rec.meta || {}; S.tk = rec.tk || {};
+  S.judgeKlaw = !(rec.how && rec.how.judgeKlaw === false); S.crossVerify = !(rec.how && rec.how.crossVerify === false); S.delta = !!(rec.how && rec.how.delta); S.t = rec.outputs || {}; S.u = (rec.how && rec.how.usage) || {}; S.meta = rec.meta || {}; S.tk = rec.tk || {};
   S.status = 'paused'; S.pdvId = r.id; S.pdvAt = rec.created || new Date().toISOString(); openKeys = {}; collapsed = {};
   $('#ov').value = S.overview; $('#maxr').value = S.maxRounds; $('#jk').checked = !!S.judgeKlaw; $('#cv').checked = S.crossVerify !== false;
   $('#ovLen').textContent = S.overview.length.toLocaleString() + '자'; pdv.lastSig = ''; pdv.cloudSig = '';
@@ -1917,11 +1917,11 @@ function init() {
   ];
   function soloBody(key, c) {
     if (key === 's1') return { slot: c.ownSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.own + ' 나비입니다. K-Law 제0부에 따라 ' + c.own + '에게 가장 유리하되 ' + SOLO_COMMON + ' 최종 법리를 주장 조목별로 [근거 법령] [법의 정신] [사회 통념·상식]과 함께 쓰고, 입력되지 않아 약점이 되는 사실을 따로 적습니다.', user: c.head + '\n\n' + c.own + ' 측 법리를 쓰십시오.' };
-    if (key === 's2') return { slot: c.oppSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.opp + ' 나비입니다. K-Law 제0부에 따라, ' + c.opp + '가 이 사건에서 어떻게 다툴지를 입력된 사실만으로 예상해 ' + c.opp + '에게 가장 유리한 반박 법리를 씁니다. ' + SOLO_COMMON + ' 새 사실을 지어내지 말고, 필요하지만 입력되지 않은 사실은 “상대방이 주장할 수 있는 사실”로 따로 표시합니다.', user: c.head + '\n\n' + c.opp + ' 측이 할 만한 반박 법리를 쓰십시오.' };
+    if (key === 's2') return { slot: c.oppSlot, klaw: true, max_tokens: 4500, system: '귀하는 ' + c.opp + ' 나비입니다. K-Law 제0부에 따라, ' + c.opp + '가 이 사건에서 어떻게 다툴지를 입력된 사실만으로 예상해 ' + c.opp + '에게 가장 유리한 반박 법리를 씁니다. ' + SOLO_COMMON + ' 새 사실을 지어내지 말고, 필요하지만 입력되지 않은 사실은 “상대방이 주장할 수 있는 사실”로 따로 표시합니다. 입력된 사실을 다시 요약해 옮기지 말고 반박 법리만 씁니다.', user: c.head + '\n\n' + c.opp + ' 측이 할 만한 반박 법리를 쓰십시오.' };
     var system = '귀하는 K-Law 재판관 나비입니다. K-Law 판결심 규칙에 따라 법적 효력이 없는 “가상 판결문”을 씁니다. 쟁점 정리 절차와 PDV 증거 인출은 이 간이판에서 생략되어 있으므로, 입력자의 사실은 확인되지 않은 것으로 다룹니다. ' + SOLO_COMMON
       + ' 입력자(' + c.own + ')에게 치우치지 않고 불리한 점도 씁니다. 결과는 단정하지 말고 “가장 가능성 높은 결과 / ' + c.own + '에게 유리한 경우 / 불리한 경우”의 범위와 이유로 씁니다. '
       + (c.type === 'criminal' ? '형사 사건이므로 유죄·무죄와 형량을 쓰지 않고 쟁점·증명할 사실·위험 요인만 평가합니다. ' : '금액은 입력된 사실에서 계산 가능한 범위만 제시합니다. ')
-      + '일반인이 읽을 수 있게 쉽게 씁니다. 순서와 제목: 가상 판결문(예상) 제목 한 줄 / 인정할 수 있는 사실 / 입력되지 않은 사실 / 쟁점 / 적용할 법과 상식 / 판단 / 예상 결과(범위) / ' + c.opp + '가 다툴 수 있는 점 / 결과를 바꿀 수 있는 사실과 준비할 증거 / 고지(법적 효력 없음, 한쪽 입력에 기반).';
+      + '일반인이 읽을 수 있게 쉽게 씁니다. 앞 두 단계의 법리·반박 문장을 그대로 옮기거나 되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 판단과 결과만 씁니다. 순서와 제목: 가상 판결문(예상) 제목 한 줄 / 인정할 수 있는 사실 / 입력되지 않은 사실 / 쟁점 / 적용할 법과 상식 / 판단 / 예상 결과(범위) / ' + c.opp + '가 다툴 수 있는 점 / 결과를 바꿀 수 있는 사실과 준비할 증거 / 고지(법적 효력 없음, 한쪽 입력에 기반).';
     return { slot: 'judge_claude', klaw: true, max_tokens: 6000, system: system, user: c.head + '\n\n[' + c.own + ' 나비의 법리]\n' + SOLO[0].text + '\n\n[' + c.opp + ' 나비가 예상한 반박]\n' + SOLO[1].text + '\n\n위를 종합해 가상 판결문을 쓰십시오.' };
   }
   function soloReady(st) { return st.need.every(function (k) { return !!SOLO.r[k]; }); }

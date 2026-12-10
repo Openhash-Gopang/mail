@@ -412,3 +412,25 @@ test('모델 선택·예상 비용: 제목만 보이는 접이식 패널, 안내
 test('모델 패널 제목 줄에 선택한 모델과 판결문 예상 비용을 작게 표시', () => {
   assert.ok(page.includes('id="mdlCur"') && page.includes("$('#mdlCur').textContent"));
 });
+
+test('출력 방식: 단계마다 앞 단계 출력을 되풀이하지 않고 바뀐 부분만 쓰게 한다', () => {
+  const S = filled([...toProp, 'pc1', 'dc1', 'tj1', 'jr2', 'pv1', 'pf1'], { ...propT, pc1: OBJ('②'), dc1: AGREE, tj1: '===유형===\n유형: ②\n=====', pv1: V1 });
+  assert.equal(S.delta, true, '새 재판은 변경분 방식');
+  // 자체 수정: 고친 조목만 쓰게 하고, 엔진이 원문 뒤에 붙여 읽는다
+  const pf = KC.build(S, 'pf1'); assert.match(pf.user, /고친 조목만/); assert.doesNotMatch(pf.user, /전문[^.]*다시 작성/);
+  const sub = KC.submission(S, 'p'); assert.match(sub, /글 p0/); assert.match(sub, /글 pf1/); assert.match(sub, /같은 조목을 대체/);
+  // 재작성·수정 판결안: 바뀐 쟁점만
+  assert.match(KC.build(filled([...toProp, 'bc2', 'bd2'], propT), 'bd2').user, /바뀐 쟁점의 판단과 주문만/);
+  assert.match(KC.build(S, 'jr2').user, /바뀐 쟁점의 판단과 주문만/);
+  const cp = KC.currentProposal(S, 2); assert.match(cp, /글 prop/); assert.match(cp, /글 jr2/); assert.match(cp, /합의 라운드 수정 1회/);
+  assert.equal(KC.currentProposal(S, 1), '글 prop', '1라운드는 통합 판결안 그대로');
+  // 재동의: 직전 응답과 달라진 점만
+  assert.match(KC.build(S, 'pc2').user, /달라진 점만/);
+  // 옛 재판(delta 없음)은 전문 재작성으로 읽는다
+  const O = filled([...toProp, 'jr2', 'pv1', 'pf1'], propT); O.delta = false;
+  assert.equal(KC.submission(O, 'p').includes('같은 조목을 대체'), false); assert.equal(KC.currentProposal(O, 2), '글 jr2');
+  assert.match(readFileSync('ops/klaw-court/klaw_v19_0.md', 'utf8'), /단계 출력 비중복/, '방법론 서문에 비중복 원칙');
+  // 간이판 화면 프롬프트
+  const html = readFileSync('manual/naviweb-klaw.html', 'utf8');
+  assert.match(html, /되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 판단과 결과만/); assert.match(html, /S\.delta = !!x\.delta/);
+});
