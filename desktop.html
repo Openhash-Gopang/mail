@@ -7763,10 +7763,10 @@ function _usageShow() {
   const go = () => {
     if (_usageMounted) { const sl = host.querySelector('.cpanel:not([hidden]) .an-slot'); if (sl) NaviUsage.play(sl); return; }
     _usageMounted = true;
-    NaviUsage.mount(host, 'manual/naviweb-usage.html?v=20261209c').catch(() => { _usageMounted = false; host.innerHTML = '<p style="padding:24px 4px;color:#444746">간단한 소개를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'; });
+    NaviUsage.mount(host, 'manual/naviweb-usage.html?v=20261211a').catch(() => { _usageMounted = false; host.innerHTML = '<p style="padding:24px 4px;color:#444746">간단한 소개를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'; });
   };
   if (window.NaviUsage) { go(); return; }
-  const sc = document.createElement('script'); sc.src = 'usage-page.js?v=20261209a'; sc.onload = go; sc.onerror = () => { host.innerHTML = '<p style="padding:24px 4px;color:#444746">간단한 소개를 불러오지 못했습니다.</p>'; }; document.head.appendChild(sc);
+  const sc = document.createElement('script'); sc.src = 'usage-page.js?v=20261211a'; sc.onload = go; sc.onerror = () => { host.innerHTML = '<p style="padding:24px 4px;color:#444746">간단한 소개를 불러오지 못했습니다.</p>'; }; document.head.appendChild(sc);
 }
 function _switchTab(name) {
   if (window.NaviSim && window.NaviSim.close) window.NaviSim.close();   // 다른 화면으로 가면 시뮬레이션 패널은 닫는다

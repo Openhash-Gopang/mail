@@ -310,12 +310,15 @@ test('재판 시뮬레이션 기록: 목록·불러오기·삭제와 클라우�
 test('안내 문구는 Material 확장 패널이고, 닫으면 다음 방문부터 접힌 채 표시되며 다시 펼칠 수 있다 · 이전 판결문 검색', () => {
   for (const k of ['lead', 'rec-intro', 'ov-intro', 'refuse', 'ev-help', 'phys-help']) assert.match(page, new RegExp('class="hp" data-nk="' + k + '"'), k);
   assert.ok(!/class="ncard"/.test(page), '옛 ✕ 카드 표시는 남기지 않는다');
-  assert.match(page, /function ncard\(key, html, title\)/);
-  assert.match(page, /naviweb_klaw_closed_cards_v2:/);           // 사용자별 저장
-  assert.match(page, /naviweb_klaw_closed_cards_v1/);             // 옛 저장값은 접힘으로 이어받는다
-  assert.match(page, /hpSet\(l\[i\], !nkLoad\(\)/);              // 닫은 안내는 접힌 채 시작
-  assert.match(page, /class="hp-x" type="button">닫기/);
-  assert.match(page, /box-shadow:0 1px 3px rgba\(60,64,67,\.30\)/);  // 입체감
+  const pj = readFileSync('manual/naviweb-panel.js', 'utf8'), pc = readFileSync('manual/naviweb-panel.css', 'utf8');
+  assert.match(page, /naviweb-panel\.css/); assert.match(page, /naviweb-panel\.js/);
+  assert.match(page, /naviweb_klaw_closed_cards_v2/); assert.match(page, /naviweb_klaw_closed_cards_v1/);   // 페이지별 저장 키, 옛 저장값은 접힘으로 이어받는다
+  assert.match(pj, /function ncard\(key, html, title\)/);
+  assert.match(pj, /_closed_cards_v1'\) \+ ':'|\(nkUid\(\) \|\| 'anon'\)/);           // 사용자별 저장
+  assert.match(pj, /hpSet\(l\[i\], !nkLoad\(\)/);              // 닫은 안내는 접힌 채 시작
+  assert.match(pj, /class="hp-x" type="button">닫기/);
+  assert.match(pc, /box-shadow:0 1px 3px rgba\(60,64,67,\.30\)/);  // 입체감
+  assert.ok(!/function ncard|\.hp-h\{/.test(page), '패널 코드는 공통 파일에만 둔다');
   assert.match(page, /ncard\('desc-' \+ R\.id/);
   for (const k of ['id="recQ"', 'id="toRec"', 'recSearch', 'recIndex']) assert.ok(page.includes(k), k);
 });
@@ -509,4 +512,14 @@ test('전 페이지 행간(2026-12-11): 긴 글은 1.6배 이상으로 통일', 
   assert.match(r('agency-proposal.html'), /font:14px\/1\.6 Roboto/);
   assert.ok(!/line-height:1\.55/.test(r('manual/hondi_interactive_manual.html')));
   assert.match(r('manual/naviweb-aigov.html'), /\.lead\{[^}]*line-height:1\.65/);
+});
+
+test('공통 안내 패널(2026-12-11): K-Law·K-Med·사용법이 같은 CSS·JS를 쓰고, 접는 항목은 nv-fold', () => {
+  const r = (f) => readFileSync(f, 'utf8');
+  for (const f of ['manual/naviweb-klaw.html', 'manual/naviweb-kmed.html', 'manual/naviweb-usage.html']) { const h = r(f); assert.match(h, /naviweb-panel\.css/, f); assert.match(h, /naviweb-panel\.js/, f); assert.match(h, /window\.NAVI_PANEL/, f); assert.ok(!/\.hp-h\{/.test(h), f + ': 패널 CSS는 공통 파일에만'); }
+  assert.ok(/data-nk="usage-intro"/.test(r('manual/naviweb-usage.html')));
+  assert.equal((r('manual/naviweb-usage.html').match(/<details(?![^>]*nv-fold)/g) || []).length, 0);
+  assert.equal((r('pricing.html').match(/<details(?![^>]*nv-fold)/g) || []).length, 0);
+  assert.match(r('usage-page.js'), /naviweb-panel\.js/, '문서 안에 직접 넣는 방식에서도 공통 패널을 불러온다');
+  assert.match(r('manual/naviweb-panel.css'), /details\.nv-fold>summary::after/);
 });
