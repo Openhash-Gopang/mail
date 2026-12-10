@@ -472,3 +472,16 @@ test('v19.1 역할별 조립: 양측 나비는 재판부 전용 부분을 받지
   assert.equal(W.klawForRole(sp, 'judge_claude', {}), sp);
   assert.equal(W.klawForRole(sp, 'plaintiff', { KLAW_ROLE_SLICE: 'off' }), sp);
 });
+
+test('가상 판결문 생성 화면: 안내는 슬라이드 패널, 처지·유형 선택 없음, 바라는 결과는 개요 바로 아래 (선택)', () => {
+  const h = readFileSync('manual/naviweb-klaw.html', 'utf8');
+  const pane = h.slice(h.indexOf('id="pane-solo"'), h.indexOf('id="soloRun"'));
+  assert.ok(!/soloSide|soloType/.test(h), '내 처지·사건 유형 선택은 없다(유형은 AI가 개요에서 판정)');
+  assert.match(pane, /data-nk="solo-intro"[\s\S]*승소·패소가 아니라 합의를 지향/);
+  assert.match(pane, /data-nk="solo-write"[\s\S]*제3자의 눈으로/);
+  assert.ok(!/<p class="solo-lead">|<div class="solo-note">|<div class="solo-warn"/.test(pane.replace(/<section class="hp"[\s\S]*?<\/section>/g, '')), '안내 문구는 패널 밖에 따로 두지 않는다');
+  const f = pane.indexOf('id="soloFacts"'), w = pane.indexOf('id="soloWant"'), pub = pane.indexOf('id="soloPub"');
+  assert.ok(f < w && w < pub, '바라는 결과는 개요 입력 아래, 공개 체크 위');
+  assert.match(pane, /내가 바라는 결과 <b class="opt">\(선택\)<\/b>/);
+  assert.match(h, /사건 유형\] 개요에서 직접 판정/);
+});
