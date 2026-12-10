@@ -256,11 +256,12 @@ test('AI 정부: 제목 없이 탭 두 개만 맨 위 줄에 고정, 도킹 줄 
   assert.match(css, /body\.nw-pinned \.user-row #nw-pt\{display:none!important\}/);
 });
 
-test('AI 정부 - 지방: 광역자치단체 17곳을 가나다순 드롭다운으로 보이고 제주를 모형으로 둔다', () => {
+test('AI 정부 - 지방: 광역자치단체 16곳(광주+전남은 전남광주통합특별시)을 가나다순 드롭다운으로 보이고 제주를 모형으로 둔다', () => {
   const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
   assert.ok(d.includes('id="rg"') && d.includes("localeCompare(b,'ko')") && d.includes('part=') === false || d.includes('(local|jeju|central)'));
   const list = d.match(/var REG=\[([^\]]+)\]/)[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
-  assert.equal(list.length, 17);
+  assert.equal(list.length, 16);
+  assert.ok(list.includes('전남광주통합특별시') && !list.includes('광주광역시') && !list.includes('전라남도'));
   assert.deepEqual([...list].sort((a, b) => a.localeCompare(b, 'ko')).slice(0, 3), ['강원특별자치도', '경기도', '경상남도']);
 });
 
@@ -278,4 +279,26 @@ test('AI 정부 - 지방: 검색형 드롭다운(초성·글자 실시간 검색
     else assert.equal(e.c, e.t.replace(/\D/g, ''), '확인된 번호만 코드가 된다');
   }
   assert.ok(all.filter((e) => !e.tmp).every((e) => e.ts === 'official'));
+});
+
+test('AI 정부 - 지방: 16개 광역 모두 목록 파일이 있고, 코드가 겹치지 않으며, 호출에는 기본 SP 초안과 기관 정보가 따라간다', () => {
+  const d = readFileSync(new URL('../manual/naviweb-aigov.html', import.meta.url), 'utf8');
+  const list = d.match(/var REG=\[([^\]]+)\]/)[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+  const dirs = d.match(/var DIRS=\{([^}]+)\}/)[1];
+  const seen = new Map();
+  for (const r of list) {
+    const m = dirs.match(new RegExp("'" + r + "':'([^'?]+)"));
+    assert.ok(m, r + ' 목록 연결');
+    const j = JSON.parse(readFileSync(new URL('../manual/' + m[1], import.meta.url), 'utf8'));
+    const all = j.cats.flatMap((c) => [...c.items, ...(c.sub ? c.sub.items : [])]);
+    assert.ok(all.length >= 1 && all.length === j.meta.total, r);
+    for (const e of all) {
+      if (r !== '제주특별자치도') assert.ok(!seen.has(e.c), '코드 중복 ' + e.c + ' ' + e.n + ' / ' + seen.get(e.c));
+      seen.set(e.c, e.n);
+      if (e.tmp) assert.match(e.c, /^0\d{9}$/); else assert.equal(e.c, e.t.replace(/\D/g, ''));
+    }
+  }
+  assert.ok(d.includes('SP-LOCAL-AGENCY-DRAFT_v1.0.md') && d.includes('ctx:ctxOf(e)'));
+  const dt = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(dt.includes("context: String(d.ctx || '').slice(0, 700)"));
 });
