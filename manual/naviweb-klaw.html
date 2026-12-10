@@ -168,6 +168,12 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .mdl-cmp-h{margin:12px 0 0;font-weight:500}.mdl-cmp-h small{font-weight:400;color:var(--sub)}
 .mdl-cmp td small{display:block;color:var(--sub);font-size:11px}
 .mdl-cmp tr.on td{background:#f0f4fa}
+.rate{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);box-sizing:border-box;z-index:60;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.18);padding:16px 20px 18px}
+.rate[hidden]{display:none}.rate h3{margin:0 0 2px;font-size:16px}.rate p{margin:2px 0 8px;color:var(--sub);font-size:13px}
+.rate .stars{display:flex;gap:6px;margin:6px 0}.rate .stars label{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 0;cursor:pointer;font-size:13px}
+.rate .stars input{position:absolute;opacity:0}.rate .stars label:has(input:checked){background:var(--pc,#d3e3fd);border-color:#0b57d0;font-weight:500}.rate .stars label:has(input:focus-visible){outline:2px solid #0b57d0}
+.rate textarea{width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px}
+.rate .rerr{color:#b3261e;font-size:13px;min-height:18px}
 .mdl-note{margin:6px 0 0;color:var(--sub);font-size:12px}
 /* 상단 방식 탭(2026-12-10): 가상 판결문 생성(혼자) / 가상 AI 재판(쌍방 동의) */
 .mode-tabs{margin:8px 0 0}html.emb .mode-tabs{margin-top:0}
@@ -602,6 +608,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 </div>
 </main>
 <aside id="map" aria-label="재판 진행 맵"><button class="tab" id="mapTab" type="button" aria-expanded="false" aria-controls="mapL" title="진행 맵 열기·닫기">진행 맵</button><div class="mh" id="mapH"><b>진행 맵</b><span id="mapC"></span></div><div class="mb"><div class="now" id="mapNow"></div><ol id="mapL"></ol></div></aside>
+<div class="rate" id="rateBox" role="dialog" aria-labelledby="rateT" hidden></div>
 <script src="klaw-cost.js?v=20261210a"></script>
 <script src="klaw-court-engine.js?v=20261210e"></script>
 <script src="klaw-evidence.js?v=20261210a"></script>
@@ -1380,7 +1387,40 @@ function errText(status, j) {
   if (c === 'upstream') return '모델 서버 오류(' + (j.status || status) + '): ' + (j.detail || '');
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
 }
+// ── 만족도 평가(필수): 가상 판결문·가상 재판이 끝나면 평점을 남겨야 다음 AI 호출을 할 수 있다. 평가는 필드 테스트 페이지에 가감 없이 공개된다.
+var RATE_PEND = 'klaw-rate-pending', RATE_DONE = 'klaw-rate-done';
+function rateGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function rateSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 */ } }
+function ratePending() { return rateGet(RATE_PEND); }
+function rateAsk(kind, id) {
+  var done = rateGet(RATE_DONE) || [], p = ratePending();
+  if (done.indexOf(id) >= 0) return;
+  if (!p || p.id !== id) rateSet(RATE_PEND, { kind: kind, id: id, tier: window.KlawCost ? KlawCost.tier() : '' });
+  rateShow();
+}
+function rateShow() {
+  var p = ratePending(), box = $('#rateBox'); if (!p) { box.hidden = true; box.textContent = ''; return; }
+  if (!box.hidden && box.getAttribute('data-id') === p.id) return;
+  box.setAttribute('data-id', p.id); box.hidden = false;
+  var what = p.kind === 'court' ? '가상 AI 재판' : '가상 판결문';
+  box.innerHTML = '<h3 id="rateT">' + what + ' 만족도 평가 (필수)</h3><p>평가를 남기셔야 다음 AI 호출을 할 수 있습니다. 점수와 의견은 고치거나 가리지 않고 필드 테스트 페이지에 그대로 공개됩니다(평가자 신원은 저장·공개하지 않습니다). 의견에 개인정보를 적지 마세요.</p>'
+    + '<div class="stars" role="radiogroup" aria-label="만족도">' + [[1, '매우 불만'], [2, '불만'], [3, '보통'], [4, '만족'], [5, '매우 만족']].map(function (x) { return '<label><input type="radio" name="rateScore" value="' + x[0] + '"> ' + x[0] + '<br>' + x[1] + '</label>'; }).join('') + '</div>'
+    + '<textarea id="rateCm" maxlength="500" placeholder="의견(선택, 500자까지)"></textarea><div class="rerr" id="rateErr" role="alert"></div><div class="btns"><button class="btn pri" id="rateGo" type="button">평가 제출</button></div>';
+  $('#rateGo').onclick = async function () {
+    var v = (box.querySelector('input[name=rateScore]:checked') || {}).value, er = $('#rateErr');
+    if (!v) { er.textContent = '점수를 먼저 고르세요.'; return; }
+    er.textContent = ''; this.disabled = true;
+    try {
+      var r = await fetch(base() + '/rating', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ kind: p.kind, id: p.id, tier: p.tier, score: +v, comment: $('#rateCm').value }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) throw new Error(j.error === 'unauthorized' ? '로그인이 필요합니다.' : '제출하지 못했습니다(' + (j.error || r.status) + '). 잠시 뒤 다시 시도하세요.');
+      var d = rateGet(RATE_DONE) || []; d.push(p.id); rateSet(RATE_DONE, d.slice(-200)); rateSet(RATE_PEND, null); rateShow();
+      var m = $('#soloMsg'); if (m) m.textContent = '평가해 주셔서 감사합니다.';
+    } catch (e) { er.textContent = e.message || String(e); this.disabled = false; }
+  };
+}
 async function post(path, body, method) {
+  if (path === '/v1/call' && ratePending()) { rateShow(); throw new Error('이전 ' + (ratePending().kind === 'court' ? '가상 재판' : '가상 판결문') + '의 만족도 평가를 먼저 남겨 주세요.'); }
   if (path === '/v1/call' && body && !body.tier && window.KlawCost) body.tier = KlawCost.tier();   // 화면 위에서 고른 모델 묶음
   var ac = new AbortController(); ctrls.push(ac);
   try {
@@ -1559,6 +1599,7 @@ function statusText() {
 function outcome() { return KC.outcomeOf(S); }
 function renderFinal() {
   var fc = $('#finCard'), o = outcome(), cp = KC.cappedOf(S); fc.textContent = '';
+  if (o) { if (!S.rateId) S.rateId = 'court-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); rateAsk('court', S.rateId); }
   var tx = o === 'final' ? S.t.final : o === 'sanction' ? S.t.sanc : o === 'referral' ? S.t.ref : '';
   $('#finT').textContent = o === 'final' ? 'K-Law 확정 판결문' : o === 'sanction' ? '허위 근거 제재 판결' : o === 'referral' ? '인간 법원 이첩 보고서' : '최종 결과';
   fc.appendChild(el('h3', '', tx ? esc($('#finT').textContent) : cp ? '합의에 이르지 못한 채 멈췄습니다' : '아직 결과가 없습니다'));
@@ -1909,13 +1950,15 @@ function init() {
     $('#soloStop').hidden = !(busy || SOLO.all);
     var out = $('#soloOut');
     if (SOLO.r.s3) {
+      if (!SOLO.rid) SOLO.rid = 'solo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      rateAsk('solo', SOLO.rid);
       out.hidden = false;
       out.innerHTML = '<span class="tag">가상 · 법적 효력 없음 · 한쪽 입력 기반</span>' + soloMd(SOLO.r.s3) + (SOLO.err.s3t ? '<p class="busy">' + esc(SOLO.err.s3t) + '</p>' : '');
     } else out.hidden = true;
   }
   function soloReset(note) {
     var had = Object.keys(SOLO.r).some(function (k) { return SOLO.r[k]; });
-    SOLO.r = {}; SOLO.err = {}; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
+    SOLO.r = {}; SOLO.err = {}; SOLO.rid = ''; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
   }
   (function soloInit() {
     $('#modeTabSolo').onclick = function () { setMode('solo'); }; $('#modeTabCourt').onclick = function () { setMode('court'); };
@@ -1998,7 +2041,7 @@ function init() {
   render();
   checkAuth().then(function () { if (auth && auth.operator) checkHealth(); });
 }
-init();
+init(); rateShow();   // 평가를 안 남기고 나간 사건이 있으면 다시 띄운다
 })();
 </script>
 </body>

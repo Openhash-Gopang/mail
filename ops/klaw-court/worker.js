@@ -32,6 +32,42 @@ const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/m
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
+// ── 만족도 평가: 가상 판결문·가상 재판을 마친 이용자가 반드시 남긴다. 한 사건(id)에 한 번, 평점 1~5 + 선택 의견. 평가자 식별 정보는 저장하지 않는다.
+export function cleanRating(b) {
+  b = b || {};
+  const score = Math.round(Number(b.score));
+  if (!(score >= 1 && score <= 5)) return { error: 'bad_score' };
+  const kind = b.kind === 'court' ? 'court' : b.kind === 'solo' ? 'solo' : '';
+  if (!kind) return { error: 'bad_kind' };
+  const id = String(b.id || '').replace(/[^\w\-]/g, '').slice(0, 60);
+  if (!id) return { error: 'bad_id' };
+  const tier = ['low', 'std', 'high'].includes(b.tier) ? b.tier : '';
+  return { score, kind, id, tier, comment: String(b.comment || '').trim().slice(0, 500) };
+}
+async function ratingPost(request, env, who, h) {
+  if (!env.KLAW_TICKETS || typeof env.KLAW_TICKETS.get !== 'function') return json({ error: 'ratings_unavailable' }, 503, h);
+  let b; try { b = await request.json(); } catch { return json({ error: 'bad_json' }, 400, h); }
+  const r = cleanRating(b); if (r.error) return json({ error: r.error }, 400, h);
+  const dk = 'ratingid:' + (await sha256hex(String(who.sub) + ':' + r.id));   // 같은 사람이 같은 사건에 두 번 남기지 못하게만 쓰고, 공개 값에는 넣지 않는다
+  if (await env.KLAW_TICKETS.get(dk)) return json({ ok: true, duplicate: true }, 200, h);
+  const t = Date.now();
+  await kvput(env, 'rating:' + String(t).padStart(13, '0') + ':' + Math.random().toString(36).slice(2, 8), { t, kind: r.kind, score: r.score, tier: r.tier, comment: r.comment });
+  await kvput(env, dk, 1);
+  return json({ ok: true }, 200, h);
+}
+async function ratingsPublic(env, h) {
+  if (!env.KLAW_TICKETS || typeof env.KLAW_TICKETS.list !== 'function') return json({ ok: true, items: [] }, 200, h);
+  const out = []; let cursor;
+  for (let i = 0; i < 10; i++) {
+    const l = await env.KLAW_TICKETS.list({ prefix: 'rating:', cursor, limit: 1000 });
+    for (const k of l.keys) { const v = await kvj(env, k.name); if (v) out.push(v); }
+    if (l.list_complete) break; cursor = l.cursor;
+  }
+  out.sort((x, y) => x.t - y.t);
+  return json({ ok: true, items: out }, 200, { ...h, 'cache-control': 'public, max-age=60' });
+}
+async function sha256hex(x) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)); return [...new Uint8Array(d)].map((n) => n.toString(16).padStart(2, '0')).join(''); }
+
 export function cors(request, env) {
   const origin = request.headers.get('Origin') || '';
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -607,11 +643,14 @@ export default {
       if (!c.ok) return json({ error: 'origin_not_allowed' }, 403);
       // 재판부 공개키는 공개 정보다(개인키는 나가지 않는다). 당사자가 PDV 에서 로그인 없이 가져와 승인할 수 있게 인증보다 앞에 둔다.
       if (url.pathname === '/court-key' && request.method === 'GET') { const cp = await courtPublic(env); return cp ? json({ ok: true, ...cp }, 200, c.headers) : json({ error: 'court_key_missing' }, 503, c.headers); }
+      // 만족도 평가 공개 조회(2026-12-10): 필드 테스트 페이지가 가감 없이 보여 준다. 평가자 식별 정보는 저장하지 않는다. 로그인 없이 읽을 수 있다.
+      if (url.pathname === '/public/ratings' && request.method === 'GET') return await ratingsPublic(env, c.headers);
       const who = await whoIs(request, env);
       if (!who) return json({ error: 'unauthorized' }, 401, c.headers);   // 로그인이 확인되지 않음
       // 내 식별자 알려 주기: 로그인한 사용자라면 누구나 자기 식별자를 볼 수 있다(사용 권한 등록에 쓴다). 다른 정보는 없다.
       if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, mails: who.mails || [], allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
       // 재판 티켓(2026-12-10): 로그인한 사용자라면 누구나(사용 권한 등록 없이) 자기 티켓에 참여할 수 있다. 모델 호출(/v1/call)은 여전히 사용 권한자만.
+      if (url.pathname === '/rating' && request.method === 'POST') return await ratingPost(request, env, who, c.headers);
       if (url.pathname.startsWith('/ticket/')) return await ticketRoute(request, env, who, url, c.headers);
       if (!who.operator) return json({ error: 'not_operator' }, 403, c.headers);
       if (url.pathname === '/health') return json(await health(env), 200, c.headers);
