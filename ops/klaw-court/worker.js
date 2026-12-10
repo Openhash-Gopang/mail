@@ -167,7 +167,7 @@ function issueContext(L, role, text) {
   const stateKo = (m) => ({ agreed: '양쪽 동의', objected: '이의 있음', pending: '동의 대기' }[matterState(m)]);
   const note = (m) => ['P', 'D'].filter((r) => m.resp[r] && m.resp[r].v === 'object').map((r) => KO[r] + ' 이의' + (m.resp[r].note ? '(' + m.resp[r].note + ')' : '')).join('; ');
   const proofs = (m) => (m.proofs || []).map((x) => KO[x.by] + ' PDV 증명: ' + x.label).join('; ');
-  const log = (r) => chats[r].slice(-30).map((c) => (c.role === 'S' ? '쟁점 SP' : KO[c.role]) + ': ' + String(c.text).slice(0, 1500));
+  const log = (r) => chats[r].slice(-60).map((c) => (c.role === 'S' ? '쟁점 SP' : KO[c.role]) + ': ' + String(c.text).slice(0, 1500));
   return ['[티켓] ' + (t.title || t.id) + ' · ' + (t.track === 'counsel' ? '방식 2(변호사 조정)' : '방식 1(당사자 합의)') + ' · 시험용(가상)',
     '[현재 목록 — 사건 ' + evs.length + '개]', ...evs.map((m, i) => '사건 ' + (i + 1) + ' | ' + (m.when || '시각 미상') + ' | ' + m.text + ' | ' + KO[m.by] + ' 제안 · ' + stateKo(m) + (note(m) ? ' · ' + note(m) : '') + (proofs(m) ? ' · ' + proofs(m) : '')),
     '[현재 목록 — 쟁점 ' + iss.length + '개]', ...iss.map((m, i) => '쟁점 ' + (i + 1) + ' | 관련 사건 ' + ((m.refs || []).map((id) => evs.findIndex((x) => x.id === id) + 1).join(',') || '전체') + ' | ' + m.text + ' | ' + KO[m.by] + ' 제안 · ' + stateKo(m) + (note(m) ? ' · ' + note(m) : '')),
@@ -194,14 +194,15 @@ function ticketView(L, who) {
     overview: t.overview, overviewHash: t.overviewHash, mattersReady: mattersReady(t), eventsReady: eventsReady(t), issuesReady: issuesReady(t), matters: sortedMatters(t).map((m) => ({ id: m.id, kind: m.kind, when: m.when || '', refs: m.refs || [], proofs: m.proofs || [], text: m.text, by: m.by, at: m.at, resp: m.resp, state: matterState(m) })), methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || null, mediator: t.mediator || null, withdrawnAt: t.withdrawnAt || null, withdrawnBy: t.withdrawnBy || null,
     parties: { P: t.parties.P ? { joined: true, mail: t.parties.P.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'P' ? t.invitee.mail : '' }, D: t.parties.D ? { joined: true, mail: t.parties.D.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'D' ? t.invitee.mail : '' } },
     proposal: t.proposal ? { by: t.proposal.by, at: t.proposal.at, hash: t.proposal.hash, text: t.proposal.text, conclusion: t.proposal.conclusion || '' } : null },
-    chat: ((L.chats && L.chats[role]) || []).slice(-60), statements: st, signatures: sigView, me: { role: role || (med ? 'M' : ''), sub: who.sub }, virtual: t.mode === 'virtual' };
+    chat: ((L.chats && L.chats[role]) || []), statements: st, signatures: sigView, me: { role: role || (med ? 'M' : ''), sub: who.sub }, virtual: t.mode === 'virtual' };
 }
 async function signPayload(env, L, kind, role, who) {
   const { t, st } = L, cp = await courtPublic(env);
-  const ctx = { proposalHash: t.proposal ? t.proposal.hash : '', cooloffH: t.cooloffH, mattersHash: await mattersHash(t) };
+  const chd = async (r) => ((L.chats && L.chats[r]) || []).length ? sha(canonical(L.chats[r].map((c) => [c.role, c.text, c.at]))) : '';
+  const ctx = { proposalHash: t.proposal ? t.proposal.hash : '', cooloffH: t.cooloffH, mattersHash: await mattersHash(t) }, chatHashP = await chd('P'), chatHashD = await chd('D');
   const pledge = pledgeText(kind, t, t.courtKeyFp || (cp && cp.id) || '', ctx);
   const payload = { ticketId: t.id, kind, mode: t.mode, track: t.track, role, signerSub: who.sub, methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || (cp && cp.id) || '', pledgeHash: await sha(pledge),
-    overviewHash: t.overviewHash, mattersHash: ctx.mattersHash, statementHashP: st.P ? st.P.hash : '', statementHashD: st.D ? st.D.hash : '', costSplit: t.costSplit || '', mediator: t.mediator || '', proposalHash: kind === 'S3' ? ctx.proposalHash : '', cooloffH: kind === 'S3' ? t.cooloffH : 0 };
+    overviewHash: t.overviewHash, mattersHash: ctx.mattersHash, chatHashP, chatHashD, statementHashP: st.P ? st.P.hash : '', statementHashD: st.D ? st.D.hash : '', costSplit: t.costSplit || '', mediator: t.mediator || '', proposalHash: kind === 'S3' ? ctx.proposalHash : '', cooloffH: kind === 'S3' ? t.cooloffH : 0 };
   return { payload, pledge };
 }
 function signGate(L, kind, role) {   // 서명할 수 있는 상태인가. 막히면 사유 코드
@@ -243,7 +244,7 @@ export async function ticketRoute(request, env, who, url, h) {
     const mail = normMail(q.inviteeMail); if (!okMail(mail)) return tkErr('bad_invitee_mail', 400, h);
     if ((who.mails || []).includes(mail)) return tkErr('invitee_is_self', 400, h);
     const track = q.track === 'counsel' ? 'counsel' : 'direct';
-    const evs = parseEvents(q.events != null ? q.events : q.overview); if (!evs.length) return tkErr('bad_overview', 400, h); const overview = evs.map((e) => (e.when ? e.when + ' ' : '') + e.text).join('\n');
+    const overview = '';   // 사건 개요는 당사자가 쓰지 않는다 — 쟁점 SP 가 각 당사자와 대화해 두 목록(사건·쟁점)에 하나씩 추가한다
     const med = q.mediator ? normMail(q.mediator) : ''; if (med && !okMail(med)) return tkErr('bad_mediator_mail', 400, h);
     if (track === 'counsel' && med && ((who.mails || []).includes(med) || med === mail)) return tkErr('mediator_not_neutral', 400, h);
     const cp = await courtPublic(env), id = 'KT-' + Date.now().toString(36) + rnd(3), now = nowMs();
@@ -251,7 +252,7 @@ export async function ticketRoute(request, env, who, url, h) {
       costSplit: String(q.costSplit || '균등 분담').slice(0, 60), overview, overviewHash: await sha(overview), mediator: track === 'counsel' ? med : '',
       opener: { sub: who.sub, role }, invitee: { role: role === 'P' ? 'D' : 'P', mail }, parties: { P: null, D: null } };
     t.parties[role] = { sub: who.sub, mail: (who.mails || [])[0] || '' };
-    t.matters = evs.map((e, i) => ({ id: 'm' + (i + 1), kind: 'event', when: e.when, text: e.text, by: role, at: now, resp: { [role]: { v: 'agree', at: now } } })); t.nextM = evs.length;
+    t.matters = []; t.nextM = 0;
     const token = rnd(24); await kvput(env, 't:' + id, t); await kvput(env, 'tk:' + await sha(token), { id, exp: t.expiresAt }, { expirationTtl: ttlDays(env) * 86400 });
     await addToUser(env, who.sub, id);
     return json({ ok: true, id, inviteToken: token, expiresAt: t.expiresAt }, 200, h);
@@ -298,7 +299,6 @@ export async function ticketRoute(request, env, who, url, h) {
     } catch (e) { return tkErr(e.code === 'refusal' ? 'refusal' : (e.code === 'issue_sp_unavailable' ? 'issue_sp_unavailable' : 'issue_sp_failed'), 502, h, { detail: String((e && e.message) || e).slice(0, 200) }); }
     const done = applyIssueAct(L.t, rep.act, nowMs());
     mine.push({ role: 'S', text: rep.body || '(응답이 비었습니다)', act: done, at: nowMs() });
-    while (mine.length > 100) mine.shift();
     L.t.spCalls = (L.t.spCalls || 0) + 1; await kvput(env, 't:' + id, L.t); await kvput(env, 'ic:' + id + ':' + role, mine);
     return json(ticketView(await ticketLoad(env, id), who), 200, h);
   }
@@ -309,7 +309,8 @@ export async function ticketRoute(request, env, who, url, h) {
     const t = L.t, ms = t.matters || (t.matters = []), op = String(q.op || ''), m = ms.find((x) => x.id === q.matterId);
     const text = String(q.text || '').trim(), now = nowMs(), okText = text.length >= 2 && text.length <= TK.maxMatter;
     const refsOf = (r) => [...new Set((Array.isArray(r) ? r : []).map(String))].slice(0, 12);
-    if (op === 'add') {
+    if (op === 'add' || op === 'edit') return tkErr('sp_only', 403, h);   // 사건·쟁점 문장은 쟁점 SP 만 쓴다(당사자는 동의·이의·PDV 증명·합의 전 삭제만)
+    if (false) {
       const kind = q.kind === 'event' ? 'event' : q.kind === 'issue' ? 'issue' : ''; if (!kind) return tkErr('bad_kind', 400, h);
       if (!okText) return tkErr('bad_matter', 400, h);
       if (ms.length >= TK.maxMatters) return tkErr('too_many_matters', 409, h);
