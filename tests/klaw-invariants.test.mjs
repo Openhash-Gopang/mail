@@ -1,10 +1,10 @@
-// K-Law 방법론(klaw_v19_0.md) 압축 불변 항목 시험.
+// K-Law 방법론(klaw_v19_1.md) 압축 불변 항목 시험.
 // 기준선은 ops/klaw-court/klaw_v19_invariants.json (압축 전 원문에서 gen-klaw-invariants.mjs 로 추출).
 // 규칙·공리·STEP 번호, 서식, 고정 태그, 감점 수치가 하나라도 사라지면 실패한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const sp = readFileSync('ops/klaw-court/klaw_v19_0.md', 'utf8');
+const sp = readFileSync('ops/klaw-court/klaw_v19_1.md', 'utf8');
 const inv = JSON.parse(readFileSync('ops/klaw-court/klaw_v19_invariants.json', 'utf8'));
 const sec = (h) => { const i = sp.indexOf(h); assert.ok(i >= 0, h + ' 없음'); const j = sp.indexOf('\n## ', i + 3); return sp.slice(i, j < 0 ? undefined : j); };
 const missing = (arr, has) => arr.filter((x) => !has(x));

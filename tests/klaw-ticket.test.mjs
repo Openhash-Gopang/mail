@@ -268,7 +268,7 @@ test('사건 유형: 생성 시 저장·조회되고 기본은 민사이며 알 
     const c = await mk({ caseType: ct }); assert.equal(c.status, 200, JSON.stringify(c.j));
     const g = await call(e, 'ta', 'GET', '/ticket/get?id=' + c.j.id);
     assert.equal(g.j.ticket.caseType, ct);
-    assert.equal(g.j.ticket.methodVersion, 'K-Law v19.0');
+    assert.equal(g.j.ticket.methodVersion, 'K-Law v19.1');
   }
   const d = await mk({}); assert.equal((await call(e, 'ta', 'GET', '/ticket/get?id=' + d.j.id)).j.ticket.caseType, 'civil');
   const x = await mk({ caseType: 'weird' }); assert.equal((await call(e, 'ta', 'GET', '/ticket/get?id=' + x.j.id)).j.ticket.caseType, 'civil');
@@ -278,8 +278,8 @@ test('사건 유형: UI 에 사건 유형 선택이 있고 방법론에 유형 �
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../manual/klaw-ticket.js', import.meta.url), 'utf8');
   assert.ok(ui.includes('tkCase')); for (const k of ['형사', '가사', '행정', '검사', '피고인', '청구인']) assert.ok(ui.includes(k), k);
-  const sp = readFileSync(new URL('../ops/klaw-court/klaw_v19_0.md', import.meta.url), 'utf8');
+  const sp = readFileSync(new URL('../ops/klaw-court/klaw_v19_1.md', import.meta.url), 'utf8');
   for (const k of ['제0-B부', '제0-C부', '진술거부권', '0-C-7', '옹호와 추정']) assert.ok(sp.includes(k), k);
   const page = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
-  assert.ok(page.includes('K-Law v19.0')); assert.ok(!page.includes('K-Law v18.2')); assert.ok(page.includes('klaw-design-basis.html'));
+  assert.ok(page.includes('K-Law v19.1')); assert.ok(!page.includes('K-Law v18.2')); assert.ok(page.includes('klaw-design-basis.html'));
 });

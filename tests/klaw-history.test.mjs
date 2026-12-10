@@ -104,7 +104,7 @@ test('AI 호출: 로그인 필요, 한 번에 의견 1개, 하루 한도, 모델
   assert.equal((await call(e, 'tb', 'POST', '/history/court-1/ai', { ask: '근거는?' })).status, 503, '키가 없으면 503');
   e.KLAW_KEY_JUDGE = 'k'; e.KLAW_AI_USER_DAILY = '2';
   let seen = null; const real = globalThis.fetch;
-  globalThis.fetch = async (u, o) => { if (String(u).includes('anthropic')) { seen = JSON.parse(o.body); const sse = 'data: {"type":"message_start","message":{"usage":{"input_tokens":5}}}\n\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"[판결문 이유] 입주 사진 근거는 미확인입니다."}}\n\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":9}}\n\n'; return new Response(sse, { status: 200 }); } return real(u, o); };
+  globalThis.fetch = async (u, o) => { if (String(u).includes('raw.githubusercontent.com')) return new Response(readFileSync('ops/klaw-court/klaw_v19_1.md', 'utf8')); if (String(u).includes('anthropic')) { seen = JSON.parse(o.body); const sse = 'data: {"type":"message_start","message":{"usage":{"input_tokens":5}}}\n\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"[판결문 이유] 입주 사진 근거는 미확인입니다."}}\n\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":9}}\n\n'; return new Response(sse, { status: 200 }); } return real(u, o); };
   try {
     const r1 = await call(e, 'tb', 'POST', '/history/court-1/ai', { ask: '근거는?', name: '박영희' });
     assert.equal(r1.status, 200); assert.equal(r1.j.ai.left, 1); assert.match(seen.model, /haiku/); assert.match(JSON.stringify(seen.messages), /근거는\?/);

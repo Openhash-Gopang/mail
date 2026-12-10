@@ -9,7 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var MULTS = { low: 20, std: 12, high: 10 }, VAT = 1.1, FX = 1400;   // 모델 묶음별 공급가액 배수(2026-12-10: 최저가 20, 표준 12, 고성능 10), 부가세 10%(차감액에 더한다), 1달러당 원
-  var SP_TOKENS = 47600;               // K-Law 방법론 본문 토큰(추정, 글자 수 71,000 × 0.67). 압축하면 이 값을 줄인다
+  var SP_TOKENS = 47200, SP_PARTY = 39200;               // K-Law 방법론 본문 토큰(추정, 글자 수 70,500 × 0.67; 양측 나비는 재판부 전용 부분을 뺀 58,500자 × 0.67). 압축하면 이 값을 줄인다
   // 단가: 100만 토큰당 달러. DeepSeek 은 혼잡(peak)·할인(off) 두 가지
   var TIERS = {
     low:  { name: '최저가', claude: { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', i: 0.10, o: 0.50, cr: 0.01 }, ds: { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash', off: { i: 0.15, o: 0.60, c: 0.003 }, peak: { i: 0.30, o: 1.20, c: 0.006 } } },
@@ -45,7 +45,7 @@
     var T = TIERS[tier], M = MODES[mode]; if (!T || !M) return NaN;
     var D = peak ? T.ds.peak : T.ds.off, usd = 0;
     M.calls.forEach(function (c) {
-      var sp = c[1] ? SP_TOKENS : 0, ci = c[2], co = c[3];
+      var sp = c[1] === 2 ? SP_PARTY : c[1] ? SP_TOKENS : 0, ci = c[2], co = c[3];
       if (c[0] === 'C') usd += (sp * T.claude.cr + ci * T.claude.i + co * T.claude.o) / 1e6;
       else usd += (sp * D.c + ci * D.i + co * D.o) / 1e6;
     });

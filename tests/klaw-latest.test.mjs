@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const L = require('../klaw-latest.js');
 
 test('K-Law 최신 버전 고르기: 가장 높은 주·부 번호, 증거 SP 등은 제외', () => {
-  const names = ['klaw_v18_2.md', 'klaw_v19_0.md', 'klaw_v9_9.md', 'klaw_evidence_sp_v0_2.md', 'kmed_v1_0.md', 'klaw_v19_10.md', 'worker.js'];
+  const names = ['klaw_v18_2.md', 'klaw_v19_0.md', 'klaw_v19_1.md', 'klaw_v9_9.md', 'klaw_evidence_sp_v0_2.md', 'kmed_v1_0.md', 'klaw_v19_10.md', 'worker.js'];
   assert.deepEqual(L.pick(names), { ver: '19.10', file: 'klaw_v19_10.md' });
   assert.deepEqual(L.pick(names.map((name) => ({ name }))), { ver: '19.10', file: 'klaw_v19_10.md' });
   assert.equal(L.pick(['kmed_v1_0.md']), null);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K-Law 가상 재판</title>
-<meta name="description" content="K-Law v19.0 재판 구조: 사건 개요를 넣으면 원고·피고 나비가 법리를 개발하고 검증받아 고치고, 재판부 나비가 심사·균형점 판결안을 내며, 양측이 동의해야 판결이 확정됩니다.">
+<meta name="description" content="K-Law v19.1 재판 구조: 사건 개요를 넣으면 원고·피고 나비가 법리를 개발하고 검증받아 고치고, 재판부 나비가 심사·균형점 판결안을 내며, 양측이 동의해야 판결이 확정됩니다.">
 <style>
 /* 배치·치수는 Play Console 앱 대시보드(Dashboard)를 그대로 따른다(2026-12-09 실측).
    머리글 32px → 구분선 → 구역 제목 24px(위아래 48px) → 카드(제목 16/500, 설명 14, 진행 막대 200×4 + "n/m 완료" 14/500, 세로선으로 이어진 단계 44px 줄)
@@ -532,9 +532,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
   </section>
 </div>
 <div id="pane-court" role="tabpanel" aria-labelledby="modeTabCourt" hidden>
-<section class="hp" data-nk="lead"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">K-Law 가상 재판 안내</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b"><p class="lead">K-Law v19.0 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
+<section class="hp" data-nk="lead"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">K-Law 가상 재판 안내</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b"><p class="lead">K-Law v19.1 재판 구조로 진행합니다. 한 단계씩 직접 시작하고, 완료되면 다음 단계가 파란색으로 깜박입니다. <a id="moreBtn">더 보기</a></p>
 <div class="more" id="more" hidden>
-  <p><b>전체 절차(v19.0)</b> ① <b>쟁점 SP</b>가 원고·피고와 각각 따로 대화해 양쪽이 인정한 사실과 쟁점을 목록에 하나씩 적습니다(아래 ‘재판 시뮬레이션 기록’ 위의 재판 티켓). ② <b>조정심</b>(재판관 나비)이 균형점 안을 내고 합의를 이끕니다. ③ 조정이 실패하면 <b>판결심</b>(서로 독립된 세 AI)이 판단하고 값의 평균이 판결입니다. ④ 불복하면 인간 법원으로 갑니다. 지금 이 화면의 1~6단계 시뮬레이션은 ②에 해당하며, ③은 아직 구현되지 않았습니다.</p>
+  <p><b>전체 절차(v19.1)</b> ① <b>쟁점 SP</b>가 원고·피고와 각각 따로 대화해 양쪽이 인정한 사실과 쟁점을 목록에 하나씩 적습니다(아래 ‘재판 시뮬레이션 기록’ 위의 재판 티켓). ② <b>조정심</b>(재판관 나비)이 균형점 안을 내고 합의를 이끕니다. ③ 조정이 실패하면 <b>판결심</b>(서로 독립된 세 AI)이 판단하고 값의 평균이 판결입니다. ④ 불복하면 인간 법원으로 갑니다. 지금 이 화면의 1~6단계 시뮬레이션은 ②에 해당하며, ③은 아직 구현되지 않았습니다.</p>
   <p><b>사건 유형</b> 민사·가사·형사·행정에 같은 골격을 쓰되 유형별 규칙이 다릅니다. <b>형사는 시뮬레이션 전용</b>이며 협조 압박 장치를 쓰지 않고 진술거부권을 먼저 고지합니다. 가사는 자녀의 복리가 합의보다 우선하고, 행정은 법률이 허용한 재량 범위 안에서만 합의를 다룹니다.</p>
   <p><b>협조 규칙(공지)</b> 조정안을 거부하고도 판결 결과가 그 안보다 나아지지 않으면, 구속 모드에서는 상대방의 추가 비용 등을 부담할 수 있습니다. 판결심은 조정 내용을 모른 채 본안만 판단합니다. 불리한 진술은 상대방이 인정하면 ‘다툼 없는 사실’이 되므로, 모르거나 불확실한 것은 그렇게 말해도 됩니다. 시험용은 법적 효력이 없습니다. 근거: <a href="/manual/klaw-design-basis.html" target="_blank" rel="noopener">합의·판결 설계 근거 문서</a>.</p>
   <p><b>1단계</b> 사건 개요를 직접 입력하고 확정합니다.</p>
@@ -672,7 +672,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
         <div class="row" style="margin-top:10px">
           <label>재작성·합의 라운드 상한 <input type="number" id="maxr" min="3" max="20" step="1" style="width:84px;display:inline-block;margin-left:6px"></label>
         </div>
-        <div class="row"><label><input type="checkbox" id="jk"> 재판관 나비에도 K-Law v19.0 적용</label></div>
+        <div class="row"><label><input type="checkbox" id="jk"> 재판관 나비에도 K-Law v19.1 적용</label></div>
         <div class="row"><label><input type="checkbox" id="cv"> 교차 검증(원고 근거는 DeepSeek 검증기가, 피고 근거는 Claude 검증기가 점검)</label></div>
         <div class="hint">상한은 재판관 두 판결안이 계속 다를 때와 합의 라운드가 계속될 때 멈추는 비용 안전장치입니다(기본 8). DeepSeek 가 문맥 한도로 K-Law 를 받지 못하면 K-Law 없이 쓰고 그렇게 표시합니다.</div>
       </details>
@@ -1469,7 +1469,7 @@ function errText(status, j) {
   if (c === 'origin_not_allowed') return '이 주소에서는 워커를 쓸 수 없습니다(워커 변수 ALLOWED_ORIGINS 확인).';
   if (c === 'bad_slot') return '워커가 이 단계의 호출(검증기)을 아직 모릅니다. 워커를 최신 버전으로 다시 배포하세요.';
   if (c === 'key_missing') return '워커에 비밀값 ' + j.secret + ' 이(가) 등록되지 않았습니다.';
-  if (c === 'klaw_unavailable') return 'K-Law v19.0 본문을 읽지 못했습니다. 워커 배포와 KLAW_SP_URL 을 확인한 뒤 이어서 진행하세요.';
+  if (c === 'klaw_unavailable') return 'K-Law v19.1 본문을 읽지 못했습니다. 워커 배포와 KLAW_SP_URL 을 확인한 뒤 이어서 진행하세요.';
   if (c === 'refusal') return '모델 거절: 해당 모델이 이 사건 개요의 응답을 거절했습니다(재시도해도 같습니다). 서술 수위가 높은 사건일 수 있습니다. 이 재판은 “모델 거절로 중단”으로 기록되며, v18 0-9에 따라 인간 법원 이첩(참고용) 또는 개요를 추상화한 새 재판으로 다시 시작하세요.';
   if (c === 'upstream') return '모델 서버 오류(' + (j.status || status) + '): ' + (j.detail || '');
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
