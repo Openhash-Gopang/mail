@@ -150,7 +150,13 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rec-snip{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:normal}
 .rec-snip mark{background:#fff1b8;padding:0 1px}
 /* AI 모델 선택·예상 비용(2026-12-10) */
-.mdl{max-width:860px;margin:8px 0 12px;border:1px solid var(--line2);border-radius:12px;padding:14px 18px;background:#fff}
+.mdl{max-width:860px;margin:8px 0 12px;border:1px solid var(--line2);border-radius:12px;padding:0 18px;background:#fff}
+.mdl-tg{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 0;border:0;background:none;cursor:pointer;text-align:left;color:inherit}
+.mdl-tg .mdl-h{margin:0}.mdl-tg svg{width:24px;height:24px;fill:currentColor;transition:transform .25s}
+.mdl.open .mdl-tg svg{transform:rotate(180deg)}
+.mdl-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}.mdl.open .mdl-body{grid-template-rows:1fr}
+.mdl-body>div{overflow:hidden;min-height:0}.mdl.open .mdl-body>div{padding-bottom:14px}
+@media (prefers-reduced-motion:reduce){.mdl-body,.mdl-tg svg{transition:none}}
 .mdl-h{font:500 16px/24px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 8px}
 .mdl-opts{display:flex;gap:8px;flex-wrap:wrap}
 .mdl-opts label{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0;margin:0;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;cursor:pointer;font-weight:400}
@@ -175,7 +181,6 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rate .stars input{position:absolute;opacity:0}.rate .stars label:has(input:checked){background:var(--pc,#d3e3fd);border-color:#0b57d0;font-weight:500}.rate .stars label:has(input:focus-visible){outline:2px solid #0b57d0}
 .rate textarea{width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px}
 .rate .rerr{color:#b3261e;font-size:13px;min-height:18px}
-.mdl-note{margin:6px 0 0;color:var(--sub);font-size:12px}
 /* 상단 방식 탭(2026-12-10): 가상 판결문 생성(혼자) / 가상 AI 재판(쌍방 동의) */
 .mode-tabs{margin:8px 0 0}html.emb .mode-tabs{margin-top:0}
 body.solo #map{display:none}
@@ -395,13 +400,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <div class="stick" id="stick">K-Law 가상 재판</div>
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
 <section class="mdl" id="mdlCard" aria-label="AI 모델과 예상 비용">
-  <div class="mdl-h">AI 모델 선택과 예상 비용</div>
+  <button class="mdl-tg" id="mdlTg" type="button" aria-expanded="false" aria-controls="mdlBody"><span class="mdl-h">AI 모델 선택과 예상 비용</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
+  <div class="mdl-body" id="mdlBody" role="region" aria-labelledby="mdlTg"><div>
   <div class="mdl-opts" id="mdlOpts" role="radiogroup" aria-label="AI 모델"></div>
   <div class="mdl-time" id="mdlTime" role="status"></div>
   <table class="mdl-tbl" id="mdlTbl"><thead><tr><th scope="col">사건 1건</th><th scope="col" id="mdlNowH">지금</th><th scope="col">할인 시간대</th><th scope="col">혼잡 시간대</th></tr></thead><tbody></tbody></table>
   <div class="mdl-cmp-h">모델별 비교 <small>(할인 시간대 / 혼잡 시간대, 부가세 포함)</small></div>
   <table class="mdl-tbl mdl-cmp" id="mdlCmp"><thead><tr><th scope="col">모델</th><th scope="col">가상 판결문 생성</th><th scope="col">빠른 판결</th><th scope="col">표준 재판</th></tr></thead><tbody></tbody></table>
-  <p class="mdl-note">예상 GDC 차감액 = LLM 원가 × 20에 부가세 10%를 더한 금액입니다. 원가와의 차액은 나비웹 사용자 전용 LLM 운영 비용에 쓰입니다. 사건이 끝난 뒤 실제 사용량만큼 차감하며, 위 금액은 어림값입니다. 혼잡 시간대는 DeepSeek 호출 요금이 두 배가 되는 시간(평일 한국 시간 10~13시, 15~19시)입니다. 사건이 길어지거나 쟁점이 많으면 늘 수 있습니다.</p>
+  </div></div>
 </section>
 <div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
   <button type="button" role="tab" id="modeTabSolo" data-mode="solo" aria-selected="true" aria-controls="pane-solo">가상 판결문 생성</button>
@@ -1810,6 +1816,9 @@ function init() {
   // ---- 상단: AI 모델 선택과 예상 비용 ----
   (function mdlInit() {
     var K = window.KlawCost; if (!K) return;
+    var tg = $('#mdlTg'), cd = $('#mdlCard');
+    tg.onclick = function () { var o = !cd.classList.contains('open'); cd.classList.toggle('open', o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+    $('#mdlBody').inert = true; new MutationObserver(function () { $('#mdlBody').inert = !cd.classList.contains('open'); }).observe(cd, { attributes: true, attributeFilter: ['class'] });
     var box = $('#mdlOpts'), tb = $('#mdlTbl tbody');
     function cur() { return K.tier(); }
     function paint() {
