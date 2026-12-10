@@ -173,6 +173,10 @@ details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{ma
 
 /* ---- 데이터 금고에서 인출한 사건 기록: 위아래 두 줄 단추 + 밀려 나오는 패널(Material) ---- */
 .evrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:0}
+.evside>.evrow{display:grid;grid-template-columns:repeat(3,minmax(0,210px));gap:12px;align-items:stretch}
+.evside>.evrow .btn{width:100%;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 16px;white-space:nowrap}
+.evside>.evrow .evsim{border-style:dashed}
+@media(max-width:700px){.evside>.evrow{grid-template-columns:1fr}}
 label.btn{display:inline-flex;align-items:center;cursor:pointer;box-sizing:border-box}
 .evatt.dis{opacity:.45;pointer-events:none}
 .mlist:empty{display:none}
@@ -395,6 +399,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
           <div class="evrow">
             <button class="btn evb" type="button" data-evpull="plaintiff" aria-expanded="false" aria-controls="evp-plaintiff">원고 데이터 금고(PDV)</button>
             <label class="btn evatt" data-evattlabel="plaintiff">증거를 직접 첨부<input type="file" multiple hidden data-evattach="plaintiff" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,audio/*,video/*"></label>
+            <button class="btn evsim" type="button" data-evsim="plaintiff" title="가상의 첨부 증거로 분석·요약 흐름을 시험합니다">가상 증거로 시험</button>
           </div>
           <div class="hint" data-evnote="plaintiff" aria-live="polite"></div>
           <div class="slide" id="evp-plaintiff" data-evpanel="plaintiff"><div>
@@ -409,6 +414,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
           <div class="evrow">
             <button class="btn evb" type="button" data-evpull="defendant" aria-expanded="false" aria-controls="evp-defendant">피고 데이터 금고(PDV)</button>
             <label class="btn evatt" data-evattlabel="defendant">증거를 직접 첨부<input type="file" multiple hidden data-evattach="defendant" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,audio/*,video/*"></label>
+            <button class="btn evsim" type="button" data-evsim="defendant" title="가상의 첨부 증거로 분석·요약 흐름을 시험합니다">가상 증거로 시험</button>
           </div>
           <div class="hint" data-evnote="defendant" aria-live="polite"></div>
           <div class="slide" id="evp-defendant" data-evpanel="defendant"><div>
@@ -741,6 +747,7 @@ async function evDescAnalyze(side, e) {
 function evLockAtt(side) {
   var lbl = document.querySelector('[data-evattlabel="' + side + '"]'), inp = document.querySelector('[data-evattach="' + side + '"]');
   if (lbl) lbl.classList.toggle('dis', !!S.ovOk); if (inp) inp.disabled = !!S.ovOk;
+  var sb = document.querySelector('[data-evsim="' + side + '"]'); if (sb) sb.disabled = !!S.ovOk;
   var pl = document.getElementById('phPhotoLbl'), pa = document.getElementById('phAdd'); if (pl) pl.classList.toggle('dis', !!S.ovOk); if (pa) pa.disabled = !!S.ovOk;
 }
 function evLines(title, arr) { var f = document.createDocumentFragment(); if (!arr || !arr.length) return f; f.appendChild(evEl('dt', '', title)); var dd = evEl('dd'), ul = evEl('ul', 'ln'); arr.forEach(function (x) { ul.appendChild(evEl('li', '', x)); }); dd.appendChild(ul); f.appendChild(dd); return f; }
@@ -842,6 +849,41 @@ document.addEventListener('click', function (e) {
   if (t) { var o = document.getElementById('phPanel').classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); return; }
   var b = e.target.closest && e.target.closest('#phAdd'); if (b) evPhysAdd();
 });
+
+// ── 가상 첨부 증거 시뮬레이션: 실제 파일 없이 "첨부 → 증거 SP 분석 → 요약 패널 slide-out" 흐름을 시험한다(모델 호출 없음). 제목에 [가상]을 붙인다 ──
+var EV_ATT_SIM = {
+  plaintiff: [
+    { name: '[가상] 보일러 고장 사진.jpg', kind: '사진', title: '[가상] 보일러 고장 사진', facts: ['보일러 계기판에 오류 코드가 표시된 사진', '촬영일 2026-08-19(파일 정보)', '촬영 장소가 201호인지는 사진만으로 알 수 없음'], issues: [{ issue: 'E1', degree: '직접' }], grade: '신빙 징후', basis: ['파일 수정일과 문자 발송일이 일치', '화면 오류 표시가 자연스러움'], limits: ['원본 파일이 아니라 전송본일 수 있음', '촬영 장소를 특정할 수 없음'], note: '임차인이 알린 고장 시점을 뒷받침하는 참고 자료' },
+    { name: '[가상] 통화 녹음(임대인).m4a', kind: '음성', title: '[가상] 임대인 통화 녹음', facts: ['제출자 설명: 2026-10-30 임대인이 11월 30일까지 반환하겠다고 말함', 'AI는 음성을 직접 들을 수 없어 설명만 정리함'], issues: [{ issue: 'E2', degree: '직접' }], grade: '판단 불가', basis: ['제출자 설명만 있음'], limits: ['음성 원본의 진위와 화자 확인 불가', '녹음 경위(상대방 동의 여부 등) 미확인'], note: '반환 시기에 관한 임대인 발언 주장 — 별도 검증 필요' }
+  ],
+  defendant: [
+    { name: '[가상] 수리업체 견적서.pdf', kind: '스캔문서', title: '[가상] 보일러 수리 견적서', facts: ['수리비 180,000원', '원인 소견: 배관 동파 방지 미조치', '작성일 2026-08-21, 업체 직인 이미지 있음'], issues: [{ issue: 'E3', degree: '직접' }], grade: '의심 징후', basis: ['견적서 작성일이 방문 기록과 같음'], limits: ['직인과 업체 실재는 확인되지 않음', '원인 소견은 업체의 의견이며 임차인 과실의 증명이 아님', '글꼴이 한 줄에서 달라 보임(스캔 품질 영향일 수 있음)'], note: '공제 사유(수리비)의 근거 — 업체 확인 필요' },
+    { name: '[가상] 임대차계약서 특약.jpg', kind: '스캔문서', title: '[가상] 계약서 특약 조항', facts: ['특약: 임차인 고의·과실 파손은 임차인이 수리', '계약 기간 2026-03-15~2028-03-14'], issues: [{ issue: 'E1', degree: '직접' }], grade: '신빙 징후', basis: ['원고 측 기록의 계약 기간·보증금과 일치'], limits: ['원본 대조 필요', '특약의 효력은 판단하지 않음'], note: '수리비 부담 약정의 근거' }
+  ]
+};
+var EV_ATT_SUM = {
+  plaintiff: [{ text: '보일러 고장 시점(2026-08-19)과 수리 요청이 사진·문자로 맞물려 사실 확인됨', issue: 'E1', refs: [1], tone: '사실 확인' }, { text: '반환 약속 시기는 음성 설명뿐이어서 임대인 확인이 필요', issue: 'E2', refs: [2], tone: '공백' }, { text: '상대방이 제출할 수리 원인 소견과 충돌할 수 있음', issue: 'E3', refs: [], tone: '충돌' }],
+  defendant: [{ text: '특약과 견적서가 수리비 공제의 근거로 제시됨', issue: 'E3', refs: [1, 2], tone: '사실 확인' }, { text: '견적서의 직인·업체 실재가 확인되지 않아 증명력은 별도 검증 대상', issue: 'E3', refs: [1], tone: '공백' }, { text: '원인 소견(동파 방지 미조치)이 임차인 주장과 충돌', issue: 'E1', refs: [1], tone: '충돌' }]
+};
+async function evSimAttach(side) {
+  if (S.ovOk || evBusy[side]) return; evBusy[side] = 1;
+  try {
+    S.attach = S.attach || {}; var L = S.attach[side] = (S.attach[side] || []).filter(function (a) { return !a.sim; });
+    S.attSum = S.attSum || {}; delete S.attSum[side]; evOpenPanel(side);
+    var items = EV_ATT_SIM[side], sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    for (var i = 0; i < items.length; i++) {
+      var x = items[i]; evNote(side, '가상 증거 ' + (i + 1) + '/' + items.length + ' 첨부: ' + x.name);
+      var e = { id: 'sim' + Date.now().toString(36) + i, name: x.name, size: 120000 + i * 31000, type: '', mtime: '2026-08-19', hash: await evHash(new TextEncoder().encode(x.name + side)), at: Date.now(), kind: 'image', state: 'work', open: false, sim: true };
+      L.push(e); render(); await sleep(700);
+      evNote(side, '증거 SP가 분석하는 중: ' + x.name); await sleep(900);
+      e.ana = { title: x.title, kind: x.kind, facts: x.facts, issues: x.issues, auth: { grade: x.grade, basis: x.basis, limits: x.limits }, note: x.note }; e.state = 'done'; save(); render();
+    }
+    evNote(side, '증거 SP가 쟁점별로 종합하는 중…'); await sleep(900);
+    S.attSum[side] = { impact: EV_ATT_SUM[side] }; save(); render();
+    evNote(side, '가상 증거 ' + items.length + '건을 정리했습니다. 위쪽 요약과 증거 제목을 눌러 상세를 보십시오. (가상 데이터 시뮬레이션)');
+  } finally { evBusy[side] = 0; }
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-evsim]'); if (b) evSimAttach(b.getAttribute('data-evsim')); });
 
 async function evRequest(side) {
   evNote(side, '재판부 서명 요청서를 만드는 중…');
