@@ -265,10 +265,10 @@ body.solo #map{display:none}
 .hcm>.hr{display:flex;gap:10px;padding:8px 0}
 .hcm .hbd{flex:1;min-width:0}
 .hcm .hwho{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.hnm{display:inline-flex;flex-direction:column;line-height:1.25}.hnm b{font-weight:500;font-size:13px}
-.hnm .lk{align-self:flex-end;font-size:11px;color:#c5221f;display:inline-flex;align-items:center;gap:2px;margin-top:1px}
-.hnm .lk svg{width:11px;height:11px;fill:currentColor}
-.hwhen{font-size:12px;color:var(--sub)}.hbadge{font-size:11px;border-radius:6px;padding:0 6px;background:#e8f0fe;color:#0842a0;margin-left:4px}
+.hnm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;line-height:1.25}.hnm b{font-weight:500;font-size:13px}
+.hnm .lk{font-size:12px;font-weight:500;color:#c5221f;background:#fdecea;border-radius:10px;padding:1px 7px;display:inline-flex;align-items:center;gap:3px}
+.hnm .lk svg{width:12px;height:12px;fill:currentColor}
+.haipanel{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;margin:-8px 0 16px;background:#f8fafd;font-size:13px;line-height:1.6}.haipanel p{margin:0 0 6px}.haipanel .row{display:flex;gap:10px;align-items:center;margin-top:8px}.haipanel input{flex:1;border:1px solid var(--line2);border-radius:12px;padding:8px 12px;font:inherit;background:#fff}.hav.ai{background:#0b57d0;color:#fff;font-size:11px}.hcm.isai>.hr{background:#f3f7ff;border-radius:12px;padding:6px 8px}.hbadge.ai{background:#0b57d0;color:#fff}.hvia{font-size:11px;color:var(--sub)}.hwhen{font-size:12px;color:var(--sub)}.hbadge{font-size:11px;border-radius:6px;padding:0 6px;background:#e8f0fe;color:#0842a0;margin-left:4px}
 .htx{margin:2px 0 4px;font-size:14px;white-space:pre-wrap}.htx.del{color:var(--sub);font-style:italic}
 .hact{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .hic{height:30px;border-radius:100px;border:0;background:none;color:var(--sub);font:500 12px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:0 10px}
@@ -1635,7 +1635,7 @@ async function hOpenDisc(id, kind, focus) {
 async function hThread(id, box, focus) {
   var o = await hApi('/history/' + id + '/comments', undefined, 'GET');
   if (!o.r.ok) { box.textContent = errText(o.r.status, o.j); return; }
-  HK.thread = o.j.items; hPaintThread(id, box, focus);
+  HK.thread = o.j.items; HK.ai = o.j.ai || null; hPaintThread(id, box, focus);
 }
 function hPaintThread(id, box, focus) {
   var T = HK.thread, kids = {}, roots = [], names = {}; box.textContent = '';
@@ -1644,13 +1644,15 @@ function hPaintThread(id, box, focus) {
   var bar = el('div', 'hdbar', '<h3>토론 · 의견 ' + live + '개</h3><span class="sp"></span>'); [['likes', '좋아요순'], ['new', '최신순']].forEach(function (s) { var b = el('button', 'hchip', s[1]); b.setAttribute('aria-pressed', String(HK.sort === s[0])); b.onclick = function () { HK.sort = s[0]; hPaintThread(id, box); }; bar.appendChild(b); }); box.appendChild(bar);
   var cp = el('div', 'hcompose', '<textarea class="mt" rows="2" maxlength="2000" placeholder="이 사건의 AI 판결에 대한 의견을 남기세요. @를 치면 토론 참여자를 고를 수 있습니다"></textarea><button type="button" class="hb fill">게시</button>'); box.appendChild(cp);
   cp.querySelector('button').onclick = function () { hPost(id, box, '', cp.querySelector('textarea')); };
+  var aib = el('button', 'hb', 'K-Law AI 호출'); aib.type = 'button'; aib.style.margin = '-8px 0 12px'; aib.onclick = function () { hAiOpen(id, box, '', aip, '전체 토론'); }; box.appendChild(aib);
+  var aip = el('div', 'haipanel'); aip.hidden = true; aip.id = 'hAiPanel'; box.appendChild(aip);
   roots.sort(function (a, b) { return HK.sort === 'likes' ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t; });
   if (!roots.length) box.appendChild(el('div', 'hempty', '첫 의견을 남겨 보세요.'));
   function node(c, dep) {
     var w = el('div', 'hcm'); w.id = 'hc-' + c.cid;
     var r = el('div', 'hr'); r.innerHTML = '<span class="hav" style="width:32px;height:32px;font-size:13px"></span><div class="hbd"><div class="hwho"><span class="hnm"><b></b></span><span class="hwhen"></span></div><div class="htx"></div><div class="hact"></div></div>';
-    r.querySelector('.hav').textContent = c.u[0];
-    var nm = r.querySelector('.hnm'); nm.querySelector('b').textContent = c.u; if (c.au) nm.querySelector('b').appendChild(el('span', 'hbadge', '작성자'));
+    r.querySelector('.hav').textContent = c.ai ? 'AI' : c.u[0]; if (c.ai) { r.querySelector('.hav').classList.add('ai'); w.classList.add('isai'); }
+    var nm = r.querySelector('.hnm'); nm.querySelector('b').textContent = c.u; if (c.ai) { nm.querySelector('b').appendChild(el('span', 'hbadge ai', 'AI')); nm.appendChild(el('span', 'hvia', esc(c.ai.label || c.ai.model || '') + ' · 호출 ' + esc(c.ai.by || ''))); } if (c.au) nm.querySelector('b').appendChild(el('span', 'hbadge', '작성자'));
     if (c.ul > 0) nm.appendChild(el('span', 'lk', H_ICON.h + '<span>' + c.ul + '</span>')).title = '받은 좋아요 합계';
     r.querySelector('.hwhen').textContent = hWhen(c.t);
     var tx = r.querySelector('.htx');
@@ -1658,9 +1660,10 @@ function hPaintThread(id, box, focus) {
     else { var parts = String(c.text).split(/(@[^\s@]{1,14})/); parts.forEach(function (s) { if (/^@/.test(s) && names[s.slice(1)] !== undefined || /^@/.test(s) && T.some(function (x) { return x.u === s.slice(1); })) { var sp = el('span', 'hmn'); sp.textContent = s; tx.appendChild(sp); } else tx.appendChild(document.createTextNode(s)); }); }
     var act = r.querySelector('.hact');
     if (!c.del) {
-      var lk = el('button', 'hic' + (c.liked ? ' on' : ''), H_ICON.h + '<span>' + c.likes + '</span>'); lk.disabled = c.mine; lk.title = c.mine ? '내 의견에는 누를 수 없습니다' : '좋아요';
+      var lk = el('button', 'hic' + (c.liked ? ' on' : ''), H_ICON.h + '<span>' + c.likes + '</span>'); lk.disabled = c.mine || !!c.ai; lk.title = c.ai ? 'AI 의견에는 누를 수 없습니다' : c.mine ? '내 의견에는 누를 수 없습니다' : '좋아요';
       lk.onclick = async function () { var o2 = await hApi('/comments/like', { id: id, cid: c.cid }); if (o2.r.ok) hThread(id, box); }; act.appendChild(lk);
       var rp = el('button', 'hic', H_ICON.r + '답글'); act.appendChild(rp);
+      var ab = el('button', 'hic', 'AI에게 묻기'); ab.onclick = function () { hAiOpen(id, box, c.cid, document.getElementById('hAiPanel'), c.u + '님의 의견'); window.scrollTo({ top: document.getElementById('hAiPanel').getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' }); }; act.appendChild(ab);
       var fm = el('div', 'hrp', '<textarea class="mt" rows="2" maxlength="2000"></textarea><button type="button" class="hb fill">게시</button>'); fm.hidden = true; fm.querySelector('textarea').placeholder = c.u + '님에게 답글 · @로 다른 참여자도 부를 수 있습니다';
       rp.onclick = function () { fm.hidden = !fm.hidden; var t = fm.querySelector('textarea'); if (!fm.hidden) { if (dep >= 3 && !t.value) t.value = '@' + c.u + ' '; t.focus(); } };
       fm.querySelector('button').onclick = function () { hPost(id, box, c.cid, fm.querySelector('textarea')); };
@@ -1679,6 +1682,26 @@ function hPaintThread(id, box, focus) {
   }
   roots.forEach(function (c) { box.appendChild(node(c, 1)); });
   if (focus) { var f = document.getElementById('hc-' + focus); if (f) f.scrollIntoView({ block: 'center' }); }
+}
+var AI_ERR = { ai_limit_user: '오늘 이 계정의 AI 호출 한도를 다 썼습니다. 내일 다시 불러 주세요.', ai_limit_all: '오늘 전체 AI 호출 한도에 도달했습니다. 내일 다시 불러 주세요.', ai_busy: '지금 다른 분이 이 토론에서 AI를 부르는 중입니다. 잠시 뒤 다시 시도해 주세요.', ai_thread_cap: '이 토론의 AI 의견이 한도(10개)에 도달했습니다.', key_missing: 'AI 호출 준비가 아직 끝나지 않았습니다(서버에 키가 없습니다).', ai_failed: 'AI가 답을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요(횟수는 차감되지 않았습니다).' };
+function hAiOpen(id, box, parent, pn, target) {
+  var a = HK.ai || { label: 'Claude Haiku', left: 0, limit: 3 };
+  pn.hidden = false; pn.textContent = '';
+  pn.appendChild(el('p', '', '<b>K-Law AI 호출</b> · 대상: ' + esc(target)));
+  pn.appendChild(el('p', '', '호출하면 K-Law 방법론을 입력받은 AI가 이 토론 전체와 사건 개요·판결문을 읽고 의견 1개를 남깁니다. 한 번에 의견 1개이며, 한 토론에서는 한 번에 한 명만 부를 수 있습니다.'));
+  pn.appendChild(el('p', 'hvia', '현재 모델: ' + esc(a.label) + '(운영 상황에 따라 DeepSeek V4.1 Flash로 바뀔 수 있음) · 추후 파인튜닝한 Gemma 4 31B로 교체 예정 · 의견에는 모델명과 호출한 사람이 표시됩니다.'));
+  pn.appendChild(el('p', 'hvia', '비용: 필드테스트 기간에는 에이아이시티가 부담합니다(GDC 차감 연결 전). 오늘 남은 호출 ' + a.left + '회 / ' + a.limit + '회. AI 의견은 사람의 의견이 아니며 법적 효력이 없습니다.'));
+  var row = el('div', 'row', '<input type="text" maxlength="300" placeholder="AI에게 묻고 싶은 것(예: 공제 100만 원 주장의 근거가 맞나요?) — 비우면 전반 의견"><button type="button" class="hb fill">호출</button><button type="button" class="hb">닫기</button>');
+  pn.appendChild(row); var msg = el('p', 'hvia', ''); pn.appendChild(msg);
+  var bt = row.querySelectorAll('button'); bt[1].onclick = function () { pn.hidden = true; };
+  bt[0].disabled = a.left <= 0; if (a.left <= 0) msg.textContent = AI_ERR.ai_limit_user;
+  bt[0].onclick = async function () {
+    bt[0].disabled = true; msg.textContent = 'AI가 토론을 읽고 의견을 쓰는 중입니다(10~40초).';
+    var o = await hApi('/history/' + id + '/ai', { ask: row.querySelector('input').value, parent: parent, name: authorName() });
+    if (o.r.ok) { HK.ai = o.j.ai; pn.hidden = true; hThread(id, box); return; }
+    msg.textContent = AI_ERR[o.j && o.j.error] || errText(o.r.status, o.j); bt[0].disabled = false;
+  };
+  row.querySelector('input').focus();
 }
 async function hPost(id, box, parent, ta) {
   var text = ta.value.trim(); if (!text) return;
