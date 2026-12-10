@@ -152,7 +152,7 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 /* AI 모델 선택·예상 비용(2026-12-10) */
 .mdl{max-width:860px;margin:8px 0 12px;border:1px solid var(--line2);border-radius:12px;padding:0 18px;background:#fff}
 .mdl-tg{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 0;border:0;background:none;cursor:pointer;text-align:left;color:inherit}
-.mdl-tg .mdl-h{margin:0}.mdl-tg svg{width:24px;height:24px;fill:currentColor;transition:transform .25s}
+.mdl-tg .mdl-h{margin:0}.mdl-cur{margin-left:10px;font:400 13px/20px Roboto,"Noto Sans KR",sans-serif;color:var(--sub)}.mdl-cur:empty{display:none}.mdl-tg svg{width:24px;height:24px;fill:currentColor;transition:transform .25s}
 .mdl.open .mdl-tg svg{transform:rotate(180deg)}
 .mdl-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}.mdl.open .mdl-body{grid-template-rows:1fr}
 .mdl-body>div{overflow:hidden;min-height:0}.mdl.open .mdl-body>div{padding-bottom:14px}
@@ -400,7 +400,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <div class="stick" id="stick">K-Law 가상 재판</div>
 <h1 class="pg" id="pgh">K-Law 가상 재판</h1>
 <section class="mdl" id="mdlCard" aria-label="AI 모델과 예상 비용">
-  <button class="mdl-tg" id="mdlTg" type="button" aria-expanded="false" aria-controls="mdlBody"><span class="mdl-h">AI 모델 선택과 예상 비용</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
+  <button class="mdl-tg" id="mdlTg" type="button" aria-expanded="false" aria-controls="mdlBody"><span class="mdl-h">AI 모델 선택과 예상 비용<small class="mdl-cur" id="mdlCur"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
   <div class="mdl-body" id="mdlBody" role="region" aria-labelledby="mdlTg"><div>
   <div class="mdl-opts" id="mdlOpts" role="radiogroup" aria-label="AI 모델"></div>
   <div class="mdl-time" id="mdlTime" role="status"></div>
@@ -1854,7 +1854,7 @@ function init() {
         cb.appendChild(tr);
       });
     }
-    var paint0 = paint; paint = function () { paint0(); paintCmp(); };
+    var paint0 = paint; paint = function () { paint0(); paintCmp(); var T = K.TIERS[cur()]; $('#mdlCur').textContent = T ? T.name + ' · 판결문 약 ' + K.won(K.chargeKRW(cur(), 'solo', K.isPeak(new Date()))) + '원' : ''; };
     paint(); setInterval(paint, 60000);
   })();
   // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
