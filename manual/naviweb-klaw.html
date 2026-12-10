@@ -1389,11 +1389,18 @@ function errText(status, j) {
   return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
 }
 // ── 만족도 평가(필수): 가상 판결문·가상 재판이 끝나면 평점을 남겨야 다음 AI 호출을 할 수 있다. 평가는 필드 테스트 페이지에 가감 없이 공개된다.
-var RATE_PEND = 'klaw-rate-pending', RATE_DONE = 'klaw-rate-done';
+var RATE_PEND = 'klaw-rate-pending-v2', RATE_DONE = 'klaw-rate-done', RATE_Q = 'klaw-rate-queue';   // v2: 이전 버전이 저장사건 열람 때 남긴 대기 기록은 버린다
 var RATE_ITEMS = [['overall', '전체 만족도', '결과에 대한 종합 평가'], ['conv', '편리성', '입력하고 진행하기 쉬웠는가'], ['speed', '신속성', '기다린 시간이 적절했는가'], ['acc', '정확성·신뢰성', '법리와 근거를 믿을 만한가'], ['clear', '이해 용이성', '판결문과 이유를 이해하기 쉬운가'], ['value', '비용 대비 가치', '차감된 GDC에 비해 쓸 만한가']];
 function rateGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function rateSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 */ } }
 function ratePending() { return rateGet(RATE_PEND); }
+async function rateFlush() {   // 서버가 받지 못해 보관해 둔 평가를 다시 보낸다
+  var q = rateGet(RATE_Q) || []; if (!q.length) return; var rest = [];
+  for (var i = 0; i < q.length; i++) {
+    try { var r = await fetch(base() + '/rating', { method: 'POST', headers: authHeaders(), body: JSON.stringify(q[i]) }); var j = await r.json().catch(function () { return {}; }); if (!(r.ok && j.ok) && r.status !== 400) rest.push(q[i]); } catch (e) { rest.push(q[i]); }
+  }
+  rateSet(RATE_Q, rest.length ? rest : null);
+}
 function rateAsk(kind, id) {
   var done = rateGet(RATE_DONE) || [], p = ratePending();
   if (done.indexOf(id) >= 0) return;
@@ -1414,11 +1421,17 @@ function rateShow() {
     if (miss.length) { er.textContent = '점수를 고르지 않은 항목: ' + miss.join(', '); return; }
     er.textContent = ''; this.disabled = true;
     try {
-      var r = await fetch(base() + '/rating', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ kind: p.kind, id: p.id, tier: p.tier, items: items, comment: $('#rateCm').value }) });
-      var j = await r.json().catch(function () { return {}; });
-      if (!r.ok || !j.ok) throw new Error(j.error === 'unauthorized' ? '로그인이 필요합니다.' : '제출하지 못했습니다(' + (j.error || r.status) + '). 잠시 뒤 다시 시도하세요.');
+      var body = { kind: p.kind, id: p.id, tier: p.tier, items: items, comment: $('#rateCm').value }, queued = false;
+      try {
+        var r = await fetch(base() + '/rating', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+        var j = await r.json().catch(function () { return {}; });
+        if (r.status === 401 || j.error === 'unauthorized') throw new Error('로그인이 필요합니다.');
+        if (r.status === 400) throw new Error('평가 값이 올바르지 않습니다(' + (j.error || 400) + ').');
+        if (!r.ok || !j.ok) queued = true;   // 서버가 아직 평가를 받을 수 없는 상태(미배포·점검 등)
+      } catch (e) { if (e instanceof TypeError) queued = true; else throw e; }   // 네트워크 오류도 보관
+      if (queued) { var q = rateGet(RATE_Q) || []; q.push(body); rateSet(RATE_Q, q.slice(-50)); }   // 이 기기에 보관해 두었다가 다음에 자동 전송한다
       var d = rateGet(RATE_DONE) || []; d.push(p.id); rateSet(RATE_DONE, d.slice(-200)); rateSet(RATE_PEND, null); rateShow();
-      var m = $('#soloMsg'); if (m) m.textContent = '평가해 주셔서 감사합니다.';
+      var m = $('#soloMsg'); if (m) m.textContent = queued ? '평가를 이 기기에 보관했습니다. 서버가 받을 수 있게 되면 자동으로 보냅니다.' : '평가해 주셔서 감사합니다.';
     } catch (e) { er.textContent = e.message || String(e); this.disabled = false; }
   };
 }
@@ -2047,7 +2060,7 @@ function init() {
   render();
   checkAuth().then(function () { if (auth && auth.operator) checkHealth(); });
 }
-init(); rateShow();   // 평가를 안 남기고 나간 사건이 있으면 다시 띄운다
+init(); rateShow(); rateFlush();   // 평가를 안 남기고 나간 사건이 있으면 다시 띄운다
 })();
 </script>
 </body>
