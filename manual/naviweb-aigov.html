@@ -105,8 +105,9 @@ function rows(){var q=Q.trim().replace(/[\s-]/g,'').toLowerCase();
  view=ALL.filter(function(e){if(FILT!=='all'&&e.f!==FILT)return false;if(!q)return true;
   var m=spv(e);return e.n.replace(/\s/g,'').toLowerCase().indexOf(q)>-1||(e.t&&e.t.replace(/-/g,'').indexOf(q)>-1)||(e.c&&e.c.indexOf(q)>-1)||(m.v&&m.v.toLowerCase().indexOf(q)>-1)||(m.d&&m.d.replace(/-/g,'').indexOf(q)>-1)});
  if(SORT)view=view.map(function(e,i){return[e,i]}).sort(function(a,b){var x=spv(a[0]).d||'',y=spv(b[0]).d||'';return x<y?1:x>y?-1:a[1]-b[1]}).map(function(a){return a[0]})}
-var SORT=0,DRAFTM=null;
-function spv(e){if(e.sp)return{v:e.v||'',d:e.d||'',own:1};if(KIND!=='central'&&DRAFTM)return{v:DRAFTM.v||'',d:DRAFTM.d||'',own:0};return{v:'',d:'',own:0}}
+var SORT=0,DRAFTM=null,TYPEM=null;
+function tyi(e){return e.ty&&TYPEM&&TYPEM[e.ty]||null}
+function spv(e){if(e.sp)return{v:e.v||'',d:e.d||'',own:1};var t=tyi(e);if(KIND!=='central'&&t)return{v:t.v||'',d:t.d||'',own:0};if(KIND!=='central'&&DRAFTM)return{v:DRAFTM.v||'',d:DRAFTM.d||'',own:0};return{v:'',d:'',own:0}}
 function spTxt(e){var m=spv(e);return(m.v||m.d)?(m.v?m.v:'')+(m.v&&m.d?' · ':'')+(m.d?m.d+' 수정':''):''}
 function showText(e){ if(e.t&&e.c&&!e.tmp)return e.t;if(e.c)return '임시 · '+fmt(e.c);return e.t||'번호 확인 필요'}
 function showCls(e){return e.tmp?'s t':(e.t?'s':'s c')}
@@ -125,7 +126,7 @@ function drawDet(){var e=view[SEL],d=$('det');if(!e){d.innerHTML='<div class="no
   digits=e.c?codeSvg(e.c):'<div class="none" style="padding:20px">번호 확인 후 코드가 만들어집니다</div>';
   phone=e.t?esc(e.t)+(e.ts?' <span class="kd">· '+esc(SRC[e.ts]||'')+'</span>':''):'<span class="warn">확인 필요</span>';
   navi=e.c?fmt(e.c)+(e.tmp?' (임시)':' (전화번호 그대로)'):'번호 확인 후 할당';
-  sp=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.sp.split('/').pop())+'</a>':KIND!=='central'?'<a href="'+GHB+encodeURI(DRAFT)+'" target="_blank" rel="noopener">'+esc(DRAFT.split('/').pop())+'</a> <span class="kd">· 초안 — 기관이 채웁니다</span>':'아직 없음 — SP Author에서 작성';
+  sp=e.sp?'<a href="'+GHB+encodeURI(e.sp)+'" target="_blank" rel="noopener">'+esc(e.sp.split('/').pop())+'</a>':KIND!=='central'?(tyi(e)?'<a href="'+GHB+encodeURI('prompts/gov-tree/10-local/'+tyi(e).f)+'" target="_blank" rel="noopener">'+esc(tyi(e).f)+'</a> <span class="kd">· 유형별 초안(화면 표시용) — 기관이 채웁니다</span>':'<a href="'+GHB+encodeURI(DRAFT)+'" target="_blank" rel="noopener">'+esc(DRAFT.split('/').pop())+'</a> <span class="kd">· 초안 — 기관이 채웁니다</span>'):'아직 없음 — SP Author에서 작성';
   acts='<button type="button" class="btn p" data-call="1"'+(e.c?'':' disabled')+'>나비 호출</button><button type="button" class="btn" data-how="1">폰으로 읽는 법</button>'}
  d.innerHTML='<div style="display:flex;justify-content:flex-end"><button type="button" class="btn" data-propose="1"'+(e.c?'':' disabled')+'>갱신 제안</button></div><div aria-label="나비 번호">'+digits+'</div><div><h2>'+esc(e.n)+'</h2><span class="kd">'+esc(e.kind)+'</span></div><dl><dt>대표 전화</dt><dd>'+phone+'</dd>'+(e.a?'<dt>주소</dt><dd>'+esc(e.a)+'</dd>':'')+'<dt>나비 번호</dt><dd>'+navi+'</dd><dt>기본 SP</dt><dd>'+sp+'</dd><dt>SP 버전·수정</dt><dd>'+(spTxt(e)?esc(spTxt(e))+(spv(e).own?'':' <span class="kd">(기본 초안)</span>'):'<span class="warn">확인 필요</span>')+'</dd></dl><div class="acts">'+acts+'</div><p class="note">'+(KIND==='central'?'안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 사실은 \'확인 필요\'로 표시합니다.':'폰의 나비 앱으로 위 코드를 비추면 같은 프로필과 나비가 열립니다. 임시 코드는 실제 전화번호를 확인하면 교체됩니다.')+'</p>'}
 function drawChips(){$('chips').innerHTML=CHIPS.map(function(c){return '<button type="button" class="chip" data-f="'+c[0]+'" aria-pressed="'+(FILT===c[0])+'">'+esc(c[1])+'</button>'}).join('')+'<button type="button" class="chip" data-sort="1" aria-pressed="'+(!!SORT)+'" title="SP를 가장 최근에 고친 순서로 보기">최근 수정순</button>'}
@@ -194,7 +195,7 @@ if(KIND==='central'){
   $('lst').innerHTML='<div class="none">불러오는 중…</div>';
   fetch(DIRS[CUR]).then(function(r){return r.json()}).then(function(d){
    if(CUR!==me)return;
-   DRAFTM=(d.meta&&d.meta.draft)||null;
+   DRAFTM=(d.meta&&d.meta.draft)||null;TYPEM=(d.meta&&d.meta.types)||null;
    d.cats.forEach(function(c){var f=MAP[c.id]||'nat';
     c.items.forEach(function(e){ALL.push(Object.assign({f:f,kind:c.name},e,{tmp:!!e.tmp}))});
     if(c.sub)c.sub.items.forEach(function(e){ALL.push(Object.assign({f:c.id==='nat'?'court':f,kind:c.sub.name},e,{tmp:!!e.tmp}))})});
