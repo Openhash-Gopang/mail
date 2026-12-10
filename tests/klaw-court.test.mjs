@@ -382,3 +382,7 @@ test('K-Law 예상 비용: 모델 묶음별 차감 예정액(원가×20)·혼잡
   assert.equal(TIERS.low.claude, 'claude-haiku-5-5'); assert.equal(TIERS.low.deepseek, 'deepseek-flash');
   assert.ok(page.includes('klaw-cost.js') && page.includes('id="mdlOpts"') && page.includes("body.tier = KlawCost.tier()"));
 });
+
+test('K-Law 예상 비용: 모델별 비교 표(최저가·표준·고성능)', () => {
+  assert.ok(page.includes('id="mdlCmp"') && page.includes('function paintCmp'));
+});
