@@ -87,3 +87,16 @@ test('페이지: K-Med 엔진·domain·환자 PDV·의료 가상 데이터', () 
   assert.match(page, /진단이나 처방이 아닙니다/);
   assert.ok(existsSync(new URL('../manual/kmed-court-engine.js', import.meta.url)));
 });
+
+test('K-Intel: 메뉴는 K-Law 바로 아래·K-Med 위, 화면은 공용 패널을 쓰고 승패 표현이 없다(2026-12-11)', () => {
+  const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  const a = rail.indexOf("mk('klawcourt'"), b = rail.indexOf("mk('kintel'"), c = rail.indexOf("mk('kmed'"), d = rail.indexOf("mk('aigov'");
+  assert.ok(a > 0 && a < b && b < c && c < d, '순서: K-Law → K-Intel → K-Med → AI 정부');
+  assert.match(rail, /window\._kintelOpen\s*=/);
+  assert.match(rail, /naviweb-kintel\.html\?emb=1/);
+  const pg = readFileSync(new URL('../manual/naviweb-kintel.html', import.meta.url), 'utf8');
+  assert.match(pg, /naviweb-panel\.css/); assert.match(pg, /naviweb-panel\.js/);
+  assert.match(pg, /naviweb_kintel_closed_cards_v1/);
+  for (const w of ['특허', '실용신안', '상표', '디자인', '명세서', '가상 등록결정', '가상 거절결정']) assert.ok(pg.includes(w), w);
+  assert.doesNotMatch(pg, /승소|패소/);
+});

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-Intel 가상 심사</title>
+<link rel="stylesheet" href="naviweb-panel.css?v=20261211a">
+<meta name="description" content="K-Intel 화면 설계본: 지식재산처 업무(특허·실용신안·상표·디자인)의 출원서를 넣으면 출원인 나비와 심사관 나비가 거절이유와 보정을 주고받아 가상 등록결정 또는 가상 거절결정을 냅니다. 법적 효력이 없습니다.">
+<style>
+/* K-Law 페이지(manual/naviweb-klaw.html)의 배치를 지식재산처 업무에 맞게 고친 설계본(2026-12-11).
+   대응: 사건 개요 → 출원서(핵심 첨부 = 명세서) · 원고 나비 → 출원인 나비 · 피고 나비 → 심사관 나비 · 판결 → 등록결정 / 거절결정 · 조정·중재안 → 보정 제안 */
+:root{--ink:#1f1f1f;--sub:#444746;--line:#e1e3e1;--line2:#c4c7c5;--ok:#146c2e;--pri:#0b57d0;--bg:#f8fafd;--err:#b3261e;--warn:#f9ab00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:14px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:0 32px 64px}
+h1.pg{font:400 32px/40px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:24px 0 4px}
+html.emb h1.pg{display:none}
+.lead{margin:0 0 12px;color:var(--sub);line-height:1.65}
+p,dd,blockquote{line-height:1.65}
+h2{font:400 24px/30px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin:12px 0 18px;flex-wrap:wrap}
+.tabs button{height:48px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:500 14px/20px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+.tabs button:hover{background:rgba(11,87,208,.06)}
+.tabs .sp{flex:1}
+.tabs svg{width:18px;height:18px;fill:currentColor}
+.solo-note{background:#f0f4f9;border-left:4px solid #747775;border-radius:4px 12px 12px 4px;padding:10px 14px;margin:0 0 12px;color:var(--sub)}
+.solo-warn{background:#fff8e1;border-left:4px solid var(--warn);border-radius:4px 12px 12px 4px;padding:10px 14px;margin:0;color:#3c2e00;line-height:1.6}
+.solo-warn ul{margin:6px 0 0;padding-left:18px}.solo-warn li{margin:2px 0}.solo-warn i{color:#5f4a00}
+.design{background:#e8f0fe;border-radius:12px;padding:10px 14px;margin:0 0 16px;color:#041e49;line-height:1.6}
+.f{margin:0 0 14px}
+.f label,.f .lb{display:block;margin:0 0 4px;font-weight:500}
+.f small{font-weight:400;color:var(--sub)}
+.f .opt{color:var(--sub);font-weight:500}
+.f select,.f input[type=text],.f textarea{width:100%;padding:10px 12px;border:1px solid #747775;border-radius:4px;background:#fff;color:var(--ink);font:inherit;line-height:1.6}
+.f textarea{resize:vertical}
+.f select:focus,.f input:focus,.f textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.row2{grid-template-columns:1fr}}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 16px}
+@media(max-width:900px){.kinds{grid-template-columns:1fr 1fr}}
+.kinds label{display:block;cursor:pointer;margin:0}
+.kinds input{position:absolute;opacity:0;pointer-events:none}
+.kinds .kc{display:block;height:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:#fff;transition:border-color .15s,background .15s}
+.kinds .kc b{display:block;font-size:15px;margin-bottom:2px}
+.kinds .kc small{display:block;color:var(--sub);font-size:12px;line-height:1.7;margin-top:4px}
+.kinds input:checked+.kc{border-color:var(--pri);background:#e8f0fe;box-shadow:inset 0 0 0 1px var(--pri)}
+.kinds input:focus-visible+.kc{outline:2px solid var(--pri);outline-offset:2px}
+.ovtools{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.ovtools .ib{width:36px;height:36px;border:1px solid var(--line2);border-radius:50%;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ovtools .ib:hover{background:#f1f3f4}
+.ovtools .ib svg{width:20px;height:20px;fill:currentColor}
+.hint{color:var(--sub);font-size:12px;line-height:1.7}
+.files{margin:6px 0 0;padding:0;list-style:none}
+.files li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;line-height:1.6}
+.files .tag{flex:none;padding:0 8px;border-radius:8px;background:#d3e3fd;color:var(--pri);font-size:12px;font-weight:500}
+.files .tag.core{background:#c4eed0;color:#0f5223}
+.files button{border:0;background:none;color:var(--err);cursor:pointer;font:inherit;padding:0 4px}
+.pubrow{margin-top:8px;font-size:13px;color:var(--sub);display:flex;gap:8px;align-items:flex-start;line-height:1.65}.pubrow input{margin-top:3px}
+.chk{border:1px solid var(--line2);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.chk h3{font:500 15px/22px inherit;font-family:inherit;margin:0 0 8px}
+.chk ul{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;line-height:1.6}
+.chk .m{flex:none;width:18px;text-align:center;font-weight:700}
+.chk .ok .m{color:var(--ok)}.chk .no .m{color:var(--err)}.chk .na .m{color:var(--sub)}
+.chk .why{color:var(--sub);font-size:12px}
+.btn{height:36px;padding:0 18px;border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--pri);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.btn:hover:not(:disabled){background:#e9eef6}.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.pri:hover:not(:disabled){background:#0a4cb5}
+.chipb{height:32px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--pri);font:500 13px inherit;font-family:inherit;cursor:pointer}
+.chipb:hover{background:#e9eef6}
+.ex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;color:var(--sub)}
+.mode{display:grid;gap:6px;margin:0 0 6px}.mode label{display:flex;gap:8px;align-items:center;font-weight:400}
+ol.tl{list-style:none;margin:8px 0 16px;padding:0}
+ol.tl li{position:relative;min-height:44px;padding-left:44px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;line-height:1.6}
+ol.tl li::after{content:"";position:absolute;left:14px;top:34px;bottom:-10px;width:1px;background:var(--line2)}
+ol.tl li:last-child::after{display:none}
+ol.tl li .mk{position:absolute;left:10px;top:14px;width:9px;height:9px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+ol.tl .sb{color:var(--sub);font-size:12px}
+.stages{display:flex;gap:0;margin:0 0 16px;flex-wrap:wrap}
+.stages span{padding:6px 14px;background:#f0f4f9;color:var(--sub);font-size:13px;margin-right:2px;border-radius:999px}
+.out{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:0 0 16px;line-height:1.7}
+.out .tag{display:inline-block;margin:0 0 8px;padding:1px 10px;border-radius:8px;font-size:12px;font-weight:500}
+.out .tag.reg{background:#c4eed0;color:#0f5223}.out .tag.rej{background:#f9dedc;color:#8c1d18}
+.out h3{margin:14px 0 4px;font:500 15px/22px inherit;font-family:inherit}
+.hist{color:var(--sub);padding:24px 0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:0 0 16px}
+.legend div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.6}
+.legend b{display:block;font-weight:500;margin-bottom:2px}
+</style>
+<script>try{if(/[?&]emb=1/.test(location.search))document.documentElement.classList.add('emb')}catch(e){}</script>
+</head>
+<body>
+<main>
+<h1 class="pg">K-Intel 가상 심사</h1>
+<p class="lead">지식재산처에 낼 출원서를 미리 심사받아 봅니다. 출원인 나비와 심사관 나비가 거절이유와 보정을 주고받고, 마지막에 <b>가상 등록결정</b> 또는 <b>가상 거절결정</b>을 냅니다.</p>
+
+<section class="hp" data-nk="kintel-intro"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">K-Intel 안내 — K-Law와 이렇게 대응합니다</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b">
+<p><b>K-Law의 재판 구조를 지식재산처의 심사 구조에 맞게 옮긴 화면입니다.</b> 법원이 판결하듯, 심사관이 출원서를 심사해 등록 또는 거절을 결정합니다.</p>
+<div class="legend">
+<div><b>사건 개요 → 출원서</b>출원서와 첨부 파일을 냅니다. 첨부 중 핵심은 <b>명세서</b>(청구범위 포함)입니다. 상표는 상표견본과 지정상품, 디자인은 도면과 물품입니다.</div>
+<div><b>원고 나비 → 출원인 나비</b>출원 내용이 새롭고(신규성) 쉽게 만들 수 없으며(진보성) 명확하다는 점을 가장 강하게 주장하고, 지적을 받으면 보정합니다.</div>
+<div><b>피고 나비 → 심사관 나비</b>선행기술과 비교해 거절이유를 찾고, 보정서를 받아 다시 심사합니다.</div>
+<div><b>판결 → 등록결정 / 거절결정</b>거절이유가 모두 해소되면 가상 등록결정, 남으면 가상 거절결정입니다. 거절이면 보정 제안과 불복(심판) 경로를 함께 안내합니다.</div>
+</div>
+<div class="solo-note"><b>꼭 알아 두세요.</b> 법적 효력이 없는 가상 결과입니다. 실제 출원·심사는 지식재산처(특허로)에서 하며, 최종 판단은 심사관과 변리사가 합니다. 입력한 내용은 이 화면에 저장하지 않지만 모델 서버로 전송됩니다. <b>아직 출원하지 않은 발명은 공개되면 신규성을 잃을 수 있으니</b>, 공개 체크는 출원을 마친 뒤에만 하십시오.</div>
+</div><div class="hp-a" style="padding:0 20px 8px"><button class="hp-x" type="button">닫기</button></div></div></div></section>
+
+<div class="tabs" role="tablist" aria-label="K-Intel 사용 방식">
+<button type="button" role="tab" id="tabSolo" aria-selected="true" aria-controls="paneSolo">가상 심사결정문 생성</button>
+<button type="button" role="tab" id="tabFull" aria-selected="false" aria-controls="paneFull">가상 AI 심사</button>
+<span class="sp"></span>
+<button type="button" role="tab" id="tabHS" aria-selected="false" aria-controls="paneHist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 심사결정문 이력</button>
+<button type="button" role="tab" id="tabHC" aria-selected="false" aria-controls="paneHist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 심사 이력</button>
+</div>
+
+<div class="design" role="note"><b>화면 설계본입니다.</b> 입력 구성·단계·결과 모양을 확정하는 단계이며, 심사 방법론(K-Intel SP)과 연결하기 전이라 AI 호출은 하지 않습니다. 지금은 출원서 구성 점검(글자만 읽어 빠진 항목을 알려 줌)만 동작합니다.</div>
+
+<div id="paneSolo" role="tabpanel" aria-labelledby="tabSolo">
+<section class="hp" data-nk="kintel-write"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">출원서, 이렇게 쓰세요</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b">
+<div class="solo-warn" role="note"><b>심사는 적힌 글만 보고 합니다.</b> 말로 설명한 내용이나 머릿속의 장점은 심사관이 알 수 없습니다. 청구범위에 없는 것은 권리가 되지 않습니다.
+<ul><li>적을 것: 기술분야, 종래 기술의 문제, 해결 수단, 효과, 구체적인 실시 방법, 청구범위. <i>예) “배터리 셀 사이에 방열판을 끼워 온도 편차를 3℃ 이내로 줄이는 배터리 팩”</i></li>
+<li>뺄 것: 과장과 평가. <i>예) “세계 최초의 획기적인 발명”, “누구도 생각하지 못한”</i></li>
+<li>넣을 것: 이미 알고 있는 비슷한 기술과 다른 점(선행기술). <i>예) “특허 10-2020-0000000은 방열판이 있으나 셀 사이가 아니라 하부에만 있음”</i></li></ul></div>
+</div><div class="hp-a" style="padding:0 20px 8px"><button class="hp-x" type="button">닫기</button></div></div></div></section>
+
+<div class="f"><span class="lb">출원 종류 <small>— 지식재산처 업무에 따라 아래 입력 칸이 바뀝니다</small></span>
+<div class="kinds" role="radiogroup" aria-label="출원 종류">
+<label><input type="radio" name="kind" value="patent" checked><span class="kc"><b>특허</b><small>발명(물건·방법). 심사청구 후 신규성·진보성 등을 심사</small></span></label>
+<label><input type="radio" name="kind" value="utility"><span class="kc"><b>실용신안</b><small>물품의 형상·구조·조합에 관한 고안</small></span></label>
+<label><input type="radio" name="kind" value="trademark"><span class="kc"><b>상표</b><small>상표견본과 지정상품. 식별력·선등록 상표와의 유사를 심사</small></span></label>
+<label><input type="radio" name="kind" value="design"><span class="kc"><b>디자인</b><small>물품의 형태. 도면과 물품 분류, 신규성·창작성을 심사</small></span></label>
+</div></div>
+
+<div class="row2" id="rowTitle">
+<div class="f"><label for="fTitle" id="lbTitle">발명의 명칭</label><input type="text" id="fTitle" maxlength="200" placeholder="예: 셀 사이 방열판을 갖는 배터리 팩"></div>
+<div class="f"><label for="fApplicant">출원인 <b class="opt">(선택)</b> <small>— 심사에는 쓰이지 않습니다</small></label><input type="text" id="fApplicant" maxlength="100" placeholder="예: 에이아이시티(주) / 개인"></div>
+</div>
+
+<div class="f"><label for="fSpec" id="lbSpec">명세서 <b class="opt" style="color:#0f5223">(핵심)</b> — 발명의 설명과 청구범위</label>
+<textarea id="fSpec" rows="12" maxlength="60000" placeholder="기술분야, 배경기술, 해결하려는 과제, 과제의 해결 수단, 발명의 효과, 도면의 간단한 설명, 발명을 실시하기 위한 구체적인 내용, 청구범위 순으로 적으세요. 파일 첨부 단추로 명세서 파일을 읽어 넣을 수도 있습니다."></textarea>
+<div class="ovtools">
+<button class="ib" id="bFile" type="button" title="파일 첨부(txt·md·docx — 글자를 읽어 입력칸에 덧붙입니다)" aria-label="파일 첨부"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg></button>
+<button class="ib" id="bMic" type="button" title="음성으로 입력" aria-label="음성 입력" disabled><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+<button class="ib" id="bCam" type="button" title="사진 촬영·이미지 첨부(도면·상표견본)" aria-label="카메라" disabled><svg viewBox="0 0 24 24"><path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button>
+<input type="file" id="fPick" accept=".txt,.md,.csv,.json,.html,.htm,.docx,text/*" multiple hidden>
+<span class="hint" id="msg" role="status"></span>
+</div>
+<div class="hint"><span id="cnt">0</span> / 60,000자 · 도면, 상표견본 이미지, 선행기술 문헌이 있으면 아래 ‘첨부 파일’에 올리고 어떤 것인지 적으세요.</div>
+</div>
+
+<div class="f" id="rowKw"><label for="fPrior">알고 있는 선행기술·유사 출원 <b class="opt">(선택)</b> <small>— 있으면 심사관 나비가 먼저 비교합니다</small></label>
+<input type="text" id="fPrior" maxlength="500" placeholder="예: 특허 10-2020-0000000(방열판 하부 배치), 논문 ‘배터리 열관리 기법’(2021)"></div>
+
+<div class="f"><span class="lb">첨부 파일 <small>— 출원서에 붙는 서류</small></span>
+<ul class="files" id="fileList"><li class="hint">아직 올린 파일이 없습니다. 도면, 요약서, 우선권 증명서, 대리인 위임장, 선행기술 문헌을 올릴 수 있습니다.</li></ul>
+<div class="ovtools"><button class="btn" id="bAttach" type="button" disabled>첨부 파일 추가(연결 후 사용)</button></div></div>
+
+<div class="f"><label for="fWant">내가 바라는 결과 <b class="opt">(선택)</b> <small>— 출원인 나비·심사관 나비에게는 전달되지 않고, 결정관 나비가 ‘내가 바라는 결과와 비교하면’ 부분을 쓸 때만 참고합니다</small></label>
+<input type="text" id="fWant" maxlength="300" placeholder="예: 청구항 1을 방열판 구조까지 넓게 / 상표 ‘나비웹’을 9류·42류로 등록"></div>
+
+<label class="pubrow"><input type="checkbox" id="fPub"><span>이 심사를 이력에 공개합니다. 완료되면 출원서 요지와 결정문 전문이 모든 이용자에게 보이고 작성자 이름은 일부만 표시됩니다. <b>출원 전 발명은 공개하지 마십시오.</b></span></label>
+
+<div class="ex"><span>예시로 채워 보기</span>
+<button type="button" class="chipb" data-ex="0">배터리 팩 특허</button>
+<button type="button" class="chipb" data-ex="1">상표 ‘나비웹’</button>
+<button type="button" class="chipb" data-ex="2">접이식 우산 실용신안</button></div>
+
+<h2 style="margin-top:24px">1. 출원서 구성 점검 <small style="font:400 14px inherit;color:var(--sub)">— 심사 전에 빠진 항목을 알려 드립니다</small></h2>
+<div class="chk" id="chk" aria-live="polite"><ul id="chkList"><li class="na"><span class="m">·</span><span>위 칸을 채우면 여기에 점검 결과가 나옵니다.</span></li></ul></div>
+
+<h2>2. 가상 심사 단계</h2>
+<div class="mode" role="radiogroup" aria-label="진행 방식">
+<label><input type="radio" name="runMode" value="step" checked> <b>한 단계씩</b> — 단계를 직접 눌러 진행합니다</label>
+<label><input type="radio" name="runMode" value="all"> <b>전체 진행</b> — 끝까지 이어서 하되, 멈출 단계를 골라 둘 수 있습니다</label>
+</div>
+<ol class="tl" id="steps">
+<li><span class="mk"></span>① 출원인 나비와 심사관 나비가 같은 출원서를 보고 동시에 작성 — 1라운드 <span class="sb">출원인: 신규성·진보성(식별력)을 뒷받침하는 주장과 예상 청구범위 · 심사관: 선행기술 비교와 거절이유 통지(의견제출통지서)</span> <button class="btn" type="button" disabled>이 단계 실행</button></li>
+<li><span class="mk"></span>② 서로의 결과를 받아 보정·재심사를 거듭합니다 — 2라운드부터 <span class="sb">출원인: 의견서·보정서 · 심사관: 거절이유가 해소되었는지 재심사 · 해소되거나 더 줄지 않으면 멈춤(최대 4라운드)</span> <button class="btn" type="button" disabled>이 단계 실행</button></li>
+<li><span class="mk"></span>③ 결정관 나비가 결정합니다 <span class="sb">가상 등록결정 또는 가상 거절결정 · 남은 거절이유와 보정 제안 · 거절이면 불복 경로 안내 · 법적 효력 없음</span> <button class="btn" type="button" disabled>이 단계 실행</button></li>
+</ol>
+<div style="display:flex;gap:8px;margin:0 0 20px"><button class="btn pri" type="button" disabled>전체 진행 시작</button><button class="btn" type="button" id="bClear">지우기</button></div>
+
+<h2>3. 결과 모양</h2>
+<div class="out" aria-label="결과 모양 예시"><span class="tag reg">가상 등록결정</span> <span class="tag rej">가상 거절결정</span>
+<h3>결정 요지</h3><p>주문(등록 또는 거절)과 이유를 한두 문장으로 적습니다.</p>
+<h3>거절이유와 해소 여부</h3><p>조문별로 표시합니다. 특허·실용신안은 신규성·진보성(제29조), 기재불비(제42조), 산업상 이용 가능성 등. 상표는 식별력(제33조)과 선출원·선등록 상표와의 유사(제34조 등). 디자인은 신규성·창작성과 물품 일치.</p>
+<h3>보정 제안</h3><p>청구범위를 좁히거나 지정상품을 줄이는 구체 문구를 제안합니다. 출원 때 포함되지 않은 새 내용은 보정할 수 없다는 점도 함께 알립니다.</p>
+<h3>내가 바라는 결과와 비교하면</h3><p>바라는 결과를 적었을 때만 나옵니다.</p>
+<h3>불복 경로</h3><p>거절이면 거절결정불복심판(결정서 받은 날부터 정해진 기간 안)을 안내합니다.</p>
+<p class="hint">가상이며 법적 효력이 없습니다.</p></div>
+</div>
+
+<div id="paneFull" role="tabpanel" aria-labelledby="tabFull" hidden>
+<p class="lead">‘가상 AI 심사’는 지식재산처의 실제 절차 순서를 그대로 따라가는 정식판입니다. 입력(출원서·첨부)은 위 간이판과 같고, 사전 검증과 선행기술 조사가 더해집니다.</p>
+<div class="stages" aria-label="정식 심사 순서"><span>방식심사</span><span>선행기술 조사</span><span>의견제출통지(거절이유)</span><span>의견서·보정서</span><span>재심사</span><span>등록결정 / 거절결정</span><span>(거절 시) 불복 안내</span></div>
+<div class="legend">
+<div><b>방식심사</b>서식·필수 서류·수수료 등 형식 요건을 점검합니다.</div>
+<div><b>선행기술 조사</b>입력한 선행기술과 이미 알려진 기술(특허·논문·선등록 상표)을 찾아 비교합니다. 외부 검색은 연결 후 제공됩니다.</div>
+<div><b>의견제출통지 → 의견서·보정서</b>심사관 나비가 거절이유를 조문과 함께 통지하고, 출원인 나비가 반박하거나 보정합니다. 최대 4라운드.</div>
+<div><b>결정</b>등록결정 또는 거절결정. 결정관 나비 2명이 각자 결정문을 쓰고 주문이 같을 때까지 맞춥니다(K-Law 표준 재판과 같은 방식).</div>
+</div>
+<div class="solo-note">비용은 간이판보다 큽니다. 모델 선택과 예상 비용 표는 심사 SP를 연결할 때 K-Law와 같은 형식으로 붙입니다.</div>
+</div>
+
+<div id="paneHist" role="tabpanel" aria-labelledby="tabHS" hidden>
+<h2 id="hTitle">가상 심사결정문 이력</h2>
+<p class="hist">공개된 이력이 없습니다. 심사를 마치고 ‘이력에 공개’를 켠 사례가 여기에 모입니다. 사용자는 결정문에 평가와 의견을 남기고, 서로 토론하며, K-Intel AI에게 근거를 물을 수 있습니다(K-Law 이력과 같은 방식).</p>
+</div>
+</main>
+<script>
+(function () {
+  var $ = function (q) { return document.querySelector(q); };
+  var KINDS = {
+    patent: { title: '발명의 명칭', ph: '예: 셀 사이 방열판을 갖는 배터리 팩', spec: '명세서 — 발명의 설명과 청구범위', sph: '기술분야, 배경기술, 해결하려는 과제, 과제의 해결 수단, 발명의 효과, 도면의 간단한 설명, 발명을 실시하기 위한 구체적인 내용, 청구범위 순으로 적으세요. 파일 첨부 단추로 명세서 파일을 읽어 넣을 수도 있습니다.', prior: '알고 있는 선행기술·유사 출원', need: [['기술분야', /기술\s*분야/], ['배경기술', /배경\s*기술/], ['해결하려는 과제', /해결하려는\s*과제|발명이\s*이루고자|기술적\s*과제/], ['과제의 해결 수단', /해결\s*수단|과제의\s*해결/], ['발명의 효과', /발명의\s*효과|유리한\s*효과/], ['도면의 간단한 설명', /도면의\s*간단한\s*설명/], ['발명을 실시하기 위한 구체적인 내용', /실시하기\s*위한|구체적인\s*내용|실시예/], ['청구범위(청구항)', /청구\s*범위|청구항/]], claim: /청구항\s*1|제\s*1\s*항|【청구항\s*1】/ },
+    utility: { title: '고안의 명칭', ph: '예: 접이식 우산의 손잡이 잠금 구조', spec: '명세서 — 고안의 설명과 실용신안등록청구범위', sph: '기술분야, 배경기술, 해결하려는 과제, 과제의 해결 수단, 고안의 효과, 도면의 간단한 설명, 고안을 실시하기 위한 구체적인 내용, 실용신안등록청구범위 순으로 적으세요. 물품의 형상·구조·조합이어야 하며 방법은 대상이 아닙니다.', prior: '알고 있는 선행기술·유사 출원', need: [['기술분야', /기술\s*분야/], ['배경기술', /배경\s*기술/], ['해결하려는 과제', /해결하려는\s*과제|기술적\s*과제/], ['과제의 해결 수단', /해결\s*수단|과제의\s*해결/], ['고안의 효과', /고안의\s*효과|유리한\s*효과/], ['도면의 간단한 설명', /도면의\s*간단한\s*설명/], ['고안을 실시하기 위한 구체적인 내용', /실시하기\s*위한|구체적인\s*내용|실시예/], ['실용신안등록청구범위', /청구\s*범위|청구항/]], claim: /청구항\s*1|제\s*1\s*항|【청구항\s*1】/ },
+    trademark: { title: '상표(문자 또는 도형 설명)', ph: '예: 나비웹 / 노란 나비 도형과 NAVIWEB 문자의 결합', spec: '지정상품·서비스업과 상표 설명', sph: '상품류 구분과 지정상품(서비스업)을 한 줄씩 적으세요. 상표의 뜻·발음·사용 방법, 실제 사용 사례도 적습니다. 상표견본 이미지는 첨부 파일로 올립니다.', prior: '비슷하다고 아는 선등록·선출원 상표', need: [['상표(견본) 설명', /상표|견본|도형|문자/], ['상품류 구분', /\d+\s*류|상품류|서비스업류/], ['지정상품·서비스업', /지정\s*상품|서비스업|상품/], ['상표의 뜻·사용', /뜻|의미|사용|호칭/]], claim: /\d+\s*류/ },
+    design: { title: '디자인을 적용할 물품', ph: '예: 휴대용 선풍기', spec: '디자인 설명 — 물품, 형태, 창작 포인트', sph: '물품의 용도, 형태(전체·부분), 창작 포인트를 적으세요. 도면(정면·배면·평면·저면·좌우측면·사시도)은 첨부 파일로 올립니다.', prior: '알고 있는 비슷한 디자인', need: [['물품과 용도', /물품|용도/], ['디자인의 설명(형태)', /형태|모양|형상|설명/], ['창작 포인트', /창작|특징|포인트|차별/], ['도면 설명', /도면|사시도|정면도|평면도/]], claim: /물품/ }
+  };
+  var EX = [
+    { kind: 'patent', title: '셀 사이 방열판을 갖는 배터리 팩', spec: '【기술분야】 본 발명은 배터리 팩에 관한 것이다.\n【배경기술】 종래 배터리 팩은 방열판이 하부에만 있어 중앙 셀의 온도가 높았다.\n【해결하려는 과제】 셀 간 온도 편차를 줄인다.\n【과제의 해결 수단】 인접한 셀 사이에 방열판을 끼운다.\n【발명의 효과】 온도 편차가 3℃ 이내로 줄어든다.\n【도면의 간단한 설명】 도 1은 배터리 팩의 사시도이다.\n【발명을 실시하기 위한 구체적인 내용】 실시예에서는 18650 셀 12개와 알루미늄 방열판 11장을 번갈아 배치한다.\n【청구범위】 청구항 1. 복수의 셀과, 인접한 셀 사이에 배치된 방열판을 포함하는 배터리 팩.', prior: '특허 10-2020-0000000(방열판 하부 배치)', want: '청구항 1을 방열판 구조까지 넓게' },
+    { kind: 'trademark', title: '나비웹', spec: '상품류 구분: 9류, 42류\n지정상품: 9류 컴퓨터 소프트웨어, 모바일 애플리케이션 / 42류 소프트웨어 개발업, 인공지능 소프트웨어 제공업\n상표 설명: 한글 ‘나비웹’. ‘나비’는 AI 비서를 부르는 이름이며 ‘웹’은 웹 서비스를 뜻한다. 서비스 화면과 앱 아이콘에 사용 중.', prior: '‘나비’ 이름이 들어간 선등록 상표가 있는지 모름', want: '9류·42류로 등록' },
+    { kind: 'utility', title: '접이식 우산의 손잡이 잠금 구조', spec: '【기술분야】 접이식 우산에 관한 것이다.\n【배경기술】 종래에는 손잡이가 접힌 상태에서 풀리기 쉬웠다.\n【해결하려는 과제】 접힌 상태를 확실히 고정한다.\n【과제의 해결 수단】 손잡이에 스프링 잠금 돌기를 둔다.\n【고안의 효과】 가방 안에서 펼쳐지지 않는다.\n【도면의 간단한 설명】 도 1은 손잡이 단면도이다.\n【고안을 실시하기 위한 구체적인 내용】 돌기는 스프링으로 밀려 홈에 끼워진다.\n【실용신안등록청구범위】 청구항 1. 손잡이 본체와, 스프링에 의해 돌출되는 잠금 돌기를 포함하는 접이식 우산.', prior: '', want: '' }
+  ];
+  function kind() { return document.querySelector('input[name=kind]:checked').value; }
+  function apply() {
+    var k = KINDS[kind()];
+    $('#lbTitle').textContent = k.title; $('#fTitle').placeholder = k.ph; $('#lbSpec').innerHTML = k.spec.split(' — ').map(function (x, i) { return i ? ' — ' + x : x; }).join('') + ' <b class="opt" style="color:#0f5223">(핵심)</b>'; $('#fSpec').placeholder = k.sph;
+    $('#rowKw label').firstChild.textContent = k.prior + ' ';
+    check();
+  }
+  function check() {
+    var k = KINDS[kind()], t = $('#fSpec').value, ti = $('#fTitle').value.trim(), ul = $('#chkList'); $('#cnt').textContent = t.length.toLocaleString('ko-KR');
+    if (!t.trim() && !ti) { ul.innerHTML = '<li class="na"><span class="m">·</span><span>위 칸을 채우면 여기에 점검 결과가 나옵니다.</span></li>'; return; }
+    var rows = [[!!ti, k.title + '이 있음', '심사 대상을 가리키는 이름입니다.']];
+    k.need.forEach(function (n) { rows.push([n[1].test(t), n[0], '빠지면 방식심사에서 보정을 요구받거나 거절이유가 됩니다.']); });
+    rows.push([k.claim.test(t), kind() === 'trademark' ? '상품류 번호가 적혀 있음' : kind() === 'design' ? '물품이 적혀 있음' : '청구항 1이 있음', '권리범위를 정하는 핵심입니다.']);
+    if (/세계\s*최초|획기적|혁신적인|누구도|완벽한/.test(t)) rows.push([false, '과장 표현이 없음', '심사에서 근거 없는 표현으로 지적될 수 있으니 구체적 수치·구조로 바꾸세요.']);
+    ul.innerHTML = rows.map(function (r) { return '<li class="' + (r[0] ? 'ok' : 'no') + '"><span class="m">' + (r[0] ? '✓' : '✕') + '</span><span>' + r[1] + (r[0] ? '' : ' <span class="why">— ' + r[2] + '</span>') + '</span></li>'; }).join('');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=kind]'), function (r) { r.addEventListener('change', apply); });
+  ['#fSpec', '#fTitle'].forEach(function (q) { $(q).addEventListener('input', check); });
+  Array.prototype.forEach.call(document.querySelectorAll('.chipb'), function (b) { b.addEventListener('click', function () { var x = EX[+b.getAttribute('data-ex')]; document.querySelector('input[name=kind][value=' + x.kind + ']').checked = true; $('#fTitle').value = x.title; $('#fSpec').value = x.spec; $('#fPrior').value = x.prior; $('#fWant').value = x.want; apply(); }); });
+  $('#bClear').addEventListener('click', function () { ['#fTitle', '#fApplicant', '#fSpec', '#fPrior', '#fWant'].forEach(function (q) { $(q).value = ''; }); check(); });
+  $('#bFile').addEventListener('click', function () { $('#fPick').click(); });
+  $('#fPick').addEventListener('change', async function () {
+    var fs = Array.prototype.slice.call(this.files || []); this.value = ''; var done = [];
+    for (var f of fs) { try { if (f.size > 3e6) throw new Error('3MB 초과'); if (/\.docx$/i.test(f.name)) throw new Error('docx 읽기는 연결 후 지원'); var t = await f.text(); $('#fSpec').value += (($('#fSpec').value ? '\n\n' : '') + t).slice(0, 60000); done.push(f.name); } catch (e) { $('#msg').textContent = f.name + ': ' + e.message; } }
+    if (done.length) $('#msg').textContent = done.join(', ') + ' 읽어 넣었습니다.'; check();
+  });
+  /* 탭 */
+  var TABS = { tabSolo: 'paneSolo', tabFull: 'paneFull', tabHS: 'paneHist', tabHC: 'paneHist' };
+  Object.keys(TABS).forEach(function (id) { $('#' + id).addEventListener('click', function () {
+    Object.keys(TABS).forEach(function (o) { $('#' + o).setAttribute('aria-selected', String(o === id)); });
+    ['paneSolo', 'paneFull', 'paneHist'].forEach(function (p) { $('#' + p).hidden = p !== TABS[id]; });
+    if (id === 'tabHS') $('#hTitle').textContent = '가상 심사결정문 이력'; if (id === 'tabHC') $('#hTitle').textContent = '가상 심사 이력';
+  }); });
+  /* 나비웹 화면 안(?emb=1)에서 아래로 스크롤하면 바깥 'K-Intel' 제목 줄을 걷는다 */
+  var fold = false; window.addEventListener('scroll', function () { var f = (window.scrollY || document.documentElement.scrollTop) > 40; if (f !== fold) { fold = f; try { window.parent.postMessage({ type: 'kintel-fold', fold: f }, location.origin); } catch (e) { /* 바깥 화면 없음 */ } } }, { passive: true });
+  apply();
+})();
+</script>
+<script>window.NAVI_PANEL = { old: '', key: 'naviweb_kintel_closed_cards_v1' };</script>
+<script src="naviweb-panel.js?v=20261211a"></script>
+<script>try { nkInit(); } catch (e) { /* 안내 패널을 못 써도 화면은 쓴다 */ }</script>
+</body>
+</html>

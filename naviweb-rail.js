@@ -20,6 +20,7 @@
     chev: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
     panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z',
     gavel: 'M1 21h12v2H1zM5.245 8.07l2.83-2.827 14.14 14.142-2.828 2.828zM12.317 1l5.657 5.656-2.83 2.83-5.654-5.66zM3.825 9.485l5.657 5.657-2.828 2.828-5.657-5.657z',
+    ip: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
     med: 'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z'
   };
   // 선으로 그린 아이콘(원 안의 i — 간단한 소개). 값이 '<' 로 시작하면 그 마크업을 그대로 쓴다.
@@ -99,6 +100,23 @@
     if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-kmed.html?emb=1&v=20261210a');
     return pn;
   }
+  // K-Intel 가상 심사 화면(2026-12-11) — K-Law 와 같은 방식(탭 패널 + 안쪽 문서). 메뉴는 K-Law 바로 아래, K-Intel 위.
+  function kintelPanel(load) {
+    var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
+    var pn = document.getElementById('tab-kintel');
+    if (!pn) {
+      var st = document.createElement('style'); st.textContent = '#tab-kintel iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:transparent}' +
+        /* 안쪽 화면을 아래로 스크롤하면(kintel-fold) 바깥의 'K-Intel' 제목 줄을 걷어 본문 공간을 넓힌다(2026-12-09) */
+        'body.kintel-fold main.content:has(> #tab-kintel.active) #nw-pt{display:none}body.kintel-fold #tab-kintel iframe{height:calc(100vh - 60px)}'; document.head.appendChild(st);
+      window.addEventListener('message', function (e) { if (e.origin !== location.origin) return; var d = e.data; if (d && d.type === 'kintel-fold') document.body.classList.toggle('kintel-fold', !!d.fold); });
+      pn = document.createElement('div'); pn.id = 'tab-kintel'; pn.className = 'tab-panel';
+      var fr = document.createElement('iframe'); fr.id = 'kintel-frame'; fr.title = 'K-Intel 가상 심사'; fr.setAttribute('allow', 'clipboard-write; microphone; camera'); pn.appendChild(fr);
+      host.parentNode.insertBefore(pn, host.nextSibling);
+    }
+    var f = document.getElementById('kintel-frame');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-kintel.html?emb=1&v=20261211a');
+    return pn;
+  }
   // AI 정부(2026-12-09): K-Law 아래. 'SP Author'와 '제주 기관·부서 코드'를 한 화면의 두 탭으로 합친다(manual/naviweb-myai.html?part=dir|author).
   function aigovPanel(load) {
     var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
@@ -135,8 +153,9 @@
     })();
   };
   window._klawCourtOpen = function () { klawPanel(true); if (typeof _switchTab === 'function') _switchTab('klawcourt'); };
+  window._kintelOpen = function () { kintelPanel(true); if (typeof _switchTab === 'function') _switchTab('kintel'); };
   window._kmedOpen = function () { kmedPanel(true); if (typeof _switchTab === 'function') _switchTab('kmed'); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); kmedPanel(false); }); else { klawPanel(false); kmedPanel(false); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); kintelPanel(false); kmedPanel(false); }); else { klawPanel(false); kintelPanel(false); kmedPanel(false); }
   function build() {
     var nav = document.querySelector('.side-nav'); if (!nav || document.getElementById('nw-rail-body')) return;
     var byId = function (n) { return document.getElementById('tab-btn-' + n); };
@@ -164,6 +183,7 @@
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     main.appendChild(mk('myai', '나만의 AI', 'person', "_switchTab('myai')"));   // 일머리 바로 아래(2026-12-09): SP Author 와 기관·개인 나비의 관계 설명
     main.appendChild(mk('klawcourt', 'K-Law', 'gavel', '_klawCourtOpen()'));   // 나만의 AI 바로 아래(2026-12-09): 사건 개요 → 원고·피고 법리 공방 → 판사 AI 판결(manual/naviweb-klaw.html)
+    main.appendChild(mk('kintel', 'K-Intel', 'ip', '_kintelOpen()'));   // K-Law 바로 아래(2026-12-11): 출원서(명세서) → 출원인·심사관 나비 → 가상 등록결정/거절결정(manual/naviweb-kintel.html)
     main.appendChild(mk('kmed', 'K-Med', 'med', '_kmedOpen()'));   // K-Law 바로 아래(2026-12-10): 증례 개요 → 의사 A 진단 → 의사 B 반대 의견 → 판정 의사 C 합의 진단안(manual/naviweb-kmed.html)
     main.appendChild(mk('aigov', 'AI 정부', 'gov', '_aigovOpen()'));   // K-Law 바로 아래(2026-12-09): SP Author + 제주 기관·부서 코드
     main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
