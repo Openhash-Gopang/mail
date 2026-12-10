@@ -132,12 +132,10 @@ main{max-width:840px;margin:0 auto;padding:16px}
       <ul class="fl" id="fl" aria-label="첨부한 파일"></ul>
     </div>
 
-    <div class="warn" role="group" aria-label="경고문"><b class="t">경고문 v1.0</b>
-      <p>이 제안서는 시민에게 나가는 안내 정보를 바꿉니다. 제출하기 전에 아래를 확인해 주세요.</p>
-      <p>① 허위 사실을 제출하거나, 기관·공무원을 사칭하거나, 위조·변조한 문서를 첨부하거나, 기관의 업무를 방해하면 <b>나비웹에서 영구 추방</b>됩니다.</p>
-      <p>② 그 행위는 사안에 따라 형법상 업무방해(제314조), 위계에 의한 공무집행방해(제137조), 공무원자격 사칭(제118조), 문서 위조(제231조), 정보통신망법상 명예훼손(제70조) 등으로 <b>형사 처벌</b>을 받을 수 있고, 손해를 끼친 경우 <b>민사상 손해배상 책임</b>도 질 수 있습니다.</p>
-      <p>③ 제출 내용, 첨부 파일, 제출자 정보, 동의 시각은 기록·보존되며, 수사기관이 법령에 따라 요청하면 제공될 수 있습니다.</p>
-      <small>※ 법 조항은 일반적인 안내이며 개별 사건의 결론이 아닙니다.</small>
+    <div class="warn" role="group" aria-label="경고문"><b class="t">안내 v1.1</b>
+      <p>이 제안서는 시민에게 나가는 안내 정보를 바꾸는 데 쓰입니다. 사실에 근거해 작성해 주세요.</p>
+      <p>사실과 다른 내용이거나 다른 기관·사람을 사칭한 것으로 확인되면 제안이 반려되고, 반복되면 제출이 제한될 수 있습니다.</p>
+      <p>제출 내용, 첨부 파일, 제출자 정보와 동의 시각은 기록·보관됩니다.</p>
       <label class="ck"><input type="checkbox" id="agree"><span>위 내용을 읽었으며, 제출 내용이 사실임을 확인합니다.</span></label>
     </div>
     <div style="margin:16px 0 0;text-align:right"><button type="submit" class="btn" id="send" disabled>동의하고 제출</button></div>
@@ -158,7 +156,7 @@ main{max-width:840px;margin:0 auto;padding:16px}
 <script src="https://naviweb.kr/auth/k-service-auth-client.js"></script>
 <script>
 (function () {
-  var PROXY = 'https://hondi-proxy.tensor-city.workers.dev', WARN_VER = 'v1.0';
+  var PROXY = 'https://hondi-proxy.tensor-city.workers.dev', WARN_VER = 'v1.1';
   var $ = function (i) { return document.getElementById(i); };
   var code = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '');
   var valid = /^0\d{9}$/.test(code);
@@ -308,7 +306,7 @@ main{max-width:840px;margin:0 auto;padding:16px}
   $('agree').addEventListener('change', function () { $('send').disabled = !valid || !this.checked; });
   $('f').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    if (!$('agree').checked) return snack('경고문에 동의해야 제출할 수 있습니다.', false);
+    if (!$('agree').checked) return snack('안내를 읽고 동의해야 제출할 수 있습니다.', false);
     if ($('after_text').value.trim().length < 2) return snack('바꾸려는 내용을 적어 주세요.', false);
     if ($('reason').value.trim().length < 5) return snack('이유와 근거를 적어 주세요.', false);
     if (!(await login())) return snack('로그인이 필요합니다.', false);
