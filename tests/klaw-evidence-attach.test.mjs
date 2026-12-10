@@ -32,3 +32,8 @@ test('워커: 첨부 검증', () => {
   assert.match(wk, /attachments_unsupported/);
   assert.match(wk, /klaw_evidence_sp_v0_2\.md/);
 });
+test('물리적 증거: 제목 단추만 보이고 양식은 slide-out 패널 안에 있다', () => {
+  const m = /id="phToggle"[\s\S]*?id="phPanel"[\s\S]*?id="phName"[\s\S]*?id="phList"/.exec(html);
+  assert.ok(m, '단추 → 패널 → 입력 → 목록 순서');
+  assert.match(html, /aria-controls="phPanel"/);
+});
