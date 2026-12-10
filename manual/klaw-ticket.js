@@ -68,9 +68,9 @@ function stepOf(v) {
   return 8;
 }
 async function createTicket() {
-  var f = V.form, ov = dv('tkEv').trim(), mail = dv('tkMail').trim(), med = dv('tkMed').trim(), title = dv('tkTitle').trim();
+  var f = V.form, mail = dv('tkMail').trim(), med = dv('tkMed').trim(), title = dv('tkTitle').trim();
   if (V.busy) return; V.busy = 'create'; say(''); draw();
-  var o = await api('/ticket/create', { role: f.role, track: f.track, inviteeMail: mail, mediator: med, events: ov, title: title });
+  var o = await api('/ticket/create', { role: f.role, track: f.track, inviteeMail: mail, mediator: med, title: title });
   V.busy = '';
   if (!o.ok) { say(eText(o), true); draw(); return; }
   V.cur = o.j.id; var link = PAGE + '#kticket=' + o.j.id + '.' + o.j.inviteToken; V.draft = {};
@@ -116,7 +116,7 @@ var CSS = [
 '#tk .stp{display:flex;gap:0;margin:0 0 16px;overflow-x:auto;padding:4px 0}#tk .stp .s{flex:1 0 96px;position:relative;text-align:center;font-size:12px;line-height:16px;color:var(--tx2);padding-top:34px}#tk .stp .s:before{content:attr(data-n);position:absolute;top:0;left:50%;margin-left:-14px;width:28px;height:28px;border-radius:50%;background:var(--sv);color:var(--tx2);font:500 13px/28px inherit}#tk .stp .s:after{content:"";position:absolute;top:13px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--olv)}#tk .stp .s:last-child:after{display:none}#tk .stp .s.done:before{content:"✓";background:var(--ok);color:#fff}#tk .stp .s.done:after{background:var(--ok)}#tk .stp .s.cur:before{background:var(--p);color:#fff}#tk .stp .s.cur{color:var(--tx);font-weight:500}',
 '#tk .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}#tk .grid3{display:grid;grid-template-columns:1fr 1fr;gap:16px 16px}',
 '#tk .md-f{position:relative;margin:14px 0 4px}#tk .md-f input,#tk .md-f textarea,#tk .md-f select{width:100%;padding:15px 16px;border:1px solid var(--ol);border-radius:4px;background:transparent;color:var(--tx);font:400 14px/20px inherit;outline:none;transition:border-color .15s}#tk .md-f textarea{min-height:96px;resize:vertical}#tk .md-f select{appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 24 24\'%3E%3Cpath d=\'M7 10l5 5 5-5z\' fill=\'%23444746\'/%3E%3C/svg%3E") no-repeat right 10px center}',
-'#tk .md-f label{position:absolute;left:12px;top:15px;padding:0 4px;background:#fff;color:var(--tx2);font:400 14px/20px inherit;pointer-events:none;transition:all .15s;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tk .md-f input:focus+label,#tk .md-f textarea:focus+label,#tk .md-f select+label,#tk .md-f input:not(:placeholder-shown)+label,#tk .md-f textarea:not(:placeholder-shown)+label{top:-9px;font-size:12px;line-height:16px}#tk .md-f input:focus,#tk .md-f textarea:focus,#tk .md-f select:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}#tk .md-f input:focus+label,#tk .md-f textarea:focus+label,#tk .md-f select:focus+label{color:var(--p)}#tk .md-f .hint{display:block;margin:4px 16px 0;font-size:12px;line-height:16px;color:var(--tx2)}',
+'#tk .warn{margin:12px 0;padding:12px 14px;border:1px solid #f0c36d;background:#fff8e6;border-radius:8px;font-size:13px;line-height:1.6;color:#5c4400}#tk .warn ul{margin:6px 0 0;padding-left:18px}#tk .md-f label{position:absolute;left:12px;top:15px;padding:0 4px;background:#fff;color:var(--tx2);font:400 14px/20px inherit;pointer-events:none;transition:all .15s;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tk .md-f input:focus+label,#tk .md-f textarea:focus+label,#tk .md-f select+label,#tk .md-f input:not(:placeholder-shown)+label,#tk .md-f textarea:not(:placeholder-shown)+label{top:-9px;font-size:12px;line-height:16px}#tk .md-f input:focus,#tk .md-f textarea:focus,#tk .md-f select:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}#tk .md-f input:focus+label,#tk .md-f textarea:focus+label,#tk .md-f select:focus+label{color:var(--p)}#tk .md-f .hint{display:block;margin:4px 16px 0;font-size:12px;line-height:16px;color:var(--tx2)}',
 '#tk .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border-radius:100px;border:0;font:500 14px/20px inherit;cursor:pointer;white-space:nowrap}#tk .btn.f{background:var(--p);color:#fff}#tk .btn.f:hover{box-shadow:0 1px 3px rgba(60,64,67,.3)}#tk .btn.t{background:var(--pc);color:var(--on-pc)}#tk .btn.o{background:transparent;color:var(--p);border:1px solid var(--olv)}#tk .btn.x{background:transparent;color:var(--p);padding:0 12px}#tk .btn.d{background:transparent;color:var(--er);padding:0 12px}#tk .btn.sm{height:32px;padding:0 16px;font-size:13px}#tk .btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}',
 '#tk .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}',
 '#tk .sg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}#tk .sgc{background:#fff;border:1px solid var(--olv);border-radius:16px;padding:16px 20px}#tk .sgc.me{border:2px solid var(--p);padding:15px 19px}#tk .sgc .who{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}#tk .ln{display:flex;gap:8px;align-items:flex-start;padding:3px 0;color:var(--tx2);font-size:13px;line-height:18px}#tk .ln.ok{color:var(--ok)}#tk .ln i{flex:none;font-style:normal;width:18px;text-align:center}',
@@ -143,9 +143,9 @@ function introHtml() {
   if (V.introShut == null) V.introShut = introClosed();
   if (V.introShut) return '<div class="row"><button class="btn x sm" type="button" data-intro="open">ⓘ 재판 진행 방식 안내 보기</button></div>';
   return '<div class="intro" role="note"><button class="ix" type="button" data-intro="close" aria-label="안내 닫기" title="닫기">✕</button><div class="ih"><span class="ic">ⓘ</span><h3>재판은 합의된 사건 경과를 법적으로 해석하는 절차입니다</h3></div>' +
-    '<ol><li><b>사건 개요</b> — 원고와 피고가 <b>모두 인정하는 일련의 사건</b>을 시간 순으로 적습니다. 한쪽이 올리면 상대방이 동의하거나 이의를 내고, 이의가 나면 양쪽이 인정하는 범위로 문구를 고칩니다. 사실관계의 다툼은 재판 대상이 아니라 이 단계의 합의로 정리합니다.<div class="ex">예) “2019-03 원고는 피고 소유 상가 1층을 보증금 5천만 원, 월 250만 원, 2년으로 임차했다.” · 이의 → “‘직접 쓸 계획’이라고 말한 것은 맞지만 거짓이었는지는 모른다” → 문구를 “피고는 ‘건물을 직접 쓸 계획’이라고 말했다”로 좁혀 합의</div></li>' +
+    '<ol><li><b>사건 개요</b> — 원고와 피고가 <b>모두 인정하는 일련의 사건</b>을 시간 순으로 나열합니다. 당사자가 직접 쓰지 않고, <b>쟁점 SP</b>가 원고·피고와 각자 대화하며 양쪽이 인정한 문장을 하나씩 적습니다. 각 당사자는 동의하거나 이의를 내고, 이의가 나면 SP가 양쪽이 인정하는 범위로 문구를 고칩니다. 사실관계의 다툼은 재판 대상이 아니라 이 단계의 합의로 정리합니다.<div class="ex">예) “2019-03 원고는 피고 소유 상가 1층을 보증금 5천만 원, 월 250만 원, 2년으로 임차했다.” · 이의 → “‘직접 쓸 계획’이라고 말한 것은 맞지만 거짓이었는지는 모른다” → 문구를 “피고는 ‘건물을 직접 쓸 계획’이라고 말했다”로 좁혀 합의</div></li>' +
     '<li><b>PDV 증명</b> — 원고와 피고의 PDV(내 데이터 금고)는 <b>이미 발생한 사건을 객관적으로 증명</b>하는 역할을 합니다. 각 사건에 계약서·입금 내역·서면 통지 같은 PDV 자료를 연결하면, 이의가 난 사건도 자료를 보며 문구를 맞출 수 있습니다. PDV 자료는 사건의 증명일 뿐 해석이나 주장이 아닙니다.</li>' +
-    '<li><b>쟁점</b> — 합의된 사건(<b>개별 사건 또는 연속된 사건들</b>)을 어떻게 법적으로 해석할 것인가에 관한 다툼입니다. 관련 사건을 고르고 쟁점 문구에 양쪽이 합의합니다.<div class="ex">예) “피고가 신규 임차인과의 계약을 거절한 것은 권리금 회수 기회 방해에 해당하는가?” (관련 사건: 신규 임차인 주선 통지, 계약 거절)</div></li>' +
+    '<li><b>쟁점</b> — 합의된 사건(<b>개별 사건 또는 연속된 사건들</b>)을 어떻게 법적으로 해석할 것인가에 관한 다툼입니다. 이 역시 쟁점 SP가 대화로 정리해 적고 양쪽이 동의합니다.<div class="ex">예) “피고가 신규 임차인과의 계약을 거절한 것은 권리금 회수 기회 방해에 해당하는가?” (관련 사건: 신규 임차인 주선 통지, 계약 거절)</div></li>' +
     '<li><b>법적 주장과 재판</b> — 각자 쟁점별 입장을 적고, 가상 재판은 합의된 사건 경과를 전제로 쟁점의 법적 해석만 판단합니다.</li>' +
     '<li><b>서명</b> — 사건 개요와 쟁점이 모두 합의되어야 절차 합의에 서명할 수 있고, 서명 뒤에는 바꿀 수 없습니다. 지금은 시험용이며 법적 효력이 없습니다.</li></ol></div>';
 }
@@ -158,9 +158,12 @@ function drawCreate() {
     sel('tkTrack', '진행 방식', f.track, [['direct', '방식 1 · 당사자 합의(변호사 없음, 무료)'], ['counsel', '방식 2 · 변호사 조정(추가 비용)']]) +
     fld('tkMail', other + ' 메일(초대할 상대방)', { type: 'email', hint: '상대방이 나비웹에서 쓰는 메일 주소입니다. 이 주소로 로그인한 계정만 입장할 수 있습니다.' }) +
     (f.track === 'counsel' ? fld('tkMed', '조정인(중립 변호사) 메일', { type: 'email', hint: '나중에 지정해도 됩니다. 당사자와 다른 사람이어야 합니다.' }) : '<div></div>') + '</div></div>' +
-    '<div class="card"><div class="sec"><span class="n">2</span><h3>사건 개요 초안</h3></div>' + fld('tkTitle', '제목', { max: 80, hint: '예: 상가 임대차 권리금 분쟁' }) +
-    fld('tkEv', '일어난 사건(시간 순, 한 줄에 하나)', { multi: true, rows: 7, max: 20000, hint: '줄 앞에 날짜(2019-03, 2024.1.5)를 쓰면 시각으로 분리됩니다. 주장·청구·평가는 쓰지 말고 양쪽이 인정할 사실만 적으세요. 상대방이 동의해야 사건 개요가 됩니다.' }) + '</div>' +
+    '<div class="card"><div class="sec"><span class="n">2</span><h3>사건 제목</h3></div>' + fld('tkTitle', '제목', { max: 80, hint: '예: 상가 임대차 권리금 분쟁' }) +
+    '<p class="note" style="margin:0">사건 개요(다툼 없는 사실)와 쟁점은 <b>당사자가 쓰지 않습니다.</b> 티켓을 열면 <b>쟁점 SP</b>와의 대화창이 열리고, 원고와 피고가 각자 SP와 대화하면 SP가 두 당사자가 모두 인정한 사실과 다툼을 나누어 목록에 하나씩 적습니다.</p>' + warnHtml() + '</div>' +
     msgHtml() + '<div class="row"><button class="btn f" id="tkCreate" type="button"' + dis() + '>티켓 열고 초대 메일 보내기</button></div>';
+}
+function warnHtml() {
+  return '<div class="warn" role="note"><b>⚠ 말씀하시기 전에 알아 두세요</b><ul><li>쟁점 SP와의 <b>대화는 한 줄도 빠짐없이 기록</b>되며 지울 수 없습니다. 기록의 요약값은 절차 합의 서명에 함께 묶입니다.</li><li>본인에게 <b>불리한 사실을 인정</b>하면, 상대방도 인정할 경우 ‘다툼 없는 사실’이 되어 재판의 전제로 쓰입니다. 인정하기 어렵거나 기억이 불확실한 부분은 “모르겠다”, “기억이 불확실하다”고 말해도 됩니다.</li><li>쟁점 SP는 변호사가 아니며 <b>법률 자문이나 유불리 판단을 하지 않습니다.</b> 중요한 판단은 변호사와 상의하세요.</li><li>지금은 시험용(가상)이라 법적 효력이 없습니다.</li></ul></div>';
 }
 function sigCard(v, r) {
   var s1 = v.signatures.S1[r], s2 = v.signatures.S2[r], s3 = v.signatures.S3[r], mine = v.me.role === r, k = mine ? nextKind(v) : '', t = v.ticket;
@@ -176,24 +179,21 @@ function stepper(v) {
   return '<div class="stp">' + L.map(function (x, i) { var n = i + 1; return '<div class="s' + (cur > n ? ' done' : cur === n ? ' cur' : '') + '" data-n="' + n + '">' + x + '</div>'; }).join('') + '</div>';
 }
 function matterItem(m, v, evs) {
-  var r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), mine = m.by === r, u = V.ui, isEv = m.kind === 'event';
+  var r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), u = V.ui, isEv = m.kind === 'event';
   var chip = function (x) { var e = m.resp[x]; return '<span class="chip ' + (!e ? 'wn' : e.v === 'agree' ? 'ok' : 'er') + '">' + ROLE[x] + ' ' + (!e ? '대기' : e.v === 'agree' ? '동의' : '이의') + '</span>'; };
   var refs = (m.refs || []).map(function (id) { var i = evs.findIndex(function (x) { return x.id === id; }); return i < 0 ? '' : '<span class="chip p">사건 ' + (i + 1) + '</span>'; }).join('');
   var h = '<div class="mi ' + (m.state === 'agreed' ? 'ag' : m.state === 'objected' ? 'ob' : '') + '" data-mid="' + m.id + '">';
-  if (u.edit === m.id) h += (isEv ? fld('mEw' + m.id, '시각(선택)', { max: 20, value: m.when }) : '') + fld('mEd' + m.id, isEv ? '사건 문구 수정' : '쟁점 문구 수정', { multi: true, rows: 3, max: 1000, value: m.text, hint: '고치면 상대방의 동의·이의가 처음부터 다시 시작됩니다.' }) + '<div class="row"><button class="btn f sm" data-mact="editsave" data-m="' + m.id + '"' + dis() + '>저장</button><button class="btn x sm" data-mact="cancel">취소</button></div>';
-  else h += '<p class="tx">' + (isEv ? '<b>사건 ' + (evs.findIndex(function (x) { return x.id === m.id; }) + 1) + '</b>' + (m.when ? ' · <span class="when">' + esc(m.when) + '</span>' : '') + ' — ' : '<b>쟁점</b> — ') + esc(m.text) + '</p>';
+  h += '<p class="tx">' + (isEv ? '<b>사건 ' + (evs.findIndex(function (x) { return x.id === m.id; }) + 1) + '</b>' + (m.when ? ' · <span class="when">' + esc(m.when) + '</span>' : '') + ' — ' : '<b>쟁점</b> — ') + esc(m.text) + '</p>';
   h += '<div class="mt"><span class="chip' + (m.by === 'S' ? ' p' : '') + '">' + ROLE[m.by] + (m.by === 'S' ? ' 추가' : ' 제안') + '</span>' + chip('P') + chip('D') + (isEv ? '' : (refs ? '<span class="note">관련 사건</span>' + refs : '<span class="chip">사건 경과 전체</span>')) + '</div>';
   ['P', 'D'].forEach(function (x) { var e = m.resp[x]; if (e && e.v === 'object' && e.note) h += '<div class="nt">' + ROLE[x] + ' 이의 사유: ' + esc(e.note) + '</div>'; });
   if (isEv && (m.proofs || []).length) h += '<div class="pf">' + m.proofs.map(function (x) { return '<span class="chip ok" title="' + esc(x.label) + '">PDV 증명 · ' + ROLE[x.by] + ' · ' + esc(x.label) + (x.hash ? ' · ' + fp(x.hash) : '') + (party && !locked && x.by === r ? ' <button class="pfx" type="button" data-mact="unproof" data-m="' + m.id + '" data-p="' + esc(x.id) + '" aria-label="증명 떼기">✕</button>' : '') + '</span>'; }).join('') + '</div>';
-  if (isEv && m.state === 'objected') h += '<div class="note" style="margin-top:6px">PDV 자료로 사실을 확인해 양쪽이 인정하는 범위로 문구를 고치면 다시 합의할 수 있습니다. 인정할 수 없는 부분은 사실로 적지 말고, 법적 해석의 다툼이라면 쟁점으로 올리세요.</div>';
-  if (party && !locked && u.edit !== m.id) {
-    h += '<div class="row">';
-    if (!mine) h += '<button class="btn t sm" data-mact="agree" data-m="' + m.id + '"' + dis() + '>동의</button><button class="btn o sm" data-mact="objopen" data-m="' + m.id + '"' + dis() + '>이의</button>';
-    else { h += '<button class="btn x sm" data-mact="edit" data-m="' + m.id + '">수정</button>'; if (m.state !== 'agreed') h += '<button class="btn d sm" data-mact="remove" data-m="' + m.id + '"' + dis() + '>삭제</button>'; }
-    if (m.by === 'S' && m.state !== 'agreed') h += '<button class="btn d sm" data-mact="remove" data-m="' + m.id + '"' + dis() + '>삭제</button>';
+  if (isEv && m.state === 'objected') h += '<div class="note" style="margin-top:6px">이의가 났습니다. 쟁점 SP와의 대화에서 어느 부분이 다른지 말씀해 주시면, SP가 양쪽이 인정하는 범위로 문구를 고칩니다. 법적 해석의 다툼이라면 쟁점으로 정리됩니다.</div>';
+  if (party && !locked) {
+    h += '<div class="row"><button class="btn t sm" data-mact="agree" data-m="' + m.id + '"' + dis() + '>동의</button><button class="btn o sm" data-mact="objopen" data-m="' + m.id + '"' + dis() + '>이의</button>';
+    if (m.state !== 'agreed') h += '<button class="btn d sm" data-mact="remove" data-m="' + m.id + '"' + dis() + '>삭제</button>';
     if (isEv) h += '<button class="btn x sm" data-mact="proofopen" data-m="' + m.id + '">+ 내 PDV 증명</button>';
     h += '</div>';
-    if (u.obj === m.id) h += fld('mOb' + m.id, '이의 사유(선택)', { max: 300, hint: '어느 부분이 사실과 다른지 한 줄로 적으면 상대방이 문구를 고치기 쉽습니다.' }) + '<div class="row"><button class="btn f sm" data-mact="objsave" data-m="' + m.id + '"' + dis() + '>이의 제출</button><button class="btn x sm" data-mact="cancel">취소</button></div>';
+    if (u.obj === m.id) h += fld('mOb' + m.id, '이의 사유(선택)', { max: 300, hint: '어느 부분이 다른지 한 줄로 적고, 쟁점 SP와의 대화에서도 말씀해 주세요. SP가 양쪽이 인정하는 문구로 고칩니다.' }) + '<div class="row"><button class="btn f sm" data-mact="objsave" data-m="' + m.id + '"' + dis() + '>이의 제출</button><button class="btn x sm" data-mact="cancel">취소</button></div>';
     if (u.proof === m.id) h += fld('mPl' + m.id, '증명 자료 이름', { max: 100, hint: '내 PDV에서 이 사건을 증명하는 자료(계약서, 입금 내역, 서면 통지 등). 사건의 증명일 뿐 해석·주장은 적지 않습니다.' }) + fld('mPh' + m.id, '자료 해시(SHA-256, 선택)', { max: 64, hint: '시험용: PDV 자료 선택 연동 전이라 이름과 해시를 직접 연결합니다.' }) + '<div class="row"><button class="btn f sm" data-mact="proofsave" data-m="' + m.id + '"' + dis() + '>증명 연결</button><button class="btn x sm" data-mact="cancel">취소</button></div>';
   }
   return h + '</div>';
@@ -201,26 +201,26 @@ function matterItem(m, v, evs) {
 function eventsCard(v) {
   var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), evs = t.matters.filter(function (m) { return m.kind === 'event'; }), ag = evs.filter(function (m) { return m.state === 'agreed'; }).length, ok = t.eventsReady;
   return '<div class="card"><div class="sec' + (ok ? ' done' : '') + '"><span class="n">' + (ok ? '✓' : '1') + '</span><h3>사건 개요 — 양쪽이 인정하는 일련의 사건</h3><span class="chip ' + (ok ? 'ok' : 'wn') + '">' + (ok ? '합의 완료' : '합의 ' + ag + '/' + evs.length) + '</span></div>' +
-    '<p class="note" style="margin:0 0 12px">이미 일어난 일을 시간 순으로 나열합니다. 쟁점 SP가 두 당사자가 인정한 문장을 하나씩 추가하고(직접 올려도 됩니다), 상대방이 <b>동의하거나 이의</b>를 내고, 각자의 <b>PDV 자료로 사건을 증명</b>할 수 있습니다. 모든 사건에 양쪽이 동의해야 개요가 확정되며, 이 사건들이 재판의 전제가 됩니다.</p>' +
+    '<p class="note" style="margin:0 0 12px">이미 일어난 일을 시간 순으로 나열합니다. <b>쟁점 SP가</b> 두 당사자가 각자의 대화에서 인정한 문장만 하나씩 추가합니다. 추가된 문장에 각 당사자가 <b>동의하거나 이의</b>를 내고, 각자의 <b>PDV 자료로 사건을 증명</b>할 수 있습니다. 모든 사건에 양쪽이 동의해야 개요가 확정되며, 이 사건들이 재판의 전제가 됩니다.</p>' +
     (evs.map(function (m) { return matterItem(m, v, evs); }).join('') || '<p class="note">아직 올라온 사건이 없습니다.</p>') +
-    (party && !locked ? '<div class="grid ev">' + fld('mNewWhen', '시각(선택)', { max: 20, hint: '2019-03 또는 2024-01-05' }) + fld('mNewevent', '사건 추가', { multi: true, rows: 2, max: 1000, hint: '주장·평가 없이 양쪽이 인정할 사실만' }) + '</div><div class="row"><button class="btn t sm" data-mact="add" data-kind="event"' + dis() + '>사건 추가</button></div>' : '') + '</div>';
+    '</div>';
 }
 function issuesCard(v) {
   var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), evs = t.matters.filter(function (m) { return m.kind === 'event'; }), iss = t.matters.filter(function (m) { return m.kind === 'issue'; });
   var ag = iss.filter(function (m) { return m.state === 'agreed'; }).length, ok = t.issuesReady, sl = V.refSel || {};
   return '<div class="card"><div class="sec' + (ok ? ' done' : '') + '"><span class="n">' + (ok ? '✓' : '2') + '</span><h3>쟁점 — 사건의 법적 해석</h3><span class="chip ' + (ok ? 'ok' : 'wn') + '">' + (ok ? '합의 완료' : '합의 ' + ag + '/' + iss.length) + '</span></div>' +
-    '<p class="note" style="margin:0 0 12px">합의된 사건을 <b>개별로 또는 연속된 경과로</b> 법적으로 어떻게 해석할지에 관한 다툼입니다. 관련 사건을 고르고(고르지 않으면 사건 경과 전체) 쟁점 문구에 양쪽이 합의합니다. 사실 자체에 대한 다툼은 쟁점이 아닙니다.</p>' +
+    '<p class="note" style="margin:0 0 12px">합의된 사건을 <b>개별로 또는 연속된 경과로</b> 법적으로 어떻게 해석할지에 관한 다툼입니다. 쟁점 SP가 합의된 사건을 바탕으로 쟁점 문장을 하나씩 추가하면(관련 사건이 표시됩니다) 양쪽이 동의합니다. 사실 자체에 대한 다툼은 쟁점이 아닙니다.</p>' +
     (iss.map(function (m) { return matterItem(m, v, evs); }).join('') || '<p class="note">아직 올라온 쟁점이 없습니다.</p>') +
-    (party && !locked ? (evs.length ? '<div class="note" style="margin:8px 0 4px">관련 사건 선택</div><div class="row">' + evs.map(function (m, i) { return '<label class="chip ' + (sl[m.id] ? 'p' : '') + '" style="cursor:pointer"><input type="checkbox" data-ref="' + m.id + '"' + (sl[m.id] ? ' checked' : '') + ' style="margin:0 6px 0 0">사건 ' + (i + 1) + (m.when ? ' · ' + esc(m.when) : '') + '</label>'; }).join('') + '</div>' : '') + fld('mNewissue', '쟁점 추가', { multi: true, rows: 2, max: 1000, hint: '“…에 해당하는가?”처럼 법적 판단을 구하는 문장으로' }) + '<div class="row"><button class="btn t sm" data-mact="add" data-kind="issue"' + dis() + '>쟁점 추가</button></div>' : '') + '</div>';
+    '</div>';
 }
 function chatCard(v) {
   var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), chat = v.chat || [], other = r === 'P' ? '피고' : '원고';
   if (!party) return '';
   var h = '<div class="card"><div class="sec"><span class="n">SP</span><h3>쟁점 SP와 나의 대화</h3><span class="chip p">' + ROLE[r] + '(나) 전용 · ' + other + '에게는 보이지 않음</span></div>' +
-    '<p class="note" style="margin:0 0 12px"><b>쟁점 SP</b>는 원고와 피고 각자와 <b>따로</b> 대화하며, 두 당사자가 모두 인정한 문장을 아래 <b>‘다툼 없는 사실’</b>과 <b>‘쟁점’</b> 목록에 <b>하나씩 추가</b>합니다. 두 목록은 원고와 피고가 같이 봅니다. SP는 판단하거나 확정하지 않으며, 추가된 문장은 두 당사자가 각자 <b>동의</b>를 눌러야 합의가 됩니다. 상대 당사자에게 전달되는 것은 문장 형태의 사실·쟁점 후보뿐입니다.<br>예) “2019년 3월에 피고 건물 1층을 보증금 5천만 원, 월 250만 원에 2년 임차했습니다.” · “거절한 건 맞지만 건물을 직접 쓰려던 것입니다.” · “그 날짜는 기억이 불확실합니다.” · “그 문장은 인정합니다.”</p>';
-  h += '<div class="chat" id="tkChat">' + (chat.length ? chat.map(function (c) {
+    '<p class="note" style="margin:0 0 12px"><b>쟁점 SP</b>는 원고와 피고 각자와 <b>따로</b> 대화하며, 두 당사자가 모두 인정한 문장을 아래 <b>‘다툼 없는 사실’</b>과 <b>‘쟁점’</b> 목록에 <b>하나씩 추가</b>합니다. 두 목록은 원고와 피고가 같이 봅니다. SP는 판단하거나 확정하지 않으며, 추가된 문장은 두 당사자가 각자 <b>동의</b>를 눌러야 합의가 됩니다. 상대 당사자에게 전달되는 것은 문장 형태의 사실·쟁점 후보뿐입니다. <b>대화는 전부 기록</b>되어 아래에 남습니다.<br>예) “2019년 3월에 피고 건물 1층을 보증금 5천만 원, 월 250만 원에 2년 임차했습니다.” · “거절한 건 맞지만 건물을 직접 쓰려던 것입니다.” · “그 날짜는 기억이 불확실합니다.” · “그 문장은 인정합니다.”</p>';
+  h += warnHtml() + '<div class="chat" id="tkChat">' + (chat.length ? chat.map(function (c) {
     var sp = c.role === 'S', a = c.act;
-    return '<div class="bub ' + (sp ? 'sp' : 'me') + '"><div class="bh"><span class="chip ' + (sp ? 'p' : '') + '">' + (sp ? '쟁점 SP' : ROLE[c.role] + ' (나)') + '</span><span class="note">' + new Date(c.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + '</span></div><p>' + esc(c.text) + '</p>' +
+    return '<div class="bub ' + (sp ? 'sp' : 'me') + '"><div class="bh"><span class="chip ' + (sp ? 'p' : '') + '">' + (sp ? '쟁점 SP' : ROLE[c.role] + ' (나)') + '</span><span class="note">' + new Date(c.at).toLocaleString('ko-KR') + '</span></div><p>' + esc(c.text) + '</p>' +
       (a ? '<div class="sg-i"><span class="chip ok">' + (a.type === 'revise' ? '목록 문구 수정' : a.type === 'event' ? '다툼 없는 사실에 추가' : '쟁점에 추가') + '</span> <span>' + esc(a.text) + '</span></div>' : '') + '</div>';
   }).join('') : '<p class="note">아직 대화가 없습니다. 일어난 일과 다투는 점을 편하게 말씀해 주세요.</p>') + (V.busy === '/ticket/issue-chat' ? '<div class="bub sp"><p class="note">쟁점 SP가 정리하는 중…</p></div>' : '') + '</div>';
   if (!locked) h += fld('tkChatIn', ROLE[r] + '의 말', { multi: true, rows: 3, max: 2000, hint: '일어난 일(날짜·금액·서면)과 다투는 점을 나눠 적으면 정리가 쉽습니다. 이 대화는 ' + other + '에게 보이지 않습니다.' }) + '<div class="row"><button class="btn f" id="tkChatSend" type="button"' + dis() + '>쟁점 SP에게 보내기</button></div>';
@@ -283,12 +283,6 @@ function on(e) {
   if (c.getAttribute('data-sign')) return sign(c.getAttribute('data-sign'));
   if (c.getAttribute('data-open')) { e.preventDefault(); V.cur = c.getAttribute('data-open'); say(''); return loadCur().then(draw); }
   var ma = c.getAttribute('data-mact'), mid = c.getAttribute('data-m');
-  if (ma === 'add') {
-    var kd = c.getAttribute('data-kind'), tx = dv('mNew' + kd).trim(); if (tx.length < 2) { say(ERR.bad_matter, true); return draw(); }
-    var body = { id: V.cur, op: 'add', kind: kd, text: tx };
-    if (kd === 'event') body.when = dv('mNewWhen'); else body.refs = Object.keys(V.refSel || {}).filter(function (k) { return V.refSel[k]; });
-    return simple('/ticket/matter', body, (kd === 'event' ? '사건을 올렸습니다.' : '쟁점을 올렸습니다.') + ' 상대방의 동의를 기다립니다.', ['mNew' + kd, 'mNewWhen']).then(function () { V.refSel = {}; draw(); });
-  }
   if (c.id === 'tkChatSend') { var ct = dv('tkChatIn').trim(); if (!ct) return; return simple('/ticket/issue-chat', { id: V.cur, text: ct }, '', ['tkChatIn']).then(function () { var b = $('#tkChat'); if (b) b.scrollTop = b.scrollHeight; }); }
   if (ma === 'proofopen') { V.ui = { proof: mid }; return draw(); }
   if (ma === 'proofsave') return simple('/ticket/matter', { id: V.cur, op: 'proof', matterId: mid, label: dv('mPl' + mid), hash: dv('mPh' + mid) }, 'PDV 증명을 연결했습니다.', ['mPl' + mid, 'mPh' + mid]);
@@ -297,8 +291,6 @@ function on(e) {
   if (ma === 'agree') return simple('/ticket/matter', { id: V.cur, op: 'respond', matterId: mid, v: 'agree' }, '동의했습니다.', []);
   if (ma === 'objopen') { V.ui = { obj: mid }; return draw(); }
   if (ma === 'objsave') return simple('/ticket/matter', { id: V.cur, op: 'respond', matterId: mid, v: 'object', note: dv('mOb' + mid) }, '이의를 냈습니다. 이 사실은 ‘쟁점으로 돌리기’로 문구를 다시 합의할 수 있습니다.', ['mOb' + mid]);
-  if (ma === 'edit') { V.ui = { edit: mid }; delete V.draft['mEd' + mid]; return draw(); }
-  if (ma === 'editsave') { var bd = { id: V.cur, op: 'edit', matterId: mid, text: dv('mEd' + mid) }; if (V.draft['mEw' + mid] != null) bd.when = V.draft['mEw' + mid]; return simple('/ticket/matter', bd, '고쳤습니다. 상대방의 동의를 다시 받아야 합니다.', ['mEd' + mid, 'mEw' + mid]); }
   if (ma === 'cancel') { V.ui = {}; return draw(); }
   if (ma === 'remove') return mt(mid, 'remove');
   if (c.id === 'tkCreate') return createTicket();
