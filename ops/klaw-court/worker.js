@@ -22,7 +22,7 @@ const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopa
 const DEFAULT_KMED_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md';
 const DEFAULT_KMED_EVIDENCE_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md';
 const DEFAULT_ISSUE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/issue_sp_v0_1.md';
-const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_2.md';
+const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_0.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
@@ -161,18 +161,21 @@ function applyIssueAct(t, act, now) {   // 쟁점 SP 가 두 목록에 문장을
   ms.push({ id: 'm' + t.nextM, kind: act.type, when: act.type === 'event' ? act.when || '' : '', refs, text: act.text, by: 'S', at: now, resp: {} });
   return { type: act.type, id: 'm' + t.nextM, text: act.text };
 }
+const CASE_TYPES = { civil: { n: '민사', P: '원고', D: '피고' }, family: { n: '가사', P: '청구인', D: '상대방' }, criminal: { n: '형사', P: '검사', D: '피고인' }, admin: { n: '행정', P: '원고', D: '피고(행정청)' } };
+const caseOf = (t) => CASE_TYPES[t && t.caseType] ? t.caseType : 'civil';
+const TYPE_NOTE = { civil: '', family: '[가사] 자녀의 복리가 합의에 우선한다. 가정폭력·학대 징후가 보이면 합의 압박을 풀고 직접 협상을 요구하지 않으며 전문 지원기관을 안내한다. 자녀·신분 쟁점은 거래 대상이 아니다.', criminal: '[형사·시뮬레이션 전용] 피고인과의 첫 대화에서 진술거부권과 변호인의 조력을 고지한다. 피고인에게 불리한 진술을 유도하지 않으며 진술·합의의 거부로 불이익을 주지 않는다. 다툼 없는 사실은 피고인이 스스로 인정한 사실이다. 유무죄와 형은 흥정 대상이 아니다.', admin: '[행정] 처분과 근거 법령·처분 사유를 특정한다. 합의는 법률이 행정청에 허용한 재량 범위 안에서만 다룬다. 법률에 어긋나는 합의안은 제시하지 않는다.' };
 const KO = { P: '원고', D: '피고', S: '쟁점 SP' };
 function issueContext(L, role, text) {
-  const { t, st, chats } = L, ms = sortedMatters(t), evs = ms.filter((m) => m.kind === 'event'), iss = ms.filter((m) => m.kind === 'issue');
+  const { t, st, chats } = L, ct = CASE_TYPES[caseOf(t)], KO = { P: ct.P, D: ct.D, S: '쟁점 SP' }, ms = sortedMatters(t), evs = ms.filter((m) => m.kind === 'event'), iss = ms.filter((m) => m.kind === 'issue');
   const stateKo = (m) => ({ agreed: '양쪽 동의', objected: '이의 있음', pending: '동의 대기' }[matterState(m)]);
   const note = (m) => ['P', 'D'].filter((r) => m.resp[r] && m.resp[r].v === 'object').map((r) => KO[r] + ' 이의' + (m.resp[r].note ? '(' + m.resp[r].note + ')' : '')).join('; ');
   const proofs = (m) => (m.proofs || []).map((x) => KO[x.by] + ' PDV 증명: ' + x.label).join('; ');
   const log = (r) => chats[r].slice(-60).map((c) => (c.role === 'S' ? '쟁점 SP' : KO[c.role]) + ': ' + String(c.text).slice(0, 1500));
-  return ['[티켓] ' + (t.title || t.id) + ' · ' + (t.track === 'counsel' ? '방식 2(변호사 조정)' : '방식 1(당사자 합의)') + ' · 시험용(가상)',
+  return ['[티켓] ' + (t.title || t.id) + ' · 사건 유형 ' + ct.n + ' · ' + (t.track === 'counsel' ? '방식 2(변호사 조정)' : '방식 1(당사자 합의)') + ' · 시험용(가상)',
     '[현재 목록 — 사건 ' + evs.length + '개]', ...evs.map((m, i) => '사건 ' + (i + 1) + ' | ' + (m.when || '시각 미상') + ' | ' + m.text + ' | ' + KO[m.by] + ' 제안 · ' + stateKo(m) + (note(m) ? ' · ' + note(m) : '') + (proofs(m) ? ' · ' + proofs(m) : '')),
     '[현재 목록 — 쟁점 ' + iss.length + '개]', ...iss.map((m, i) => '쟁점 ' + (i + 1) + ' | 관련 사건 ' + ((m.refs || []).map((id) => evs.findIndex((x) => x.id === id) + 1).join(',') || '전체') + ' | ' + m.text + ' | ' + KO[m.by] + ' 제안 · ' + stateKo(m) + (note(m) ? ' · ' + note(m) : '')),
-    '[각자의 법적 주장]', '원고: ' + (st.P ? st.P.text.slice(0, 1500) : '(아직 없음)'), '피고: ' + (st.D ? st.D.text.slice(0, 1500) : '(아직 없음)'),
-    '[원고와의 대화 기록(원고만 봄)]', ...log('P'), '[피고와의 대화 기록(피고만 봄)]', ...log('D'),
+    (TYPE_NOTE[caseOf(t)] ? '[유형별 지침] ' + TYPE_NOTE[caseOf(t)] : ''), '[각자의 법적 주장]', ct.P + ': ' + (st.P ? st.P.text.slice(0, 1500) : '(아직 없음)'), ct.D + ': ' + (st.D ? st.D.text.slice(0, 1500) : '(아직 없음)'),
+    '[' + ct.P + '와의 대화 기록(' + ct.P + '만 봄)]', ...log('P'), '[' + ct.D + '와의 대화 기록(' + ct.D + '만 봄)]', ...log('D'),
     '[이번 발언 — ' + KO[role] + '의 대화창] ' + KO[role] + ': ' + text].join('\n');
 }
 async function ticketLoad(env, id) {
@@ -190,7 +193,7 @@ const isMediator = (t, who) => !!(t.mediator && (who.mails || []).includes(t.med
 function ticketView(L, who) {
   const { t, sg, st, status } = L, role = roleOf(t, who), med = isMediator(t, who);
   const sigView = {}; for (const k of TK_KINDS) { sigView[k] = {}; for (const r of TK_ROLES) if (sg[k][r]) sigView[k][r] = { at: sg[k][r].at, keyFp: sg[k][r].keyFp, payloadHash: sg[k][r].payloadHash, receipt: sg[k][r].receipt || null }; }
-  return { ok: true, ticket: { id: t.id, title: t.title, mode: t.mode, track: t.track, status, createdAt: t.createdAt, expiresAt: t.expiresAt, cooloffH: t.cooloffH, cooloffUntil: t.cooloffUntil || null, costSplit: t.costSplit,
+  return { ok: true, ticket: { id: t.id, title: t.title, caseType: caseOf(t), mode: t.mode, track: t.track, status, createdAt: t.createdAt, expiresAt: t.expiresAt, cooloffH: t.cooloffH, cooloffUntil: t.cooloffUntil || null, costSplit: t.costSplit,
     overview: t.overview, overviewHash: t.overviewHash, mattersReady: mattersReady(t), eventsReady: eventsReady(t), issuesReady: issuesReady(t), matters: sortedMatters(t).map((m) => ({ id: m.id, kind: m.kind, when: m.when || '', refs: m.refs || [], proofs: m.proofs || [], text: m.text, by: m.by, at: m.at, resp: m.resp, state: matterState(m) })), methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || null, mediator: t.mediator || null, withdrawnAt: t.withdrawnAt || null, withdrawnBy: t.withdrawnBy || null,
     parties: { P: t.parties.P ? { joined: true, mail: t.parties.P.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'P' ? t.invitee.mail : '' }, D: t.parties.D ? { joined: true, mail: t.parties.D.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'D' ? t.invitee.mail : '' } },
     proposal: t.proposal ? { by: t.proposal.by, at: t.proposal.at, hash: t.proposal.hash, text: t.proposal.text, conclusion: t.proposal.conclusion || '' } : null },
@@ -248,7 +251,7 @@ export async function ticketRoute(request, env, who, url, h) {
     const med = q.mediator ? normMail(q.mediator) : ''; if (med && !okMail(med)) return tkErr('bad_mediator_mail', 400, h);
     if (track === 'counsel' && med && ((who.mails || []).includes(med) || med === mail)) return tkErr('mediator_not_neutral', 400, h);
     const cp = await courtPublic(env), id = 'KT-' + Date.now().toString(36) + rnd(3), now = nowMs();
-    const t = { id, title: String(q.title || '').trim().slice(0, 80), mode: 'virtual', track, methodVersion: 'K-Law v18.2', courtKeyFp: cp ? cp.id : '', createdAt: now, expiresAt: now + ttlDays(env) * 864e5, cooloffH: cooloffHours(env),
+    const t = { id, title: String(q.title || '').trim().slice(0, 80), caseType: CASE_TYPES[q.caseType] ? q.caseType : 'civil', mode: 'virtual', track, methodVersion: 'K-Law v19.0', courtKeyFp: cp ? cp.id : '', createdAt: now, expiresAt: now + ttlDays(env) * 864e5, cooloffH: cooloffHours(env),
       costSplit: String(q.costSplit || '균등 분담').slice(0, 60), overview, overviewHash: await sha(overview), mediator: track === 'counsel' ? med : '',
       opener: { sub: who.sub, role }, invitee: { role: role === 'P' ? 'D' : 'P', mail }, parties: { P: null, D: null } };
     t.parties[role] = { sub: who.sub, mail: (who.mails || [])[0] || '' };
@@ -423,12 +426,12 @@ export async function whoIs(request, env) {
   } catch { return null; }
 }
 
-// 방법론 본문: 법(K-Law v18.2)과 의료(K-Med v1.0)를 domain 으로 가른다. 요청의 domain 이 'med' 일 때만 K-Med 를 쓴다.
+// 방법론 본문: 법(K-Law v19.0)과 의료(K-Med v1.0)를 domain 으로 가른다. 요청의 domain 이 'med' 일 때만 K-Med 를 쓴다.
 const spCache = { law: { text: '', at: 0 }, med: { text: '', at: 0 } };
 async function klawText(env, domain) {
   const d = domain === 'med' ? 'med' : 'law', c = spCache[d];
   if (c.text && Date.now() - c.at < 3600e3) return c.text;
-  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : 'K-Law v18.2';
+  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : 'K-Law v19.0';
   const r = await fetch(url, { cf: { cacheTtl: 3600 } });
   if (!r.ok) throw Object.assign(new Error(name + ' 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
