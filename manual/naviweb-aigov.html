@@ -186,7 +186,7 @@ if(KIND==='central'){
  $('rgl').addEventListener('mousedown',function(ev){ev.preventDefault()});
  $('rgl').addEventListener('click',function(ev){var li=ev.target.closest('li[data-n]');if(li)rgPick(li.dataset.n)});
  document.addEventListener('click',function(ev){if(!$('rgp').hidden&&!ev.target.closest('#rgw'))rgClose(false)});
- var DIRS={'제주특별자치도':'jeju-sp-directory.json?v=261211jeju','부산광역시':'busan-sp-directory.json?v=261210seoul','서울특별시':'seoul-sp-directory.json?v=261210seoul','인천광역시':'incheon-sp-directory.json?v=261210seoul','대구광역시':'daegu-sp-directory.json?v=261210seoul','대전광역시':'daejeon-sp-directory.json?v=261210seoul','울산광역시':'ulsan-sp-directory.json?v=261210seoul','세종특별자치시':'sejong-sp-directory.json?v=261210seoul','전남광주통합특별시':'jeonnam-gwangju-sp-directory.json?v=261210seoul','강원특별자치도':'gangwon-sp-directory.json?v=261210seoul','경기도':'gyeonggi-sp-directory.json?v=261210seoul','충청북도':'chungbuk-sp-directory.json?v=261210seoul','충청남도':'chungnam-sp-directory.json?v=261210seoul','전북특별자치도':'jeonbuk-sp-directory.json?v=261210seoul','경상북도':'gyeongbuk-sp-directory.json?v=261210seoul','경상남도':'gyeongnam-sp-directory.json?v=261210seoul'};   /* 목록이 있는 지역 — 제주를 모형으로 하나씩 늘린다 */
+ var DIRS={'제주특별자치도':'jeju-sp-directory.json?v=261211jeju','부산광역시':'busan-sp-directory.json?v=261211busan','서울특별시':'seoul-sp-directory.json?v=261210seoul','인천광역시':'incheon-sp-directory.json?v=261210seoul','대구광역시':'daegu-sp-directory.json?v=261210seoul','대전광역시':'daejeon-sp-directory.json?v=261210seoul','울산광역시':'ulsan-sp-directory.json?v=261210seoul','세종특별자치시':'sejong-sp-directory.json?v=261210seoul','전남광주통합특별시':'jeonnam-gwangju-sp-directory.json?v=261210seoul','강원특별자치도':'gangwon-sp-directory.json?v=261210seoul','경기도':'gyeonggi-sp-directory.json?v=261210seoul','충청북도':'chungbuk-sp-directory.json?v=261210seoul','충청남도':'chungnam-sp-directory.json?v=261210seoul','전북특별자치도':'jeonbuk-sp-directory.json?v=261210seoul','경상북도':'gyeongbuk-sp-directory.json?v=261210seoul','경상남도':'gyeongnam-sp-directory.json?v=261210seoul'};   /* 목록이 있는 지역 — 제주를 모형으로 하나씩 늘린다 */
  function region(){
   ALL=[];FILT='all';Q='';SEL=0;$('q').value='';
   var jeju=CUR==='제주특별자치도',me=CUR;
@@ -209,7 +209,7 @@ if(KIND==='central'){
    stats(['전체 기관·부서',ALL.length+'곳'],['실제 전화번호 코드',real+'곳'],['임시 코드(번호 확인 중)',tmp+'곳']);
    $('foot').textContent=jeju?'안내용입니다. 정부 공식 서비스가 아니며, 확인되지 않은 번호는 임시 코드나 \'확인 필요\'로 표시합니다. 제주 소재 대학교·초중고·단체의 SP는 아직 없습니다.'
     :CUR!=='부산광역시'?CUR+'는 본청과 시·군·구청의 프로필과 기본 SP 초안만 올렸습니다. '+(d.meta.basis||'')+' 번호는 확인된 것만 전화번호 그대로 쓰고 나머지는 임시 코드입니다. 출자·출연기관, 법원·시도경찰청·고용노동관서·세무관서·지방병무청·공소청(부산·제주 제외) 외 국가기관은 아직 없습니다. 읍·면·동은 통계청 행정동 기준 이름만 올렸고 확인이 필요합니다. 시도경찰청은 번호가 정보공개 민원실 번호라 대표번호 여부 확인이 필요하며 일부 지역은 아직 없습니다. 법원은 대법원 누리집의 고등·지방·가정·행정·회생법원·지원·시·군법원이 있습니다(부산·제주 시·군법원 제외). 안내용이며 정부 공식 서비스가 아닙니다.'
-    :CUR+'는 본청 실·국·과, 직속기관·사업소, 구·군청을 먼저 구성했습니다. 읍·면·동, 출자·출연기관, 법원·시도경찰청·고용노동관서·세무관서·지방병무청·공소청(부산·제주 제외) 외 국가기관은 아직 없습니다. 시도경찰청은 번호가 정보공개 민원실 번호라 대표번호 여부 확인이 필요하며 일부 지역은 아직 없습니다. 법원은 대법원 누리집의 고등·지방·가정·행정·회생법원·지원·시·군법원이 있습니다(부산·제주 시·군법원 제외). 구·군청 번호는 부산시 누리집에서 확인했고 나머지는 임시 코드이며, 조직은 개편되면 달라질 수 있습니다. 안내용이며 정부 공식 서비스가 아닙니다.';
+    :CUR+'는 본청 실·국·과, 직속기관·사업소, 구·군청에 더해 읍·면·동(통계청 행정동 기준 이름, 확인 필요), 법원(대법원 누리집의 고등·지방·가정·회생법원과 지원), 공소청, 지방병무청을 올렸습니다. 출자·출연기관, 시도경찰청·고용노동관서·세무관서 등 그 밖의 국가기관은 아직 없습니다. 공소청·병무청은 이름만 있고 번호는 임시 코드입니다. 구·군청 번호는 부산시 누리집에서 확인했고 나머지는 임시 코드이며, 조직은 개편되면 달라질 수 있습니다. 안내용이며 정부 공식 서비스가 아닙니다.';
    drawChips();drawList()}).catch(function(){if(CUR===me)$('lst').innerHTML='<div class="none">목록을 불러오지 못했습니다.</div>'});
  }
  region();
