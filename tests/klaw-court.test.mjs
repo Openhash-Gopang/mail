@@ -348,3 +348,13 @@ test('재판 기록: Material 목록(작성자·제목·요약·날짜), 새 재
   for (const k of ['rec-av', 'rec-sum', 'rec-date', 'function recTitle']) assert.ok(page.includes(k), k);
   assert.ok(page.indexOf('id="recNew"') > page.indexOf('id="sec-ov"') && page.indexOf('id="recNew"') < page.indexOf('id="ovh"'));
 });
+
+test('K-Law 페이지: 상단 두 탭(가상 판결문 생성·가상 AI 재판)과 간이판 구조', () => {
+  const h = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
+  assert.match(h, /id="modeTabSolo"[^>]*>가상 판결문 생성</);
+  assert.match(h, /id="modeTabCourt"[^>]*>가상 AI 재판</);
+  assert.match(h, /id="pane-court"[\s\S]*id="sec-ov"[\s\S]*id="sec-fin"/);   // 기존 재판 화면은 두 번째 탭 안에 그대로 있다
+  const solo = h.slice(h.indexOf('async function soloRun'), h.indexOf('(function soloInit'));
+  assert.ok(!/issue|쟁점 SP|evidence\s*:\s*true|slot:\s*'verify_/.test(solo.replace(/쟁점 정리 절차와 PDV[^']*/, '')), '간이판은 쟁점 SP·증거 인출을 부르지 않는다');
+  assert.match(solo, /법적 효력이 없는/);
+});
