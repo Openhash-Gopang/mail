@@ -432,5 +432,16 @@ test('출력 방식: 단계마다 앞 단계 출력을 되풀이하지 않고 �
   assert.match(readFileSync('ops/klaw-court/klaw_v19_0.md', 'utf8'), /단계 출력 비중복/, '방법론 서문에 비중복 원칙');
   // 간이판 화면 프롬프트
   const html = readFileSync('manual/naviweb-klaw.html', 'utf8');
-  assert.match(html, /되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 판단과 결과만/); assert.match(html, /S\.delta = !!x\.delta/);
+  assert.match(html, /되풀이하지 말고, 이미 나온 내용은 한두 문장으로 가리킨 뒤 새로 정하는 것만/); assert.match(html, /S\.delta = !!x\.delta/);
+});
+
+test('가상 판결문 생성: 합의 라운드를 이어가다 합의·정체·최대 라운드에서 재판관 나비가 조정·중재안까지만 낸다', () => {
+  const h = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
+  const solo = h.slice(h.indexOf('var SOLO_STEPS'), h.indexOf('function soloReady'));
+  assert.match(solo, /key: 'sr'[\s\S]*key: 's3'/, '단계: 법리 → 반박 → 합의 라운드 → 재판관');
+  assert.match(solo, /조정안·중재안을 냅니다/); assert.match(solo, /판결은 쓰지 않/); assert.doesNotMatch(solo, /가상 판결문을 쓰십시오/);
+  assert.match(solo, /바뀐|달라진 것만/, '라운드는 되풀이하지 않고 바뀐 것만 쓴다');
+  assert.match(h, /SOLO_MAX = 4/); assert.match(h, /status = 'agreed'/); assert.match(h, /status = 'stalled'/); assert.match(h, /status = 'max'/);
+  assert.match(h, /가상 조정·중재안/);
+  const K = require('../manual/klaw-cost.js'); assert.ok(K.MODES.solo.calls.length >= 7, '비용 추정에 합의 라운드가 들어 있다');
 });
