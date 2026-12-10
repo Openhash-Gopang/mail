@@ -485,3 +485,10 @@ test('가상 판결문 생성 화면: 안내는 슬라이드 패널, 처지·유
   assert.match(pane, /내가 바라는 결과 <b class="opt">\(선택\)<\/b>/);
   assert.match(h, /사건 유형\] 개요에서 직접 판정/);
 });
+
+test('비용 비교표 머리: 가상 판결문 생성 | 가상 AI 재판(신속·표준) 두 줄 머리', () => {
+  const h = readFileSync('manual/naviweb-klaw.html', 'utf8'), c = readFileSync('manual/klaw-cost.js', 'utf8');
+  assert.match(h, /rowspan="2">가상 판결문 생성<\/th><th scope="colgroup" colspan="2"[^>]*>가상 AI 재판<\/th><\/tr><tr><th scope="col">신속<\/th><th scope="col">표준<\/th>/);
+  assert.ok(!/빠른 판결|표준 재판/.test(h + c));
+  assert.match(c, /가상 AI 재판\(신속\)/); assert.match(c, /가상 AI 재판\(표준\)/);
+});
