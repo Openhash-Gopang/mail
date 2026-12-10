@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import worker, { canonical, ticketStatus, pledgeText } from '../ops/klaw-court/worker.js';
+import worker, { canonical, ticketStatus, pledgeText, parseIssueReply } from '../ops/klaw-court/worker.js';
 
 const kv = () => { const m = new Map(); return { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); }, _m: m }; };
 const USERS = { ta: { id: 'ua', kmail_address: 'a@naviweb.kr' }, tb: { id: 'ub', kmail_address: 'b@naviweb.kr' }, tc: { id: 'uc', kmail_address: 'c@naviweb.kr' }, tm: { id: 'um', kmail_address: 'law@naviweb.kr' } };
@@ -198,9 +198,56 @@ test('페이지: 안내 패널(닫기 ✕·PDV 증명 역할)과 사건 개요·
   const w = {}; vm.runInNewContext(uiSrc, { window: w, document: doc, location: { hash: '', pathname: '/', search: '' }, history: { replaceState() {} }, fetch, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, setInterval() {}, URL, encodeURIComponent, console });
   await new Promise((r) => setTimeout(r, 30));
   const h = root.innerHTML;
-  assert.match(h, /data-intro="close"[^>]*aria-label="안내 닫기"/, '닫기(✕) 버튼');
+  assert.match(h, /data-intro="close"[^>]*aria-label="안내 닫기"/, '닫기(✕) 버튼'); assert.match(h, /쟁점 SP와 나의 대화/); assert.match(h, /원고에게는 보이지 않음|피고에게는 보이지 않음/, '대화는 당사자별로 따로'); assert.match(h, /다툼 없는 사실과 다툼의 상세 확정/);
   assert.match(h, /이미 발생한 사건을 객관적으로 증명/, 'PDV 역할 안내');
   assert.match(h, /개별 사건 또는 연속된 사건들/); assert.match(h, /사건 개요 — 양쪽이 인정하는/); assert.match(h, /쟁점 — 사건의 법적 해석/);
   assert.match(h, /PDV 증명 · 원고 · 계약서/); assert.match(h, /data-mact="agree"/, '상대(피고)는 원고의 사건에 동의 가능');
   assert.match(h, /<span class="chip p">사건 1<\/span>/, '쟁점의 관련 사건 표시');
+});
+
+test('쟁점 SP: 전용 키 · 당사자별 따로 대화(서로 안 보임) · SP가 합의 문장을 한 번에 하나씩 목록에 추가 · 서명 뒤 잠금', async () => {
+  const sse = (text) => 'data: ' + JSON.stringify({ type: 'message_start', message: { usage: { input_tokens: 5 } } }) + '\n' + 'data: ' + JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text } }) + '\n' + 'data: ' + JSON.stringify({ type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 9 } }) + '\n';
+  const calls = [], replies = []; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, init) => {
+    if (/raw\.githubusercontent/.test(String(u))) return new Response('x'.repeat(2000));
+    if (/api\.anthropic\.com/.test(String(u))) { calls.push({ key: init.headers['x-api-key'], user: JSON.parse(init.body).messages[0].content }); return new Response(sse(replies.shift() || '네.')); }
+    return realFetch(u, init);
+  };
+  try {
+    const { e, id, token } = await setup();
+    await call(e, 'tb', 'POST', '/ticket/join', { id, token });
+    assert.equal((await call(e, 'tc', 'POST', '/ticket/issue-chat', { id, text: 'x' })).j.error, 'not_member');
+    const nk = await call(e, 'ta', 'POST', '/ticket/issue-chat', { id, text: '2019년 3월 임차했어요' }); assert.equal(nk.status, 503); assert.equal(nk.j.secret, 'KLAW_KEY_ISSUE');
+    assert.equal(e.KLAW_TICKETS._m.has('ic:' + id + ':P'), false, '키가 없으면 대화가 저장되지 않는다');
+    e.KLAW_KEY_ISSUE = 'sk-issue';
+    replies.push('원고께 확인했습니다. 피고께도 확인하겠습니다.');
+    const ra = await call(e, 'ta', 'POST', '/ticket/issue-chat', { id, text: '2019년 3월 임차했어요' });
+    assert.equal(ra.status, 200, JSON.stringify(ra.j)); assert.equal(calls[0].key, 'sk-issue', '전용 키로 호출');
+    assert.match(calls[0].user, /\[이번 발언 — 원고의 대화창\] 원고: 2019년 3월 임차했어요/); assert.match(calls[0].user, /사건 1 \| 2019-03/, '현재 목록이 맥락으로 간다');
+    assert.deepEqual(ra.j.chat.map((c) => c.role), ['P', 'S']);
+    const rb0 = await call(e, 'tb', 'GET', '/ticket/get?id=' + id); assert.deepEqual(rb0.j.chat, [], '피고는 원고와 SP의 대화를 보지 못한다');
+    replies.push('양쪽이 인정하셨으므로 목록에 추가합니다.\n===추가===\n사건|2019.3|원고는 상가를 임차했다.\n쟁점|1|거절은 방해에 해당하는가?\n=====');
+    const rb = await call(e, 'tb', 'POST', '/ticket/issue-chat', { id, text: '네, 맞습니다' });
+    assert.match(calls[1].user, /\[원고와의 대화기록|\[원고와의 대화 기록\(원고만 봄\)\]\n원고: 2019년 3월/, 'SP는 두 대화를 모두 본다');
+    assert.deepEqual(rb.j.chat.map((c) => c.role), ['P', 'S'].map((x) => (x === 'P' ? 'D' : x)), '피고 화면엔 자기 대화만');
+    const added = rb.j.ticket.matters.filter((m) => m.by === 'S'); assert.equal(added.length, 1, '한 번에 하나만 추가'); assert.equal(added[0].kind, 'event'); assert.equal(added[0].when, '2019-03');
+    assert.equal(rb.j.chat[1].act.type, 'event');
+    const ga = await call(e, 'ta', 'GET', '/ticket/get?id=' + id); assert.ok(ga.j.ticket.matters.some((m) => m.by === 'S'), '원고도 같은 목록을 본다'); assert.equal(ga.j.chat.length, 2);
+    assert.equal(added[0].state, 'pending', 'SP가 추가해도 확정은 당사자의 동의로');
+    const mid = added[0].id; await call(e, 'ta', 'POST', '/ticket/matter', { id, op: 'respond', matterId: mid, v: 'agree' }); const ag = await call(e, 'tb', 'POST', '/ticket/matter', { id, op: 'respond', matterId: mid, v: 'agree' });
+    assert.equal(ag.j.ticket.matters.find((m) => m.id === mid).state, 'agreed');
+    replies.push('중복 시도\n===추가===\n사건|2019-03|원고는 상가를 임차했다.\n=====');
+    assert.equal((await call(e, 'ta', 'POST', '/ticket/issue-chat', { id, text: '또' })).j.ticket.matters.filter((m) => m.by === 'S').length, 1, '같은 문장은 다시 추가하지 않는다');
+    replies.push('수정\n===추가===\n수정|사건2|합의된 항목을 고치려는 시도\n=====');
+    const r2 = await call(e, 'ta', 'POST', '/ticket/issue-chat', { id, text: '고쳐 주세요' }); assert.equal(r2.j.ticket.matters.find((m) => m.id === mid).text, '원고는 상가를 임차했다.', '합의된 항목은 SP도 고치지 못한다');
+    replies.push('수정\n===추가===\n수정|사건1|바뀐 문장입니다.\n=====');
+    const r3 = await call(e, 'ta', 'POST', '/ticket/issue-chat', { id, text: '이 문장을 고쳐 주세요' }); const m1 = r3.j.ticket.matters.find((m) => m.id === 'm1');
+    assert.equal(m1.text, '바뀐 문장입니다.'); assert.equal(m1.by, 'S'); assert.equal(m1.state, 'pending', '고치면 양쪽 동의를 다시 받는다');
+    for (const tok of ['ta', 'tb']) await call(e, tok, 'POST', '/ticket/matter', { id, op: 'respond', matterId: 'm1', v: 'agree' });
+    await agreeMatters(e, id); await call(e, 'ta', 'POST', '/ticket/statement', { id, text: 'a' }); await call(e, 'tb', 'POST', '/ticket/statement', { id, text: 'b' });
+    const s1 = await sign(e, 'ta', id, 'S1', await mkKey()); assert.equal(s1.status, 200, JSON.stringify(s1.j));
+    assert.equal((await call(e, 'tb', 'POST', '/ticket/issue-chat', { id, text: '더' })).j.error, 'matters_locked');
+  } finally { globalThis.fetch = realFetch; }
+  assert.deepEqual(parseIssueReply('말만 있음'), { body: '말만 있음', act: null });
+  assert.deepEqual(parseIssueReply('a\n===추가===\n쟁점|1, 2|거절은 방해인가?\n사건||둘째\n=====').act, { type: 'issue', refs: [1, 2], text: '거절은 방해인가?' }, '첫 줄만');
 });

@@ -21,6 +21,7 @@ const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
 const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md';
 const DEFAULT_KMED_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md';
 const DEFAULT_KMED_EVIDENCE_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md';
+const DEFAULT_ISSUE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/issue_sp_v0_1.md';
 const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_2.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -74,7 +75,7 @@ export async function signEvidenceRequest(env, q, now) {
 // 한 당사자(P=원고, D=피고)가 티켓을 열고 상대방에게 메일 링크를 보내면, 상대방이 로그인해 같은 사건에 들어와 서명한다.
 // 서명 3종: S1 절차 합의(양방식) · S2 조정인 선임(방식 2) · S3 판결안/조정안 수락(양방식). 지금은 mode='virtual' 뿐이며 서명은 시험용(효력 없음)이다.
 // 저장소는 KV 바인딩 KLAW_TICKETS. 키: t:<id> 티켓 · ts:<id>:<P|D> 진술 · sg:<id>:<S1|S2|S3>:<P|D> 서명 · tk:<sha256> 초대 토큰 · u:<sub> 내 티켓 목록.
-const TK = { maxMatter: 1000, maxMatters: 40, ttlDays: 7, cooloffH: 72, maxOverview: 20000, maxStmt: 8000, maxProposal: 120000, maxMail: 120 };
+const TK = { maxChat: 2000, maxSpCalls: 80, maxMatter: 1000, maxMatters: 40, ttlDays: 7, cooloffH: 72, maxOverview: 20000, maxStmt: 8000, maxProposal: 120000, maxMail: 120 };
 const TK_KINDS = ['S1', 'S2', 'S3'], TK_ROLES = ['P', 'D'];
 const nowMs = () => Date.now();
 const sha = async (t) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t))));
@@ -125,14 +126,64 @@ export function ticketStatus(t, sg, now) {
   if (['open', 'joined', 's1_one'].includes(pre) && now > t.expiresAt) return 'expired';
   return pre;
 }
+// ── 쟁점 SP(2026-12-10): 원고·피고와 지속적으로 대화해 다툼 없는 사실을 시간순으로 나열하고 쟁점을 부각한다. 전용 키 KLAW_KEY_ISSUE.
+// 확정 권한은 없다 — 제안(사건·쟁점)을 돌려주면 당사자가 ‘올리기’로 올리고 상대 당사자가 동의한다.
+let issueSp = { text: '', at: 0 };
+async function issueSpText(env) {
+  if (issueSp.text && Date.now() - issueSp.at < 3600e3) return issueSp.text;
+  try { const text = await fetchSp(env.KLAW_ISSUE_SP_URL || DEFAULT_ISSUE_SP_URL, 1500, '쟁점 SP'); issueSp = { text, at: Date.now() }; return text; }
+  catch (e) { throw Object.assign(e, { code: 'issue_sp_unavailable' }); }
+}
+export function parseIssueReply(text) {   // 응답 끝의 ===추가=== 블록 한 줄 → 목록 변경 하나(사건 추가 · 쟁점 추가 · 기존 항목 문구 수정)
+  const raw = String(text || ''), body = raw.replace(/===추가===[\s\S]*?=====/, '').trim(), m = /===추가===\s*([\s\S]*?)\s*=====/.exec(raw);
+  let act = null;
+  if (m) for (const line of m[1].split(/\r?\n/)) {
+    const p = line.split('|').map((x) => x.trim()), t = p.slice(2).join('|').trim();
+    if (p.length < 3 || t.length < 2 || t.length > TK.maxMatter) continue;
+    if (p[0] === '사건') act = { type: 'event', when: normWhen(p[1]), text: t };
+    else if (p[0] === '쟁점') act = { type: 'issue', refs: [...new Set(p[1].split(/[,\s]+/).map((x) => parseInt(x, 10)).filter((n) => n > 0 && n < 100))], text: t };
+    else if (p[0] === '수정') { const mm = /^(사건|쟁점)\s*(\d+)$/.exec(p[1]); if (mm) act = { type: 'revise', kind: mm[1] === '사건' ? 'event' : 'issue', n: +mm[2], text: t }; }
+    if (act) break;   // 하나씩
+  }
+  return { body, act };
+}
+function applyIssueAct(t, act, now) {   // 쟁점 SP 가 두 목록에 문장을 하나 추가·수정한다. 확정은 아니다 — 양쪽이 동의 단추를 눌러야 합의가 된다.
+  if (!act) return null;
+  const ms = t.matters || (t.matters = []), sorted = sortedMatters(t), evs = sorted.filter((m) => m.kind === 'event'), iss = sorted.filter((m) => m.kind === 'issue'), norm = (x) => String(x).replace(/\s+/g, '');
+  if (act.type === 'revise') {
+    const tg = (act.kind === 'event' ? evs : iss)[act.n - 1], real = tg && ms.find((x) => x.id === tg.id);
+    if (!real || matterState(real) === 'agreed') return null;
+    real.text = act.text; real.at = now; real.by = 'S'; real.resp = {}; return { type: 'revise', kind: real.kind, id: real.id, text: act.text };
+  }
+  if (ms.some((x) => x.kind === act.type && norm(x.text) === norm(act.text)) || ms.length >= TK.maxMatters) return null;
+  t.nextM = (t.nextM || 0) + 1;
+  const refs = act.type === 'issue' ? (act.refs || []).map((n) => evs[n - 1] && evs[n - 1].id).filter(Boolean) : [];
+  ms.push({ id: 'm' + t.nextM, kind: act.type, when: act.type === 'event' ? act.when || '' : '', refs, text: act.text, by: 'S', at: now, resp: {} });
+  return { type: act.type, id: 'm' + t.nextM, text: act.text };
+}
+const KO = { P: '원고', D: '피고', S: '쟁점 SP' };
+function issueContext(L, role, text) {
+  const { t, st, chats } = L, ms = sortedMatters(t), evs = ms.filter((m) => m.kind === 'event'), iss = ms.filter((m) => m.kind === 'issue');
+  const stateKo = (m) => ({ agreed: '양쪽 동의', objected: '이의 있음', pending: '동의 대기' }[matterState(m)]);
+  const note = (m) => ['P', 'D'].filter((r) => m.resp[r] && m.resp[r].v === 'object').map((r) => KO[r] + ' 이의' + (m.resp[r].note ? '(' + m.resp[r].note + ')' : '')).join('; ');
+  const proofs = (m) => (m.proofs || []).map((x) => KO[x.by] + ' PDV 증명: ' + x.label).join('; ');
+  const log = (r) => chats[r].slice(-30).map((c) => (c.role === 'S' ? '쟁점 SP' : KO[c.role]) + ': ' + String(c.text).slice(0, 1500));
+  return ['[티켓] ' + (t.title || t.id) + ' · ' + (t.track === 'counsel' ? '방식 2(변호사 조정)' : '방식 1(당사자 합의)') + ' · 시험용(가상)',
+    '[현재 목록 — 사건 ' + evs.length + '개]', ...evs.map((m, i) => '사건 ' + (i + 1) + ' | ' + (m.when || '시각 미상') + ' | ' + m.text + ' | ' + KO[m.by] + ' 제안 · ' + stateKo(m) + (note(m) ? ' · ' + note(m) : '') + (proofs(m) ? ' · ' + proofs(m) : '')),
+    '[현재 목록 — 쟁점 ' + iss.length + '개]', ...iss.map((m, i) => '쟁점 ' + (i + 1) + ' | 관련 사건 ' + ((m.refs || []).map((id) => evs.findIndex((x) => x.id === id) + 1).join(',') || '전체') + ' | ' + m.text + ' | ' + KO[m.by] + ' 제안 · ' + stateKo(m) + (note(m) ? ' · ' + note(m) : '')),
+    '[각자의 법적 주장]', '원고: ' + (st.P ? st.P.text.slice(0, 1500) : '(아직 없음)'), '피고: ' + (st.D ? st.D.text.slice(0, 1500) : '(아직 없음)'),
+    '[원고와의 대화 기록(원고만 봄)]', ...log('P'), '[피고와의 대화 기록(피고만 봄)]', ...log('D'),
+    '[이번 발언 — ' + KO[role] + '의 대화창] ' + KO[role] + ': ' + text].join('\n');
+}
 async function ticketLoad(env, id) {
   const t = await kvj(env, 't:' + id); if (!t) return null;
-  const sg = {}; const jobs = [];
+  const sg = {}; const jobs = []; const chats = { P: [], D: [] };
   for (const k of TK_KINDS) { sg[k] = {}; for (const r of TK_ROLES) jobs.push(kvj(env, 'sg:' + id + ':' + k + ':' + r).then((x) => { if (x) sg[k][r] = x; })); }
   const st = {}; for (const r of TK_ROLES) jobs.push(kvj(env, 'ts:' + id + ':' + r).then((x) => { if (x) st[r] = x; }));
+  for (const r of TK_ROLES) jobs.push(kvj(env, 'ic:' + id + ':' + r).then((x) => { chats[r] = Array.isArray(x) ? x : []; }));
   await Promise.all(jobs);
   const bothS3 = sg.S3.P && sg.S3.D; if (bothS3) t.cooloffUntil = Math.max(sg.S3.P.at, sg.S3.D.at) + (t.cooloffH || 0) * 3600e3;
-  return { t, sg, st, status: ticketStatus(t, sg) };
+  return { t, sg, st, chats, status: ticketStatus(t, sg) };
 }
 const roleOf = (t, who) => (t.parties.P && t.parties.P.sub === who.sub ? 'P' : t.parties.D && t.parties.D.sub === who.sub ? 'D' : '');
 const isMediator = (t, who) => !!(t.mediator && (who.mails || []).includes(t.mediator));
@@ -143,7 +194,7 @@ function ticketView(L, who) {
     overview: t.overview, overviewHash: t.overviewHash, mattersReady: mattersReady(t), eventsReady: eventsReady(t), issuesReady: issuesReady(t), matters: sortedMatters(t).map((m) => ({ id: m.id, kind: m.kind, when: m.when || '', refs: m.refs || [], proofs: m.proofs || [], text: m.text, by: m.by, at: m.at, resp: m.resp, state: matterState(m) })), methodVersion: t.methodVersion, courtKeyFp: t.courtKeyFp || null, mediator: t.mediator || null, withdrawnAt: t.withdrawnAt || null, withdrawnBy: t.withdrawnBy || null,
     parties: { P: t.parties.P ? { joined: true, mail: t.parties.P.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'P' ? t.invitee.mail : '' }, D: t.parties.D ? { joined: true, mail: t.parties.D.mail } : { joined: false, mail: t.invitee && t.invitee.role === 'D' ? t.invitee.mail : '' } },
     proposal: t.proposal ? { by: t.proposal.by, at: t.proposal.at, hash: t.proposal.hash, text: t.proposal.text, conclusion: t.proposal.conclusion || '' } : null },
-    statements: st, signatures: sigView, me: { role: role || (med ? 'M' : ''), sub: who.sub }, virtual: t.mode === 'virtual' };
+    chat: ((L.chats && L.chats[role]) || []).slice(-60), statements: st, signatures: sigView, me: { role: role || (med ? 'M' : ''), sub: who.sub }, virtual: t.mode === 'virtual' };
 }
 async function signPayload(env, L, kind, role, who) {
   const { t, st } = L, cp = await courtPublic(env);
@@ -231,6 +282,26 @@ export async function ticketRoute(request, env, who, url, h) {
     await kvput(env, 'ts:' + id + ':' + role, { text, hash: await sha(text), at: nowMs() });
     return json(ticketView(await ticketLoad(env, id), who), 200, h);
   }
+  if (path === '/ticket/issue-chat' && method === 'POST') {   // 원고·피고가 각자 쟁점 SP 와 따로 대화한다(상대의 대화는 보이지 않는다)
+    if (!role) return tkErr('party_only', 403, h);
+    if (L.sg.S1.P || L.sg.S1.D) return tkErr('matters_locked', 409, h);
+    if (['withdrawn', 'expired'].includes(L.status)) return tkErr('ticket_closed', 409, h);
+    const text = String(q.text || '').trim(); if (!text || text.length > TK.maxChat) return tkErr('bad_chat', 400, h);
+    const key = env.KLAW_KEY_ISSUE; if (!key) return tkErr('key_missing', 503, h, { secret: 'KLAW_KEY_ISSUE' });
+    if ((L.t.spCalls || 0) >= TK.maxSpCalls) return tkErr('issue_sp_limit', 429, h);
+    const mine = L.chats[role], now = nowMs(); mine.push({ role, text, at: now });
+    let rep;
+    try {
+      const sp = await issueSpText(env);
+      const out = await callClaude(env, key, { system: sp, user: issueContext(L, role, text), max_tokens: 1500 }, AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 120000)), 'issue');
+      rep = parseIssueReply(out.text);
+    } catch (e) { return tkErr(e.code === 'refusal' ? 'refusal' : (e.code === 'issue_sp_unavailable' ? 'issue_sp_unavailable' : 'issue_sp_failed'), 502, h, { detail: String((e && e.message) || e).slice(0, 200) }); }
+    const done = applyIssueAct(L.t, rep.act, nowMs());
+    mine.push({ role: 'S', text: rep.body || '(응답이 비었습니다)', act: done, at: nowMs() });
+    while (mine.length > 100) mine.shift();
+    L.t.spCalls = (L.t.spCalls || 0) + 1; await kvput(env, 't:' + id, L.t); await kvput(env, 'ic:' + id + ':' + role, mine);
+    return json(ticketView(await ticketLoad(env, id), who), 200, h);
+  }
   if (path === '/ticket/matter' && method === 'POST') {
     if (!role) return tkErr('party_only', 403, h);
     if (L.sg.S1.P || L.sg.S1.D) return tkErr('matters_locked', 409, h);
@@ -268,7 +339,7 @@ export async function ticketRoute(request, env, who, url, h) {
         if (pr.by !== role) return tkErr('proposer_only', 403, h);
         m.proofs = m.proofs.filter((x) => x !== pr);
       } else if (op === 'remove') {
-        if (m.by !== role) return tkErr('proposer_only', 403, h);
+        if (m.by !== role && m.by !== 'S') return tkErr('proposer_only', 403, h);   // 쟁점 SP 가 올린 항목은 합의 전이면 어느 당사자든 뗄 수 있다
         if (matterState(m) === 'agreed') return tkErr('agreed_matter', 409, h);
         if (m.kind === 'event' && ms.some((x) => x.kind === 'issue' && (x.refs || []).includes(m.id))) return tkErr('referenced_event', 409, h);
         t.matters = ms.filter((x) => x !== m);
@@ -390,7 +461,7 @@ async function callClaude(env, key, p, signal, slotName) {
   if (p.evidence) system.push({ type: 'text', text: await evidenceText(env, p.domain), cache_control: { type: 'ephemeral' } });
   if (p.system) system.push({ type: 'text', text: p.system });
   // 근거 검증기는 본문을 쓰지 않고 판정만 하므로 더 빠른 모델을 쓴다(KLAW_VERIFY_MODEL 로 바꿀 수 있다).
-  const model = slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
+  const model = slotName === 'issue' ? (env.KLAW_ISSUE_MODEL || 'claude-sonnet-5-5') : slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
   // 모델의 추론(생각)도 출력 한도에 포함된다. 본문이 비지 않도록 긴 호출은 요청 한도의 2배(최대 32000)를 준다. 짧은 호출(800 이하)은 요청대로.
   const max = p.max_tokens <= 800 ? p.max_tokens : Math.min(32000, p.max_tokens * 2);
   // 첨부(이미지·PDF)가 있으면 같은 사용자 메시지에 블록으로 붙인다(증거 SP 의 직접 첨부 증거 분석)
@@ -504,9 +575,10 @@ async function health(env) {
   const have = {};
   for (const [slot, s] of Object.entries(SLOTS)) have[slot] = !!env[s.secret];
   // 두 Claude 키(원고·판사)가 서로 다른 키인지(값은 내보내지 않고 해시 앞부분만 비교한다)
+  have.issue = !!env.KLAW_KEY_ISSUE;   // 쟁점 SP 전용 키(다른 재판 키와 따로)
   const hs = [];
-  for (const s of ['plaintiff', 'judge_claude', 'verify_claude']) {
-    const v = env[SLOTS[s].secret]; if (!v) continue;
+  for (const s of ['plaintiff', 'judge_claude', 'verify_claude', 'issue']) {
+    const v = env[s === 'issue' ? 'KLAW_KEY_ISSUE' : SLOTS[s].secret]; if (!v) continue;
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
     hs.push([...new Uint8Array(d)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join(''));
   }

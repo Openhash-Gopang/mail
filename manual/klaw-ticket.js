@@ -17,10 +17,10 @@ async function api(path, body, method) {
   var r = await fetch(base() + path, { method: method || (body ? 'POST' : 'GET'), headers: h, body: body ? JSON.stringify(body) : undefined });
   var j = await r.json().catch(function () { return {}; }); return { ok: r.ok && j.ok !== false, status: r.status, j: j };
 }
-var ERR = { unauthorized: '나비웹 로그인이 확인되지 않습니다. 로그인한 뒤 새로 고침하세요.', tickets_unavailable: '티켓 저장소가 아직 연결되지 않았습니다(관리자: 워커에 KLAW_TICKETS 연결 필요).', mail_mismatch: '이 링크는 다른 메일 주소로 보낸 초대입니다. 초대받은 메일 주소의 계정으로 로그인하세요.', invite_invalid: '초대 링크가 만료되었거나 이미 사용되었습니다. 상대방에게 다시 보내 달라고 하세요.', not_member: '이 티켓의 당사자가 아닙니다.', bad_invitee_mail: '상대방 메일 주소를 확인하세요.', invitee_is_self: '본인 주소로는 초대할 수 없습니다.', bad_overview: '일어난 사건을 한 줄에 하나씩 적어 주세요.', mediator_not_neutral: '조정인은 당사자와 다른 중립 변호사여야 합니다.', statements_missing: '양쪽 진술이 모두 있어야 서명할 수 있습니다.', counterpart_not_joined: '상대방이 아직 입장하지 않았습니다.', statements_locked: '서명이 시작된 뒤에는 진술을 고칠 수 없습니다.', pledge_required: '서약에 체크해야 서명할 수 있습니다.', already_signed: '이미 서명했습니다.', key_changed: '이 티켓에 처음 서명한 기기와 다른 기기입니다. 처음 서명한 기기에서 서명하세요.', ticket_closed: '닫힌 티켓입니다.', bad_signature: '서명 검증에 실패했습니다.', proposal_missing: '판결안(조정안)이 아직 올라오지 않았습니다.', s1_required: '절차 합의 서명이 먼저입니다.', s2_required: '조정인 선임 서명이 먼저입니다.', event_missing: '사건 개요에 합의된 사건이 하나도 없습니다.', bad_refs: '관련 사건 선택이 올바르지 않습니다.', referenced_event: '쟁점이 연결된 사건은 지울 수 없습니다. 먼저 그 쟁점을 고치거나 지우세요.', bad_proof: '증명 자료 이름을 2자 이상 100자 이하로 적어 주세요.', bad_proof_hash: '해시는 64자리 16진수(SHA-256)여야 합니다. 모르면 비워 두세요.', too_many_proofs: '한 사건에 붙일 수 있는 증명은 각자 5건까지입니다.', issue_missing: '쟁점이 하나도 합의되지 않았습니다. 다툼 없는 사실과 쟁점을 올리고 상대방과 합의하세요.', matters_unagreed: '아직 상대방이 동의하지 않은 사실·쟁점이 있습니다. 모두 합의해야 서명할 수 있습니다.', matters_locked: '절차 합의 서명이 시작된 뒤에는 사실·쟁점을 바꿀 수 없습니다.', own_matter: '내가 올린 항목에는 상대방만 동의·이의할 수 있습니다.', proposer_only: '올린 사람만 고치거나 지울 수 있습니다.', agreed_matter: '양쪽이 동의한 항목은 지울 수 없습니다(상대방이 이의로 바꾸면 지울 수 있습니다).', bad_matter: '내용을 2자 이상 1000자 이하로 적어 주세요.', too_many_matters: '항목이 너무 많습니다(최대 40개).', binding_mode_disabled: '실제 효력(구속) 모드는 아직 열려 있지 않습니다.' };
+var ERR = { unauthorized: '나비웹 로그인이 확인되지 않습니다. 로그인한 뒤 새로 고침하세요.', tickets_unavailable: '티켓 저장소가 아직 연결되지 않았습니다(관리자: 워커에 KLAW_TICKETS 연결 필요).', mail_mismatch: '이 링크는 다른 메일 주소로 보낸 초대입니다. 초대받은 메일 주소의 계정으로 로그인하세요.', invite_invalid: '초대 링크가 만료되었거나 이미 사용되었습니다. 상대방에게 다시 보내 달라고 하세요.', not_member: '이 티켓의 당사자가 아닙니다.', bad_invitee_mail: '상대방 메일 주소를 확인하세요.', invitee_is_self: '본인 주소로는 초대할 수 없습니다.', bad_overview: '일어난 사건을 한 줄에 하나씩 적어 주세요.', mediator_not_neutral: '조정인은 당사자와 다른 중립 변호사여야 합니다.', statements_missing: '양쪽 진술이 모두 있어야 서명할 수 있습니다.', counterpart_not_joined: '상대방이 아직 입장하지 않았습니다.', statements_locked: '서명이 시작된 뒤에는 진술을 고칠 수 없습니다.', pledge_required: '서약에 체크해야 서명할 수 있습니다.', already_signed: '이미 서명했습니다.', key_changed: '이 티켓에 처음 서명한 기기와 다른 기기입니다. 처음 서명한 기기에서 서명하세요.', ticket_closed: '닫힌 티켓입니다.', bad_signature: '서명 검증에 실패했습니다.', proposal_missing: '판결안(조정안)이 아직 올라오지 않았습니다.', s1_required: '절차 합의 서명이 먼저입니다.', s2_required: '조정인 선임 서명이 먼저입니다.', event_missing: '사건 개요에 합의된 사건이 하나도 없습니다.', bad_refs: '관련 사건 선택이 올바르지 않습니다.', referenced_event: '쟁점이 연결된 사건은 지울 수 없습니다. 먼저 그 쟁점을 고치거나 지우세요.', bad_proof: '증명 자료 이름을 2자 이상 100자 이하로 적어 주세요.', bad_proof_hash: '해시는 64자리 16진수(SHA-256)여야 합니다. 모르면 비워 두세요.', too_many_proofs: '한 사건에 붙일 수 있는 증명은 각자 5건까지입니다.', key_missing: '쟁점 SP의 전용 API 키(KLAW_KEY_ISSUE)가 워커에 아직 등록되지 않았습니다. 관리자가 등록한 뒤 다시 시도하세요.', issue_sp_failed: '쟁점 SP가 응답하지 못했습니다. 잠시 뒤 다시 보내 주세요.', issue_sp_unavailable: '쟁점 SP 본문을 읽지 못했습니다. 잠시 뒤 다시 시도하세요.', issue_sp_limit: '이 티켓에서 쟁점 SP와 나눌 수 있는 대화 횟수를 모두 썼습니다.', bad_chat: '2000자 이하로 입력해 주세요.', refusal: '쟁점 SP가 이 발언에 응답하지 않았습니다. 표현을 바꿔 다시 보내 주세요.', issue_missing: '쟁점이 하나도 합의되지 않았습니다. 다툼 없는 사실과 쟁점을 올리고 상대방과 합의하세요.', matters_unagreed: '아직 상대방이 동의하지 않은 사실·쟁점이 있습니다. 모두 합의해야 서명할 수 있습니다.', matters_locked: '절차 합의 서명이 시작된 뒤에는 사실·쟁점을 바꿀 수 없습니다.', own_matter: '내가 올린 항목에는 상대방만 동의·이의할 수 있습니다.', proposer_only: '올린 사람만 고치거나 지울 수 있습니다.', agreed_matter: '양쪽이 동의한 항목은 지울 수 없습니다(상대방이 이의로 바꾸면 지울 수 있습니다).', bad_matter: '내용을 2자 이상 1000자 이하로 적어 주세요.', too_many_matters: '항목이 너무 많습니다(최대 40개).', binding_mode_disabled: '실제 효력(구속) 모드는 아직 열려 있지 않습니다.' };
 function eText(o) { return ERR[o.j && o.j.error] || (o.status === 401 ? ERR.unauthorized : '오류 ' + o.status + (o.j && o.j.error ? ' (' + o.j.error + ')' : '')); }
 var STATUS = { open: '상대방 입장 대기', joined: '진술 작성 중', s1_one: '절차 합의 서명 1/2', trial: '재판 진행(판결안 대기)', s2_one: '조정인 선임 서명 1/2', mediation: '조정인 조정 중', proposal: '판결안 수락 대기', s3_one: '수락 서명 1/2', cooloff: '냉각기간(철회 가능)', agreed: '합의 확정', withdrawn: '철회됨', expired: '기한 만료' };
-var ROLE = { P: '원고', D: '피고', M: '조정인' };
+var ROLE = { P: '원고', D: '피고', M: '조정인', S: '쟁점 SP' };
 
 // ── 서명 키(이 기기, 내보낼 수 없는 개인키) ──
 function idb() { return new Promise(function (ok, no) { var q = indexedDB.open('naviweb_klaw_ticket', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); }
@@ -125,7 +125,7 @@ var CSS = [
 '#tk .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}',
 '#tk .note{font-size:13px;line-height:18px;color:var(--tx2)}#tk .stm{white-space:pre-wrap;background:var(--s);border-radius:12px;padding:12px 16px;max-height:220px;overflow:auto;margin:6px 0}#tk .msg{display:flex;gap:8px;padding:12px 16px;border-radius:12px;margin:0 0 16px;background:var(--okc);color:var(--ok)}#tk .msg.bad{background:var(--erc);color:var(--er)}#tk code{word-break:break-all;font-size:12px}#tk ul.ls{list-style:none;margin:8px 0 0;padding:0}#tk ul.ls li{padding:10px 0;border-top:1px solid var(--sv)}#tk ul.ls a{color:var(--p);text-decoration:none;font-weight:500}',
 '#tk .intro{position:relative;background:var(--pc);color:var(--on-pc);border-radius:16px;padding:16px 56px 12px 20px;margin:0 0 16px}#tk .intro .ih{display:flex;align-items:center;gap:10px;margin:0 0 8px}#tk .intro .ic{flex:none;width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font:500 14px/24px inherit;text-align:center}#tk .intro ol{margin:0;padding-left:22px;font-size:14px;line-height:22px}#tk .intro li{margin:0 0 8px}#tk .intro .ex{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.6);font-size:13px;line-height:19px}#tk .intro .ix{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-pc);font:500 18px/40px inherit;cursor:pointer}#tk .intro .ix:hover{background:rgba(4,30,73,.1)}#tk .intro .ix:focus-visible{outline:2px solid var(--p)}#tk .mi .when{color:var(--tx2)}#tk .grid.ev{grid-template-columns:160px 1fr}#tk .pf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}#tk .pf .chip{height:auto;min-height:28px;white-space:normal}#tk .pfx{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 0 0 4px;font:inherit}',
-'@media(max-width:760px){#tk .grid,#tk .sg,#tk .grid3,#tk .grid.ev{grid-template-columns:1fr}#tk .card{padding:16px}}'
+'#tk h2.stip{font:400 24px/32px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:8px 0 16px}#tk h2.stip .no{color:var(--tx2);margin-right:8px}#tk .chat{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px;margin:0 0 8px}#tk .bub{max-width:88%;border-radius:16px;padding:10px 14px;background:var(--s)}#tk .bub.me{align-self:flex-end;background:var(--pc);color:var(--on-pc)}#tk .bub.sp{align-self:flex-start;background:var(--s);border:1px solid var(--olv)}#tk .bub.ot{align-self:flex-start;background:var(--sv)}#tk .bub .bh{display:flex;align-items:center;gap:8px;margin:0 0 4px}#tk .bub p{margin:0;white-space:pre-wrap;word-break:break-word}#tk .sg-i{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--olv)}@media(max-width:760px){#tk .grid,#tk .sg,#tk .grid3,#tk .grid.ev{grid-template-columns:1fr}#tk .card{padding:16px}}'
 ].join('');
 function fp(x) { return x ? esc(String(x).slice(0, 8)) : ''; }
 function fld(id, label, o) {
@@ -182,7 +182,7 @@ function matterItem(m, v, evs) {
   var h = '<div class="mi ' + (m.state === 'agreed' ? 'ag' : m.state === 'objected' ? 'ob' : '') + '" data-mid="' + m.id + '">';
   if (u.edit === m.id) h += (isEv ? fld('mEw' + m.id, '시각(선택)', { max: 20, value: m.when }) : '') + fld('mEd' + m.id, isEv ? '사건 문구 수정' : '쟁점 문구 수정', { multi: true, rows: 3, max: 1000, value: m.text, hint: '고치면 상대방의 동의·이의가 처음부터 다시 시작됩니다.' }) + '<div class="row"><button class="btn f sm" data-mact="editsave" data-m="' + m.id + '"' + dis() + '>저장</button><button class="btn x sm" data-mact="cancel">취소</button></div>';
   else h += '<p class="tx">' + (isEv ? '<b>사건 ' + (evs.findIndex(function (x) { return x.id === m.id; }) + 1) + '</b>' + (m.when ? ' · <span class="when">' + esc(m.when) + '</span>' : '') + ' — ' : '<b>쟁점</b> — ') + esc(m.text) + '</p>';
-  h += '<div class="mt"><span class="chip">' + ROLE[m.by] + ' 제안</span>' + chip('P') + chip('D') + (isEv ? '' : (refs ? '<span class="note">관련 사건</span>' + refs : '<span class="chip">사건 경과 전체</span>')) + '</div>';
+  h += '<div class="mt"><span class="chip' + (m.by === 'S' ? ' p' : '') + '">' + ROLE[m.by] + (m.by === 'S' ? ' 추가' : ' 제안') + '</span>' + chip('P') + chip('D') + (isEv ? '' : (refs ? '<span class="note">관련 사건</span>' + refs : '<span class="chip">사건 경과 전체</span>')) + '</div>';
   ['P', 'D'].forEach(function (x) { var e = m.resp[x]; if (e && e.v === 'object' && e.note) h += '<div class="nt">' + ROLE[x] + ' 이의 사유: ' + esc(e.note) + '</div>'; });
   if (isEv && (m.proofs || []).length) h += '<div class="pf">' + m.proofs.map(function (x) { return '<span class="chip ok" title="' + esc(x.label) + '">PDV 증명 · ' + ROLE[x.by] + ' · ' + esc(x.label) + (x.hash ? ' · ' + fp(x.hash) : '') + (party && !locked && x.by === r ? ' <button class="pfx" type="button" data-mact="unproof" data-m="' + m.id + '" data-p="' + esc(x.id) + '" aria-label="증명 떼기">✕</button>' : '') + '</span>'; }).join('') + '</div>';
   if (isEv && m.state === 'objected') h += '<div class="note" style="margin-top:6px">PDV 자료로 사실을 확인해 양쪽이 인정하는 범위로 문구를 고치면 다시 합의할 수 있습니다. 인정할 수 없는 부분은 사실로 적지 말고, 법적 해석의 다툼이라면 쟁점으로 올리세요.</div>';
@@ -190,6 +190,7 @@ function matterItem(m, v, evs) {
     h += '<div class="row">';
     if (!mine) h += '<button class="btn t sm" data-mact="agree" data-m="' + m.id + '"' + dis() + '>동의</button><button class="btn o sm" data-mact="objopen" data-m="' + m.id + '"' + dis() + '>이의</button>';
     else { h += '<button class="btn x sm" data-mact="edit" data-m="' + m.id + '">수정</button>'; if (m.state !== 'agreed') h += '<button class="btn d sm" data-mact="remove" data-m="' + m.id + '"' + dis() + '>삭제</button>'; }
+    if (m.by === 'S' && m.state !== 'agreed') h += '<button class="btn d sm" data-mact="remove" data-m="' + m.id + '"' + dis() + '>삭제</button>';
     if (isEv) h += '<button class="btn x sm" data-mact="proofopen" data-m="' + m.id + '">+ 내 PDV 증명</button>';
     h += '</div>';
     if (u.obj === m.id) h += fld('mOb' + m.id, '이의 사유(선택)', { max: 300, hint: '어느 부분이 사실과 다른지 한 줄로 적으면 상대방이 문구를 고치기 쉽습니다.' }) + '<div class="row"><button class="btn f sm" data-mact="objsave" data-m="' + m.id + '"' + dis() + '>이의 제출</button><button class="btn x sm" data-mact="cancel">취소</button></div>';
@@ -200,7 +201,7 @@ function matterItem(m, v, evs) {
 function eventsCard(v) {
   var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), evs = t.matters.filter(function (m) { return m.kind === 'event'; }), ag = evs.filter(function (m) { return m.state === 'agreed'; }).length, ok = t.eventsReady;
   return '<div class="card"><div class="sec' + (ok ? ' done' : '') + '"><span class="n">' + (ok ? '✓' : '1') + '</span><h3>사건 개요 — 양쪽이 인정하는 일련의 사건</h3><span class="chip ' + (ok ? 'ok' : 'wn') + '">' + (ok ? '합의 완료' : '합의 ' + ag + '/' + evs.length) + '</span></div>' +
-    '<p class="note" style="margin:0 0 12px">이미 일어난 일을 시간 순으로 적습니다. 한쪽이 올리면 상대방이 <b>동의하거나 이의</b>를 내고, 각자의 <b>PDV 자료로 사건을 증명</b>할 수 있습니다. 모든 사건에 양쪽이 동의해야 개요가 확정되며, 이 사건들이 재판의 전제가 됩니다.</p>' +
+    '<p class="note" style="margin:0 0 12px">이미 일어난 일을 시간 순으로 나열합니다. 쟁점 SP가 두 당사자가 인정한 문장을 하나씩 추가하고(직접 올려도 됩니다), 상대방이 <b>동의하거나 이의</b>를 내고, 각자의 <b>PDV 자료로 사건을 증명</b>할 수 있습니다. 모든 사건에 양쪽이 동의해야 개요가 확정되며, 이 사건들이 재판의 전제가 됩니다.</p>' +
     (evs.map(function (m) { return matterItem(m, v, evs); }).join('') || '<p class="note">아직 올라온 사건이 없습니다.</p>') +
     (party && !locked ? '<div class="grid ev">' + fld('mNewWhen', '시각(선택)', { max: 20, hint: '2019-03 또는 2024-01-05' }) + fld('mNewevent', '사건 추가', { multi: true, rows: 2, max: 1000, hint: '주장·평가 없이 양쪽이 인정할 사실만' }) + '</div><div class="row"><button class="btn t sm" data-mact="add" data-kind="event"' + dis() + '>사건 추가</button></div>' : '') + '</div>';
 }
@@ -211,6 +212,20 @@ function issuesCard(v) {
     '<p class="note" style="margin:0 0 12px">합의된 사건을 <b>개별로 또는 연속된 경과로</b> 법적으로 어떻게 해석할지에 관한 다툼입니다. 관련 사건을 고르고(고르지 않으면 사건 경과 전체) 쟁점 문구에 양쪽이 합의합니다. 사실 자체에 대한 다툼은 쟁점이 아닙니다.</p>' +
     (iss.map(function (m) { return matterItem(m, v, evs); }).join('') || '<p class="note">아직 올라온 쟁점이 없습니다.</p>') +
     (party && !locked ? (evs.length ? '<div class="note" style="margin:8px 0 4px">관련 사건 선택</div><div class="row">' + evs.map(function (m, i) { return '<label class="chip ' + (sl[m.id] ? 'p' : '') + '" style="cursor:pointer"><input type="checkbox" data-ref="' + m.id + '"' + (sl[m.id] ? ' checked' : '') + ' style="margin:0 6px 0 0">사건 ' + (i + 1) + (m.when ? ' · ' + esc(m.when) : '') + '</label>'; }).join('') + '</div>' : '') + fld('mNewissue', '쟁점 추가', { multi: true, rows: 2, max: 1000, hint: '“…에 해당하는가?”처럼 법적 판단을 구하는 문장으로' }) + '<div class="row"><button class="btn t sm" data-mact="add" data-kind="issue"' + dis() + '>쟁점 추가</button></div>' : '') + '</div>';
+}
+function chatCard(v) {
+  var t = v.ticket, r = v.me.role, party = r === 'P' || r === 'D', locked = !!(v.signatures.S1.P || v.signatures.S1.D), chat = v.chat || [], other = r === 'P' ? '피고' : '원고';
+  if (!party) return '';
+  var h = '<div class="card"><div class="sec"><span class="n">SP</span><h3>쟁점 SP와 나의 대화</h3><span class="chip p">' + ROLE[r] + '(나) 전용 · ' + other + '에게는 보이지 않음</span></div>' +
+    '<p class="note" style="margin:0 0 12px"><b>쟁점 SP</b>는 원고와 피고 각자와 <b>따로</b> 대화하며, 두 당사자가 모두 인정한 문장을 아래 <b>‘다툼 없는 사실’</b>과 <b>‘쟁점’</b> 목록에 <b>하나씩 추가</b>합니다. 두 목록은 원고와 피고가 같이 봅니다. SP는 판단하거나 확정하지 않으며, 추가된 문장은 두 당사자가 각자 <b>동의</b>를 눌러야 합의가 됩니다. 상대 당사자에게 전달되는 것은 문장 형태의 사실·쟁점 후보뿐입니다.<br>예) “2019년 3월에 피고 건물 1층을 보증금 5천만 원, 월 250만 원에 2년 임차했습니다.” · “거절한 건 맞지만 건물을 직접 쓰려던 것입니다.” · “그 날짜는 기억이 불확실합니다.” · “그 문장은 인정합니다.”</p>';
+  h += '<div class="chat" id="tkChat">' + (chat.length ? chat.map(function (c) {
+    var sp = c.role === 'S', a = c.act;
+    return '<div class="bub ' + (sp ? 'sp' : 'me') + '"><div class="bh"><span class="chip ' + (sp ? 'p' : '') + '">' + (sp ? '쟁점 SP' : ROLE[c.role] + ' (나)') + '</span><span class="note">' + new Date(c.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + '</span></div><p>' + esc(c.text) + '</p>' +
+      (a ? '<div class="sg-i"><span class="chip ok">' + (a.type === 'revise' ? '목록 문구 수정' : a.type === 'event' ? '다툼 없는 사실에 추가' : '쟁점에 추가') + '</span> <span>' + esc(a.text) + '</span></div>' : '') + '</div>';
+  }).join('') : '<p class="note">아직 대화가 없습니다. 일어난 일과 다투는 점을 편하게 말씀해 주세요.</p>') + (V.busy === '/ticket/issue-chat' ? '<div class="bub sp"><p class="note">쟁점 SP가 정리하는 중…</p></div>' : '') + '</div>';
+  if (!locked) h += fld('tkChatIn', ROLE[r] + '의 말', { multi: true, rows: 3, max: 2000, hint: '일어난 일(날짜·금액·서면)과 다투는 점을 나눠 적으면 정리가 쉽습니다. 이 대화는 ' + other + '에게 보이지 않습니다.' }) + '<div class="row"><button class="btn f" id="tkChatSend" type="button"' + dis() + '>쟁점 SP에게 보내기</button></div>';
+  else h += '<p class="note">절차 합의 서명이 시작되어 대화는 읽기 전용입니다.</p>';
+  return h + '</div>';
 }
 function importText(v) {
   var ev = v.ticket.matters.filter(function (m) { return m.kind === 'event' && m.state === 'agreed'; }), is = v.ticket.matters.filter(function (m) { return m.kind === 'issue' && m.state === 'agreed'; });
@@ -224,7 +239,7 @@ function drawTicket() {
   h += '<div class="sg">' + sigCard(v, 'P') + sigCard(v, 'D') + '</div>';
   if (k) h += '<div class="pl"><input type="checkbox" id="tkPledge"><label for="tkPledge"><span id="tkPledgeT">서약을 불러오는 중…</span><span class="note">서약에 체크해야 서명 버튼이 서명을 남깁니다. 서명은 이 기기에 보관된 서명 키로 합니다.</span></label></div>';
   if (t.status === 'cooloff') h += '<div class="msg" style="background:var(--wnc);color:var(--wn)">양쪽이 수락했습니다. ' + new Date(t.cooloffUntil).toLocaleString('ko-KR') + '까지 철회할 수 있고, 그때까지 철회하지 않으면 확정됩니다(시험용이므로 효력은 없습니다).</div>';
-  h += eventsCard(v) + issuesCard(v);
+  h += chatCard(v) + eventsCard(v) + issuesCard(v);
   if (t.mattersReady && $('#ov')) h += '<div class="row"><button class="btn o sm" type="button" data-mact="import">합의된 사건 개요·쟁점을 아래 ‘사건 개요’ 칸으로 가져오기</button></div>';
   h += '<div class="card"><div class="sec' + (st.P && st.D ? ' done' : '') + '"><span class="n">' + (st.P && st.D ? '✓' : '3') + '</span><h3>법적 주장 — 쟁점별 각자의 입장</h3></div><p class="note" style="margin:0 0 8px">합의된 사건 경과를 전제로, 각 쟁점을 어떻게 해석해야 하는지와 그 근거를 적습니다. 절차 합의 서명 전까지 고칠 수 있습니다.</p><div class="grid">';
   ['P', 'D'].forEach(function (x) {
@@ -250,10 +265,10 @@ function drawTicket() {
 }
 function draw() {
   var root = $('#tk'); if (!root) return;
-  var h = '';
-  if (V.view && V.cur) h = drawTicket();
+  var h = '<h2 class="stip"><span class="no">확정</span>다툼 없는 사실과 다툼의 상세 확정</h2>';
+  if (V.view && V.cur) h += drawTicket();
   else {
-    h = drawCreate();
+    h += drawCreate();
     if (V.mine.length) h += '<div class="card t"><h3>내 티켓</h3><ul class="ls">' + V.mine.map(function (x) { return '<li><a href="#" data-open="' + esc(x.id) + '">' + esc(x.title || x.id) + '</a> <span class="chip">' + esc(ROLE[x.role] || '') + '</span> <span class="chip p">' + esc(STATUS[x.status] || x.status) + '</span></li>'; }).join('') + '</ul></div>';
   }
   var ae = document.activeElement, fid = ae && root.contains(ae) ? ae.id : '', ss = ae && ae.selectionStart;
@@ -274,6 +289,7 @@ function on(e) {
     if (kd === 'event') body.when = dv('mNewWhen'); else body.refs = Object.keys(V.refSel || {}).filter(function (k) { return V.refSel[k]; });
     return simple('/ticket/matter', body, (kd === 'event' ? '사건을 올렸습니다.' : '쟁점을 올렸습니다.') + ' 상대방의 동의를 기다립니다.', ['mNew' + kd, 'mNewWhen']).then(function () { V.refSel = {}; draw(); });
   }
+  if (c.id === 'tkChatSend') { var ct = dv('tkChatIn').trim(); if (!ct) return; return simple('/ticket/issue-chat', { id: V.cur, text: ct }, '', ['tkChatIn']).then(function () { var b = $('#tkChat'); if (b) b.scrollTop = b.scrollHeight; }); }
   if (ma === 'proofopen') { V.ui = { proof: mid }; return draw(); }
   if (ma === 'proofsave') return simple('/ticket/matter', { id: V.cur, op: 'proof', matterId: mid, label: dv('mPl' + mid), hash: dv('mPh' + mid) }, 'PDV 증명을 연결했습니다.', ['mPl' + mid, 'mPh' + mid]);
   if (ma === 'unproof') return simple('/ticket/matter', { id: V.cur, op: 'unproof', matterId: mid, proofId: c.getAttribute('data-p') }, '증명을 뗐습니다.', []);
@@ -302,14 +318,16 @@ async function init() {
   var host = document.querySelector('main'), h1 = $('#pgh'); if (!host || $('#tk')) return;
   var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   var root = document.createElement('section'); root.id = 'tk'; root.setAttribute('aria-label', '재판 티켓·서명');
-  if (h1 && h1.parentNode === host) h1.insertAdjacentElement('afterend', root); else host.insertBefore(root, host.firstChild);
+  var rb = document.querySelector('.recbar');
+  if (rb && rb.parentNode) rb.parentNode.insertBefore(root, rb);   // ‘재판 시뮬레이션 기록’ 섹션 바로 위
+  else if (h1 && h1.parentNode === host) h1.insertAdjacentElement('afterend', root); else host.insertBefore(root, host.firstChild);
   root.addEventListener('click', on); root.addEventListener('input', onInput); root.addEventListener('change', onChange);
   root.innerHTML = '<p class="sub">재판 티켓을 불러오는 중…</p>';
   await handleEntry(); var o = await loadMine();
   if (o.status === 401) { root.innerHTML = '<div class="card t"><h2>재판 티켓</h2><p class="sub">티켓을 열거나 초대 링크로 들어오려면 나비웹에 로그인해야 합니다. 로그인한 뒤 이 화면을 새로 고침하세요.</p></div>'; return; }
   if (!V.cur && V.mine.length === 1 && V.mine[0].status !== 'withdrawn') V.cur = V.mine[0].id;
   await loadCur(); draw();
-  V.timer = setInterval(function () { if (document.hidden || V.busy) return; var a = document.activeElement; if (a && a.closest && a.closest('#tk') && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) return; loadCur().then(function () { if (V.view) draw(); }); }, 20000);
+  V.timer = setInterval(function () { if (document.hidden || V.busy) return; var a = document.activeElement; if (a && a.closest && a.closest('#tk') && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) return; loadCur().then(function () { if (V.view) draw(); }); }, 8000);
 }
 window.KlawTicket = { init: init, nextKind: nextKind, stepOf: stepOf };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
