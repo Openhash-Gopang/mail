@@ -492,3 +492,11 @@ test('비용 비교표 머리: 가상 판결문 생성 | 가상 AI 재판(신속
   assert.ok(!/빠른 판결|표준 재판/.test(h + c));
   assert.match(c, /가상 AI 재판\(신속\)/); assert.match(c, /가상 AI 재판\(표준\)/);
 });
+
+test('K-Law 페이지 행간: 긴 글(결과 본문·댓글·공개 문구·방식 카드 설명)은 1.6배 이상', () => {
+  const h = readFileSync('manual/naviweb-klaw.html', 'utf8');
+  assert.match(h, /\.solo-out\{line-height:1\.7\}/);
+  assert.match(h, /\.hcm \.hbd,\.hbx\{line-height:1\.65\}/);
+  assert.match(h, /\.pubrow\{[^}]*line-height:1\.65/);
+  assert.match(h, /\.modes \.mc small\{[^}]*line-height:1\.7/);
+});
