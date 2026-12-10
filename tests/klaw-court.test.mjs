@@ -445,3 +445,17 @@ test('가상 판결문 생성: 합의 라운드를 이어가다 합의·정체·
   assert.match(h, /가상 조정·중재안/);
   const K = require('../manual/klaw-cost.js'); assert.ok(K.MODES.solo.calls.length >= 7, '비용 추정에 합의 라운드가 들어 있다');
 });
+
+test('가상 판결문 생성: 1라운드는 원고·피고 나비가 같은 개요만 보고 동시에 쓰고, 입장·바라는 결과는 나비에게 보내지 않는다', () => {
+  const h = readFileSync(new URL('../manual/naviweb-klaw.html', import.meta.url), 'utf8');
+  const rb = h.slice(h.indexOf('function soloRoundBody'), h.indexOf('async function soloRoundPair'));
+  assert.ok(!/c\.tail|c\.want|c\.own\b/.test(rb), '두 나비의 입력에는 입력자의 처지·바라는 결과가 없다');
+  assert.match(h, /Promise\.allSettled\(jobs\)/, '원고·피고 나비 호출은 동시에');
+  assert.match(rb, /slot: side === 'p' \? 'plaintiff' : 'defendant'/, '슬롯은 입력자의 입장과 무관하게 고정');
+  const judge = h.slice(h.indexOf('function soloBody'), h.indexOf('function soloReady'));
+  assert.match(judge, /c\.tail/); assert.match(judge, /승소·패소를 가르는 판결은 쓰지 않/);
+  // 안내문: 객관성·합의 지향·두 가지 한계
+  assert.match(h, /사건 개요는 제3자의 눈으로, 가장 객관적으로/); assert.match(h, /크게 달라질 가능성이 높습니다/);
+  assert.match(h, /승소·패소가 아니라 합의를 지향합니다/); assert.match(h, /한쪽이 100% 이기는 결론도 상대방의 동의가/);
+  assert.match(h, /아직 아무도 PDV가 없어서/); assert.match(h, /같은 입력에도 같은 출력을 보장하지 않아/);
+});
