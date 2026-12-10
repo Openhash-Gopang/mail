@@ -16,8 +16,9 @@ export const SLOTS = {
   verify_claude: { secret: 'CLAUDE_VERIFY_KEY', provider: 'claude' },        // 제출 전 근거 검증기(K-Law v18.2 0-8 9항) — 본 재판 키와 따로 써서 비용을 따로 센다
   verify_deepseek: { secret: 'DEEPSEEK_VERIFY_KEY', provider: 'deepseek' },
 };
+const MAX_ATTACH = 5, MAX_ATTACH_B64 = 14e6, IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
-const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_1.md';
+const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md';
 const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v18_2.md';
 
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
@@ -119,7 +120,11 @@ async function callClaude(env, key, p, signal, slotName) {
   const model = slotName === 'verify_claude' ? (env.KLAW_VERIFY_MODEL || 'claude-sonnet-5-5') : (env.KLAW_MODEL || 'claude-opus-5-5');
   // 모델의 추론(생각)도 출력 한도에 포함된다. 본문이 비지 않도록 긴 호출은 요청 한도의 2배(최대 32000)를 준다. 짧은 호출(800 이하)은 요청대로.
   const max = p.max_tokens <= 800 ? p.max_tokens : Math.min(32000, p.max_tokens * 2);
-  const body = { model, max_tokens: max, stream: true, messages: [{ role: 'user', content: p.user }] };
+  // 첨부(이미지·PDF)가 있으면 같은 사용자 메시지에 블록으로 붙인다(증거 SP 의 직접 첨부 증거 분석)
+  const content = p.attachments && p.attachments.length
+    ? [...p.attachments.map((a) => a.kind === 'image' ? { type: 'image', source: { type: 'base64', media_type: a.media_type, data: a.data } } : { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.data } }), { type: 'text', text: p.user }]
+    : p.user;
+  const body = { model, max_tokens: max, stream: true, messages: [{ role: 'user', content }] };
   if (system.length) body.system = system;
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal,
@@ -207,6 +212,17 @@ export function validate(req) {
   if (!SLOTS[req.slot]) return 'bad_slot';
   if (typeof req.user !== 'string' || !req.user.trim() || req.user.length > MAX_USER) return 'bad_user';
   if (req.system != null && (typeof req.system !== 'string' || req.system.length > MAX_SYSTEM)) return 'bad_system';
+  if (req.attachments != null) {
+    if (!Array.isArray(req.attachments) || req.attachments.length > MAX_ATTACH) return 'bad_attachments';
+    let total = 0;
+    for (const a of req.attachments) {
+      if (!a || typeof a.data !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(a.data)) return 'bad_attachments';
+      const okType = a.kind === 'image' ? IMAGE_TYPES.has(a.media_type) : (a.kind === 'document' && a.media_type === 'application/pdf');
+      if (!okType) return 'bad_attachments';
+      total += a.data.length;
+    }
+    if (total > MAX_ATTACH_B64) return 'attachments_too_large';
+  }
   return '';
 }
 
@@ -251,7 +267,8 @@ export default {
       if (bad) return json({ error: bad }, 400, c.headers);
       const slot = SLOTS[req.slot], key = env[slot.secret];
       if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
-      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      const p = { system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      if (p.attachments.length && slot.provider !== 'claude') return json({ error: 'attachments_unsupported' }, 400, c.headers);   // 이미지·PDF 는 Claude 슬롯만
       const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
       const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal, req.slot) : await callDeepSeek(env, key, p, signal, req.slot);
       return json({ ok: true, slot: req.slot, ...out }, 200, c.headers);

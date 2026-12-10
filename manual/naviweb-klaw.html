@@ -172,6 +172,24 @@ details.alt{margin-top:10px;color:var(--sub);font-size:13px}details.alt input{ma
 .use{margin-top:16px;color:var(--sub);font-size:12px}
 
 /* ---- 데이터 금고에서 인출한 사건 기록: 위아래 두 줄 단추 + 밀려 나오는 패널(Material) ---- */
+.evrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:0}
+label.btn{display:inline-flex;align-items:center;cursor:pointer;box-sizing:border-box}
+.evatt.dis{opacity:.45;pointer-events:none}
+.mlist:empty{display:none}
+.evh{margin:12px 0 0;font:500 13px/20px inherit;font-family:inherit;color:var(--sub)}
+.evimpact:empty{display:none}
+.evimpact .card2{margin-top:8px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#f8fafd}
+.evimpact .t{font:500 14px/22px inherit;font-family:inherit}
+.evimpact ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:21px}
+.chip.warn{background:#ffd8d4;color:#601410}.chip.gap{background:#fff1b8;color:#4a3a00}
+.evform{display:grid;gap:8px;margin-top:8px;max-width:560px}
+.evform input,.evform textarea,.evform select{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:14px/20px inherit;font-family:inherit;background:#fff;color:var(--ink);box-sizing:border-box;width:100%}
+.evform .evrow input{flex:1 1 200px;width:auto}
+.evform select{width:auto;display:inline-block;margin-left:6px}
+.evform label{font-size:13px;color:var(--sub)}
+.mi-d ul.ln{margin:2px 0 0;padding-left:18px}
+.mi-d textarea{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:13px/20px inherit;font-family:inherit;margin-top:6px}
+
 .evside{margin-top:12px}
 .evb{min-width:120px}
 .evb[aria-expanded=true]{background:#d3e3fd;border-color:#d3e3fd;color:#041e49}
@@ -371,18 +389,49 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
       <div class="hint" id="ovMsg" aria-live="polite"></div>
       <div class="evid" id="evid">
         <h3 style="margin:14px 0 4px;font-size:15px">데이터 금고에서 관련 데이터 인출</h3>
-        <div class="hint">원고 또는 피고를 누르면 재판부가 해당 당사자의 나비와 협의해 사건과 관련된 데이터를 그 당사자의 데이터 금고(PDV)에서 꺼내 옵니다. 기록마다 데이터 제공 기관의 디지털 서명이 검증된 것만 나타나며, 기록 시점 이후 위·변조가 없었음은 OpenHash Network가 보장합니다. <b>지금은 가상의 데이터로 흐름을 시험하는 화면입니다.</b></div>
+        <div class="hint">원고 또는 피고를 누르면 재판부가 해당 당사자의 나비와 협의해 사건과 관련된 데이터를 그 당사자의 데이터 금고(PDV)에서 꺼내 옵니다. 기록마다 데이터 제공 기관의 디지털 서명이 검증된 것만 나타나며, 기록 시점 이후 위·변조가 없었음은 OpenHash Network가 보장합니다. <b>지금은 가상의 데이터로 흐름을 시험하는 화면입니다.</b> 나비웹 PDV는 아직 완성되지 않았으므로, 각 당사자는 자기 주장을 뒷받침할 증거(문서, 스캔한 문서, 이미지, 음성, 영상)를 "증거를 직접 첨부"로 낼 수 있습니다. 증거 SP가 핵심 사실을 요약하고 진위 징후를 평가해 아래 패널에 정리합니다. 직접 첨부한 자료에는 제공 기관의 서명이 없어 모두 [미검증] 자료이며, 진위 평가는 감정이 아니라 참고 의견입니다. 첨부한 파일은 분석을 위해 AI 서비스로 전송되고, 원본은 이 화면에 보관되지 않으며 해시와 분석 결과만 남습니다.</div>
         <div class="hint" id="evAgree" style="margin-top:6px"><b>승인의 의미:</b> 원고와 피고가 각자 자기 데이터 금고(PDV)에서 사건 자료의 인출을 승인하는 것은, 두 당사자가 모두 승인했을 때 두 당사자가 이 가상 판결의 결과에 따르기로 합의하는 계약입니다. <span id="evAgreeState"></span></div>
         <div class="evside" data-side="plaintiff">
-          <button class="btn evb" type="button" data-evpull="plaintiff" aria-expanded="false" aria-controls="evp-plaintiff">원고</button>
+          <div class="evrow">
+            <button class="btn evb" type="button" data-evpull="plaintiff" aria-expanded="false" aria-controls="evp-plaintiff">원고 데이터 금고(PDV)</button>
+            <label class="btn evatt" data-evattlabel="plaintiff">증거를 직접 첨부<input type="file" multiple hidden data-evattach="plaintiff" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,audio/*,video/*"></label>
+          </div>
           <div class="hint" data-evnote="plaintiff" aria-live="polite"></div>
-          <div class="slide" id="evp-plaintiff" data-evpanel="plaintiff"><div><ul class="mlist" data-evlist="plaintiff"></ul></div></div>
+          <div class="slide" id="evp-plaintiff" data-evpanel="plaintiff"><div>
+            <div class="evimpact" data-evimpact="plaintiff"></div>
+            <div class="evh" data-evh1="plaintiff" hidden>데이터 금고에서 인출한 기록</div>
+            <ul class="mlist" data-evlist="plaintiff"></ul>
+            <div class="evh" data-evh2="plaintiff" hidden>직접 첨부한 증거</div>
+            <ul class="mlist" data-evattlist="plaintiff"></ul>
+          </div></div>
         </div>
         <div class="evside" data-side="defendant">
-          <button class="btn evb" type="button" data-evpull="defendant" aria-expanded="false" aria-controls="evp-defendant">피고</button>
+          <div class="evrow">
+            <button class="btn evb" type="button" data-evpull="defendant" aria-expanded="false" aria-controls="evp-defendant">피고 데이터 금고(PDV)</button>
+            <label class="btn evatt" data-evattlabel="defendant">증거를 직접 첨부<input type="file" multiple hidden data-evattach="defendant" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,audio/*,video/*"></label>
+          </div>
           <div class="hint" data-evnote="defendant" aria-live="polite"></div>
-          <div class="slide" id="evp-defendant" data-evpanel="defendant"><div><ul class="mlist" data-evlist="defendant"></ul></div></div>
+          <div class="slide" id="evp-defendant" data-evpanel="defendant"><div>
+            <div class="evimpact" data-evimpact="defendant"></div>
+            <div class="evh" data-evh1="defendant" hidden>데이터 금고에서 인출한 기록</div>
+            <ul class="mlist" data-evlist="defendant"></ul>
+            <div class="evh" data-evh2="defendant" hidden>직접 첨부한 증거</div>
+            <ul class="mlist" data-evattlist="defendant"></ul>
+          </div></div>
         </div>
+      </div>
+      <div class="evphys" id="evphys">
+        <h3 style="margin:18px 0 4px;font-size:15px">물리적 증거 (범행 도구 등)</h3>
+        <div class="hint">파일로 낼 수 없는 물건은 여기에 등록합니다. 증거 SP는 쟁점 연결, 보전이 필요한 점, 검증·감정이 필요한지, 보관 연속성의 공백을 정리합니다. 현물 자체의 진위는 AI가 판단하지 못하며, 현물 확인과 감정이 필요합니다.</div>
+        <div class="evform">
+          <label>제출 <select id="phSide"><option value="plaintiff">원고</option><option value="defendant">피고</option></select></label>
+          <input id="phName" type="text" maxlength="60" placeholder="물건 이름(예: 작업용 렌치)">
+          <textarea id="phDesc" rows="3" maxlength="1500" placeholder="재질·상태·발견 경위"></textarea>
+          <div class="evrow"><input id="phPlace" type="text" maxlength="60" placeholder="보관 장소"><input id="phCust" type="text" maxlength="40" placeholder="보관자"></div>
+          <div class="evrow"><label class="btn evatt" id="phPhotoLbl">사진 첨부(선택, 3장까지)<input type="file" id="phPhotos" multiple hidden accept="image/*"></label><span class="hint" id="phPhotoN"></span><button class="btn pri" type="button" id="phAdd">물증 등록</button></div>
+        </div>
+        <div class="hint" id="phNote" aria-live="polite"></div>
+        <ul class="mlist" id="phList"></ul>
       </div>
       <details class="alt"><summary>고급 설정</summary>
         <div class="row" style="margin-top:10px">
@@ -496,7 +545,8 @@ function evDetail(it) {
   var body = evEl('div', 'body', it.rec.summary || it.rec.text || ''); body.style.gridColumn = '1/-1'; dl.appendChild(body);
   d.appendChild(dl); return d;
 }
-function evRender() {
+function evRender() { evRenderPdv(); Object.keys(EV_SIDE).forEach(function (side) { evRenderAtt(side); evRenderImpact(side); evLockAtt(side); }); evRenderPhys(); }
+function evRenderPdv() {
   var locked = !!S.ovOk;
   (function () {
     var el = document.getElementById('evAgreeState'); if (!el) return;
@@ -545,8 +595,8 @@ function evSimRecords(side) {
 }
 function evSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 // 증거 SP 호출 한 번(모델 호출 + 사용량 합산). 키: evp 계획 / evn_p·evn_d 협의 응답 / evs_* 가상 기록 / evj_* 쟁점 연결 정리
-async function evCall(key) {
-  var j = await callModel(key), slot = KC.slotOf(key, S), u = S.u[slot] = S.u[slot] || { in: 0, out: 0, cache_read: 0, calls: 0 };
+async function evCall(key, att) {
+  var j = await callModel(key, att), slot = KC.slotOf(key, S), u = S.u[slot] = S.u[slot] || { in: 0, out: 0, cache_read: 0, calls: 0 };
   u.in += j.usage.in; u.out += j.usage.out; u.cache_read += j.usage.cache_read; u.calls++;
   return j.text || '';
 }
@@ -595,6 +645,196 @@ async function evPull(side) {
     evNote(side, '인출을 끝내지 못했습니다: ' + (e.message || e));
   } finally { btn = document.querySelector('[data-evpull="' + side + '"]'); if (btn) { delete btn.dataset.busy; btn.disabled = !!S.ovOk && !(S.records && S.records[side]); } }
 }
+
+// ── 증거를 직접 첨부: PDV 가 완성되기 전, 당사자가 문서·스캔·이미지·음성·영상을 직접 낸다(증거 SP 8). 원본은 저장하지 않고 해시와 분석 결과만 남긴다 ──
+var EV_GRADE = { '신빙 징후': 'ok', '의심 징후': 'warn', '판단 불가': '' };
+var evBusy = {}, evPhotoFiles = [];
+function evKind(f) {
+  var t = f.type || '', n = f.name || '';
+  if (/^image\/(jpeg|png|gif|webp)$/.test(t)) return 'image';
+  if (t === 'application/pdf' || /\.pdf$/i.test(n)) return 'pdf';
+  if (t.indexOf('text/') === 0 || /\.(txt|md|csv)$/i.test(n)) return 'text';
+  if (/^audio\//.test(t) || /\.(mp3|m4a|wav|aac|ogg|flac)$/i.test(n)) return 'audio';
+  if (/^video\//.test(t) || /\.(mp4|mov|webm|mkv|avi)$/i.test(n)) return 'video';
+  return '';
+}
+var EV_KIND_KO = { image: '이미지', pdf: '문서', text: '문서', audio: '음성', video: '영상' };
+async function evHash(buf) { var h = await crypto.subtle.digest('SHA-256', buf); return Array.prototype.map.call(new Uint8Array(h), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+function evB64(buf) { var u = new Uint8Array(buf), s2 = '', i; for (i = 0; i < u.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s2); }
+function evImageB64(file) {   // 긴 변 1568px 이하 JPEG 로 줄여 보낸다(전송량·비용)
+  return new Promise(function (ok, no) {
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1568 / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    im.onerror = function () { URL.revokeObjectURL(u); no(new Error('이미지를 읽지 못했습니다(HEIC 등은 JPG·PNG로 바꿔 주십시오)')); };
+    im.src = u;
+  });
+}
+function evStrList(a, n, m) { return (Array.isArray(a) ? a : []).slice(0, n).map(function (x) { return String(x).slice(0, m || 200); }); }
+function evIssues(a) { return (Array.isArray(a) ? a : []).slice(0, 6).map(function (q) { return { issue: String((q && q.issue) || '').slice(0, 8), degree: String((q && q.degree) || '').slice(0, 8) }; }).filter(function (q) { return q.issue; }); }
+function evNormAna(J, forceUnknown) {
+  var g = J.auth && J.auth.grade; if (!(g in EV_GRADE) || forceUnknown) g = '판단 불가';
+  return { title: String(J.title || '').slice(0, 80), kind: String(J.kind || '').slice(0, 12), facts: evStrList(J.facts, 6), issues: evIssues(J.issues), auth: { grade: g, basis: evStrList(J.auth && J.auth.basis, 6), limits: evStrList(J.auth && J.auth.limits, 6) }, note: String(J.note || '').slice(0, 200) };
+}
+function evOpenPanel(side) {
+  var panel = document.querySelector('[data-evpanel="' + side + '"]'), btn = document.querySelector('[data-evpull="' + side + '"]');
+  if (panel) panel.classList.add('open'); if (btn) btn.setAttribute('aria-expanded', 'true');
+}
+async function evAnalyze(side, e, att, text) {
+  var d = side[0];
+  S.ev = S.ev || {}; S.ev.cur = { side: side, meta: { name: e.name, type: e.type, size: e.size, mtime: e.mtime, hash: e.hash }, text: text || '', desc: e.desc || '', noAi: !!e.noAi };
+  e.state = 'work'; e.err = ''; render();
+  try {
+    var J = KC.parseJsonBlock(await evCall('eva_' + d, att), '증거분석');
+    if (!J) throw new Error('분석 결과를 읽지 못했습니다');
+    e.ana = evNormAna(J, !!e.noAi); e.state = 'done';
+  } catch (err) { e.state = 'fail'; e.err = err.message || String(err); }
+  finally { S.ev.cur = null; save(); render(); }
+}
+async function evAttachOne(side, file) {
+  var kind = evKind(file); S.attach = S.attach || {}; var L = S.attach[side] = S.attach[side] || [];
+  if (!kind) { evNote(side, file.name + ': 지원하지 않는 형식입니다. 문서는 PDF로, 사진·스캔은 JPG·PNG로 바꿔 첨부하십시오.'); return null; }
+  var cap = kind === 'pdf' ? 8e6 : kind === 'text' ? 2e6 : kind === 'image' ? 25e6 : 100e6;
+  if (file.size > cap) { evNote(side, file.name + ': 파일이 너무 큽니다(' + (kind === 'pdf' ? 'PDF 8MB' : kind === 'text' ? '텍스트 2MB' : kind === 'image' ? '이미지 25MB' : '음성·영상 100MB') + ' 이하).'); return null; }
+  var buf = await file.arrayBuffer();
+  var e = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: file.name, size: file.size, type: file.type || '', mtime: file.lastModified ? new Date(file.lastModified).toISOString().slice(0, 10) : '', hash: await evHash(buf), at: Date.now(), kind: kind, state: 'work', open: false };
+  L.push(e); save(); render(); evOpenPanel(side);
+  var att = null, text = '';
+  try {
+    if (kind === 'image') att = [{ kind: 'image', media_type: 'image/jpeg', data: await evImageB64(file) }];
+    else if (kind === 'pdf') att = [{ kind: 'document', media_type: 'application/pdf', data: evB64(buf) }];
+    else if (kind === 'text') text = new TextDecoder('utf-8').decode(buf);
+    else { e.noAi = true; e.state = 'needdesc'; save(); render(); return e; }   // 음성·영상: AI가 직접 듣거나 보지 못함 — 제출자 설명만 받는다
+  } catch (err) { e.state = 'fail'; e.err = err.message || String(err); save(); render(); return e; }
+  await evAnalyze(side, e, att, text); return e;
+}
+async function evSummarize(side) {
+  var d = side[0], L = (S.attach && S.attach[side]) || [];
+  if (!L.some(function (a) { return a.ana; })) return;
+  try {
+    var J = KC.parseJsonBlock(await evCall('evt_' + d), '증거종합');
+    S.attSum = S.attSum || {};
+    S.attSum[side] = { impact: ((J && J.impact) || []).slice(0, 6).map(function (x) { return { text: String(x.text || '').slice(0, 240), issue: String(x.issue || '').slice(0, 8), refs: (Array.isArray(x.refs) ? x.refs : []).slice(0, 8).map(Number).filter(function (n) { return n > 0; }), tone: ['사실 확인', '충돌', '공백'].indexOf(x.tone) >= 0 ? x.tone : '' }; }) };
+  } catch (err) { evNote(side, '종합 정리를 하지 못했습니다: ' + (err.message || err)); }
+  save(); render();
+}
+async function evAttachFiles(side, files) {
+  if (S.ovOk || evBusy[side]) return; evBusy[side] = 1; var n = 0;
+  try {
+    for (var i = 0; i < files.length; i++) { evNote(side, files[i].name + ' 분석 중… (' + (i + 1) + '/' + files.length + ')'); if (await evAttachOne(side, files[i])) n++; }
+    if (n) { evNote(side, EV_SIDE[side] + ' 증거 ' + n + '건을 받았습니다. 증거 SP가 쟁점별로 종합하는 중…'); await evSummarize(side); evNote(side, EV_SIDE[side] + ' 증거 ' + n + '건을 정리했습니다. 제목을 누르면 상세가 열립니다.'); }
+  } catch (err) { evNote(side, '첨부를 끝내지 못했습니다: ' + (err.message || err)); }
+  finally { evBusy[side] = 0; }
+}
+async function evDescAnalyze(side, e) {
+  if (!(e.desc || '').trim()) { evNote(side, '파일 내용을 설명하는 글을 먼저 적어 주십시오.'); return; }
+  if (evBusy[side]) return; evBusy[side] = 1;
+  try { await evAnalyze(side, e, null, ''); await evSummarize(side); } finally { evBusy[side] = 0; }
+}
+function evLockAtt(side) {
+  var lbl = document.querySelector('[data-evattlabel="' + side + '"]'), inp = document.querySelector('[data-evattach="' + side + '"]');
+  if (lbl) lbl.classList.toggle('dis', !!S.ovOk); if (inp) inp.disabled = !!S.ovOk;
+  var pl = document.getElementById('phPhotoLbl'), pa = document.getElementById('phAdd'); if (pl) pl.classList.toggle('dis', !!S.ovOk); if (pa) pa.disabled = !!S.ovOk;
+}
+function evLines(title, arr) { var f = document.createDocumentFragment(); if (!arr || !arr.length) return f; f.appendChild(evEl('dt', '', title)); var dd = evEl('dd'), ul = evEl('ul', 'ln'); arr.forEach(function (x) { ul.appendChild(evEl('li', '', x)); }); dd.appendChild(ul); f.appendChild(dd); return f; }
+function evAttDetail(side, e) {
+  var d = evEl('div', 'mi-d'), dl = evEl('dl'), x = e.ana;
+  function row(k, v) { dl.appendChild(evEl('dt', '', k)); dl.appendChild(evEl('dd', '', v)); }
+  row('파일', e.name + ' · ' + Math.max(1, Math.round(e.size / 1024)) + 'KB' + (e.mtime ? ' · 수정 ' + e.mtime : '')); row('SHA-256', e.hash);
+  row('서명', '없음 — 제공 기관의 디지털 서명이 없는 직접 첨부 자료([미검증])');
+  if (x) {
+    row('유형', x.kind || EV_KIND_KO[e.kind] || '');
+    dl.appendChild(evLines('핵심 사실', x.facts));
+    if (x.issues.length) row('쟁점 연결', x.issues.map(function (q) { return q.issue + ' ' + q.degree; }).join(', '));
+    row('진위 징후 평가', x.auth.grade + ' (참고 의견 — 감정이 아님)');
+    dl.appendChild(evLines('근거', x.auth.basis)); dl.appendChild(evLines('한계', x.auth.limits));
+    if (x.note) row('재판 영향', x.note);
+  } else if (e.state === 'work') row('상태', '분석 중…');
+  else if (e.state === 'fail') row('상태', '분석 실패: ' + (e.err || '') + ' — 파일을 다시 첨부해 주십시오.');
+  d.appendChild(dl);
+  if (e.noAi) {
+    var box = evEl('div'); box.appendChild(evEl('div', 'hint', '음성·영상은 AI가 직접 듣거나 보지 못합니다. 내용을 설명하는 글(전사 포함)을 적으면 증거 SP가 그 설명만 정리합니다. 설명은 증거가 아니라 주장으로 다룹니다.'));
+    var ta = document.createElement('textarea'); ta.rows = 3; ta.maxLength = 4000; ta.value = e.desc || ''; ta.placeholder = '예: 2026-10-30 통화 녹음. 임대인이 "보증금은 11월 30일까지 돌려주겠다"고 말함';
+    ta.addEventListener('input', function () { e.desc = ta.value; }); box.appendChild(ta);
+    var b = evEl('button', 'btn', x ? '설명을 고쳐 다시 정리' : '설명으로 정리'); b.type = 'button'; b.style.marginTop = '8px'; b.disabled = !!evBusy[side] || !!S.ovOk;
+    b.addEventListener('click', function () { e.desc = ta.value; save(); evDescAnalyze(side, e); }); box.appendChild(b); d.appendChild(box);
+  }
+  return d;
+}
+function evItemLi(h1, meta, snip, det, isOpen, onToggle, chips) {
+  var li = evEl('li'), h = evEl('button', 'mi-h'), wrap = evEl('div', 'slide' + (isOpen ? ' open' : '')), inner = evEl('div');
+  h.type = 'button'; h.setAttribute('aria-expanded', String(!!isOpen));
+  h.appendChild(evEl('span', 'mi-t', h1));
+  var m = evEl('span', 'mi-m'); (chips || []).forEach(function (c) { m.appendChild(evEl('span', 'chip' + (c[1] ? ' ' + c[1] : ''), c[0])); }); m.appendChild(document.createTextNode(meta)); h.appendChild(m);
+  if (snip) h.appendChild(evEl('span', 'mi-c', snip));
+  inner.appendChild(det); wrap.appendChild(inner);
+  h.addEventListener('click', function () { var o = !wrap.classList.contains('open'); wrap.classList.toggle('open', o); h.setAttribute('aria-expanded', String(o)); if (onToggle) onToggle(o); });
+  li.appendChild(h); li.appendChild(wrap); return li;
+}
+function evRenderAtt(side) {
+  var ul = document.querySelector('[data-evattlist="' + side + '"]'), hh = document.querySelector('[data-evh2="' + side + '"]'), h1 = document.querySelector('[data-evh1="' + side + '"]'); if (!ul) return;
+  var L = (S.attach && S.attach[side]) || [], R = S.records && S.records[side];
+  ul.textContent = ''; if (hh) hh.hidden = !L.length; if (h1) h1.hidden = !R;
+  L.forEach(function (e) {
+    var x = e.ana, st = e.state === 'work' ? '분석 중…' : e.state === 'needdesc' ? '분석 불가 — 내용 설명을 적어 주십시오' : e.state === 'fail' ? '분석 실패' : '';
+    var chips = []; if (x) chips.push([x.auth.grade, EV_GRADE[x.auth.grade]]); else if (st) chips.push([e.state === 'work' ? '분석 중' : e.state === 'needdesc' ? '분석 불가' : '실패', e.state === 'fail' ? 'warn' : '']);
+    chips.push(['미검증', 'gap']);
+    var meta = (x && x.kind || EV_KIND_KO[e.kind] || '') + ' · ' + evFmt(e.at) + ' · ' + String(e.hash).slice(0, 8) + (x && x.issues.length ? ' · ' + x.issues.map(function (q) { return q.issue + ' ' + q.degree; }).join(', ') : '');
+    ul.appendChild(evItemLi((x && x.title) || e.name, meta, x ? (x.facts[0] || '') : st, evAttDetail(side, e), !!e.open, function (o) { e.open = o; }, chips));
+  });
+}
+function evRenderImpact(side) {
+  var box = document.querySelector('[data-evimpact="' + side + '"]'); if (!box) return; box.textContent = '';
+  var Z = S.attSum && S.attSum[side]; if (!Z || !Z.impact || !Z.impact.length) return;
+  var c = evEl('div', 'card2'); c.appendChild(evEl('div', 't', '재판에 영향을 줄 사항 — ' + EV_SIDE[side] + '이(가) 직접 첨부한 증거(증거 SP 정리)'));
+  var ul = evEl('ul'); Z.impact.forEach(function (q) { var li = evEl('li'); if (q.tone) li.appendChild(evEl('span', 'chip' + (q.tone === '충돌' ? ' warn' : q.tone === '공백' ? ' gap' : ' ok'), q.tone)); li.appendChild(document.createTextNode((q.issue ? q.issue + ' · ' : '') + q.text + (q.refs.length ? ' (증거 ' + q.refs.join(', ') + ')' : ''))); ul.appendChild(li); });
+  c.appendChild(ul); c.appendChild(evEl('div', 'hint', '서명 없는 자료입니다. 진위 평가는 참고 의견이며 증명력의 판단이 아닙니다.')); box.appendChild(c);
+}
+// ── 물리적 증거(별도 섹션) ──
+function evRenderPhys() {
+  var ul = document.getElementById('phList'); if (!ul) return; ul.textContent = '';
+  (S.phys || []).forEach(function (o) {
+    var x = o.ana, who = o.side === 'defendant' ? '피고' : '원고', det = evEl('div', 'mi-d'), dl = evEl('dl');
+    function row(k, v) { dl.appendChild(evEl('dt', '', k)); dl.appendChild(evEl('dd', '', v)); }
+    row('제출', who); row('설명', o.desc || '-'); row('보관', (o.place || '장소 미기재') + ' · ' + (o.custodian || '보관자 미기재'));
+    if (o.photos && o.photos.length) row('사진', o.photos.map(function (p) { return p.name + ' (' + String(p.hash).slice(0, 8) + ')'; }).join(', '));
+    if (x) { if (x.issues.length) row('쟁점 연결', x.issues.map(function (q) { return q.issue + ' ' + q.degree; }).join(', ')); dl.appendChild(evLines('보전이 필요한 점', x.preserve)); dl.appendChild(evLines('검증·감정이 필요한 점', x.examine)); dl.appendChild(evLines('보관 연속성의 공백', x.chain)); if (x.note) row('재판 영향', x.note); }
+    row('한계', '현물의 진위는 AI가 판단하지 못합니다. 사진은 물건 자체를 증명하지 않으며, 현물 확인과 감정이 필요합니다.');
+    det.appendChild(dl);
+    ul.appendChild(evItemLi((x && x.title) || o.name, who + ' · ' + evFmt(o.at) + (x && x.issues.length ? ' · ' + x.issues.map(function (q) { return q.issue + ' ' + q.degree; }).join(', ') : ''), String(o.desc || '').slice(0, 70), det, !!o.open, function (v) { o.open = v; }, [['미검증', 'gap']]));
+  });
+}
+async function evPhysAdd() {
+  var note = document.getElementById('phNote'), name = document.getElementById('phName').value.trim(), desc = document.getElementById('phDesc').value.trim(), side = document.getElementById('phSide').value, d = side[0];
+  if (S.ovOk || evBusy.phys) return;
+  if (!name || !desc) { note.textContent = '물건 이름과 설명(재질·상태·발견 경위)을 적어 주십시오.'; return; }
+  evBusy.phys = 1; note.textContent = '증거 SP가 물증을 정리하는 중…';
+  var o = { id: 'x' + Date.now().toString(36), side: side, name: name.slice(0, 60), desc: desc.slice(0, 1500), place: document.getElementById('phPlace').value.trim().slice(0, 60), custodian: document.getElementById('phCust').value.trim().slice(0, 40), photos: [], at: Date.now(), open: false }, att = [];
+  try {
+    for (var i = 0; i < Math.min(3, evPhotoFiles.length); i++) { var f = evPhotoFiles[i]; if (evKind(f) !== 'image') continue; o.photos.push({ name: f.name, hash: await evHash(await f.arrayBuffer()) }); att.push({ kind: 'image', media_type: 'image/jpeg', data: await evImageB64(f) }); }
+    S.ev = S.ev || {}; S.ev.cur = { side: side, phys: { name: o.name, desc: o.desc, place: o.place, custodian: o.custodian, photos: att.length } };
+    var J = KC.parseJsonBlock(await evCall('evx', att), '물증정리');
+    if (!J) throw new Error('정리 결과를 읽지 못했습니다');
+    o.ana = { title: String(J.title || '').slice(0, 80), issues: evIssues(J.issues), preserve: evStrList(J.preserve, 6), examine: evStrList(J.examine, 6), chain: evStrList(J.chain, 6), note: String(J.note || '').slice(0, 200) };
+    S.phys = S.phys || []; S.phys.push(o); S.ev.cur = null; save(); render();
+    ['phName', 'phDesc', 'phPlace', 'phCust'].forEach(function (id) { document.getElementById(id).value = ''; }); evPhotoFiles = []; document.getElementById('phPhotoN').textContent = '';
+    note.textContent = who2(side) + ' 물리적 증거 1건을 정리했습니다. 제목을 누르면 상세가 열립니다.';
+  } catch (err) { if (S.ev) S.ev.cur = null; note.textContent = '물증을 정리하지 못했습니다: ' + (err.message || err); }
+  finally { evBusy.phys = 0; }
+}
+function who2(side) { return EV_SIDE[side]; }
+document.addEventListener('change', function (e) {
+  var i = e.target; if (!i || !i.getAttribute) return;
+  var side = i.getAttribute('data-evattach');
+  if (side) { var fs = Array.prototype.slice.call(i.files || []); i.value = ''; if (fs.length) evAttachFiles(side, fs); return; }
+  if (i.id === 'phPhotos') { evPhotoFiles = Array.prototype.slice.call(i.files || []).slice(0, 3); i.value = ''; document.getElementById('phPhotoN').textContent = evPhotoFiles.length ? evPhotoFiles.length + '장 선택' : ''; }
+});
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#phAdd'); if (b) evPhysAdd(); });
+
 async function evRequest(side) {
   evNote(side, '재판부 서명 요청서를 만드는 중…');
   var o = await post('/evidence-request', { case: evCase(), side: side, scope: evScope() });
@@ -623,7 +863,7 @@ function pdvRecord() {   // 전 과정 JSON — 사건 개요부터 판결문·�
   return { service: 'klaw', version: KC.VER, user: auth && auth.sub ? auth.sub : '', created: S.pdvAt, updated: now,
     author: authorName(), authorKey: authorKey(), who: '본인(로그인한 사용자)', where: 'K-Law 가상 재판(나비웹)', why: '가상 판결문 생성 과정 보관',
     how: { mode: S.mode, maxRounds: S.maxRounds, judgeKlaw: S.judgeKlaw, crossVerify: S.crossVerify, usage: S.u },
-    status: S.status, err: S.err || '', overview: S.overview, ovOk: !!S.ovOk, records: S.records || null, steps: steps, outputs: S.t, tk: S.tk, meta: S.meta || {} };
+    status: S.status, err: S.err || '', overview: S.overview, ovOk: !!S.ovOk, records: S.records || null, attach: S.attach || null, attSum: S.attSum || null, phys: S.phys || null, steps: steps, outputs: S.t, tk: S.tk, meta: S.meta || {} };
 }
 function authorName() {   // 화면에 보이는 작성자 이름(이 기기의 나비웹 프로필). 없으면 '본인'
   try { var u = JSON.parse(localStorage.getItem('gopang_user_v4') || 'null') || {}; var n = u.name || u.nickname || u.display_name || ''; if (n) return String(n).slice(0, 30); } catch (e) { /* 프로필 없음 */ }
@@ -910,8 +1150,9 @@ async function post(path, body, method) {
     return { r: r, j: j };
   } finally { ctrls = ctrls.filter(function (x) { return x !== ac; }); }
 }
-async function callModel(key) {
+async function callModel(key, att) {
   var b = KC.build(S, key), last;
+  if (att && att.length) b.attachments = att;
   for (var a = 0; a < 3; a++) {
     try {
       var o = await post('/v1/call', b);
