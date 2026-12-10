@@ -54,6 +54,7 @@ async function ratingPost(request, env, who, h) {
   const t = Date.now();
   await kvput(env, 'rating:' + String(t).padStart(13, '0') + ':' + Math.random().toString(36).slice(2, 8), { t, kind: r.kind, score: r.score, items: r.items, tier: r.tier, comment: r.comment });
   await kvput(env, dk, 1);
+  await kvput(env, 'ratingof:' + r.id, { t, kind: r.kind, score: r.score, items: r.items, tier: r.tier, comment: r.comment });   // 공개 이력의 '사용자 평가'(작성자 본인이 낸 것)
   return json({ ok: true }, 200, h);
 }
 async function ratingsPublic(env, h) {
@@ -633,6 +634,132 @@ async function health(env) {
   return { ok: true, token_set: !!env.KLAW_TOKEN, operators: operatorList(env).length, keys: have, claude_keys_distinct: new Set(hs).size === hs.length, claude_model: env.KLAW_MODEL || 'claude-opus-5-5', deepseek_model: env.DEEPSEEK_MODEL || 'deepseek-v4-pro' };
 }
 
+// ---- 공개 이력·토론(2026-12-10) ----
+// 작성자가 "이력에 공개"를 고른 가상 판결문·가상 재판만 올라온다. 이름은 가려서(김○○) 보이고, 개요·판결문은 공개 이력 화면에서 누구나 읽는다.
+// 토론(댓글·좋아요·알림)은 로그인한 이용자만 읽고 쓴다. 좋아요 받은 합계는 사용자별로 쌓는다(저장 키는 식별자의 해시).
+// 키: hist:<kind>:<9999999999999-ts>:<id> 목록 메타 · histk:<id> 위 키 이름 · histo:<id> 작성자 해시 · histb:<id> 본문(개요·판결문·반박)
+//     ratingof:<id> 그 사건의 만족도 평가 · cmts:<id> 댓글 묶음 · hcc:<id> 댓글 수 · hname:<해시> 표시 이름 · ulk:<해시> 받은 좋아요 합계 · nt:<해시>:<역순시각>:<난수> 알림
+export const maskName = (n, sub) => {
+  const a = [...String(n || '').replace(/[\s\u0000-\u001f<>@]/g, '')].slice(0, 12);
+  return a.length ? a[0] + '○'.repeat(Math.min(a.length - 1, 2) || 1) : '이용자' + String(sub || '').slice(-4);
+};
+const revTs = (t) => String(9999999999999 - t).padStart(13, '0');
+const hcl = (x, n) => String(x || '').replace(/[^\w\-]/g, '').slice(0, n || 60);
+const uhash = async (sub) => (await sha256hex('klaw-user:' + sub)).slice(0, 16);
+const nameOf = async (env, uh, sub) => { const n = await env.KLAW_TICKETS.get('hname:' + uh); return n || maskName('', sub || uh); };
+async function rememberName(env, uh, sub, name) { const n = maskName(name, sub); await env.KLAW_TICKETS.put('hname:' + uh, n); return n; }
+const okKv = (env) => !!(env.KLAW_TICKETS && typeof env.KLAW_TICKETS.get === 'function' && typeof env.KLAW_TICKETS.list === 'function');
+const titleOf = (ov) => { const l = String(ov || '').split(/\n/).map((s) => s.replace(/^\[[^\]]*\]\s*/, '').trim()).find((s) => s.length > 3) || '(제목 없음)'; return l.length > 60 ? l.slice(0, 59) + '…' : l; };
+const cleanText = (x, max) => String(x || '').replace(/\u0000/g, '').trim().slice(0, max);
+
+export async function historyPublic(request, env, url, h, who) {
+  if (!okKv(env)) return json({ error: 'history_unavailable' }, 503, h);
+  const K = env.KLAW_TICKETS, me = who ? await uhash(who.sub) : '';
+  const m = /^\/public\/history\/([\w\-]+)$/.exec(url.pathname);
+  if (m) {
+    const id = hcl(m[1]), key = await K.get('histk:' + id); if (!key) return json({ error: 'not_found' }, 404, h);
+    const meta = await kvj(env, key), body = (await kvj(env, 'histb:' + id)) || {};
+    return json({ ok: true, item: { ...meta, mine: !!me && meta.by === me, by: undefined, cc: Number(await K.get('hcc:' + id)) || 0 }, overview: body.overview || '', verdict: body.verdict || '', rebuttal: body.rebuttal || null, rating: await kvj(env, 'ratingof:' + id) }, 200, h);
+  }
+  const kind = url.searchParams.get('kind') === 'solo' ? 'solo' : 'court';
+  const l = await K.list({ prefix: 'hist:' + kind + ':', cursor: url.searchParams.get('cursor') || undefined, limit: 20 });
+  const items = [];
+  for (const k of l.keys) {
+    const meta = await kvj(env, k.name); if (!meta) continue;
+    const r = await kvj(env, 'ratingof:' + meta.id);
+    items.push({ ...meta, mine: !!me && meta.by === me, by: undefined, score: r ? r.score : 0, rated: !!r, cc: Number(await K.get('hcc:' + meta.id)) || 0 });
+  }
+  return json({ ok: true, items, cursor: l.list_complete ? '' : l.cursor }, 200, h);
+}
+
+async function notify(env, toUh, rec) {
+  const t = Date.now(); await kvput(env, 'nt:' + toUh + ':' + revTs(t) + ':' + Math.random().toString(36).slice(2, 7), { t, read: false, ...rec });
+}
+
+export async function historyRoute(request, env, who, url, h) {
+  if (!okKv(env)) return json({ error: 'history_unavailable' }, 503, h);
+  const K = env.KLAW_TICKETS, me = await uhash(who.sub), P = url.pathname;
+  let b = {}; if (request.method === 'POST') { const raw = await request.text(); if (raw) { try { b = JSON.parse(raw); } catch { return json({ error: 'bad_json' }, 400, h); } } }
+  // 게시(작성자가 이력에 공개)
+  if (P === '/history' && request.method === 'POST') {
+    const kind = b.kind === 'solo' ? 'solo' : b.kind === 'court' ? 'court' : '', id = hcl(b.id), overview = cleanText(b.overview, 6000), verdict = cleanText(b.verdict, 40000);
+    if (!kind || !id) return json({ error: 'bad_request' }, 400, h);
+    if (overview.length < 20 || verdict.length < 20) return json({ error: 'too_short' }, 400, h);
+    const own = await K.get('histo:' + id); if (own && own !== me) return json({ error: 'not_owner' }, 403, h);
+    const by = await rememberName(env, me, who.sub, b.name);
+    let key = await K.get('histk:' + id), meta = key ? await kvj(env, key) : null; const t = meta ? meta.t : Date.now();
+    if (!key) key = 'hist:' + kind + ':' + revTs(t) + ':' + id;
+    meta = { id, kind, t, title: titleOf(overview), author: by, by: me, mode: ['fast', 'slow'].includes(b.mode) ? b.mode : '', outcome: cleanText(b.outcome, 40), tier: ['low', 'std', 'high'].includes(b.tier) ? b.tier : '' };
+    const prev = (await kvj(env, 'histb:' + id)) || {};
+    await kvput(env, key, meta); await K.put('histk:' + id, key); await K.put('histo:' + id, me); await kvput(env, 'histb:' + id, { overview, verdict, rebuttal: prev.rebuttal || null });
+    return json({ ok: true, id }, 200, h);
+  }
+  let m = /^\/history\/([\w\-]+)\/(rebuttal|unpublish|comments)$/.exec(P);
+  if (m) {
+    const id = hcl(m[1]), op = m[2], key = await K.get('histk:' + id); if (!key) return json({ error: 'not_found' }, 404, h);
+    const isOwner = (await K.get('histo:' + id)) === me;
+    if (op === 'rebuttal' && request.method === 'POST') {
+      if (!isOwner) return json({ error: 'not_owner' }, 403, h);
+      const text = cleanText(b.text, 8000); if (text.length < 20) return json({ error: 'too_short' }, 400, h);
+      const body = (await kvj(env, 'histb:' + id)) || {}; body.rebuttal = { text, t: Date.now() }; await kvput(env, 'histb:' + id, body); return json({ ok: true }, 200, h);
+    }
+    if (op === 'unpublish' && request.method === 'POST') {
+      if (!isOwner) return json({ error: 'not_owner' }, 403, h);
+      for (const k of [key, 'histk:' + id, 'histo:' + id, 'histb:' + id, 'cmts:' + id, 'hcc:' + id]) await K.delete(k);
+      return json({ ok: true }, 200, h);
+    }
+    if (op === 'comments') {
+      const list = (await kvj(env, 'cmts:' + id)) || [];
+      if (request.method === 'GET') {
+        const out = [];
+        for (const c of list) out.push({ cid: c.cid, p: c.p, u: await nameOf(env, c.u), t: c.t, text: c.del ? '' : c.text, del: !!c.del, likes: c.del ? 0 : (c.lk || []).length, liked: (c.lk || []).includes(me), mine: c.u === me, au: c.u === (await K.get('histo:' + id)), ul: Number(await K.get('ulk:' + c.u)) || 0 });
+        return json({ ok: true, items: out }, 200, h);
+      }
+      if (request.method === 'POST') {
+        const text = cleanText(b.text, 2000); if (!text) return json({ error: 'empty' }, 400, h);
+        if (list.length >= 400) return json({ error: 'thread_full' }, 400, h);
+        const parent = b.parent ? hcl(b.parent, 24) : '', pc = parent ? list.find((c) => c.cid === parent) : null;
+        if (parent && !pc) return json({ error: 'bad_parent' }, 400, h);
+        const mine = await rememberName(env, me, who.sub, b.name), cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        list.push({ cid, p: parent, u: me, t: Date.now(), text, lk: [] }); await kvput(env, 'cmts:' + id, list); await K.put('hcc:' + id, String(list.filter((c) => !c.del).length));
+        const sent = new Set([me]), ex = text.slice(0, 60), base = { id, cid, from: mine, ex };
+        if (pc && !sent.has(pc.u)) { sent.add(pc.u); await notify(env, pc.u, { ...base, kind: 'reply' }); }
+        const names = new Map(); for (const c of list) names.set(await nameOf(env, c.u), c.u);
+        for (const mm of text.matchAll(/@([^\s@]{1,14})/g)) { const u = names.get(mm[1]); if (u && !sent.has(u)) { sent.add(u); await notify(env, u, { ...base, kind: 'mention' }); } }
+        const owner = await K.get('histo:' + id); if (owner && !sent.has(owner) && !parent) { sent.add(owner); await notify(env, owner, { ...base, kind: 'comment' }); }
+        return json({ ok: true, cid }, 200, h);
+      }
+    }
+  }
+  // 좋아요·삭제: 본문 { id, cid }
+  if ((P === '/comments/like' || P === '/comments/delete') && request.method === 'POST') {
+    const id = hcl(b.id), cid = hcl(b.cid, 24), list = (await kvj(env, 'cmts:' + id)) || [], c = list.find((x) => x.cid === cid);
+    if (!c || c.del) return json({ error: 'not_found' }, 404, h);
+    const cnt = async (u, d) => { const v = Math.max(0, (Number(await K.get('ulk:' + u)) || 0) + d); await K.put('ulk:' + u, String(v)); return v; };
+    if (P === '/comments/like') {
+      if (c.u === me) return json({ error: 'own_comment' }, 400, h);
+      c.lk = c.lk || []; const had = c.lk.includes(me); c.lk = had ? c.lk.filter((x) => x !== me) : [...c.lk, me];
+      await kvput(env, 'cmts:' + id, list); const ul = await cnt(c.u, had ? -1 : 1);
+      return json({ ok: true, liked: !had, likes: c.lk.length, ul }, 200, h);
+    }
+    if (c.u !== me) return json({ error: 'not_owner' }, 403, h);
+    await cnt(c.u, -(c.lk || []).length); c.del = true; c.text = ''; c.lk = []; await kvput(env, 'cmts:' + id, list);
+    await K.put('hcc:' + id, String(list.filter((x) => !x.del).length)); return json({ ok: true }, 200, h);
+  }
+  // 알림
+  if (P === '/notifications' && request.method === 'GET') {
+    const l = await K.list({ prefix: 'nt:' + me + ':', limit: 30 }), items = [];
+    for (const k of l.keys) { const v = await kvj(env, k.name); if (v) items.push({ ...v, key: k.name }); }
+    return json({ ok: true, items, unread: items.filter((x) => !x.read).length }, 200, h);
+  }
+  if (P === '/notifications/read' && request.method === 'POST') {
+    const l = await K.list({ prefix: 'nt:' + me + ':', limit: 30 });
+    for (const k of l.keys) { const v = await kvj(env, k.name); if (v && !v.read) await kvput(env, k.name, { ...v, read: true }); }
+    return json({ ok: true }, 200, h);
+  }
+  return json({ error: 'not_found' }, 404, h);
+}
+
 export default {
   async fetch(request, env) {
     const c = cors(request, env);
@@ -646,11 +773,14 @@ export default {
       if (url.pathname === '/court-key' && request.method === 'GET') { const cp = await courtPublic(env); return cp ? json({ ok: true, ...cp }, 200, c.headers) : json({ error: 'court_key_missing' }, 503, c.headers); }
       // 만족도 평가 공개 조회(2026-12-10): 필드 테스트 페이지가 가감 없이 보여 준다. 평가자 식별 정보는 저장하지 않는다. 로그인 없이 읽을 수 있다.
       if (url.pathname === '/public/ratings' && request.method === 'GET') return await ratingsPublic(env, c.headers);
+      // 공개 이력 목록·사건 보기(2026-12-10): 로그인 없이 읽는다. 로그인 토큰이 오면 '내 것' 표시만 더한다.
+      if (url.pathname.startsWith('/public/history') && request.method === 'GET') return await historyPublic(request, env, url, c.headers, request.headers.get('x-navi-token') ? await whoIs(request, env) : null);
       const who = await whoIs(request, env);
       if (!who) return json({ error: 'unauthorized' }, 401, c.headers);   // 로그인이 확인되지 않음
       // 내 식별자 알려 주기: 로그인한 사용자라면 누구나 자기 식별자를 볼 수 있다(사용 권한 등록에 쓴다). 다른 정보는 없다.
       if (url.pathname === '/whoami') return json({ ok: true, sub: who.sub, operator: who.operator, mails: who.mails || [], allowlist_set: operatorList(env).length > 0 }, 200, c.headers);
       // 재판 티켓(2026-12-10): 로그인한 사용자라면 누구나(사용 권한 등록 없이) 자기 티켓에 참여할 수 있다. 모델 호출(/v1/call)은 여전히 사용 권한자만.
+      if (url.pathname === '/history' || url.pathname.startsWith('/history/') || url.pathname.startsWith('/comments/') || url.pathname.startsWith('/notifications')) return await historyRoute(request, env, who, url, c.headers);
       if (url.pathname === '/rating' && request.method === 'POST') return await ratingPost(request, env, who, c.headers);
       if (url.pathname.startsWith('/ticket/')) return await ticketRoute(request, env, who, url, c.headers);
       if (!who.operator) return json({ error: 'not_operator' }, 403, c.headers);
