@@ -363,13 +363,13 @@ test('K-Law 페이지: 상단 두 탭(가상 판결문 생성·가상 AI 재판)
 
 test('K-Law 예상 비용: 모델 묶음별 차감 예정액(원가×20)·혼잡/할인 시간대', async () => {
   const K = require('../manual/klaw-cost.js');
-  assert.deepEqual(K.MULTS, { low: 20, std: 15, high: 10 }); assert.equal(K.VAT, 1.1);
+  assert.deepEqual(K.MULTS, { low: 20, std: 12, high: 10 }); assert.equal(K.VAT, 1.1);
   for (const t of ['low', 'std', 'high']) for (const m of ['solo', 'fast', 'std']) {
     const off = K.chargeKRW(t, m, false), pk = K.chargeKRW(t, m, true);
     assert.ok(off > 0 && pk >= off, t + m);   // 혼잡 시간대는 같거나 비싸다
   }
   assert.ok(K.chargeKRW('low', 'solo', false) < K.chargeKRW('std', 'solo', false) && K.chargeKRW('std', 'solo', false) < K.chargeKRW('high', 'solo', false));
-  for (const [t, m] of [['low', 20], ['std', 15], ['high', 10]]) assert.ok(Math.abs(K.chargeKRW(t, 'solo', false) - K.costKRW(t, 'solo', false) * m * 1.1) < 1e-9, t);
+  for (const [t, m] of [['low', 20], ['std', 12], ['high', 10]]) assert.ok(Math.abs(K.chargeKRW(t, 'solo', false) - K.costKRW(t, 'solo', false) * m * 1.1) < 1e-9, t);
   assert.equal(K.isPeak(new Date('2026-12-10T03:00:00Z')), true);    // 목 12시(한국)
   assert.equal(K.isPeak(new Date('2026-12-10T05:00:00Z')), false);   // 목 14시(한국) — 혼잡 사이 틈
   assert.equal(K.isPeak(new Date('2026-12-12T03:00:00Z')), false);   // 토요일
