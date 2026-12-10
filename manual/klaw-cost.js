@@ -1,6 +1,6 @@
 /* klaw-cost.js — K-Law 예상 비용(2026-12-10)
    사용자가 고른 모델 묶음(tier)과 시간대(혼잡/할인)로 사건 1건의 LLM 원가와 GDC 차감 예정액을 어림한다.
-   · 차감 예정액 = LLM 원가 × 10 (2026-12-10 지시: 원가와 매출의 차이는 나비웹 사용자 전용 LLM 비용). hondi-proxy 의 전역 GDC_COST_MULTIPLIER(2.2)와 별개이므로, 실제 차감을 연결할 때 K-Law 전용 배수로 넣어야 한다
+   · 차감 예정액 = LLM 원가 × 20 (2026-12-10 지시: 원가와 매출의 차이는 나비웹 사용자 전용 LLM 비용). hondi-proxy 의 전역 GDC_COST_MULTIPLIER(2.2)와 별개이므로, 실제 차감을 연결할 때 K-Law 전용 배수로 넣어야 한다
    · 원가는 토큰 수 가정 × 모델 단가 × 환율이다. 실제 차감은 사건이 끝난 뒤 실사용량 기준이다.
    · 캐시가 따뜻한 상태(K-Law 본문이 캐시에서 읽힘)를 기준으로 한다. 캐시 첫 기록 비용은 사용자 차감액에 넣지 않는다.
    · 방법론 압축 같은 절감책을 적용하면 SP_TOKENS 만 줄이면 된다. */
@@ -8,7 +8,7 @@
   var m = factory(); if (typeof module === 'object' && module.exports) module.exports = m; else root.KlawCost = m;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var MULT = 10, FX = 1400;          // 차감 배수, 1달러당 원
+  var MULT = 20, FX = 1400;          // 차감 배수, 1달러당 원
   var SP_TOKENS = 55000;               // K-Law v19.0 본문 토큰(추정). 압축하면 이 값을 줄인다
   // 단가: 100만 토큰당 달러. DeepSeek 은 혼잡(peak)·할인(off) 두 가지
   var TIERS = {
