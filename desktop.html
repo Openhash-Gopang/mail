@@ -3889,6 +3889,18 @@ function _cmpExToggle(e) { if (e) e.stopPropagation(); if (_docLocked()) { _drTo
 // ── 서류 검색 드롭다운(2026-11-02): 맨 위 '서류 선택' 항목을 실시간 검색 입력으로 바꿨다. 서류 목록은 각 서류 사이트의 공개 목록(data/docs/<id>.json)을 처음 열 때 불러온다.
 const _DOC_INDEX_SRC = ['law', 'tax', 'doctor', 'ip', 'appraiser', 'school', 'jeju'].map(id => ({ site: id, url: 'https://' + id + '.naviweb.kr/data/docs/' + id + '.json' }));
 let _docIndex = null, _docIndexP = null, _docComboSel = -1;
+// ── 서류 이름 → 서식 DB 키(2026-12-11): 서류 검색 목록에는 이름만 있고 양식 본문은 서식 DB(L1 doc_forms)에 있다.
+// doc-form-keys.json 이 이름(정규화)과 서식 DB 키(기관·서식명·서식번호)를 이어 준다. 서식 DB 에 저장된 서식만 조회되고, 없으면 서류 쪽이 기존 순서(첨부 요청 → 새로 구성)로 진행한다.
+let _docFormKeys = null, _docFormKeysP = null;
+function _docFormKeysLoad() {
+  if (_docFormKeysP) return _docFormKeysP;
+  _docFormKeysP = fetch('/doc-form-keys.json').then(r => r.ok ? r.json() : null).then(j => { _docFormKeys = new Map(((j && j.keys) || []).map(k => [k.n, k])); return _docFormKeys; }).catch(() => (_docFormKeys = new Map()));
+  return _docFormKeysP;
+}
+function _docFormKeyOf(site, title) {
+  if (!_docFormKeys || !(site === 'ip' || site === 'law')) return null;
+  const k = _docFormKeys.get(_docNorm(title)); return k ? { agency: k.agency, name: k.name, formNo: k.formNo || '' } : null;
+}
 function _docNorm(t) { return String(t || '').toLowerCase().replace(/[\s·()\[\]\-_/]/g, ''); }
 function _docIndexLoad() {
   if (_docIndexP) return _docIndexP;
@@ -4000,7 +4012,7 @@ function _cmpDocComboKey(e) {
   } else if (e.key === 'Enter') { e.preventDefault(); const b = its[Math.max(_docComboSel, 0)]; if (b && !(b.getAttribute('data-new') && _docComboSel < 0)) _cmpDocComboPick(b); }
 }
 /** 고른 서류를 연다 — 서류 종류(사이트)를 맞추고, 서류 이름을 입력창에 넣어 곧바로 확정(Enter)한다. 종류만 고르면 그 종류를 연다. */
-function _cmpDocComboPick(b) {
+async function _cmpDocComboPick(b) {
   if (b.getAttribute('data-foi')) { _cmpDocComboClose(); _cmpFoiPick(); return; }   // 정보 공개 청구
   if (b.getAttribute('data-new')) {   // 목록에 없는 서류 — 전체 서류 사이트에서 새로 만들고 서식 DB 에 추가한다
     const t = (b.getAttribute('data-title') || '').trim(); _cmpDocComboClose();
@@ -4020,6 +4032,8 @@ function _cmpDocComboPick(b) {
   if (!title) { document.getElementById('cmp-input').focus(); return; }
   const input = document.getElementById('cmp-input');
   input.value = title; _kmailAutoResize(input); _cmpChatUpdateSendState();
+  try { await _docFormKeysLoad(); } catch (e) {}
+  _docHost.formKey = _docFormKeyOf(site, title);   // 서식 DB 에 연결된 서류면 키를 함께 보낸다
   _docHostInput(); _docHostSubmit(true);   // 서류 사이트가 준비되기 전이면 메시지는 준비될 때까지 대기한다
 }
 document.addEventListener('click', (e) => { const gv = e.target.closest && e.target.closest('#cmp-gov-list .doc-combo-it'); if (gv) { _cmpGovPick(gv.getAttribute('data-gov')); return; } if (!e.target.closest || !e.target.closest('#cmp-gov-combo')) _cmpGovClose(); const ex = e.target.closest && e.target.closest('#cmp-exp-list .doc-combo-it'); if (ex) { _cmpExpPick(ex.getAttribute('data-exp')); return; } if (!e.target.closest || !e.target.closest('#cmp-exp-combo')) _cmpExpClose(); const og = e.target.closest && e.target.closest('#cmp-org-list .doc-combo-it'); if (og) { _cmpOrgPick(og.getAttribute('data-org')); return; } if (!e.target.closest || !e.target.closest('#cmp-org-combo')) _cmpOrgClose(); const it = e.target.closest && e.target.closest('#cmp-doc-list .doc-combo-it'); if (it) { _cmpDocComboPick(it); return; } if (!e.target.closest || !e.target.closest('#cmp-doc-combo')) _cmpDocComboClose(); });
@@ -6281,7 +6295,8 @@ async function _docHostSubmit(pick, resume) {
   _docHost.typed = t;   // 후보가 여럿이라 서류 쪽이 되돌리면(navi-doc-pending) 입력창 글자를 사용자가 친 그대로 되돌린다
   _docHost.confirmed = true; _docHelperSync(); _docLockOn();
   try { const uf = await _docSavedForm(t); if (uf) _docHostPost({ type: 'navi-doc-userform', form: uf }); } catch (e) {}   // 전에 만들어 둔 같은 이름의 양식이 있으면 그 양식(과 분야)으로 연다
-  _docHostPost({ type: 'navi-doc-submit', text: t, pick: !!pick, resume: !!resume });
+  const fk = pick ? _docHost.formKey : null; _docHost.formKey = null;
+  _docHostPost({ type: 'navi-doc-submit', text: t, pick: !!pick, resume: !!resume, formKey: fk || undefined });
   try { _scrDocSave(); } catch (e) {}   // 열자마자 화면·서류를 기록한다(입력 전에 새로 고쳐도 돌아온다)   // 입력창 = 서류 검색·선택. 서류에 대한 질문·지시는 나비웹 대화창이 서류 SP 로 처리한다
 }
 // ── 열린 서류를 대화로 고치기(2026-11-01) ─────────────────────────────
