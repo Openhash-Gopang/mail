@@ -151,7 +151,7 @@ ol.tl .md li{display:list-item;position:static;min-height:0;padding-left:0;flex-
 .rec-snip{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:normal}
 .rec-snip mark{background:#fff1b8;padding:0 1px}
 /* AI 모델 선택·예상 비용(2026-12-10) */
-.mdl{max-width:860px;margin:8px 0 12px;border:1px solid var(--line2);border-radius:12px;padding:0 18px;background:#fff}
+.mdl{max-width:430px;margin:8px 0 12px auto;border:1px solid var(--line2);border-radius:12px;padding:0 18px;background:#fff}
 .mdl-tg{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 0;border:0;background:none;cursor:pointer;text-align:left;color:inherit}
 .mdl-tg .mdl-h{margin:0}.mdl-cur{margin-left:10px;font:400 13px/20px Roboto,"Noto Sans KR",sans-serif;color:var(--sub)}.mdl-cur:empty{display:none}.mdl-tg svg{width:24px;height:24px;fill:currentColor;transition:transform .25s}
 .mdl.open .mdl-tg svg{transform:rotate(180deg)}
@@ -230,6 +230,14 @@ body.solo #map{display:none}
 .mode-tabs .tabsp{flex:1}
 .mode-tabs .htab{display:inline-flex;align-items:center;gap:6px;padding:0 16px}
 .mode-tabs .htab svg{width:18px;height:18px;fill:currentColor}
+.ops-f{display:flex;align-items:center;gap:4px;max-width:860px;height:56px;margin:16px 0 0;padding:0 8px 0 24px;border:1px solid var(--line2);border-radius:28px;background:#fff}
+.ops-f:focus-within{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.ops-q{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:400 16px/24px Roboto,"Noto Sans KR",sans-serif;color:var(--ink)}
+.ops-q::placeholder{color:#80868b;opacity:.7}
+.ops-go{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--pri);cursor:pointer}
+.ops-go:hover{background:rgba(11,87,208,.08)}.ops-go:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.ops-go svg{width:24px;height:24px;fill:currentColor}
+.ops-msg{margin:8px 24px 0;min-height:20px;font:400 13px/20px Roboto,"Noto Sans KR",sans-serif;color:var(--sub)}
 .hbar{display:flex;gap:8px;align-items:center;margin:16px 0 6px;flex-wrap:wrap}
 .hbar .hs{flex:1;min-width:180px;height:40px;border-radius:100px;border:1px solid var(--line2);padding:0 16px;font:inherit;background:#fff}
 .hchip{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;font:500 13px inherit;font-family:inherit;color:var(--sub);cursor:pointer}
@@ -467,9 +475,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
   <button type="button" role="tab" id="modeTabSolo" data-mode="solo" aria-selected="true" aria-controls="pane-solo">가상 판결문 생성</button>
   <button type="button" role="tab" id="modeTabCourt" data-mode="court" aria-selected="false" aria-controls="pane-court">가상 AI 재판</button>
+  <button type="button" role="tab" id="modeTabOps" data-mode="ops" aria-selected="false" aria-controls="pane-ops">법원 업무 AI</button>
   <span class="tabsp"></span>
   <button type="button" role="tab" class="htab" id="modeTabHS" data-mode="hsolo" aria-selected="false" aria-controls="pane-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 판결문 이력</button>
   <button type="button" role="tab" class="htab" id="modeTabHC" data-mode="hcourt" aria-selected="false" aria-controls="pane-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 재판 이력</button>
+</div>
+<div id="pane-ops" role="tabpanel" aria-labelledby="modeTabOps" hidden>
+  <form class="ops-f" id="opsForm" autocomplete="off" role="search" aria-label="법원 업무 AI">
+    <input class="ops-q" id="opsQ" type="text" maxlength="2000" placeholder="어떤 업무를 보시겠습니까?" aria-label="법원 업무 입력">
+    <button class="ops-go" type="submit" aria-label="보내기" title="보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </form>
+  <p class="ops-msg" id="opsMsg" role="status" aria-live="polite"></p>
 </div>
 <div id="pane-hist" role="tabpanel" hidden>
   <div class="hbar"><input class="hs" id="hQ" type="search" placeholder="사건 개요·작성자로 찾기" aria-label="이력 검색"><button type="button" class="hchip" data-f="all" aria-pressed="true">전체</button><button type="button" class="hchip" data-f="mine" aria-pressed="false">내 이력</button><button type="button" class="hchip" data-f="rated" aria-pressed="false">평가 있는 것</button><button type="button" class="hchip" data-f="talk" aria-pressed="false">토론 많은 순</button></div>
@@ -2104,12 +2120,12 @@ function init() {
   })();
   // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
   var MODE_KEY = 'klaw-mode';
-  var MODE_TABS = { solo: '#modeTabSolo', court: '#modeTabCourt', hsolo: '#modeTabHS', hcourt: '#modeTabHC' };
-  // m: solo | court | hsolo(가상 판결문 이력) | hcourt(가상 재판 이력). sub: 이력 탭 안에서 case(사건 보기)·disc(토론)일 때
+  var MODE_TABS = { solo: '#modeTabSolo', court: '#modeTabCourt', ops: '#modeTabOps', hsolo: '#modeTabHS', hcourt: '#modeTabHC' };
+  // m: solo | court | ops(법원 업무 AI) | hsolo(가상 판결문 이력) | hcourt(가상 재판 이력). sub: 이력 탭 안에서 case(사건 보기)·disc(토론)일 때
   function setMode(m, sub) {
     if (!MODE_TABS[m]) m = 'solo';
     var hist = m === 'hsolo' || m === 'hcourt';
-    $('#pane-solo').hidden = m !== 'solo'; $('#pane-court').hidden = m !== 'court';
+    $('#pane-solo').hidden = m !== 'solo'; $('#pane-court').hidden = m !== 'court'; $('#pane-ops').hidden = m !== 'ops';
     if (!hist) { $('#pane-hist').hidden = true; $('#pane-case').hidden = true; $('#pane-disc').hidden = true; }
     else if (!sub) { HK.kind = m === 'hsolo' ? 'solo' : 'court'; hOpenList(HK.kind); }
     Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).setAttribute('aria-selected', k === m ? 'true' : 'false'); });
@@ -2281,6 +2297,18 @@ function init() {
     var had = Object.keys(SOLO.r).some(function (k) { return SOLO.r[k]; });
     SOLO.r = {}; SOLO.err = {}; SOLO.rounds = []; SOLO.status = ''; SOLO.sub = ''; SOLO.rid = ''; SOLO.pubTried = ''; if (had && note) { $('#soloErr').textContent = note; $('#soloErr').hidden = false; } soloPaint();
   }
+  // ---- 법원 업무 AI: 입력하면 바깥 화면(나비웹)의 대화창을 열어 법원 SP 를 부른다. 대화 자체는 대화창에서 한다. ----
+  (function opsInit() {
+    var f = $('#opsForm'), q = $('#opsQ'), msg = $('#opsMsg'); if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = q.value.replace(/\s+/g, ' ').trim(); if (!t) { q.focus(); return; }
+      if (!window.parent || window.parent === window) { msg.textContent = '나비웹 화면(naviweb.kr/desktop)에서 열어야 대화창이 열립니다.'; return; }
+      try { window.parent.postMessage({ type: 'klaw-court-ops-ask', text: t }, location.origin); q.value = ''; msg.textContent = '오른쪽 아래 대화창에서 법원 업무 AI와 이어서 대화합니다.'; }
+      catch (x) { msg.textContent = '대화창을 열지 못했습니다. 오른쪽 아래 대화 아이콘을 눌러 주세요.'; }
+    });
+    q.addEventListener('input', function () { msg.textContent = ''; });
+  })();
   (function soloInit() {
     Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).onclick = function () { setMode(k); }; });
     $('#hQ').addEventListener('input', function () { HK.q = this.value; hPaintList(); });
