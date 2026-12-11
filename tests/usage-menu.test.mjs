@@ -345,3 +345,8 @@ test('메뉴 묶음을 접어도 활성 항목 때문에 다시 펼쳐지지 않
   assert.match(r, /a === lastA\) return; lastA = a;/);
   assert.match(r, /setIcon\(byId\('guide'\), 'school'\)/);
 });
+
+test('도움말과 소개의 서브 메뉴는 선택돼도 파란 배경이 없다', () => {
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.match(css, /\.nw-grp-list \.nav-btn\.active\{background:transparent\}/);
+});
