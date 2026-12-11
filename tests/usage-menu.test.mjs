@@ -48,12 +48,11 @@ test('메뉴 이름은 8개 언어 모두 번역돼 있다', () => {
   }
 });
 
-test('레일(naviweb-rail.js)이 "간단한 소개"를 "일머리" 바로 위 주 메뉴에 둔다', () => {
+test('레일(naviweb-rail.js)이 "간단한 소개"를 "도움말과 소개"의 첫 서브 메뉴로 둔다', () => {
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  const a = rail.indexOf("byId('usage')"), b = rail.indexOf("byId('guidenav')");
-  assert.ok(a > 0 && b > a, '간단한 소개를 일머리보다 먼저 main 에 붙인다');
   assert.match(rail, /setIcon\(us, 'intro', '간단한 소개'\)/);
-  assert.match(rail, /main\.appendChild\(us\)/);
+  assert.match(rail, /hl\.insertBefore\(us, hl\.firstChild\)/);
+  assert.doesNotMatch(rail, /main\.appendChild\(us\)/);
 });
 
 test('사용법 문서 맨 위에 PC·폰·태블릿 탭이 있고 기기별 안내가 따로 있다', () => {

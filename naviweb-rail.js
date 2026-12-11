@@ -206,7 +206,7 @@
     var body = document.createElement('div'); body.id = 'nw-rail-body';
     var top = document.createElement('div'); top.className = 'nw-sec';
     var main = document.createElement('div'); main.className = 'nw-sec';
-    var us = byId('usage'); if (us) { setIcon(us, 'intro', '간단한 소개'); main.appendChild(us); }
+    var us = byId('usage'); if (us) { setIcon(us, 'intro', '간단한 소개'); }   // 2026-12-12: 간단한 소개는 '도움말과 소개'의 첫 서브 메뉴로 옮겼다(아래 help 묶음에서 담는다)
     // 나비 숫자 코드(2026-12-09): 간단한 소개 바로 아래. 로고는 폰 앱 머리글과 같은 '카메라 앵글 속 노란 나비'(나비를 크게).
     var nc = document.createElement('button'); nc.type = 'button'; nc.id = 'tab-btn-nabicode'; nc.className = 'nav-btn nw-nabicode'; nc.setAttribute('data-label', '나비 숫자 코드');
     nc.setAttribute('onclick', "_switchTab('nabicode')");
@@ -252,7 +252,7 @@
     };
     // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
     var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
-    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
+    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (us) hl.insertBefore(us, hl.firstChild); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
     nav.appendChild(hold);
     var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.appendChild(nib);   // 주 메뉴의 맨 아래(개발 현황은 도움말과 소개로 옮김)
     // 국가 인프라 항목(은행·증권 …)의 화면이 열려 있으면 왼쪽 메뉴에서는 '국가 인프라'를 선택 표시한다(제목은 그 항목 이름 그대로).
