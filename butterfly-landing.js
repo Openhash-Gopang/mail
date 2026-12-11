@@ -11,7 +11,7 @@
   var TITLE_TEXTS = ['나만의 AI, 나비', '무엇을 도와드릴까요?'];   // 기본 화면 · 기관 선택 화면
   var TOTAL = 6200, S0 = 100, raf = 0, bf = null, lb = null, lf = null, started = false, running = false;
   var landT = Math.random(), startR = { x: Math.random(), y: Math.random() };
-  var fromRight = false, phase = 0, rot = 0, el = 0, last = 0, px = null, py = null, fo = null, pts = null, S = 70;
+  var facing = 1, flipS = 1, fromRight = false, phase = 0, rot = 0, el = 0, last = 0, px = null, py = null, fo = null, pts = null, S = 70;
   var mq = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -67,9 +67,10 @@
     return { x: left + width * at01, y: top - 0.361 * S * 0.72, top: top };
   }
   function buildPath(g) {
+    tbl = null;
     var W = window.innerWidth, topMin = 64, avail = Math.max(g.top - topMin - 30, 60);
     var sx = W * (0.12 + 0.76 * startR.x), sy = topMin + avail * (0.05 + 0.2 * startR.y);
-    var dir = sx < g.x ? -1 : 1; fromRight = dir > 0; var  ex = g.x + dir * 130 * (S / S0), fr = [0.25, 0.1, 0.32, 0.18];
+    var dir = sx < g.x ? -1 : 1; fromRight = dir > 0; var  ex = g.x + dir * 130 * (S / S0), fr = [0.2, 0.13, 0.22, 0.14];
     pts = [{ x: sx, y: sy }];
     for (var i = 1; i <= 4; i++) pts.push({ x: lerp(sx, ex, i / 5), y: topMin + avail * fr[i - 1] });
     pts.push({ x: g.x + dir * 90 * (S / S0), y: g.y - 105 * (S / S0) });
@@ -77,16 +78,29 @@
     pts.push({ x: g.x, y: g.y });
   }
   function cr(p0, p1, p2, p3, t) { var t2 = t * t, t3 = t2 * t; return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); }
-  function at(u) {
+  function atRaw(u) {
     var n = pts.length - 1, f = clamp(u, 0, 0.99999) * n, i = Math.floor(f), t = f - i;
     var a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], d = pts[Math.min(i + 2, n)];
     return { x: cr(a.x, b.x, c.x, d.x, t), y: cr(a.y, b.y, c.y, d.y, t) };
   }
+  // 곡선 위를 '일정한 거리 간격'으로 가도록(길이 기준) 표를 만든다 — 점 사이 거리가 달라 속도가 끊기던 것을 없앤다
+  var tbl = null;
+  function mkTable() {
+    tbl = [{ u: 0, l: 0 }]; var N = 300, prev = atRaw(0), L = 0;
+    for (var i = 1; i <= N; i++) { var u = i / N, q = atRaw(u); L += Math.hypot(q.x - prev.x, q.y - prev.y); tbl.push({ u: u, l: L }); prev = q; }
+  }
+  function at(u) {
+    if (!tbl) mkTable();
+    var tot = tbl[tbl.length - 1].l, want = clamp(u, 0, 1) * tot, lo = 0, hi = tbl.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (tbl[m].l < want) lo = m; else hi = m; }
+    var span = tbl[hi].l - tbl[lo].l, k = span > 0 ? (want - tbl[lo].l) / span : 0;
+    return atRaw(lerp(tbl[lo].u, tbl[hi].u, k));
+  }
   function pose(x, y, rotDeg, sc, o, sx) {
     sx = sx == null ? 1 : sx;
     var fo2 = clamp(o, 0, 1);
-    lf.style.transform = 'rotate(' + lerp(15, -13, fo2).toFixed(2) + 'deg)';
-    lb.style.transform = 'rotate(' + lerp(-14, 8, fo2).toFixed(2) + 'deg)';
+    lf.style.transform = 'rotate(' + lerp(15, 1, fo2).toFixed(2) + 'deg)';
+    lb.style.transform = 'scaleX(' + lerp(0.62, 0.9, fo2).toFixed(3) + ')';   // 뒷날개: 돌리지 않고 폭만 접었다 편다(그림의 잘린 가장자리가 앞날개 뒤에 계속 가려지도록)
     bf.style.width = bf.style.height = S + 'px';
     bf.style.transform = 'translate3d(' + (x - S / 2).toFixed(2) + 'px,' + (y - S / 2).toFixed(2) + 'px,0) rotate(' + rotDeg.toFixed(2) + 'deg) scale(' + (sc * sx).toFixed(3) + ',' + sc.toFixed(3) + ')';
   }
@@ -94,7 +108,7 @@
   function frame(now) {
     if (!active()) { running = false; if (bf) bf.style.opacity = 0; return; }       // 안 보이면 멈춤(다시 보이면 이어서)
     var dt = Math.min(now - last, 40); last = now; el += dt;
-    var g = geom(); if (!pts) buildPath(g); else pts[pts.length - 1] = { x: g.x, y: g.y };
+    var g = geom(); if (!pts) buildPath(g); else { var le = pts[pts.length - 1]; if (Math.abs(le.x - g.x) > 2 || Math.abs(le.y - g.y) > 2) tbl = null; pts[pts.length - 1] = { x: g.x, y: g.y }; }
     var u = easeIO(el / TOTAL), p = at(u);
     var near = smooth((el / TOTAL - 0.66) / 0.34), fl = 1 - near, sec = el / 1000;
     var sc = lerp(0.14, 0.72, Math.pow(clamp(el / TOTAL, 0, 1), 0.85)), k = sc / 0.72;
@@ -108,8 +122,10 @@
     phase += dt / 1000 * hz * Math.PI * 2;
     var o = clamp(mean + 0.5 * amp * (Math.sin(phase) - 0.12 * Math.sin(2 * phase)), 0, 1);
     fo = fo == null ? o : fo + (o - fo) * (1 - Math.exp(-dt / 45));
-    // 오른쪽에서 출발하면 진행 방향(왼쪽)을 보도록 뒤집고, 앉기 직전에 천천히 원래 방향으로 돌아옴
-    var flip = fromRight ? 1 - 2 * (1 - smooth((el / TOTAL - 0.72) / 0.22)) : 1;
+    // 나비는 그림이 늘 오른쪽을 보므로, 진행 방향이 왼쪽이면 좌우를 뒤집어 갈 쪽을 보게 한다(속도 방향을 따라 부드럽게 돌아선다). 다 앉은 뒤에는 원래 오른쪽 모습.
+    var face = el / TOTAL > 0.97 ? 1 : (vx > 30 ? 1 : vx < -30 ? -1 : facing);
+    facing = face; flipS += (face - flipS) * (1 - Math.exp(-dt / 130));
+    var flip = flipS;
     pose(x, y, rot, sc, fo, flip);
     bf.style.opacity = smooth(el / 900).toFixed(2);
     raf = requestAnimationFrame(frame);
