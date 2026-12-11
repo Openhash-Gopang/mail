@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나만의 AI — SP 계층 구조</title>
@@ -13,9 +14,9 @@
 :root{--bg:#f8fafd;--ink:#1f1f1f;--sub:#444746;--line:#c4c7c5;--sel:#c2e7ff;--seltx:#004a77;--ok:#146c2e;--bar:#0f5223;--track:#c4eed0;--chipbg:#f0f4f9;--pri:#0b57d0;--out:#747775}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:#fff;color:var(--ink);font:14px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+body{background:#fff;color:var(--ink);font:14px/20px Pretendard,"Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:16px 14px 24px}
-h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0}
+h1.pg{font:400 20px/28px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0}
 .lead{color:var(--sub);margin:0 0 10px}
 .mi{display:block;flex:none}
 /* 무대: 이전 5탭 애니메이션(560px)보다 세로를 길게 — 740px */
@@ -41,7 +42,7 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .card{flex:1;min-width:0;background:#fff;border-radius:16px 16px 0 0;position:relative;display:flex;flex-direction:column;overflow:hidden}
 .scroll{flex:1;min-height:0;overflow:auto;padding:0 32px 28px}
 /* 대시보드 */
-.pgt{font:400 32px/40px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:20px 0 6px}
+.pgt{font:400 32px/40px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:20px 0 6px}
 .pgs{color:var(--sub);margin:0 0 14px}
 .pgs a{color:var(--pri);text-decoration:none;cursor:default}
 .sumbox{background:var(--track);color:#0f5223;border-radius:16px;padding:14px 18px;margin:0 0 14px;font-size:14px}
@@ -49,11 +50,11 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .sumbox[hidden]{display:none}
 .sec{border-top:1px solid var(--line);padding-top:6px}
 .sec:first-of-type{margin-top:6px}
-.sec h2{font:400 24px/32px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:14px 0 6px}
+.sec h2{font:400 24px/32px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:14px 0 6px}
 .blk{display:grid;grid-template-columns:182px 1fr;column-gap:0;padding:20px 0 22px}
 .blk+.blk{border-top:1px solid var(--line)}
 .art{width:140px;height:140px}
-.bt{font:500 16px/24px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0 12px}
+.bt{font:500 16px/24px Pretendard,"Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0 12px}
 .bd{color:var(--sub);margin:0 0 25px}
 .pr{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--sub);font-weight:500}
 .track{width:200px;height:6px;border-radius:3px;background:var(--track);overflow:hidden;flex:none}

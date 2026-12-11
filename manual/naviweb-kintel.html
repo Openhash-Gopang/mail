@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K-Intel 가상 심사</title>
@@ -12,13 +13,13 @@
 :root{--ink:#1f1f1f;--sub:#444746;--line:#e1e3e1;--line2:#c4c7c5;--ok:#146c2e;--pri:#0b57d0;--bg:#f8fafd;--err:#b3261e;--warn:#f9ab00}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:#fff;color:var(--ink);font:14px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+body{background:#fff;color:var(--ink);font:14px/20px Pretendard,"Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:0 32px 64px}
-h1.pg{font:400 32px/40px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:24px 0 4px}
+h1.pg{font:400 32px/40px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:24px 0 4px}
 html.emb h1.pg{display:none}
 .lead{margin:0 0 12px;color:var(--sub);line-height:1.65}
 p,dd,blockquote{line-height:1.65}
-h2{font:400 24px/30px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 16px}
+h2{font:400 24px/30px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 16px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin:12px 0 18px;flex-wrap:wrap}
 .tabs button{height:48px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:500 14px/20px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .tabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
@@ -87,7 +88,7 @@ ol.tl .sb{color:var(--sub);font-size:14px}
 .wz{display:grid;grid-template-columns:170px 1fr;gap:24px;margin:8px 0 12px;padding:8px 0 4px}
 @media(max-width:720px){.wz{grid-template-columns:1fr}.wz-art{display:none}}
 .wz-art svg{width:140px;height:110px}
-.wz-t{font:500 18px/26px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 4px}
+.wz-t{font:500 18px/26px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 4px}
 .wz-d{margin:0 0 12px;color:var(--sub)}
 .wz-pg{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 .wz-pg .bar{width:200px;height:6px;border-radius:3px;background:#c4eed0;overflow:hidden}
@@ -122,7 +123,7 @@ ol.tl .sb{color:var(--sub);font-size:14px}
 
 /* 변리사 AI 작성 보조 */
 .as{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;background:#fff}
-.as h3{font:500 16px/24px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 4px}
+.as h3{font:500 16px/24px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 4px}
 .as .sub{margin:0 0 10px;color:var(--sub);line-height:1.7}
 .as .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .as select{height:36px;border:1px solid #747775;border-radius:4px;padding:0 8px;font:inherit;background:#fff;color:var(--ink)}
@@ -697,7 +698,7 @@ button,input,select,textarea{font-size:14px}small{font-size:inherit}
     var v = tmVals(), d = new Date(), pad = function (n) { return ('0' + n).slice(-2); }, stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
     var rowsH = KINDS.trademark.steps.filter(function (s) { return s.id; }).map(function (s) { return '<tr><th>' + esc(s.n) + '</th><td>' + esc(v[s.id]).replace(/\n/g, '<br>') + '</td></tr>'; }).join('');
     var data = JSON.stringify({ kind: 'trademark', savedAt: d.toISOString(), approved: !!tmApproved, values: v }).replace(/</g, '\\u003c');
-    var html = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>상표 출원서 사본 ' + stamp + '</title><style>body{font:15px/1.6 sans-serif;margin:24px auto;max-width:760px}th{text-align:left;vertical-align:top;width:170px;padding:6px 10px;background:#f1f3f4}td{padding:6px 10px;border-bottom:1px solid #dadce0}table{border-collapse:collapse;width:100%}</style><h1>상표등록출원서 사본 (K-Intel)</h1><p>' + (tmApproved ? '승인됨' : '승인 전 초안') + ' · 저장 ' + d.toLocaleString('ko-KR') + ' · 특허청 제출본이 아니라 작성 사본입니다.</p><table>' + rowsH + '</table><script type="application/json" id="kintel-data">' + data + '<\/script></html>';
+    var html = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>상표 출원서 사본 ' + stamp + '</title><style>body{font:15px/1.6 Pretendard,sans-serif;margin:24px auto;max-width:760px}th{text-align:left;vertical-align:top;width:170px;padding:6px 10px;background:#f1f3f4}td{padding:6px 10px;border-bottom:1px solid #dadce0}table{border-collapse:collapse;width:100%}</style><h1>상표등록출원서 사본 (K-Intel)</h1><p>' + (tmApproved ? '승인됨' : '승인 전 초안') + ' · 저장 ' + d.toLocaleString('ko-KR') + ' · 특허청 제출본이 아니라 작성 사본입니다.</p><table>' + rowsH + '</table><script type="application/json" id="kintel-data">' + data + '<\/script></html>';
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'kintel-trademark-' + stamp + '.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     $('#tmMsg').textContent = '다운로드 폴더에 kintel-trademark-' + stamp + '.html 로 저장했습니다.';
   });

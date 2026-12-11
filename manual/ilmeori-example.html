@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>일머리 예시</title>
@@ -12,9 +13,9 @@
 :root{--bg:#f8fafd;--ink:#1f1f1f;--sub:#444746;--line:#c4c7c5;--sel:#c2e7ff;--seltx:#004a77;--ok:#146c2e;--bar:#0f5223;--track:#c4eed0;--chipbg:#f0f4f9;--pri:#0b57d0;--out:#747775}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:#fff;color:var(--ink);font:14px/20px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+body{background:#fff;color:var(--ink);font:14px/20px Pretendard,"Google Sans Text","Google Sans",Roboto,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:16px 14px 24px}
-h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0}
+h1.pg{font:400 20px/28px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0}
 .lead{color:var(--sub);margin:0 0 10px}
 .mi{display:block;flex:none}
 /* 무대: 이전 5탭 애니메이션(560px)보다 세로를 길게 — 740px */
@@ -40,7 +41,7 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .card{flex:1;min-width:0;background:#fff;border-radius:16px 16px 0 0;position:relative;display:flex;flex-direction:column;overflow:hidden}
 .scroll{flex:1;min-height:0;overflow:auto;padding:0 32px 28px}
 /* 대시보드 */
-.pgt{font:400 32px/40px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:20px 0 6px}
+.pgt{font:400 32px/40px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:20px 0 6px}
 .pgs{color:var(--sub);margin:0 0 14px}
 .pgs a{color:var(--pri);text-decoration:none;cursor:default}
 .sumbox{background:var(--track);color:#0f5223;border-radius:16px;padding:14px 18px;margin:0 0 14px;font-size:14px}
@@ -48,11 +49,11 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .sumbox[hidden]{display:none}
 .sec{border-top:1px solid var(--line);padding-top:6px}
 .sec:first-of-type{margin-top:6px}
-.sec h2{font:400 24px/32px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:14px 0 6px}
+.sec h2{font:400 24px/32px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:14px 0 6px}
 .blk{display:grid;grid-template-columns:182px 1fr;column-gap:0;padding:20px 0 22px}
 .blk+.blk{border-top:1px solid var(--line)}
 .art{width:140px;height:140px}
-.bt{font:500 16px/24px "Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0 12px}
+.bt{font:500 16px/24px Pretendard,"Google Sans Text","Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2px 0 12px}
 .bd{color:var(--sub);margin:0 0 25px}
 .pr{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--sub);font-weight:500}
 .track{width:200px;height:6px;border-radius:3px;background:var(--track);overflow:hidden;flex:none}
@@ -97,14 +98,14 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .card.in-det .dash{display:none}.card.in-det .det{display:block}
 .back{display:flex;align-items:center;gap:6px;margin:16px 0 0;color:var(--sub);font-size:14px}
 .back .ibtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin-left:-8px}
-.dt{font:400 28px/36px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:6px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.pill{font:500 14px/20px "Google Sans Text",Roboto,"Noto Sans KR",sans-serif;border-radius:8px;padding:6px 10px;background:#e9eef6;color:var(--ink)}
+.dt{font:400 28px/36px Pretendard,"Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:6px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{font:500 14px/20px Pretendard,"Google Sans Text",Roboto,"Noto Sans KR",sans-serif;border-radius:8px;padding:6px 10px;background:#e9eef6;color:var(--ink)}
 .pill.run{background:var(--sel);color:var(--seltx)}.pill.wait{background:#ffdf99;color:#5c4300}.pill.done{background:var(--track);color:#0f5223}
 .dd{color:var(--sub);margin:0 0 14px;max-width:640px}
 .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 24px;margin:0 0 20px;padding:14px 18px;border-radius:16px;background:var(--chipbg);font-size:14px}
 .meta span{display:block;color:var(--sub);font-size:14px}
 .meta b{font-weight:400;color:var(--ink)}
-.fh{font:500 14px/20px "Google Sans Text",Roboto,"Noto Sans KR",sans-serif;margin:0 0 10px}
+.fh{font:500 14px/20px Pretendard,"Google Sans Text",Roboto,"Noto Sans KR",sans-serif;margin:0 0 10px}
 .flds{display:grid;gap:12px;max-width:640px;margin:0 0 18px}
 .fld{border:1px solid var(--out);border-radius:4px;padding:8px 14px 8px;min-height:56px;background:#fff}
 .fld label{display:block;font-size:14px;line-height:20px;color:var(--sub)}
@@ -129,7 +130,7 @@ h1.pg{font:400 20px/28px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:2
 .foot{flex:none;border-top:1px solid var(--line);background:#fff;display:none;align-items:center;gap:12px;padding:10px 32px}
 .card.in-det .foot{display:flex}
 .foot .sp{flex:1}.foot .tx{color:var(--sub);font-size:14px}
-.btn{height:40px;border-radius:20px;padding:0 24px;font:500 14px/40px "Google Sans Text",Roboto,"Noto Sans KR",sans-serif;border:0;background:transparent;color:var(--pri)}
+.btn{height:40px;border-radius:20px;padding:0 24px;font:500 14px/40px Pretendard,"Google Sans Text",Roboto,"Noto Sans KR",sans-serif;border:0;background:transparent;color:var(--pri)}
 .btn.fill{background:var(--pri);color:#fff}.btn.dis{background:#e1e3e1;color:#8e918f}
 /* 시연 조작줄(Play Console 화면 밖) */
 .bar{display:flex;gap:8px;align-items:center;padding:9px 2px 0;flex-wrap:wrap}
