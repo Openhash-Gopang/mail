@@ -84,6 +84,7 @@
       window.addEventListener('message', function (e) { if (e.origin !== location.origin) return; var d = e.data; if (d && d.type === 'klaw-fold') document.body.classList.toggle('klaw-fold', !!d.fold); });
       // 법원 업무 AI(2026-12-12): K-Law 화면의 '법원 업무 AI' 탭에서 입력하면 우하단 대화창을 열어 법원 SP(manual/sp/SP-COURT_v0.1.md)를 부르고, 입력한 말을 첫 질문으로 보낸다.
       var courtSpText = null;
+      function nwLoggedIn() { try { return !!(window.HondiAuth && HondiAuth.isLoggedIn()); } catch (x) { return false; } }   // 로그인하지 않은 사용자는 AI 기능(법원 업무 AI·도우미 호출)을 쓸 수 없다. 확인하지 못하면 막는다.
       function courtSp() {
         if (courtSpText) return Promise.resolve(courtSpText);
         return fetch('manual/sp/SP-COURT_v0.1.md?v=20261212c', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('sp'); return r.text(); })
@@ -95,6 +96,7 @@
         var hf = document.getElementById('hchat-frame');
         if (!hf || e.source !== hf.contentWindow || typeof _hcOrigin !== 'function' || !_hcOrigin(e)) return;
         function say(m) { try { HondiChat.say(m); } catch (x) { /* 대화창 없음 */ } }
+        if (!nwLoggedIn()) { say('로그인한 뒤에 쓸 수 있습니다. 나비웹에 먼저 로그인해 주세요.'); return; }
         var url = String(d.url || ''), goal = String(d.goal || '').replace(/\s+/g, ' ').trim().slice(0, 600), okHost = false;
         try { var u = new URL(url); okHost = u.protocol === 'https:' && /(^|\.)(scourt\.go\.kr|iros\.go\.kr|courtauction\.go\.kr)$/.test(u.hostname); } catch (x) { okHost = false; }
         if (!okHost || !goal) { say('법원 업무 도우미 호출의 주소가 올바르지 않아 실행하지 않았습니다.'); return; }
@@ -112,6 +114,7 @@
         var d = e.data; if (!d || d.type !== 'klaw-court-ops-ask') return;
         var fr0 = document.getElementById('klawcourt-frame'); if (!fr0 || e.source !== fr0.contentWindow) return;
         var text = String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, 2000); if (!text || !window.HondiChat) return;
+        if (!nwLoggedIn()) { try { e.source.postMessage({ type: 'klaw-court-ops-denied' }, location.origin); } catch (x) { /* 화면이 닫힘 */ } return; }
         courtSp().then(function (sp) {
           HondiChat.setSp({ type: 'hondi-embed-sp', sp: 'inline:court:v0.1', spText: sp, label: '법원 업무 AI', greeting: '법원 업무 AI입니다. 어떤 업무를 보시겠습니까?', autoAsk: text, role: '', context: '' });
           HondiChat.open();
@@ -122,7 +125,7 @@
       host.parentNode.insertBefore(pn, host.nextSibling);
     }
     var f = document.getElementById('klawcourt-frame');
-    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261212c');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261212d');
     return pn;
   }
   // K-Law 제목 오른쪽 단추 셋(2026-12-10): 'K-Law v○.○'(항상 최신 방법론), 합의·판결 설계 근거, 필드 테스트. K-Law 화면이 열려 있을 때만 보인다.
