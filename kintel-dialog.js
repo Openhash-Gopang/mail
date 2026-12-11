@@ -7,7 +7,7 @@
  * 화면(manual/naviweb-kintel.html, 같은 출처 iframe#kintel-frame)의 window.kintelForm 만 쓴다. 전역: window.KintelDialog */
 (function (root) {
   'use strict';
-  var SLOT = 'K-Intel 선행기술 검색', GSLOT = 'K-Intel 상품 DB 갱신', GURL = 'https://www.kipo.go.kr/ko/kpoContentView.do?menuCd=SCD0201120', lastNudge = '', undo = null, statusOn = false, fileOn = false, gPanel = null, gLast = 0;
+  var SLOT = 'K-Intel 선행기술 검색', GSLOT = 'K-Intel 상품 DB 갱신', ASLOT = 'K-Intel 출원인 확인', GURL = 'https://www.kipo.go.kr/ko/kpoContentView.do?menuCd=SCD0201120', lastNudge = '', undo = null, statusOn = false, fileOn = false, gPanel = null, gLast = 0;
   function form() {
     try { var f = document.getElementById('kintel-frame'); var w = f && f.contentWindow; return w && w.kintelForm ? w.kintelForm : null; } catch (e) { return null; }
   }
@@ -34,11 +34,13 @@
     '~~~kintel-fill\n【항목 이름】\n본문\n~~~\n' +
     '청구범위는 `【청구범위】` 아래 `청구항 1. …` 줄들로 쓴다. 출원 종류를 바꿔야 하면 블록 첫 줄에 `종류: 특허|실용신안|상표|디자인`을 쓴다. 선행기술 검색이 필요하면 사용자가 원할 때 나비웹 도우미에게 맡길 수 있다: 답 끝에 `~~~kintel-agent\n{"query":"검색어"}\n~~~`. 블록 밖의 설명은 짧게, 한국어로, 등록·거절 같은 심사 결과는 말하지 않는다.';
   var GOODS_RULE = '[상표 지정상품 규칙] 지정상품·서비스업의 명칭·류·유사군코드는 아래 “상품 DB”(지식재산처 고시상품명칭)와 [지정상품 검증]에 나온 것만 확정 명칭으로 쓴다. 기억으로 고시 명칭이나 유사군코드를 지어내지 않는다. “일치”는 그대로 쓰고, “비슷한 고시 명칭”은 제안만 하며, “고시 명칭에 없음”은 심사에서 보정을 요구받을 수 있다고 알린다. 사용자가 상품 DB 갱신을 말하거나 상품 DB 가 없거나 “오래됨”이면(없으면 먼저 사용자에게 알리고), 답 끝에 `~~~kintel-agent\n{"task":"goods-refresh"}\n~~~` 를 붙여 나비웹 도우미로 갱신하자고 제안한다(받은 파일은 사용자가 확인해야 DB 에 들어간다). 선행 상표와 지정상품이 겹치는지는 KIPRIS 에서 확인한 것만 말한다.';
+  /* 상표 출원서는 사용자가 아니라 변리사 AI 와 도우미가 채운다. 사용자는 승인만 한다. */
+  var TM_RULE = '[상표 출원서 작성 규칙] 상표 출원서의 항목은 사용자에게 값을 달라고 묻지 말고 네가 정해 `~~~kintel-fill` 로 직접 채운다. 사용자는 마지막에 [승인]만 한다. (1) 출원인·출원인 코드: 직접 지어내지 말고, 비어 있으면 답 끝에 `~~~kintel-agent\n{"task":"applicant-read"}\n~~~` 를 붙여 나비웹 도우미가 특허로 로그인 계정의 출원인 정보를 읽어 채우게 한다. 명의(개인·법인)는 사용자가 이 대화에서 말한 사실과 도우미가 읽은 출원인 목록 중 맞는 것으로 네가 고르고, 고른 이유를 한 줄로 말한다. 맞는 명의가 없으면 그것만 알린다. (2) 지정상품·서비스업과 류(38류 등)는 사용자가 말한 서비스와 상품 DB, 선행 상표 위험을 보고 네가 정한다: 포함하는 류와 뺀 류를 이유 한 줄씩과 함께 밝히고, 확정 명칭은 DB 에 있는 것만 쓴다. (3) 상표 유형·상표의 설명·견본 파일명·우선권도 네가 쓴다(견본 파일 선택은 사용자 몫이라 이름만 적는다). (4) 사용자에게 묻는 것은 사용자만 아는 사실이 꼭 필요할 때 한 번에 하나만, 나머지는 [확인 필요: 무엇]으로 남긴다. 제출·수수료·로그인은 사용자가 직접 한다고만 알린다.';
   function goodsCtx(F, userText) {
     try {
       if (!root.KintelGoods) return '';
       var G = root.KintelGoods; G.load();
-      return '\n\n' + G.describe(F.get('goods'), userText) + '\n\n' + GOODS_RULE;
+      return '\n\n' + G.describe(F.get('goods'), userText) + '\n\n' + GOODS_RULE + '\n\n' + TM_RULE;
     } catch (e) { return ''; }
   }
   function wrap(text) {
@@ -104,8 +106,26 @@
       say(ok ? '나비웹 도우미가 지식재산처 누리집에서 최신 고시상품명칭 엑셀을 받아 옵니다. 누리집 접근을 허용하라는 안내가 나오면 허용해 주세요. 파일이 도착하면 넣을지 여쭙겠습니다.' : '도우미에 맡기지 못했습니다. 확장 프로그램이 켜져 있는지 확인해 주세요.');
     }));
   }
+  function startApplicant(panel) {
+    panel.appendChild(btn('나비웹 도우미로 특허로 출원인 정보 읽기', async function () {
+      var self = this; self.disabled = true;
+      if (!root.NaviAgent) { self.disabled = false; say('나비웹 도우미를 부를 수 없는 화면입니다.'); return; }
+      var info = null; try { info = await NaviAgent.detect(); } catch (e) { info = null; }
+      if (!info) { self.disabled = false; say('나비웹 도우미(Chrome 확장)가 연결되지 않았습니다. 확장을 켠 뒤 다시 눌러 주세요.'); return; }
+      hookStatus();
+      var goal = '특허로(https://www.patent.go.kr)에 로그인된 계정의 출원인 정보를 읽기만 하세요. 로그인 화면이 나오면 사용자가 공동인증서로 직접 로그인하도록 넘기고 기다리세요(인증서·비밀번호는 절대 대신 입력하지 마세요). 화면 위쪽에 보이는 로그인 사용자 이름과 특허고객번호(출원인 코드, 12자리 숫자)를 읽고, 가능하면 My특허로의 특허고객정보 조회 화면에서 등록된 출원인(개인·법인)의 성명(명칭)·출원인 코드·주소도 읽으세요. 화면에 보이는 그대로만 적고 모르는 값은 빼세요. report_status 의 note 에 한 출원인당 한 줄로 “성명|출원인코드|주소” 형식으로 적어 state "sent" 로 보고하세요. 어떤 것도 입력·수정·제출하지 마세요.';
+      var ok = false; try { ok = await NaviAgent.queue({ playbook: '', goal: goal, title: 'K-Intel 출원인 확인', slot: ASLOT, url: 'https://www.patent.go.kr' }); } catch (e) { ok = false; }
+      self.disabled = false;
+      say(ok ? '나비웹 도우미가 특허로에서 출원인 정보를 읽습니다. 로그인이 필요하면 공동인증서 로그인만 직접 해 주세요. 읽은 값은 출원서에 넣고 알려 드리겠습니다.' : '도우미에 맡기지 못했습니다. 확장 프로그램이 켜져 있는지 확인해 주세요.');
+    }));
+  }
+  function fmtCode(c) { c = String(c || '').replace(/\D/g, ''); return c.length === 12 ? c[0] + '-' + c.slice(1, 5) + '-' + c.slice(5, 11) + '-' + c[11] : String(c || ''); }
+  function takeApplicants(note) {
+    return String(note || '').split(/\n+/).map(function (l) { var a = l.split('|').map(function (x) { return x.trim(); }); return a.length >= 2 && a[0] ? { name: a[0], code: fmtCode(a[1]), addr: a[2] || '' } : null; }).filter(Boolean);
+  }
   function startAgent(q, F, panel) {
     if (q && q.task === 'goods-refresh') return startGoodsRefresh(panel);
+    if (q && q.task === 'applicant-read') return startApplicant(panel);
     var query = clip(q && q.query, 80); if (!query) return;
     panel.appendChild(btn('나비웹 도우미로 선행기술 검색: ' + query, async function () {
       var self = this; self.disabled = true;
@@ -123,6 +143,21 @@
   function hookStatus() {
     if (statusOn || !root.NaviAgent || !NaviAgent.onStatus) return; statusOn = true;
     NaviAgent.onStatus(function (s) {
+      if (s && String(s.label || '').indexOf(ASLOT) >= 0) {
+        if (s.state === 'failed') { say('출원인 정보를 읽지 못했습니다. ' + (s.note || '') + ' 특허로 로그인 상태를 확인하고 다시 말씀해 주세요.'); return; }
+        if (s.state === 'sent') {
+          var L = takeApplicants(s.note), F = form();
+          if (!L.length) { say('도우미가 출원인 정보를 읽지 못했습니다. ' + (s.note || '')); return; }
+          var f = L[0], put = [];
+          if (F && F.kind() === 'trademark') {
+            if (!F.get('applicant') && F.set('applicant', f.name)) put.push('출원인 ' + f.name);
+            if (!F.get('applicantCode') && f.code && F.set('applicantCode', f.code)) put.push('출원인 코드 ' + f.code);
+            if (put.length) F.refresh();
+          }
+          say('도우미가 특허로에서 읽은 출원인입니다:\n' + L.map(function (x) { return '- ' + x.name + ' / ' + x.code + (x.addr ? ' / ' + x.addr : ''); }).join('\n') + (put.length ? '\n\n출원서에 넣었습니다: ' + put.join(', ') + '. 명의가 맞지 않으면 “법인 명의로”처럼 말씀해 주세요. 제가 목록에서 맞는 출원인으로 바꾸겠습니다.' : '\n\n출원인 칸은 이미 채워져 있어 그대로 두었습니다.'));
+        }
+        return;
+      }
       if (s && String(s.label || '').indexOf(GSLOT) >= 0) {
         if (s.state === 'failed') say('상품 DB 갱신을 끝내지 못했습니다. ' + (s.note || '') + ' 누리집 접근 허용·로그인 요구 여부를 확인하고 다시 말씀해 주세요.');
         else if (s.state === 'sent' && s.note) say('도우미 보고: ' + s.note);
@@ -156,11 +191,12 @@
       var gs = KintelGoods.status();
       if ((!gs.has || gs.stale) && Date.now() - gLast > 600000) { gLast = Date.now(); say2((gs.has ? '상품 DB 를 받은 지 ' + gs.ageDays + '일이 지났습니다. ' : '지정상품을 고시 명칭과 대조하려면 상품 DB 가 필요합니다. ') + '“상품 DB 를 갱신해 주세요”라고 하시면 나비웹 도우미가 지식재산처 누리집에서 최신 고시상품명칭 엑셀을 받아 옵니다.'); return; }
     }
+    if (s.kind === 'trademark' && !F.get('applicant')) { say2('상표 출원서는 제가 초안을 쓰고, 출원인 정보는 나비웹 도우미가 특허로에서 읽어 옵니다. 지정상품·류(38류 포함 여부)도 제가 정해 이유와 함께 보여 드립니다. “상표 출원서 초안 만들어 주세요”라고 하시면 시작하고, 마지막에 승인만 하시면 됩니다.'); return; }
     var msg = s.next ? '지금은 **' + s.next.n + '** 차례입니다(' + s.done.length + '/' + s.req.length + ' 완료). “' + s.next.n + ' 써 주세요”라고 하시면 제가 초안을 서식에 씁니다. 직접 쓰실 내용이 있으면 말씀해 주세요.'
       : '필수 항목을 모두 채웠습니다. 화면의 ‘출원서 점검’ 결과를 확인하고, 선행기술이 있으면 알려 주세요. 가상 심사를 돌려 보시겠어요? “선행기술을 도우미로 찾아 주세요”라고 하시면 KIPRIS 검색을 맡깁니다.';
     say2(msg);
   }
   function say2(t) { try { InfraHost.say(t, false); } catch (e) { /* 대화창 없음 */ } }
   function hooks() { try { if (root.KintelGoods) KintelGoods.load(); hookFile(); } catch (e) { /* DB 없이도 동작 */ } setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply }; }
-  root.KintelDialog = { goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
+  root.KintelDialog = { goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, TM_RULE: TM_RULE, takeApplicants: takeApplicants, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
 })(typeof window !== 'undefined' ? window : globalThis);

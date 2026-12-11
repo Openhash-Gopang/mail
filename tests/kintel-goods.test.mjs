@@ -128,6 +128,16 @@ test('대화창: goods-refresh 블록 → 도우미 호출(상품 DB 갱신 슬�
   const putBtn = made.find((b) => b._f && /상품 DB 에 넣기/.test(String(b.textContent))); assert.ok(putBtn);
   await putBtn._f.call(putBtn); assert.equal(e.K.status().has, true); assert.ok(e.said.some((t) => /상품 DB 를 갱신했습니다/.test(t)));
 });
+test('대화창: 상표 출원서는 사용자에게 묻지 않고 AI·도우미가 채운다(출원인 읽기 → 칸 채움)', async () => {
+  const e = await dialogEnv(); const out = e.D.wrap('초안 만들어 주세요');
+  assert.match(out, /\[상표 출원서 작성 규칙\]/); assert.match(out, /applicant-read/); assert.match(out, /38류/); assert.match(out, /사용자는 마지막에 \[승인\]만/);
+  assert.deepEqual(JSON.parse(JSON.stringify(e.D.takeApplicants('도영민|420110267790|제주\n에이아이시티 주식회사|4-2026-000001-0|'))), [{ name: '도영민', code: '4-2011-026779-0', addr: '제주' }, { name: '에이아이시티 주식회사', code: '4-2026-000001-0', addr: '' }]);
+  const made = []; const btnEl = () => ({ style: {}, set onclick(f) { this._f = f; }, remove() {}, appendChild() {} });
+  e.ctx.document.createElement = () => { const b = btnEl(); made.push(b); return b; };
+  const r = e.D.onReply('쓰겠습니다.\n\n~~~kintel-agent\n{"task":"applicant-read"}\n~~~'); r.attach({ appendChild(x) { return x; } });
+  const b = made.find((m) => m._f && /출원인 정보 읽기/.test(String(m.textContent))); assert.ok(b); await b._f.call(b);
+  assert.equal(e.queued[0].slot, 'K-Intel 출원인 확인'); assert.match(e.queued[0].goal, /대신 입력하지 마세요/); assert.match(e.queued[0].goal, /입력·수정·제출하지 마세요/);
+});
 test('desktop: 상품 DB 모듈을 대화창보다 먼저 싣는다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(d.indexOf('kintel-goods.js') > 0 && d.indexOf('kintel-goods.js') < d.indexOf('kintel-dialog.js'));
