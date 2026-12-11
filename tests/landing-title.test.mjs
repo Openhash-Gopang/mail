@@ -54,3 +54,10 @@ test('?: 누르면 숨김을 호출하고, 좁은 화면에서도 소개 버튼�
   assert.ok(h.includes('.chat-landing-title .lt-q.nv-off{display:none}'));
   assert.ok(!h.includes('.side-intro{display:none}') && h.includes('.side-nav:not(.sn-open) .side-intro{opacity:1;pointer-events:auto}}'));
 });
+
+test('나비는 아무 곳에나 앉고(글자 위·입력 필드 윗선), 앉은 뒤 날개를 천천히 젓는다', () => {
+  const b = R('butterfly-landing.js');
+  assert.ok(b.includes("KINDS = ['navi', 'first', 'input']") && b.includes('Math.random() * KINDS.length'));
+  assert.ok(b.includes("getElementById('cmp-input')"));
+  assert.ok(b.includes('lerp(2.6, 0.55,') && b.includes('lerp(0.85, 0.5,'));
+});
