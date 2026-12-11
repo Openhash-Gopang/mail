@@ -334,3 +334,8 @@ test('나만의 AI 를 눌러도 왼쪽 메뉴 전체가 접히지 않는다(하
   const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.match(html, /if \(e\.target\.closest\('#tab-btn-mypar,\.nw-sub-tg'\)\) return;/);
 });
+
+test('메뉴 묶음 머리글은 눌러도 검은 테두리가 생기지 않는다', () => {
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.match(css, /\.nw-grp-h:focus,\.nw-grp-h:focus-visible\{outline:none/);
+});
