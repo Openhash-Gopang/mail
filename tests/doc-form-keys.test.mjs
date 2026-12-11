@@ -24,3 +24,9 @@ test('desktop.html: 서류를 고르면 서식 DB 키를 서류 쪽에 함께 �
   assert.match(html, /type: 'navi-doc-submit', text: t, pick: !!pick, resume: !!resume, formKey: fk \|\| undefined/);
   assert.match(html, /async function _cmpDocComboPick\(b\)/);
 });
+
+test('서식 DB 키 연결표: 이름이 조금 다른 목록 항목(alias)은 같은 서식 키를 가리킨다', () => {
+  const al = j.keys.filter(k => k.alias);
+  assert.ok(al.length >= 4);
+  for (const a of al) assert.ok(j.keys.some(k => !k.alias && k.name === a.name && k.agency === a.agency && k.formNo === a.formNo), a.alias);
+});
