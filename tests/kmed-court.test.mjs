@@ -153,3 +153,12 @@ test('K-Intel 페이지: 변리사 AI 작성 보조·청구항·도면 도구가
   assert.doesNotMatch(js, /innerHTML\s*=\s*out\b/, 'AI 원문을 그대로 innerHTML 에 넣지 않는다');
   assert.match(pg, /parseDraft/);
 });
+
+test('K-Intel 페이지: 본문 글자는 좌측 메뉴와 같은 14px, 다음에 할 항목은 파란색으로 깜박인다(2026-12-11)', () => {
+  const pg = readFileSync(new URL('../manual/naviweb-kintel.html', import.meta.url), 'utf8');
+  const css = pg.slice(pg.indexOf('<style>'), pg.indexOf('</style>'));
+  assert.doesNotMatch(css, /font-size:1[23]px|font:(?:\d+ )?1[23]px/, '본문에 12·13px 없음');
+  assert.match(css, /button,input,select,textarea\{font-size:14px\}/);
+  assert.match(css, /li\.st\.next[^{]*\{[^}]*var\(--pri\)/); assert.match(css, /@keyframes nxBlink/); assert.match(css, /prefers-reduced-motion/);
+  assert.match(pg, /classList\.toggle\('next'/);
+});
