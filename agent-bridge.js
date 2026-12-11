@@ -127,9 +127,11 @@
   // 도우미에게 맡긴 일이 진행 중일 때, 이 입력이 그 일에 대한 답·추가 정보인지(true) 새 요청·질문인지(false) 가른다.
   var NEW_QUESTION = /[?？]\s*$|어떻게|뭐야|뭔가요|무엇|무슨|얼마|언제|어디|왜\s|알려\s*(?:줘|주세요)|설명해/;
   var NEW_ORDER = /(?:발급|발행|출력|작성|검색|번역|요약|예약|주문|송금)[^.]{0,12}(?:해\s*(?:줘|주세요|줄래)|줘|주세요|부탁)|(?:보내|찾아|열어|만들어|써)\s*(?:줘|주세요|줄래)|(?:신고|신청|등록)\s*해\s*(?:줘|주세요|줄래)/;
+  // 2026-12-11: "○○과에 전화해서 …물어봐 줘"는 진행 중인 도우미 작업의 답이 아니라 새 요청(나비 전화)이다 — 도우미로 넘기지 않는다
+  var NEW_CALL = /전화\s*(?:해서|하여|해\s*(?:줘|서|봐)|를?\s*걸어)|통화\s*(?:해|하)/;
   function isFollowUp(text) {
     var t = String(text || '').trim();
-    return !!t && !NEW_QUESTION.test(t) && !NEW_ORDER.test(t);
+    return !!t && !NEW_QUESTION.test(t) && !NEW_ORDER.test(t) && !NEW_CALL.test(t);
   }
   function homeDoc(label) { var s = String(label || ''); return s.slice(-HOME_SLOT_MARK.length) === HOME_SLOT_MARK ? s.slice(0, -HOME_SLOT_MARK.length) : ''; }
   var seq = 0, pending = {};
