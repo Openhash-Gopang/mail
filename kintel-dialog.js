@@ -212,6 +212,6 @@
     say2(msg);
   }
   function say2(t) { try { InfraHost.say(t, false); } catch (e) { /* 대화창 없음 */ } }
-  function hooks() { try { if (typeof setInterval === 'function') setInterval(function () { try { syncKind(); } catch (e) { /* 화면이 아직 없음 */ } }, 1200); syncKind(false); } catch (e) { /* 폴링 없이도 동작 */ } try { if (root.KintelGoods) KintelGoods.load(); hookFile(); } catch (e) { /* DB 없이도 동작 */ } setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply }; }
+  function hooks() { try { if (typeof setInterval === 'function') setInterval(function () { try { syncKind(); } catch (e) { /* 화면이 아직 없음 */ } }, 1200); syncKind(false); } catch (e) { /* 폴링 없이도 동작 */ } try { if (root.KintelGoods) KintelGoods.load(); hookFile(); } catch (e) { /* DB 없이도 동작 */ } setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply, screenNote: false }; }
   root.KintelDialog = { syncKind: syncKind, goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, TM_RULE: TM_RULE, takeApplicants: takeApplicants, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
 })(typeof window !== 'undefined' ? window : globalThis);

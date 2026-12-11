@@ -146,6 +146,11 @@ test('대화창: 출원 종류가 바뀌면 예시·안내와 다음 작업 제�
   assert.match(ex.at(-1).l[0], /상표 출원서 초안/); assert.doesNotMatch(ex.at(-1).l.join(' '), /청구항/);
   assert.ok(e.said.some((t) => /상표\*\*\(으\)로 바뀌었습니다/.test(t)), '종류 변경을 대화창에 알린다');
 });
+test('대화창 공통: 모든 인프라 화면에서 화면 요약을 붙이고 바뀌면 알린다(K-Intel 은 자체 안내라 알림 줄 생략)', () => {
+  const h = readFileSync(new URL('../infra-host.js', import.meta.url), 'utf8');
+  assert.match(h, /function _ihScreenText/); assert.match(h, /화면이 바뀌었습니다/); assert.match(h, /typeof _ih\.cfg\.wrap !== 'function'/); assert.match(h, /screenNote !== false/);
+  assert.match(readFileSync(new URL('../kintel-dialog.js', import.meta.url), 'utf8'), /screenNote: false/);
+});
 test('desktop: 상품 DB 모듈을 대화창보다 먼저 싣는다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(d.indexOf('kintel-goods.js') > 0 && d.indexOf('kintel-goods.js') < d.indexOf('kintel-dialog.js'));

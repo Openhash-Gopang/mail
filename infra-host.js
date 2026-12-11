@@ -25,6 +25,7 @@ function _ihEnter(cfg) {
   HondiChat.setSp({ type: 'hondi-embed-sp', sp: cfg.sp, spText: cfg.spText || undefined, label: cfg.label || '', greeting: String(cfg.greeting || '').slice(0, 300), role: '', context: '' });   // spText 가 있으면 인라인 SP(infra-sp.js, v0.1)
   setTimeout(function () { if (_ih.active && !_ih.ready) { _ih.ready = true; _ih.queue.splice(0).forEach(function (m) { HondiChat.post(m); }); } }, 5000);   // 준비 신호가 늦어도 말은 전한다
   if (!_ih.fabHooked) { _ih.fabHooked = true; var prev = HondiChat.onFab; HondiChat.onFab = function () { if (_ih.active) { _ihToggle(); return true; } return typeof prev === 'function' ? prev() : false; }; }
+  _ih.sig = null; _ihWatch();
   _ihBuild(); var fab = _el('hchat-fab'); if (fab) fab.setAttribute('aria-label', cfg.label + ' 대화');
   _ihRefresh();
   try { HondiChat.notify(); } catch (x) {}   // 아이콘에 점으로 알린다
@@ -84,6 +85,34 @@ function _ihExamples(list, ph) {
   inp.placeholder = c.placeholder || '말씀해 주세요'; ex.textContent = '';
   c.examples.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { _ihSend(t); }; ex.appendChild(b); });
 }
+/* ===== 화면 따라가기(2026-12-11, 주피터 지시): 모든 화면·탭·하위 화면에서 대화창이 지금 화면을 안다 =====
+ * 1) 활성 탭·화면 제목·선택된 하위 탭/단계/종류(iframe 포함, 같은 출처)를 읽어 한 줄 요약(화면 이름과 선택 상태만, 본문 글은 읽지 않는다)으로 만든다.
+ * 2) 요약이 바뀌면 대화창에 "화면이 바뀌었습니다" 알림 줄을 더하고, 3) 말을 보낼 때(cfg.wrap 이 없는 화면) 현재 화면 요약을 자동으로 붙인다.
+ * cfg.screenNote === false 인 화면(K-Intel 처럼 화면 쪽 코드가 직접 안내하는 화면)은 알림 줄만 생략한다. */
+function _ihTxt(e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : ''; }
+function _ihVis(e) { return !!(e && (e.offsetParent !== null || (e.getClientRects && e.getClientRects().length))); }
+function _ihDigest(doc, depth) {
+  var out = [], root = doc.querySelector('.tab-panel.active') || doc.body; if (!root) return out;
+  var nav = doc.querySelector('.side-nav .nav-btn.active'); if (nav && depth === 0) out.push('메뉴: ' + _ihTxt(nav));
+  var h = Array.prototype.filter.call(root.querySelectorAll('h1,h2'), _ihVis)[0]; if (h) out.push('제목: ' + _ihTxt(h));
+  var sel = Array.prototype.filter.call(root.querySelectorAll('[role=tab][aria-selected=true],[aria-current=page],[aria-current=step],.tab.on,.tabs .on,.seg .on,.sub-nav .active,.subtab.active,.tab-btn.active'), _ihVis).slice(0, 5).map(_ihTxt).filter(Boolean);
+  if (sel.length) out.push('선택됨: ' + sel.join(' / '));
+  var rd = Array.prototype.filter.call(root.querySelectorAll('input[type=radio]:checked'), function (r) { return r.name && !/^(runMode)$/.test(r.name); }).slice(0, 4).map(function (r) { var l = r.closest('label'); return _ihTxt(l) || r.value; }).filter(Boolean);
+  if (rd.length) out.push('고른 항목: ' + rd.join(' / '));
+  var fr = Array.prototype.filter.call(root.querySelectorAll('iframe'), _ihVis)[0];
+  if (fr && depth < 2) { try { var d2 = fr.contentDocument; if (d2 && d2.body) { var t2 = (d2.title || '').slice(0, 40); if (t2) out.push('안쪽 화면: ' + t2); out = out.concat(_ihDigest(d2, depth + 1).filter(function (x) { return x.indexOf('메뉴:') !== 0; })); } } catch (x) { /* 다른 출처 — 읽지 않는다 */ } }
+  return out;
+}
+function _ihScreenText() { try { var a = _ihDigest(document, 0); return a.length ? a.join('\n') : ''; } catch (e) { return ''; } }
+function _ihWatch() {
+  if (_ih.watchTimer || typeof setInterval !== 'function') return;
+  _ih.watchTimer = setInterval(function () {
+    if (!_ih.active || !_ih.cfg) { _ih.sig = null; return; }
+    var t = _ihScreenText(); if (_ih.sig === null || _ih.sigKey !== _ih.cfg.key) { _ih.sig = t; _ih.sigKey = _ih.cfg.key; return; }
+    if (t === _ih.sig) return; _ih.sig = t;
+    if (t && _ih.cfg.screenNote !== false) _ihNote('화면이 바뀌었습니다 — ' + t.split('\n').filter(function (x) { return /^(제목|선택됨|고른 항목)/.test(x); }).map(function (x) { return x.replace(/^[^:]+: /, ''); }).join(' · '));
+  }, 1000);
+}
 function _ihToggle() {
   var p = _el('ichat-panel'); if (!p) return;
   _ih.open = !p.classList.contains('open'); p.classList.toggle('open', _ih.open);
@@ -104,7 +133,8 @@ function _ihSend(text) {
   _ihBubble('user', text); _ihKeep('user', text);
   if (_ih.hook) { var hr = null; try { hr = _ih.hook(text, _ih.cfg.key); } catch (e) { hr = null; } if (typeof hr === 'string' && hr) { _ihBubble('assistant', hr, _orgMd(hr)); _ihKeep('assistant', hr); return; } }   // 화면이 직접 처리하는 말(예: 시장의 상품 찾기)은 SP 에 보내지 않고 화면 답을 보여 준다
   var wb = _ihBubble('assistant', '', '<span class="org-wait" role="status"><i aria-hidden="true">⏳</i><span>답변 준비 중<span class="org-dots"></span></span></span>');
-  var out = text; if (_ih.cfg && typeof _ih.cfg.wrap === 'function') { try { var w = _ih.cfg.wrap(text); if (typeof w === 'string' && w) out = w; } catch (e) { out = text; } }   // 화면 상태 등 자동 첨부(화면에는 사용자가 쓴 말만 보인다)
+  var out = text; if (_ih.cfg && typeof _ih.cfg.wrap !== 'function') { var sc = _ihScreenText(); if (sc) out = '[화면 상태 — 자동 첨부, 사용자가 쓴 말 아님. 사용자가 지금 보고 있는 화면이며, 답은 이 화면 기준으로 한다. 이전 대화와 화면이 다르면 지금 화면을 따른다]\n' + sc + '\n\n[사용자의 말]\n' + text; }
+  if (_ih.cfg && typeof _ih.cfg.wrap === 'function') { try { var w = _ih.cfg.wrap(text); if (typeof w === 'string' && w) out = w; } catch (e) { out = text; } }   // 화면 상태 등 자동 첨부(화면에는 사용자가 쓴 말만 보인다)
   var id = 'ic' + Date.now(), m = { type: 'hondi-embed-sp-ask', id: id, text: out };
   _ih.busy = true; _ih.pending[id] = { el: wb, key: _ih.cfg.key };
   setTimeout(function () {   // SP 가 늦으면 알린다
@@ -134,5 +164,5 @@ function _ihSay(text, open) {
   _ihBubble('assistant', text, _orgMd(text)); _ihKeep('assistant', text);
   var p = _el('ichat-panel'); if (open && p && !p.classList.contains('open')) _ihToggle();
 }
-window.InfraHost = { setExamples: _ihExamples, examples: function () { return (_ih.cfg && _ih.cfg.examples) || []; }, hook: function (f) { _ih.hook = typeof f === 'function' ? f : null; }, say: _ihSay, enter: _ihEnter, leave: _ihLeave, ask: _ihAsk, cur: function () { return _ih.active && _ih.cfg ? _ih.cfg.key : ''; }, active: function () { return _ih.active; } };
+window.InfraHost = { screen: _ihScreenText, setExamples: _ihExamples, examples: function () { return (_ih.cfg && _ih.cfg.examples) || []; }, hook: function (f) { _ih.hook = typeof f === 'function' ? f : null; }, say: _ihSay, enter: _ihEnter, leave: _ihLeave, ask: _ihAsk, cur: function () { return _ih.active && _ih.cfg ? _ih.cfg.key : ''; }, active: function () { return _ih.active; } };
 })();
