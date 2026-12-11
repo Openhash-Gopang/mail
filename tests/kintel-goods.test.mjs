@@ -177,6 +177,15 @@ test('K-Intel 서식 지식: 목록·의도 판단·상세·미수집 서식 고
   assert.match(d, /특허출원서/); assert.match(d, /아직 읽지 못한 것/); assert.match(d, /지어내지 않는다/); assert.match(d, /금액이 없다/);
   assert.match(K.describe('권리관계 양도'), /양도증서/);
 });
+test('K-Intel 서식 지식: 디자인 도면·별표·상품류 표와 상표 화면의 서식 항목', () => {
+  const win = {}; vm.runInNewContext(readFileSync(new URL('../kintel-forms.js', import.meta.url), 'utf8'), { window: win, String, Array, Object, RegExp });
+  const K = win.KintelForms;
+  ['dg-drawing', 'dg-desc', 'dg-set', 'dg-opposition', 'dg-intl', 'cm-cert'].forEach((id) => assert.ok(K.FORMS.some((f) => f.id === id), id));
+  assert.equal(Object.keys(K.CLASSES).length, 45); assert.match(K.CLASSES[9], /컴퓨터 소프트웨어/); assert.match(K.CLASSES[42], /디자인/);
+  const h = readFileSync(new URL('../manual/naviweb-kintel.html', import.meta.url), 'utf8');
+  ['appType', 'rightType', 'origNo', 'drawCount', 'visual', 'fee', 'attach'].forEach((id) => assert.ok(h.includes("id: '" + id + "'"), id));
+  assert.match(h, /\['출원구분', 'appType'\]/);
+});
 test('K-Intel 서식 지식: 대화창 wrap 이 싣고, desktop 이 대화창보다 먼저 읽는다', () => {
   assert.match(readFileSync(new URL('../kintel-dialog.js', import.meta.url), 'utf8'), /formsCtx\(text, F\.kind\(\)\)/);
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
