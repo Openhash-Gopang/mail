@@ -136,7 +136,8 @@ test('나비 + 전용 AI 탭에 데이터 금고와 내 전용 AI 애니메이�
 test('레일: 국가 인프라는 서브 메뉴 없는 단일 메뉴(개발 현황 바로 위)이고, 도움말과 소개만 묶음으로 남는다', () => {
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   assert.match(rail, /mk\('infranation', '국가 인프라'/);
-  assert.ok(rail.indexOf("main.insertBefore(nib, main.querySelector('#tab-btn-devlog'))") > 0, '국가 인프라는 개발 현황 바로 위');
+  assert.ok(rail.indexOf("main.appendChild(nib)") > 0, '국가 인프라는 주 메뉴의 맨 아래');
+  assert.match(rail, /hl\.insertBefore\(dv, spBtn\.nextSibling\)/);   // 개발 현황은 도움말과 소개의 서브 메뉴
   assert.doesNotMatch(rail, /nw-grp-ex/);
   assert.match(rail, /nw-infra-hold/);   // 금융·안전·공공 항목 단추는 숨긴 자리에 보관
   for (const t of ['금융과 경제', '안전과 생활', '공공과 시민', '도움말과 소개']) assert.ok(rail.includes(t), t);

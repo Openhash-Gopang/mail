@@ -70,6 +70,7 @@ export const MAIL_FILES = new Set([
  "icons/navi-butterfly.png",
  "icons/navi-icon-96.png",
  "icons/navi-icon-blue-96.png",
+ "icons/navi-icon-green-96.png",
  "icons/navi-logo-mark.png",
  "icons/naviweb-logo.png",
  "icons/nb-body.png",
