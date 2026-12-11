@@ -148,7 +148,7 @@ window.addEventListener('load', () => {
 <script src="verdict-host.js?v=20261102"></script>
 <script src="assist-launch.js?v=20261111c"></script>
 <script src="attach-catalog.js?v=20261109"></script>
-<script src="feedback-kit.js?v=202612091"></script>
+<script src="feedback-kit.js?v=202612121"></script>
 <script src="agent-bridge.js?v=20261127e"></script>
 <script src="call-phone.js?v=20261211a"></script>
 <script src="call-suggest.js?v=20261211a"></script>
@@ -871,7 +871,7 @@ body:has(#tab-myforms.active .mfb-root:not([hidden])) #hchat-fab,body:has(#tab-m
 .chat-landing-title .lt-term,.chat-landing-title .lt-plus{font-weight:500}
 .chat-landing-title .lt-b{font-weight:900}
 @media (max-width:480px){.chat-landing-title .lt-term:last-child{display:block;margin-top:34px}}   /* 휴대폰: '= 나비'를 아랫줄에 두고, 나비가 앉을 자리를 비워 윗줄을 가리지 않는다 */
-.chat-landing-title .lt-q{position:relative;display:inline-flex;align-items:center;justify-content:center;width:14.4px;height:14.4px;margin:0 2px 0 3px;padding:0;vertical-align:top;border:1.2px solid #1a73e8;border-radius:50%;background:transparent;color:#1a73e8;font:700 9.6px/1 Roboto,'Pretendard',sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
+.chat-landing-title .lt-q{position:relative;display:inline-flex;align-items:center;justify-content:center;width:14.4px;height:14.4px;margin:0 2px 0 3px;padding:0;vertical-align:top;border:1.2px solid #1a73e8;border-radius:50%;background:transparent;color:#1a73e8;font:700 9.6px/1 Pretendard,Roboto,'Pretendard',sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
 .chat-landing-title .lt-q::before{content:'?'}
 .chat-landing-title .lt-q.nv-off{display:none}
 .chat-landing-title .lt-q::after{content:'';position:absolute;inset:-9px;border-radius:50%}
@@ -3282,7 +3282,7 @@ function _agentOpenedNotice(s) {
   let d = document.getElementById('agent-open-note');
   if (!d) {
     d = document.createElement('div'); d.id = 'agent-open-note'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite');
-    d.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9000;max-width:380px;background:#fff;color:#1f2937;border:1px solid #d6dbe4;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:16px 18px;font:14px/1.6 system-ui,"Malgun Gothic",sans-serif';
+    d.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9000;max-width:380px;background:#fff;color:#1f2937;border:1px solid #d6dbe4;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:16px 18px;font:14px/1.6 Pretendard,system-ui,"Malgun Gothic",sans-serif';
     document.body.appendChild(d);
   }
   d.textContent = '';
