@@ -218,6 +218,7 @@
     var myaiBtn = mk('mypar', '나만의 AI', 'person', '');   // 2026-12-12: 하위 메뉴만 펼치고 접는 상위 메뉴. 옛 화면(SP 계층 구조)은 '도움말과 소개'의 서브 메뉴 'SP 계층 구조'(id=myai)로 옮겼다.
     var spBtn = mk('myai', 'SP 계층 구조', 'tree', "_switchTab('myai')");   // SP Author 와 기관·개인 나비의 관계 설명(manual/naviweb-myai.html)
     myaiBtn.removeAttribute('onclick');
+    (function () { var gi = myaiBtn.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-green-96.png?v=20261212'; im.alt = ''; im.width = 24; im.height = 24; myaiBtn.replaceChild(im, gi); } })();   // 2026-12-12: 일머리의 파란 나비와 같은 모양, 날개만 초록
     var sub = document.createElement('div'); sub.className = 'nw-sub'; sub.id = 'nw-sub-myai';
     var subRow = document.createElement('div'); subRow.className = 'nw-sub-row'; subRow.appendChild(myaiBtn);
     var subTg = document.createElement('button'); subTg.type = 'button'; subTg.className = 'nw-sub-tg'; subTg.setAttribute('aria-expanded', 'false'); subTg.setAttribute('aria-controls', 'nw-sub-myai-list'); subTg.setAttribute('aria-label', '나만의 AI 하위 메뉴 펼치기·접기'); subTg.title = '하위 메뉴 펼치기·접기';
