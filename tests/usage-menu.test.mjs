@@ -339,3 +339,9 @@ test('메뉴 묶음 머리글은 눌러도 검은 테두리가 생기지 않는�
   const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
   assert.match(css, /\.nw-grp-h:focus,\.nw-grp-h:focus-visible\{outline:none/);
 });
+
+test('메뉴 묶음을 접어도 활성 항목 때문에 다시 펼쳐지지 않고, 사용법은 학사모 아이콘', () => {
+  const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  assert.match(r, /a === lastA\) return; lastA = a;/);
+  assert.match(r, /setIcon\(byId\('guide'\), 'school'\)/);
+});

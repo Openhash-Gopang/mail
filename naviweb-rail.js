@@ -21,6 +21,7 @@
     panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z',
     gavel: 'M1 21h12v2H1zM5.245 8.07l2.83-2.827 14.14 14.142-2.828 2.828zM12.317 1l5.657 5.656-2.83 2.83-5.654-5.66zM3.825 9.485l5.657 5.657-2.828 2.828-5.657-5.657z',
     ip: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+    school: 'M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z',
     tree: 'M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z',
     med: 'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z'
   };
@@ -252,6 +253,7 @@
     };
     // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
     var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
+    setIcon(byId('guide'), 'school');   // 사용법: 학사모 아이콘(2026-12-12)
     GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (us) hl.insertBefore(us, hl.firstChild); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
     nav.appendChild(hold);
     var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.appendChild(nib);   // 주 메뉴의 맨 아래(개발 현황은 도움말과 소개로 옮김)
@@ -273,7 +275,9 @@
     // 기본은 아이콘만 보이는 레일(마우스를 올리면 펼침). 먼저 "항상 펼침"으로 저장되었던 값은 한 번만 되돌린다.
     try { if (!localStorage.getItem('nw_rail_v2')) { localStorage.setItem('nw_rail_v2', '1'); var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (sk.menu === 'open') { _skinSet('menu', 'rail'); } } } catch (e) {}
     // 선택된 화면의 묶음은 펼친다
-    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; var sb = a.closest('.nw-sub'); if (sb && !sb.classList.contains('open')) { sb.classList.add('open'); var tg = sb.querySelector('.nw-sub-tg'); if (tg) tg.setAttribute('aria-expanded', 'true'); } for (var gb = a.closest('.nw-grp'); gb; gb = gb.parentElement ? gb.parentElement.closest('.nw-grp') : null) { if (!gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } } };
+    var lastA = null;
+    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a || a === lastA) return; lastA = a;   // 활성 항목이 바뀔 때만 펼친다(펼침·접힘 단추를 눌러 class 가 바뀔 때마다 다시 펼치던 문제)
+      var sb = a.closest('.nw-sub'); if (sb && !sb.classList.contains('open')) { sb.classList.add('open'); var tg = sb.querySelector('.nw-sub-tg'); if (tg) tg.setAttribute('aria-expanded', 'true'); } for (var gb = a.closest('.nw-grp'); gb; gb = gb.parentElement ? gb.parentElement.closest('.nw-grp') : null) { if (!gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } } };
     new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
   }
   /* 왼쪽 레일은 <nav> 바로 뒤에서 동기로 불러 곧바로 만든다(이전: defer → 문서 전체가 파싱된 뒤 3~4초 늦게 만들어져 처음에 옛 단추 줄이 보였다). */
