@@ -115,11 +115,11 @@ test('K-Intel: 명세서는 지식재산처 서식 순서의 단계 카드로 �
   assert.match(pg, /도면에\\s\*\(도시/, '청구범위 도면 인용 점검');
 });
 
-test('K-Intel 방법론 v0.1: 워커가 intel 로 읽고, 승패 표현 없이 가상 등록·거절결정만 쓴다(2026-12-11)', () => {
-  const sp = readFileSync(new URL('../ops/klaw-court/kintel_v0_1.md', import.meta.url), 'utf8');
+test('K-Intel 방법론 v0.2: 워커가 intel 로 읽고, 승패 표현 없이 가상 등록·거절결정만 쓴다(2026-12-11)', () => {
+  const sp = readFileSync(new URL('../ops/klaw-court/kintel_v0_2.md', import.meta.url), 'utf8');
   assert.ok(sp.length > 4000, '본문 길이');
   for (const w of ['가상 등록결정', '가상 거절결정', '의견제출통지서', '특허법 제29조', '특허법 제42조', '특허법 제47조', '상표법 제33조', '디자인보호법 제33조', '선행기술을 지어내지 않는다']) assert.ok(sp.includes(w), w);
-  assert.match(workerSrc, /KINTEL_SP_URL/); assert.match(toml, /kintel_v0_1\.md/);
+  assert.match(workerSrc, /KINTEL_SP_URL/); assert.match(toml, /kintel_v0_2\.md/);
   assert.match(sp, /승소·패소·합격·불합격/);
   for (const h of ['## 주문', '## 결정 요지', '## 거절이유와 해소 여부', '## 보정 제안', '## 불복 경로', '## 한계']) assert.ok(sp.includes(h), h);
 });
@@ -132,4 +132,24 @@ test('K-Intel 페이지: 가상 심사는 워커 intel 영역을 부르고 바�
   assert.doesNotMatch(app, /want/, '출원인·심사관 호출에는 바라는 결과를 넣지 않는다');
   assert.match(pg.slice(pg.indexOf('async function stage3')), /입력자가 바라는 결과/);
   assert.doesNotMatch(pg, /원고 나비에게|피고 나비에게/);
+});
+
+test('K-Intel 방법론 v0.2: 작성 보조(제5부) — 항목 초안·청구항·도면 부호·상표 지정상품 규칙(2026-12-11)', () => {
+  const sp = readFileSync(new URL('../ops/klaw-court/kintel_v0_2.md', import.meta.url), 'utf8');
+  for (const w of ['## 제5부 작성 보조', '5-1', '청구항 구성 원칙', '도면과 도면 부호 원칙', '5-4. **상표**', '[확인 필요', '<script>', '개념도']) assert.ok(sp.includes(w), w);
+  assert.match(sp, /등록·거절을 말하지 않는다|심사하지 않는다/);
+  assert.ok(existsSync(new URL('../ops/klaw-court/kintel_v0_1.md', import.meta.url)), 'v0.1 은 남겨 둔다');
+});
+
+test('K-Intel 페이지: 변리사 AI 작성 보조·청구항·도면 도구가 같은 워커 호출을 쓰고 SVG 는 허용 목록으로 정화한다(2026-12-11)', () => {
+  const pg = readFileSync(new URL('../manual/naviweb-kintel.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../manual/naviweb-kintel-assist.js', import.meta.url), 'utf8');
+  assert.match(pg, /naviweb-kintel-assist\.js/); assert.match(pg, /window\.kintelForm/);
+  for (const id of ['asIn', 'asRun', 'asRev', 'asScope', 'clList', 'clAI', 'clApply', 'dwRun', 'dwSym', 'dwChk', 'agBox', 'agPut']) assert.match(pg, new RegExp('id="' + id + '"'), id);
+  assert.match(js, /F\.callAI\('plaintiff'/); assert.doesNotMatch(js, /fetch\(/, '워커 호출은 페이지의 callAI 한 곳만');
+  const allow = js.slice(js.indexOf('var OK_EL'), js.indexOf('var OK_AT'));
+  for (const bad of ['script', 'foreignObject', 'image', 'use', 'style', 'a ']) assert.doesNotMatch(allow, new RegExp("[ '\"]" + bad + "[ '\"]"), bad + ' 불허');
+  assert.match(js, /DOMParser/); assert.match(js, /\^on/); assert.match(js, /javascript:/);
+  assert.doesNotMatch(js, /innerHTML\s*=\s*out\b/, 'AI 원문을 그대로 innerHTML 에 넣지 않는다');
+  assert.match(pg, /parseDraft/);
 });
