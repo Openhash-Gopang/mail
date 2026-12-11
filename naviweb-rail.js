@@ -87,7 +87,7 @@
       host.parentNode.insertBefore(pn, host.nextSibling);
     }
     var f = document.getElementById('klawcourt-frame');
-    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261212a');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261212b');
     return pn;
   }
   // K-Law 제목 오른쪽 단추 셋(2026-12-10): 'K-Law v○.○'(항상 최신 방법론), 합의·판결 설계 근거, 필드 테스트. K-Law 화면이 열려 있을 때만 보인다.

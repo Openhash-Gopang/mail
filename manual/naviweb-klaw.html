@@ -467,9 +467,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 <div class="rec-tabs mode-tabs" id="modeTabs" role="tablist" aria-label="K-Law 사용 방식">
   <button type="button" role="tab" id="modeTabSolo" data-mode="solo" aria-selected="true" aria-controls="pane-solo">가상 판결문 생성</button>
   <button type="button" role="tab" id="modeTabCourt" data-mode="court" aria-selected="false" aria-controls="pane-court">가상 AI 재판</button>
+  <button type="button" role="tab" id="modeTabOps" data-mode="ops" aria-selected="false" aria-controls="pane-ops">법원 업무 AI</button>
   <span class="tabsp"></span>
   <button type="button" role="tab" class="htab" id="modeTabHS" data-mode="hsolo" aria-selected="false" aria-controls="pane-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 판결문 이력</button>
   <button type="button" role="tab" class="htab" id="modeTabHC" data-mode="hcourt" aria-selected="false" aria-controls="pane-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 재판 이력</button>
+</div>
+<div id="pane-ops" role="tabpanel" aria-labelledby="modeTabOps" hidden>
+  <section class="mdl-ops" aria-label="법원 업무 AI"><h2 class="mdl-h">법원 업무 AI</h2><p style="margin:0;color:var(--sub)">준비 중입니다.</p></section>
 </div>
 <div id="pane-hist" role="tabpanel" hidden>
   <div class="hbar"><input class="hs" id="hQ" type="search" placeholder="사건 개요·작성자로 찾기" aria-label="이력 검색"><button type="button" class="hchip" data-f="all" aria-pressed="true">전체</button><button type="button" class="hchip" data-f="mine" aria-pressed="false">내 이력</button><button type="button" class="hchip" data-f="rated" aria-pressed="false">평가 있는 것</button><button type="button" class="hchip" data-f="talk" aria-pressed="false">토론 많은 순</button></div>
@@ -2104,12 +2108,12 @@ function init() {
   })();
   // ---- 방식 탭: 가상 판결문 생성(혼자, 단순) / 가상 AI 재판(쌍방 동의, 기존 화면) ----
   var MODE_KEY = 'klaw-mode';
-  var MODE_TABS = { solo: '#modeTabSolo', court: '#modeTabCourt', hsolo: '#modeTabHS', hcourt: '#modeTabHC' };
-  // m: solo | court | hsolo(가상 판결문 이력) | hcourt(가상 재판 이력). sub: 이력 탭 안에서 case(사건 보기)·disc(토론)일 때
+  var MODE_TABS = { solo: '#modeTabSolo', court: '#modeTabCourt', ops: '#modeTabOps', hsolo: '#modeTabHS', hcourt: '#modeTabHC' };
+  // m: solo | court | ops(법원 업무 AI) | hsolo(가상 판결문 이력) | hcourt(가상 재판 이력). sub: 이력 탭 안에서 case(사건 보기)·disc(토론)일 때
   function setMode(m, sub) {
     if (!MODE_TABS[m]) m = 'solo';
     var hist = m === 'hsolo' || m === 'hcourt';
-    $('#pane-solo').hidden = m !== 'solo'; $('#pane-court').hidden = m !== 'court';
+    $('#pane-solo').hidden = m !== 'solo'; $('#pane-court').hidden = m !== 'court'; $('#pane-ops').hidden = m !== 'ops';
     if (!hist) { $('#pane-hist').hidden = true; $('#pane-case').hidden = true; $('#pane-disc').hidden = true; }
     else if (!sub) { HK.kind = m === 'hsolo' ? 'solo' : 'court'; hOpenList(HK.kind); }
     Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).setAttribute('aria-selected', k === m ? 'true' : 'false'); });
