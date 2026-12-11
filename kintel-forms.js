@@ -221,7 +221,7 @@
     var t = String(text || ''), hits = [];
     SCODES.forEach(function (r) {
       var best = 0;
-      r[2].split(/[,\/]/).forEach(function (w) { w = w.trim(); if (w.length >= 3 && t.indexOf(w) >= 0 && w.length > best) best = w.length; });
+      r[2].split(/[,\/ ]+/).forEach(function (w) { w = w.replace(/업$/, ''); if (w.length >= 2 && w !== '및' && t.indexOf(w) >= 0 && w.length > best) best = w.length; });
       if (best) hits.push({ r: r, sc: best });
     });
     hits.sort(function (a, b) { return b.sc - a.sc; });
