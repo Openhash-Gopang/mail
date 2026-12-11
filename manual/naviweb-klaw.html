@@ -2304,10 +2304,12 @@ function init() {
       e.preventDefault();
       var t = q.value.replace(/\s+/g, ' ').trim(); if (!t) { q.focus(); return; }
       if (!window.parent || window.parent === window) { msg.textContent = '나비웹 화면(naviweb.kr/desktop)에서 열어야 대화창이 열립니다.'; return; }
+      try { var HA = window.parent.HondiAuth; if (HA && typeof HA.isLoggedIn === 'function' && !HA.isLoggedIn()) { msg.textContent = '로그인한 뒤에 쓸 수 있습니다. 나비웹에 먼저 로그인해 주세요.'; return; } } catch (x) { /* 확인은 바깥 화면이 다시 한다 */ }
       try { window.parent.postMessage({ type: 'klaw-court-ops-ask', text: t }, location.origin); q.value = ''; msg.textContent = '오른쪽 아래 대화창에서 법원 업무 AI와 이어서 대화합니다.'; }
       catch (x) { msg.textContent = '대화창을 열지 못했습니다. 오른쪽 아래 대화 아이콘을 눌러 주세요.'; }
     });
     q.addEventListener('input', function () { msg.textContent = ''; });
+    window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'klaw-court-ops-denied') msg.textContent = '로그인한 뒤에 쓸 수 있습니다. 나비웹에 먼저 로그인해 주세요.'; });
   })();
   (function soloInit() {
     Object.keys(MODE_TABS).forEach(function (k) { $(MODE_TABS[k]).onclick = function () { setMode(k); }; });
