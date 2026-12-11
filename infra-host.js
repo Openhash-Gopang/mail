@@ -97,7 +97,8 @@ function _ihSend(text) {
   _ihBubble('user', text); _ihKeep('user', text);
   if (_ih.hook) { var hr = null; try { hr = _ih.hook(text, _ih.cfg.key); } catch (e) { hr = null; } if (typeof hr === 'string' && hr) { _ihBubble('assistant', hr, _orgMd(hr)); _ihKeep('assistant', hr); return; } }   // 화면이 직접 처리하는 말(예: 시장의 상품 찾기)은 SP 에 보내지 않고 화면 답을 보여 준다
   var wb = _ihBubble('assistant', '', '<span class="org-wait" role="status"><i aria-hidden="true">⏳</i><span>답변 준비 중<span class="org-dots"></span></span></span>');
-  var id = 'ic' + Date.now(), m = { type: 'hondi-embed-sp-ask', id: id, text: text };
+  var out = text; if (_ih.cfg && typeof _ih.cfg.wrap === 'function') { try { var w = _ih.cfg.wrap(text); if (typeof w === 'string' && w) out = w; } catch (e) { out = text; } }   // 화면 상태 등 자동 첨부(화면에는 사용자가 쓴 말만 보인다)
+  var id = 'ic' + Date.now(), m = { type: 'hondi-embed-sp-ask', id: id, text: out };
   _ih.busy = true; _ih.pending[id] = { el: wb, key: _ih.cfg.key };
   setTimeout(function () {   // SP 가 늦으면 알린다
     if (!_ih.pending[id]) return; delete _ih.pending[id]; _ih.busy = false; wb.innerHTML = _orgMd('응답이 늦어지고 있습니다. 잠시 뒤 다시 말씀해 주세요.');
@@ -111,7 +112,8 @@ window.addEventListener('message', function (e) {   // SP 의 답 — 나비웹 
   var it = _ih.pending[d.id]; delete _ih.pending[d.id]; _ih.busy = false;
   var txt = String(d.text || '').trim() || '답변을 받지 못했습니다. 다시 말씀해 주세요.';
   var cs = window.AICall ? AICall.fromReply(txt) : null; if (cs) txt = cs.text;   // ~~~consult: 다른 SP 의 자문 요청은 카드로
-  it.el.innerHTML = _orgMd(txt); if (cs && cs.attach) cs.attach(it.el); if (window.SPFeedback && _ih.cfg) SPFeedback.footer(it.el, SPFeedback.refOf({ sp: _ih.cfg.sp, key: _ih.cfg.key, label: _ih.cfg.label, infra: true }, window.AIDirectory)); var h = _ih.hist[it.key] = _ih.hist[it.key] || []; h.push({ r: 'assistant', t: txt.slice(0, 4000) }); if (h.length > 40) h.splice(0, h.length - 40);
+  var attach = null; if (_ih.cfg && typeof _ih.cfg.onReply === 'function') { try { var rr = _ih.cfg.onReply(txt); if (rr && typeof rr.text === 'string') { txt = rr.text; attach = typeof rr.attach === 'function' ? rr.attach : null; } } catch (x) { attach = null; } }   // 답 끝의 서식 블록 등을 화면 동작으로 바꾼다
+  it.el.innerHTML = _orgMd(txt); if (attach) { try { attach(it.el); } catch (x) { /* 동작만 빠진다 */ } } if (cs && cs.attach) cs.attach(it.el); if (window.SPFeedback && _ih.cfg) SPFeedback.footer(it.el, SPFeedback.refOf({ sp: _ih.cfg.sp, key: _ih.cfg.key, label: _ih.cfg.label, infra: true }, window.AIDirectory)); var h = _ih.hist[it.key] = _ih.hist[it.key] || []; h.push({ r: 'assistant', t: txt.slice(0, 4000) }); if (h.length > 40) h.splice(0, h.length - 40);
   var th = _el('ichat-thread'); if (th) th.scrollTop = th.scrollHeight;
 });
 /** 화면 안의 '묻기' 단추 — 대화창을 열고 말을 채워 준다(보내지는 않는다). */

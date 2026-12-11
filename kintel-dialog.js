@@ -1,0 +1,117 @@
+/* K-Intel 우하단 대화창(변리사 AI) ↔ 화면·나비웹 도우미 연결.
+ * 1) wrap: 사용자가 말할 때마다 현재 화면 상태(출원 종류·진행도·다음 차례·항목 현황·청구항 점검)를 자동으로 붙여 변리사 AI 가 지금 상황을 알게 한다.
+ * 2) onReply: 답 끝의 ~~~kintel-fill 블록(【항목】 글)을 읽어 서식을 직접 채운다(빈 항목은 바로, 이미 쓴 항목은 단추로 덮어쓰기, 되돌리기 가능).
+ *    ~~~kintel-agent 블록은 "나비웹 도우미로 선행기술 검색" 단추가 되고, 도우미가 보고한 결과는 대화창에 알리고 선행기술 칸에 넣는다.
+ * 3) nudge: 화면에 들어오거나 다음 차례가 바뀌면 다음 작업을 먼저 제안한다(AI 호출 없이 화면 상태만으로).
+ * 화면(manual/naviweb-kintel.html, 같은 출처 iframe#kintel-frame)의 window.kintelForm 만 쓴다. 전역: window.KintelDialog */
+(function (root) {
+  'use strict';
+  var SLOT = 'K-Intel 선행기술 검색', lastNudge = '', undo = null, statusOn = false;
+  function form() {
+    try { var f = document.getElementById('kintel-frame'); var w = f && f.contentWindow; return w && w.kintelForm ? w.kintelForm : null; } catch (e) { return null; }
+  }
+  function frameDoc() { try { return document.getElementById('kintel-frame').contentDocument; } catch (e) { return null; } }
+  function clip(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; }
+  function state(F) {
+    var st = F.steps(), req = st.filter(function (s) { return !s.opt; }), done = req.filter(function (s) { return F.get(s.id).length >= 2; }), next = req.filter(function (s) { return F.get(s.id).length < 2; })[0] || null;
+    return { kind: F.kind(), label: F.label(), steps: st, req: req, done: done, next: next, claims: F.hasClaims() };
+  }
+  /* 화면 상태 요약 — 자동 첨부(사용자가 쓴 말이 아님) */
+  function summary(F) {
+    var s = state(F), lines = [];
+    lines.push('출원 종류: ' + s.label + ' / 필수 항목 ' + s.done.length + '/' + s.req.length + ' 완료');
+    lines.push('다음 차례: ' + (s.next ? s.next.n : '(필수 항목은 모두 채워짐 — 점검·가상 심사 단계)'));
+    lines.push('항목 현황:');
+    s.steps.forEach(function (x) { var v = F.get(x.id); lines.push('- ' + x.n + (x.opt ? '(선택)' : '') + ': ' + (v ? '작성됨 «' + clip(v, 60) + '»' : '비어 있음')); });
+    var d = frameDoc(), prior = d && d.getElementById('fPrior') ? d.getElementById('fPrior').value.trim() : '';
+    lines.push('입력자가 알려 준 선행기술: ' + (prior ? clip(prior, 120) : '없음'));
+    var chk = d ? Array.prototype.map.call(d.querySelectorAll('#chkList li:not(.ok):not(.na)'), function (li) { return clip(li.textContent, 80); }).slice(0, 5) : [];
+    if (chk.length) lines.push('화면 점검에서 걸린 것: ' + chk.join(' / '));
+    return lines.join('\n').slice(0, 3200);
+  }
+  var PROTOCOL = '[답하는 방법] 위 화면 상태를 보고, 사용자의 말에 답한다. 사용자가 다음 작업을 물으면 "다음 차례" 항목부터 무엇을 어떻게 쓸지 짧게 제안한다. 사용자가 써 달라고 했거나 다음 차례를 네가 쓰는 것이 분명히 도움이 될 때는 서식을 직접 채운다: 답 끝에 아래 블록 하나를 붙인다(항목 이름은 화면 현황의 이름 그대로, 사용자가 말하지 않은 사실·수치는 지어내지 말고 [확인 필요: 무엇]으로 남긴다).\n' +
+    '~~~kintel-fill\n【항목 이름】\n본문\n~~~\n' +
+    '청구범위는 `【청구범위】` 아래 `청구항 1. …` 줄들로 쓴다. 출원 종류를 바꿔야 하면 블록 첫 줄에 `종류: 특허|실용신안|상표|디자인`을 쓴다. 선행기술 검색이 필요하면 사용자가 원할 때 나비웹 도우미에게 맡길 수 있다: 답 끝에 `~~~kintel-agent\n{"query":"검색어"}\n~~~`. 블록 밖의 설명은 짧게, 한국어로, 등록·거절 같은 심사 결과는 말하지 않는다.';
+  function wrap(text) {
+    var F = form();
+    if (!F) return text + '\n\n[화면 상태] K-Intel 화면이 아직 열리지 않아 읽지 못했다. 사용자에게 화면이 열린 뒤 다시 말해 달라고 하거나 일반 안내만 한다.';
+    var out; try { out = '[화면 상태 — 자동 첨부, 사용자가 쓴 말 아님]\n' + summary(F) + '\n\n' + PROTOCOL + '\n\n[사용자의 말]\n' + text; } catch (e) { return text; }
+    return out;
+  }
+  /* ---- 답 처리 ---- */
+  var KIND = { '특허': 'patent', '실용신안': 'utility', '상표': 'trademark', '디자인': 'design' };
+  function takeBlocks(txt) {
+    var fills = [], agents = [];
+    var rest = String(txt).replace(/~~~kintel-fill[ \t]*\r?\n([\s\S]*?)\r?\n~~~/g, function (m, b) { fills.push(b); return ''; })
+      .replace(/~~~kintel-agent[ \t]*\r?\n([\s\S]*?)\r?\n~~~/g, function (m, b) { try { agents.push(JSON.parse(b)); } catch (e) { /* 깨진 블록은 버린다 */ } return ''; })
+      .replace(/\n{3,}/g, '\n\n').trim();
+    return { text: rest, fills: fills, agents: agents };
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function btn(label, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'margin:6px 6px 0 0;border:1px solid var(--bdr,#d8dee6);background:var(--sur,#fff);color:var(--pri,#0b57d0);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer'; b.onclick = fn; return b; }
+  function applyFill(body, el, panel) {
+    var F = form(); if (!F) { panel.appendChild(document.createTextNode('화면을 읽지 못해 서식에 쓰지 못했습니다.')); return; }
+    var km = /^\s*종류\s*[:：]\s*(\S+)\s*\r?\n/.exec(body);
+    if (km) { var k = KIND[km[1]] || km[1]; if (k !== F.kind() && F.setKind(k)) { body = body.slice(km[0].length); } else body = body.slice(km[0].length); }
+    var d = F.parseDraft(body), ids = Object.keys(d), put = [], clash = [];
+    var prev = {}; ids.forEach(function (id) { prev[id] = F.get(id); });
+    ids.forEach(function (id) { if (!prev[id]) { F.set(id, d[id]); put.push(id); } else clash.push(id); });
+    var names = function (a) { var st = F.steps(); return a.map(function (id) { var s = st.filter(function (x) { return x.id === id; })[0]; return s ? s.n : id; }); };
+    if (put.length) { F.refresh(); undo = { F: F, prev: prev, ids: put }; }
+    var note = document.createElement('div'); note.style.cssText = 'margin-top:8px;font-size:13px;color:var(--hint,#5b6676)';
+    note.textContent = (put.length ? '서식에 썼습니다: ' + names(put).join(', ') + '. ' : '') + (clash.length ? '이미 내용이 있어 두었습니다: ' + names(clash).join(', ') + '. ' : '') + (!ids.length ? '서식 항목으로 읽을 수 있는 글이 없었습니다.' : '');
+    panel.appendChild(note);
+    if (put.length) panel.appendChild(btn('되돌리기', function () { try { undo.ids.forEach(function (id) { undo.F.set(id, ''); }); undo.F.refresh(); } catch (e) { /* 화면이 바뀜 */ } undo = null; this.remove(); note.textContent = '쓴 내용을 되돌렸습니다.'; }));
+    if (clash.length) panel.appendChild(btn('이미 쓴 항목도 덮어쓰기', function () { var F2 = form(); if (!F2) return; var bak = {}; clash.forEach(function (id) { bak[id] = F2.get(id); F2.set(id, d[id]); }); F2.refresh(); undo = { F: F2, prev: bak, ids: [] }; this.remove(); note.textContent = '덮어썼습니다: ' + names(clash).join(', ') + '. (이전 내용은 복구되지 않으니 필요하면 화면에서 확인하세요.)'; }));
+    nudgeSoon();
+  }
+  function startAgent(q, F, panel) {
+    var query = clip(q && q.query, 80); if (!query) return;
+    panel.appendChild(btn('나비웹 도우미로 선행기술 검색: ' + query, async function () {
+      var self = this; self.disabled = true;
+      if (!root.NaviAgent) { self.disabled = false; say('나비웹 도우미를 부를 수 없는 화면입니다.'); return; }
+      var info = null; try { info = await NaviAgent.detect(); } catch (e) { info = null; }
+      if (!info) { self.disabled = false; say('나비웹 도우미(Chrome 확장)가 연결되지 않았습니다. 확장을 켠 뒤 다시 눌러 주세요.'); return; }
+      hookStatus();
+      var kd = F && F.label ? F.label() : '특허';
+      var goal = 'KIPRIS(특허정보검색서비스)에서 "' + query + '"로 ' + kd + ' 선행 출원을 검색하세요. 로그인·보안문자·본인인증이 나오면 사용자에게 넘기세요. 검색 결과 상위 5건의 출원(등록)번호·명칭·출원인을 화면에 보이는 그대로 읽어, report_status 의 note 에 한 줄씩 적어 state "sent" 로 보고하세요. 읽지 못한 건은 지어내지 말고 빼세요. 어떤 것도 제출·저장하지 마세요.';
+      var ok = false; try { ok = await NaviAgent.queue({ playbook: '', goal: goal, title: 'K-Intel 선행기술 검색', slot: SLOT, url: 'https://www.kipris.or.kr' }); } catch (e) { ok = false; }
+      self.disabled = false;
+      say(ok ? '나비웹 도우미가 KIPRIS에서 “' + query + '”를 검색합니다. 로그인이나 보안문자가 나오면 도우미가 알려 드립니다. 결과는 여기와 ‘선행기술’ 칸에 넣겠습니다.' : '도우미에 맡기지 못했습니다. 확장 프로그램이 켜져 있는지 확인해 주세요.');
+    }));
+  }
+  function hookStatus() {
+    if (statusOn || !root.NaviAgent || !NaviAgent.onStatus) return; statusOn = true;
+    NaviAgent.onStatus(function (s) {
+      if (!s || String(s.label || '').indexOf(SLOT) < 0) return;
+      if (s.state === 'sent' && s.note) {
+        var d = frameDoc(), p = d && d.getElementById('fPrior');
+        if (p && !p.value.trim()) { p.value = clip(String(s.note).replace(/\n+/g, ' / '), 480); try { p.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { /* 값만 들어감 */ } }
+        say('도우미가 읽어 온 선행기술입니다(번호는 KIPRIS에서 다시 확인하세요). ‘선행기술’ 칸에도 넣었습니다.\n\n' + s.note);
+      } else if (s.state === 'failed') say('선행기술 검색을 끝내지 못했습니다. ' + (s.note || ''));
+    });
+  }
+  function say(t) { try { if (root.InfraHost) InfraHost.say(t, true); } catch (e) { /* 대화창 없음 */ } }
+  function onReply(txt) {
+    var b = takeBlocks(txt);
+    return { text: b.text || (b.fills.length ? '서식을 채웠습니다.' : txt), attach: function (el) {
+      if (!b.fills.length && !b.agents.length) return;
+      var panel = document.createElement('div'); el.appendChild(panel);
+      b.fills.forEach(function (f) { applyFill(f, el, panel); });
+      b.agents.forEach(function (a) { startAgent(a, form(), panel); });
+    } };
+  }
+  /* ---- 다음 작업 제안(화면 상태만으로, AI 호출 없음) ---- */
+  var nTimer = 0;
+  function nudgeSoon() { clearTimeout(nTimer); nTimer = setTimeout(nudge, 600); }
+  function nudge() {
+    var F = form(); if (!F || !root.InfraHost || !InfraHost.cur || !InfraHost.cur() || String(InfraHost.cur()).indexOf('kintel') < 0) return;
+    var s = state(F), key = s.kind + ':' + (s.next ? s.next.id : 'done') + ':' + s.done.length; if (key === lastNudge) return; lastNudge = key;
+    var msg = s.next ? '지금은 **' + s.next.n + '** 차례입니다(' + s.done.length + '/' + s.req.length + ' 완료). “' + s.next.n + ' 써 주세요”라고 하시면 제가 초안을 서식에 씁니다. 직접 쓰실 내용이 있으면 말씀해 주세요.'
+      : '필수 항목을 모두 채웠습니다. 화면의 ‘출원서 점검’ 결과를 확인하고, 선행기술이 있으면 알려 주세요. 가상 심사를 돌려 보시겠어요? “선행기술을 도우미로 찾아 주세요”라고 하시면 KIPRIS 검색을 맡깁니다.';
+    say2(msg);
+  }
+  function say2(t) { try { InfraHost.say(t, false); } catch (e) { /* 대화창 없음 */ } }
+  function hooks() { setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply }; }
+  root.KintelDialog = { hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
+})(typeof window !== 'undefined' ? window : globalThis);

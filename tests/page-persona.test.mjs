@@ -20,3 +20,14 @@ test('desktop: 화면을 옮길 때 pageCfg 가 있으면 그 대화창을 연�
   assert.match(desk, /InfraSP\.pageCfg \? InfraSP\.pageCfg\(name\)/);
   assert.match(desk, /InfraHost\.enter\(pc\)/);
 });
+
+test('K-Intel 대화창: 화면 상태 자동 첨부·서식 블록 처리·도우미 호출이 연결된다(2026-12-11)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const host = readFileSync(new URL('../infra-host.js', import.meta.url), 'utf8');
+  const kd = readFileSync(new URL('../kintel-dialog.js', import.meta.url), 'utf8');
+  const dt = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.match(host, /cfg\.wrap/); assert.match(host, /cfg\.onReply/);
+  assert.match(dt, /kintel-dialog\.js/); assert.match(dt, /KintelDialog\.hooks\(\)/);
+  for (const w of ['화면 상태', '다음 차례', '~~~kintel-fill', '~~~kintel-agent', 'NaviAgent.queue', '되돌리기', 'KIPRIS']) assert.ok(kd.includes(w), w);
+  assert.match(kd, /주민등록|제출·저장하지 마세요/, '도우미 목표에 제출 금지');
+});
