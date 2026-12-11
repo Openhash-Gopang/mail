@@ -329,3 +329,8 @@ test('AI 정부 - 지방: 서울은 실·국·과와 본부·사업소까지 올
   for (const n of ['서울특별시청', '여성가족실', '여성가족실 저출생담당관', '서울특별시 서울도서관', '서울특별시 강남구청']) assert.ok(names.includes(n), n);
   assert.ok(j.meta.total >= 290 && /org\.seoul|확인본/.test(j.meta.basis));
 });
+
+test('나만의 AI 를 눌러도 왼쪽 메뉴 전체가 접히지 않는다(하위 메뉴만 펼침·접힘)', () => {
+  const html = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.match(html, /if \(e\.target\.closest\('#tab-btn-mypar,\.nw-sub-tg'\)\) return;/);
+});

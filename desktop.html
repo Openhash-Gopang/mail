@@ -2954,6 +2954,7 @@ function _kmailAutoResize(el) {
   nav.addEventListener('focusin', (e) => { try { if (e.target.matches(':focus-visible')) snOpen(); } catch (x) {} });
   nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) snClose(); });
   nav.addEventListener('click', (e) => {
+    if (e.target.closest('#tab-btn-mypar,.nw-sub-tg')) return;   // 나만의 AI(하위 메뉴 펼침·접힘 전용)는 메뉴를 접지 않는다
     if (!e.target.closest('.nav-btn,.side-logo')) return;   // 나비 로고(홈 버튼)를 눌러도 아이콘 막대로 접는다
     snClose();
     if (document.activeElement && nav.contains(document.activeElement)) document.activeElement.blur();
