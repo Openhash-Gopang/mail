@@ -43,13 +43,13 @@
       return '\n\n' + G.describe(F.get('goods'), userText) + '\n\n' + GOODS_RULE + '\n\n' + TM_RULE;
     } catch (e) { return ''; }
   }
-  function formsCtx(text) {
-    try { return root.KintelForms ? '\n\n' + root.KintelForms.describe(text) : ''; } catch (e) { return ''; }
+  function formsCtx(text, kind) {
+    try { return root.KintelForms ? '\n\n' + root.KintelForms.describe(text, kind) : ''; } catch (e) { return ''; }
   }
   function wrap(text) {
     var F = form();
     if (!F) return text + '\n\n[화면 상태] K-Intel 화면이 아직 열리지 않아 읽지 못했다. 사용자에게 화면이 열린 뒤 다시 말해 달라고 하거나 일반 안내만 한다.';
-    var out; try { out = '[화면 상태 — 자동 첨부, 사용자가 쓴 말 아님]\n' + summary(F) + '\n\n' + PROTOCOL + (F.kind() === 'trademark' ? goodsCtx(F, text) : '') + formsCtx(text) + '\n\n[사용자의 말]\n' + text; } catch (e) { return text; }
+    var out; try { out = '[화면 상태 — 자동 첨부, 사용자가 쓴 말 아님]\n' + summary(F) + '\n\n' + PROTOCOL + (F.kind() === 'trademark' ? goodsCtx(F, text) : '') + formsCtx(text, F.kind()) + '\n\n[사용자의 말]\n' + text; } catch (e) { return text; }
     return out;
   }
   /* ---- 답 처리 ---- */
