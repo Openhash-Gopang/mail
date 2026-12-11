@@ -191,6 +191,7 @@ export const MAIL_FILES = new Set([
  "verdict-host.js",
  "watch-app.js",
  "watch.css",
+ "welcome-popup.js",
  "whitepaper.html",
  "xo-korea.html",
  "xo-tablet.html",
