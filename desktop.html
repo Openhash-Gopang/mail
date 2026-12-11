@@ -1609,7 +1609,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .settings-head:has(> .simbtn){display:flex;align-items:center;justify-content:space-between;gap:12px}
 /* 홈 화면의 시뮬레이션 버튼은 상단 줄의 지구본(언어·국가 선택) 왼쪽에 두고, 홈 화면에서만 보인다 */
 body:not(:has(#tab-compose.active)) #home-sim{display:none}</style>
-<link rel="stylesheet" href="naviweb-theme.css?v=20261212d">
+<link rel="stylesheet" href="naviweb-theme.css?v=20261212e">
 </head>
 <body>
 <button type="button" id="hd-pull" aria-label="상단 메뉴 막대 보이기 — 아래로 끌어 내리세요" title="아래로 끌어 내리면 상단 막대가 보입니다"></button>
@@ -1929,9 +1929,11 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
 <div class="app-body">
   <nav class="side-nav" aria-label="K-Mail 메뉴">
     <div class="side-brand">
-      <button type="button" class="side-logo" id="side-logo-home" aria-label="홈" title="홈" onclick="_switchTab('home')"><img src="icons/navi-icon-96.png" alt="" width="32" height="32"></button>
-      <a class="side-hondi" id="side-hondi" href="https://hondi.net" target="_blank" rel="noopener noreferrer" title="혼디넷 열기(새 탭)"><span>혼디넷</span><svg class="sh-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+      <button type="button" class="side-logo" id="side-logo-home" aria-label="홈" title="홈" onclick="_switchTab('home')"><span class="nw-logo-home"><svg class="nw-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span></button>
       <button type="button" class="side-intro" id="side-intro" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나비와 나비웹 소개" onclick="_panelToggle('manual')"><span>소개</span><svg class="tp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button>
+    </div>
+    <div id="side-hondi-hold" hidden>
+      <a class="side-hondi" id="side-hondi" href="https://hondi.net" target="_blank" rel="noopener noreferrer" title="혼디넷 열기(새 탭)"><span>혼디넷</span><svg class="sh-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
     </div>
     <div class="side-group">
       <button id="tab-btn-home" class="nav-btn active" data-label="홈" onclick="_switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
@@ -1957,7 +1959,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     </div>
   </nav>
 <script src="klaw-latest.js?v=20261210a"></script>
-<script src="naviweb-rail.js?v=20261212h"></script>
+<script src="naviweb-rail.js?v=20261212i"></script>
 <script>setTimeout(function(){var n=document.querySelector('.side-nav');if(n)n.classList.add('nw-rail-on');},6000)</script><!-- 레일 스크립트가 실패해도 옛 메뉴가 영영 가려지지 않게 -->
 
 <main class="content">

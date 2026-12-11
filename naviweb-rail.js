@@ -252,7 +252,10 @@
     };
     // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
     var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
-    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (us) hl.insertBefore(us, hl.firstChild); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
+    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (us) hl.insertBefore(us, hl.firstChild);
+          // 2026-12-12: '혼디넷' 외부 링크는 맨 위 로고 옆에서 '도움말과 소개' 맨 아래 XO Korea 의 오른쪽으로 옮겼다.
+          var xo = hl.querySelector('#tab-btn-xokorea'), hn = document.getElementById('side-hondi');
+          if (xo && hn) { var pr = document.createElement('div'); pr.className = 'nw-pair'; hl.insertBefore(pr, xo); pr.appendChild(xo); pr.appendChild(hn); } if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
     nav.appendChild(hold);
     var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.appendChild(nib);   // 주 메뉴의 맨 아래(개발 현황은 도움말과 소개로 옮김)
     // 국가 인프라 항목(은행·증권 …)의 화면이 열려 있으면 왼쪽 메뉴에서는 '국가 인프라'를 선택 표시한다(제목은 그 항목 이름 그대로).
