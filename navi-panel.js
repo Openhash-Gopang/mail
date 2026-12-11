@@ -134,9 +134,10 @@
   }
   /** 비춤을 끝낸다(서류·K-Mail 캠페인 같은 작업 화면으로 갈 때, 새 대화를 시작할 때). 아직 못 비춘 것은 먼저 비춘다. */
   function end() {
-    if (!S.active) return false;
+    if (!S.active || S.ending) return false;   // 2026-12-11: 끝내는 중에 다시 부르면 무한 반복된다(입력칸이 든 카드 → onUnsupported → 화면 복귀 → end → …)
+    S.ending = true;
     try { if (S.thread) Array.prototype.forEach.call(S.thread.children, function (c) { project(c); }); } catch (e) { /* 비춤 실패는 화면 전환을 막지 않는다 */ }
-    S.active = false; if (S.mo) { S.mo.disconnect(); S.mo = null; }
+    S.ending = false; S.active = false; if (S.mo) { S.mo.disconnect(); S.mo = null; }
     (S.watch || []).forEach(function (w) { w.disconnect(); }); S.watch = [];
     Object.keys(S.timers).forEach(function (k) { clearTimeout(S.timers[k]); }); S.timers = {};
     var h = hc(); if (h) h.idle();
