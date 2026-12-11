@@ -10822,7 +10822,8 @@ function _navHomeLock(on) {
 }
 function _navPanelLeave() {
   if (!(window.NaviPanel && NaviPanel.active())) return;
-  NaviPanel.end(); _navHomeLock(false);
+  if (!NaviPanel.end()) return;   // 끝내는 중에 다시 불리면 건너뛴다 — 안내 문구가 끝없이 반복되지 않게
+  _navHomeLock(false);
   if (typeof _embedCap === 'object' && _embedCap) _embedCap.from = _embedCap.buf.length;   // 패널로 이미 보인 것은 위임 답에서 뺀다
   document.getElementById('cmp-landing').style.display = 'none';
   document.getElementById('tab-compose').classList.add('cmp-started');

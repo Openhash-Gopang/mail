@@ -90,3 +90,11 @@ test('폰 연동 단추: 켜고 끄면 chat-sync 가 시작·정지한다', () =
   const cs = require('../chat-sync.js');
   assert.equal(cs.isOn(), false); cs.stop(); assert.equal(cs.isOn(), false);   // 켜 둔 적 없으면 정지는 아무 일도 하지 않는다
 });
+test('입력칸이 든 카드: 화면 복귀 안내는 한 번만 하고 끝없이 되풀이하지 않는다', { skip }, async () => {
+  const e = env(); let leaves = 0;
+  const NP = e.w.NaviPanel;
+  NP.begin({ thread: e.thread, onUnsupported: () => { leaves++; if (leaves > 20) throw new Error('무한 반복'); if (NP.active()) NP.end(); } });
+  const card = e.d.createElement('div'); card.innerHTML = '<span>전화 준비</span><input type="tel"><button>전화 걸기</button>';
+  e.thread.appendChild(card); await tick();
+  assert.equal(NP.active(), false); assert.ok(leaves <= 2, 'leaves=' + leaves);
+});
