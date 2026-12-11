@@ -262,6 +262,3 @@ body .side-nav .nav-btn.nw-on svg{color:var(--nw-on-select)}
 body .side-nav .side-logo .nw-logo-home{opacity:1;color:var(--nw-title,#1f1f1f)}
 body .side-nav .side-logo:hover .nw-logo-home{color:var(--nw-on-select)}
 body .side-nav .side-logo.nw-home-on .nw-logo-home{color:var(--nw-on-select)}
-.nw-pair{display:flex;align-items:center;gap:4px}
-.nw-pair>.nav-btn{flex:1;min-width:0}
-.nw-pair>.side-hondi{flex:none;margin:0 8px 0 0;padding:6px 8px;font-size:13px}
