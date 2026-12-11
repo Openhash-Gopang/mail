@@ -236,3 +236,24 @@ body #nw-rail-body .nw-sub-row>.nav-btn{padding-right:48px}
   html:not([data-menu=open]) body #nw-rail-body .nw-sub-list .nav-btn{padding-left:32px!important}
 }
 #stats-root[hidden],.dl-wrap[hidden]{display:none!important}
+
+/* 국가 인프라 페이지(2026-12-12): 분야별 제목 + Material 파란 버튼, 제목 왼쪽 뒤로 가기 화살표 */
+#infranation-root{display:flex;flex-direction:column;gap:32px;padding:20px 0 48px}
+.nw-in-sec h2{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;padding:0 4px;font:700 22px/1.3 Pretendard,system-ui,sans-serif;color:var(--nw-title,#1f1f1f)}
+.nw-in-sec h2 em{font-style:normal;font-weight:500;font-size:16px;color:var(--nw-text,#444746)}
+.nw-in-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.nw-in-b{position:relative;display:flex;align-items:center;gap:14px;height:48px;padding:0 20px;border:0;border-radius:4px;background:#2196f3;color:#fff;cursor:pointer;overflow:hidden;text-align:left;font:500 15px/1 Pretendard,system-ui,sans-serif;letter-spacing:.4px;
+  box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14),0 1px 5px 0 rgba(0,0,0,.12);transition:background .15s,box-shadow .2s}
+.nw-in-b svg{width:24px;height:24px;flex:none;fill:currentColor}
+.nw-in-b:hover{background:#1e88e5;box-shadow:0 2px 4px -1px rgba(0,0,0,.2),0 4px 5px 0 rgba(0,0,0,.14),0 1px 10px 0 rgba(0,0,0,.12)}
+.nw-in-b:active{background:#1976d2;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}
+.nw-in-b:focus-visible{outline:2px solid #0d47a1;outline-offset:2px}
+.nw-in-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:nwinrip .55s ease-out forwards;pointer-events:none}
+@keyframes nwinrip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nw-in-rip{animation:none;opacity:0}}
+@media (max-width:760px){.nw-in-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+#nw-pt .nw-pt-back{flex:none;width:40px;height:40px;margin:0 8px 8px -8px;padding:0;border:0;border-radius:50%;background:none;color:var(--nw-title,#1f1f1f);display:inline-grid;place-items:center;cursor:pointer}
+#nw-pt .nw-pt-back:hover{background:var(--nw-hover,rgba(0,0,0,.06))}#nw-pt .nw-pt-back:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+#nw-pt .nw-pt-back[hidden]{display:none}
+body .side-nav .nav-btn.nw-on{background:var(--nw-select);color:var(--nw-on-select);font-weight:700}
+body .side-nav .nav-btn.nw-on svg{color:var(--nw-on-select)}
