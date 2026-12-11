@@ -191,3 +191,15 @@ test('K-Intel 서식 지식: 대화창 wrap 이 싣고, desktop 이 대화창보
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(d.indexOf('kintel-forms.js') > 0 && d.indexOf('kintel-forms.js') < d.indexOf('kintel-dialog.js'));
 });
+
+test('유사상품 심사기준 요지와 서비스업 유사군코드 216개가 변리사 AI 지식에 들어 있다', () => {
+  const win = {}; vm.runInNewContext(readFileSync(new URL('../kintel-forms.js', import.meta.url), 'utf8'), { window: win, String, Array, Object, RegExp });
+  const F = win.KintelForms;
+  assert.equal(F.SCODES.length, 216);
+  assert.ok(F.SCODES.every(r => /^S\d{4,8}$/.test(r[1]) && r[0] >= 35 && r[0] <= 45));
+  assert.ok(F.SIM_RULES.some(x => /G390802/.test(x)) && F.SIM_RULES.some(x => /제7조/.test(x)));
+  const d = F.describe('카페를 열 건데 상표 지정상품을 알려줘', 'trademark');
+  assert.match(d, /유사상품 심사기준/);
+  assert.match(d, /S120602/);
+  assert.ok(!F.coverage.missing.some(x => /고시 상품명칭/.test(x)));
+});
