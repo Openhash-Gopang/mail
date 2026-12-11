@@ -1,7 +1,7 @@
 /* ═════════════════════════════════════════════════════════════════
    butterfly-landing.js — 첫 화면 제목("나만의 AI, 나비")의 '나비' 글자 위에 나비가 날아와 앉는 애니메이션 (2026-11-11 신설)
    · 나비 로고(icons/nb-*.png: 앞 날개·뒤 날개·몸통)를 조각으로 나눠, 두 날개가 몸통 쪽 한 점을 축으로 팔랑입니다.
-   · 상단의 임의 지점에서 작고 흐릿하게 나타나 → 다가오며 앉은 크기로 커지고 → '나비' 글자 위에 걸터앉습니다('나비' 표시가 없는 화면은 문구 위 임의 자리).
+   · 상단의 임의 지점에서 작고 흐릿하게 나타나 → 다가오며 앉은 크기로 커지고 → 아무 곳에나 앉습니다('나'만의 AI, 글자 위 · '나비' 글자 위 · 입력 필드 윗선 중 임의, 2026-12-12). 앉은 뒤에는 날개를 천천히 젓습니다.
    · 페이지를 연 뒤 이 화면이 처음 보일 때 한 번 날아오고, 이후 화면을 오가면 이미 앉은 모습으로 보입니다.
    · 문구가 다른 모드(캠페인·판결 등)로 바뀌거나 화면이 안 보이면 숨기고 멈춥니다(CPU 사용 없음).
    · 움직임 줄이기(prefers-reduced-motion)를 켠 기기에서는 날갯짓 없이 앉은 모습만 보여 줍니다.
@@ -40,18 +40,30 @@
     document.body.appendChild(bf);
     lb = document.getElementById('nb-lb'); lf = document.getElementById('nb-lf');
   }
-  // 문구의 현재 위치(화면 기준) — 글자 폭 안에서 임의 자리
+  // 앉을 곳: 페이지를 열 때마다 아무 곳이나 — '나'만의 AI 글자 · 'AI,' 글자 · '나비' 글자 · 입력 필드 윗선 (기본 화면이 아닐 때는 문구 위 임의 자리)
+  var KINDS = ['navi', 'first', 'input'], kind = KINDS[Math.floor(Math.random() * KINDS.length)];
+  function inputBox() {
+    var ta = document.getElementById('cmp-input'), e = ta;
+    for (var i = 0; e && i < 8; i++, e = e.parentElement) { var br = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, w = e.getBoundingClientRect().width; if (br >= 16 && w > 300) return e; }
+    return ta;
+  }
+  // 앉을 자리의 현재 위치(화면 기준)
   function geom() {
     var t = titleEl(), cs = getComputedStyle(t), fs = parseFloat(cs.fontSize) || 30;
     var lh = parseFloat(cs.lineHeight); if (!isFinite(lh)) lh = fs * 1.35;
-    var word = t.querySelector('.lt-navi');                                // 기본 화면: '나비' 글자 위에 앉는다
+    S = S0 * fs / 30;
+    if (kind === 'input') {
+      var ib = inputBox(), ir = ib && ib.getBoundingClientRect();
+      if (ir && ir.width > 0 && ir.height > 0 && ir.top > 0) { var at = 0.1 + 0.8 * landT; return { x: ir.left + ir.width * at, y: ir.top + 2 - 0.361 * S * 0.72, top: ir.top + 2 }; }
+    }
+    var word = t.querySelector('.lt-navi');                                // 기본 화면
+    if (word && kind === 'first') word = t.querySelector('.lt-term') || word;   // '나만의 AI,' 글자 위
     var rg = document.createRange(); rg.selectNodeContents(word || t);
     var tr = rg.getBoundingClientRect(), r = t.getBoundingClientRect();
-    S = S0 * fs / 30;
     var left = tr.width > 0 ? tr.left : r.left, width = tr.width > 0 ? tr.width : r.width;
     var top = r.top + (lh - fs) / 2 - 1;                                  // 글자 윗선 근처
-    if (word) top = tr.top > 0 || tr.height > 0 ? tr.top + (tr.height - fs) / 2 - 1 : top;   // 제목이 두 줄로 나뉘어도 '나비' 가 있는 줄에 맞춘다
-    var at01 = word ? 0.4 + 0.2 * landT : 0.08 + 0.84 * landT;             // '나비' 위에서는 글자 가운데 근처만
+    if (word) top = tr.top > 0 || tr.height > 0 ? tr.top + (tr.height - fs) / 2 - 1 : top;
+    var at01 = word ? 0.2 + 0.6 * landT : 0.08 + 0.84 * landT;
     return { x: left + width * at01, y: top - 0.361 * S * 0.72, top: top };
   }
   function buildPath(g) {
@@ -92,7 +104,7 @@
     px = x; py = y;
     var target = clamp(vx * 0.035, -22, 22) + clamp(vy * 0.02, -12, 12) * 0.5 + Math.sin(sec * 1.7) * 4 * fl - 4 * near;
     rot += (target - rot) * (1 - Math.exp(-dt / 140));
-    var hz = lerp(2.6, 0.4, smooth(near * 1.1)), amp = lerp(0.85, 0.18, smooth(near * 1.1)), mean = lerp(0.48, 0.62, smooth(near));
+    var hz = lerp(2.6, 0.55, smooth(near * 1.1)), amp = lerp(0.85, 0.5, smooth(near * 1.1)), mean = lerp(0.48, 0.62, smooth(near));
     phase += dt / 1000 * hz * Math.PI * 2;
     var o = clamp(mean + 0.5 * amp * (Math.sin(phase) - 0.12 * Math.sin(2 * phase)), 0, 1);
     fo = fo == null ? o : fo + (o - fo) * (1 - Math.exp(-dt / 45));
