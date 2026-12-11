@@ -119,6 +119,32 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 .wz-l textarea:focus,.wz-l input:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
 .wz-l .nav{display:flex;gap:8px;align-items:center;margin-top:8px}
 .wz-l .nav .hint{margin-left:auto}
+
+/* 변리사 AI 작성 보조 */
+.as{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;background:#fff}
+.as h3{font:500 16px/24px "Google Sans",Roboto,"Noto Sans KR",sans-serif;margin:0 0 4px}
+.as .sub{margin:0 0 10px;color:var(--sub);line-height:1.7}
+.as .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.as select{height:36px;border:1px solid #747775;border-radius:4px;padding:0 8px;font:inherit;background:#fff;color:var(--ink)}
+.as .draft{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:8px 12px;background:#f8fafd}
+.as .draft label{font-weight:500;display:flex;gap:8px;align-items:center}
+.as .draft pre,.as .rev{white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font:13px/1.7 inherit;font-family:inherit;color:var(--ink)}
+.as .rev{background:#fff8e1;border-left:4px solid var(--warn);border-radius:4px 12px 12px 4px;padding:10px 14px}
+.as .tag{font-size:12px;color:var(--sub);font-weight:400}
+.as details.tool{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.as details.tool>summary{cursor:pointer;font-weight:500;line-height:28px}
+.cl-i{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;margin:8px 0}
+.cl-i .no{font-weight:500;padding-top:8px;min-width:56px}
+.cl-i textarea{width:100%;padding:8px 10px;border:1px solid #747775;border-radius:4px;font:inherit;line-height:1.6;resize:vertical}
+.cl-i .bd{font-size:12px;border-radius:999px;padding:1px 8px;background:#e8f0fe;color:var(--pri);margin-left:4px;font-weight:500}
+.cl-i .bd.dep{background:#e6f4ea;color:#137333}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:8px 0}
+.fg figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+.fg figure svg{width:100%;height:auto;max-height:260px;display:block;background:#fff}
+.fg figcaption{display:flex;gap:6px;align-items:center;margin-top:6px}
+.fg figcaption input{flex:1;min-width:0;padding:4px 8px;border:1px solid #747775;border-radius:4px;font:inherit}
+.as .ok{color:#137333}.as .ng{color:#b3261e}
+.as ul.rs{list-style:none;margin:6px 0;padding:0}.as ul.rs li{display:flex;gap:8px;line-height:1.7}
 .pv{margin:10px 0 0;color:var(--sub)}.pv summary{cursor:pointer;line-height:1.8}
 .pv pre{white-space:pre-wrap;word-break:break-word;background:#f8fafd;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13px/1.7 inherit;font-family:inherit;color:var(--ink);margin:6px 0 0;max-height:360px;overflow:auto}
 .st{font-size:12px;color:var(--sub)}.st.err{color:var(--err)}.st.ok{color:var(--ok)}
@@ -160,7 +186,7 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 <button type="button" role="tab" id="tabHC" aria-selected="false" aria-controls="paneHist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>가상 심사 이력</button>
 </div>
 
-<div class="design" role="note"><b>가상 심사가 연결되었습니다(K-Intel 방법론 v0.1).</b> 출원서를 채우고 아래 ‘가상 심사 단계’를 실행하면 출원인 나비·심사관 나비·결정관 나비가 차례로 호출됩니다. 이 호출은 나비웹에 로그인한 운영자 계정에서만 됩니다. 화면 오른쪽 아래 대화 아이콘은 변리사 AI입니다.</div>
+<div class="design" role="note"><b>가상 심사가 연결되었습니다(K-Intel 방법론 v0.2).</b> 출원서를 채우고 아래 ‘가상 심사 단계’를 실행하면 출원인 나비·심사관 나비·결정관 나비가 차례로 호출됩니다. 이 호출은 나비웹에 로그인한 운영자 계정에서만 됩니다. 화면 오른쪽 아래 대화 아이콘은 변리사 AI입니다.</div>
 
 <div id="paneSolo" role="tabpanel" aria-labelledby="tabSolo">
 <section class="hp" data-nk="kintel-write"><button class="hp-h" type="button" aria-expanded="true"><span class="hp-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span><span class="hp-t">출원서, 이렇게 쓰세요</span><span class="hp-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></span></button><div class="hp-s slide open"><div><div class="hp-b">
@@ -197,6 +223,42 @@ ol.tl .sb{color:var(--sub);font-size:12px}
 <span class="hint" id="msg" role="status"></span>
 </div>
 <details class="pv"><summary>조립된 명세서 보기 <small>— 심사 AI에 이 모양으로 전달됩니다</small></summary><pre id="wzPre">아직 채운 항목이 없습니다.</pre></details>
+
+<section class="as" id="as" aria-label="변리사 AI 작성 보조">
+<h3>변리사 AI에게 맡기기</h3>
+<p class="sub">하고 싶은 일과 의견을 말로 적으면 변리사 AI가 위 항목의 초안을 씁니다. 초안은 바로 들어가지 않고, 보고 고른 항목만 적용됩니다. 입력하지 않은 사실(수치·재료·사용 사실)은 지어내지 않고 <b>[확인 필요]</b>로 남깁니다. 나비웹 도우미로 채울 때도 이 칸에 지시를 적고 ‘초안 쓰기’를 누르면 됩니다.</p>
+<div class="f"><label for="asIn">지시와 의견</label>
+<textarea id="asIn" rows="4" maxlength="4000" aria-label="변리사 AI에게 줄 지시와 의견" placeholder="예) 배터리 셀 사이에 방열판을 끼워 온도 편차를 줄이는 배터리 팩이야. 독립항은 셀·방열판·케이스만, 종속항은 방열판 재질과 두께로 좁혀서 5개 항으로 써 줘."></textarea></div>
+<div class="ex"><span>말하는 방식 예시</span>
+<button type="button" class="chipb" data-asex="0">처음부터 전부</button>
+<button type="button" class="chipb" data-asex="1">청구항만 넓게</button>
+<button type="button" class="chipb" data-asex="2">배경·과제 다듬기</button>
+<button type="button" class="chipb" data-asex="3">지정상품 제안</button></div>
+<div class="row"><label for="asScope" class="hint">쓸 범위</label><select id="asScope" aria-label="초안을 쓸 범위"></select>
+<button class="btn pri" id="asRun" type="button">초안 쓰기</button><button class="btn" id="asRev" type="button" title="이미 쓴 항목을 변리사 AI가 점검만 합니다(고치지 않음)">검토 요청</button><button class="btn" id="asStop" type="button" hidden>중지</button><span class="hint" id="asMsg" role="status"></span></div>
+<div id="asOut" aria-live="polite"></div>
+
+<details class="tool" id="clTool" open><summary>청구항 구성</summary>
+<p class="sub">항마다 한 칸입니다. “제1항에 있어서”로 시작하면 종속항, 아니면 독립항으로 봅니다. 항 번호는 위에서부터 자동으로 붙고, 번호를 바꾸는 삭제 뒤에는 인용 번호를 직접 확인하세요.</p>
+<div id="clList"></div>
+<div class="row"><button class="btn" id="clAdd" type="button">독립항 추가</button><button class="btn" id="clDep" type="button">종속항 추가</button><button class="btn" id="clAI" type="button" title="위 지시와 현재 명세서를 보고 청구항을 제안합니다">AI가 청구항 제안</button><button class="btn" id="clLoad" type="button">청구범위 칸에서 불러오기</button><button class="btn pri" id="clApply" type="button">청구범위에 반영</button><span class="hint" id="clMsg" role="status"></span></div>
+<ul class="rs" id="clChk" aria-live="polite"></ul></details>
+
+<details class="tool" id="dwTool"><summary>도면과 도면 부호</summary>
+<p class="sub">그리고 싶은 도면과 구성요소를 말로 적으면 변리사 AI가 <b>개념도 수준의 흑백 선도</b>와 부호표를 만듭니다. 치수·축척은 정확하지 않으므로, 제출용 도면은 이 초안을 보고 다시 그리세요.</p>
+<div class="f"><label for="dwIn">그릴 도면</label><textarea id="dwIn" rows="3" maxlength="3000" aria-label="그릴 도면과 구성요소" placeholder="예) 도 1은 배터리 팩 분해 사시도: 케이스, 셀 4개, 셀 사이의 방열판. 도 2는 방열판 단면도."></textarea></div>
+<div class="row"><button class="btn pri" id="dwRun" type="button">도면 초안 만들기</button><span class="hint" id="dwMsg" role="status"></span></div>
+<div class="fg" id="dwFigs"></div>
+<div class="f"><label for="dwSym">부호표 <small>— 한 줄에 “부호: 이름”</small></label><textarea id="dwSym" rows="4" maxlength="4000" aria-label="도면 부호표" placeholder="10: 셀&#10;20: 방열판&#10;30: 케이스"></textarea></div>
+<div class="row"><button class="btn" id="dwSymApply" type="button">‘부호의 설명’에 반영</button><button class="btn" id="dwDescApply" type="button">‘도면의 간단한 설명’에 반영</button><button class="btn" id="dwChk" type="button">부호 점검</button></div>
+<ul class="rs" id="dwRes" aria-live="polite"></ul></details>
+
+<details class="tool" id="agTool"><summary>나비웹 도우미로 채우기 <small class="tag">— 【항목】 글을 한 번에 넣습니다</small></summary>
+<p class="sub">도우미는 이 칸에 【기술분야】 같은 제목이 붙은 글을 붙여 넣고 ‘항목으로 나누어 넣기’를 누르면 됩니다. 사용자는 도우미에게 “이 발명의 배경기술을 써서 넣어 줘”, “청구항을 독립항 1개 종속항 4개로 바꿔 줘”, “상표의 지정상품을 9류와 42류로 정리해 줘”처럼 말하면 됩니다.</p>
+<div class="f"><label for="agBox">【항목】 글</label><textarea id="agBox" rows="5" maxlength="60000" aria-label="항목 제목이 붙은 출원서 글을 넣는 칸"></textarea></div>
+<div class="row"><button class="btn pri" id="agPut" type="button">항목으로 나누어 넣기</button><span class="hint" id="agMsg" role="status"></span></div></details>
+</section>
+
 <div class="f" id="rowKw"><label for="fPrior">알고 있는 선행기술·유사 출원 <b class="opt">(선택)</b> <small>— 있으면 심사관 나비가 먼저 비교합니다</small></label>
 <input type="text" id="fPrior" maxlength="500" placeholder="예: 특허 10-2020-0000000(방열판 하부 배치), 논문 ‘배터리 열관리 기법’(2021)"></div>
 
@@ -364,17 +426,23 @@ ol.tl .sb{color:var(--sub);font-size:12px}
   /* 【항목】 제목이 있는 글을 단계별로 나눠 채운다(예시·파일 불러오기 공용) */
   var ALIAS = [['해결수단', 'solution'], ['해결하려는과제', 'problem'], ['해결하고자하는과제', 'problem'], ['과제', 'problem'], ['명칭', 'title'], ['기술분야', 'field'], ['배경', 'bg'], ['효과', 'effect'], ['도면의간단한설명', 'drawings'], ['구체적인내용', 'detail'], ['실시예', 'detail'], ['부호의설명', 'symbols'], ['청구', 'claims'], ['요약', 'abstract'], ['뜻', 'meaning'], ['호칭', 'meaning'], ['상표', 'mark'], ['상품', 'goods'], ['지정', 'goods'], ['사용', 'use'], ['물품', 'article'], ['형태', 'form'], ['창작', 'point'], ['도면', 'drawings']];
   function norm(h) { return h.replace(/\s/g, '').replace(/발명\(고안\)/g, '발명').replace(/고안/g, '발명').replace(/실용신안등록/g, ''); }
-  function parse(text) {
-    var re = /【([^】]+)】/g, m, marks = [], hit = 0, ids = {}; items().forEach(function (s) { ids[s.id] = 1; });
+  /* 【항목】 글을 {단계 id: 본문}으로 나눈다(저장하지 않음). 변리사 AI 초안·파일 불러오기·도우미 입력이 함께 쓴다. */
+  function parseDraft(text) {
+    var re = /【([^】]+)】/g, m, marks = [], out = {}, ids = {}; items().forEach(function (s) { ids[s.id] = 1; });
     while ((m = re.exec(text))) marks.push({ h: m[1], at: m.index, end: re.lastIndex });
     marks.forEach(function (mk, i) {
       var body = text.slice(mk.end, i + 1 < marks.length ? marks[i + 1].at : text.length).trim(), h = norm(mk.h), id = null, cm = /^청구항(\d+)$/.exec(h);
       if (!body) return;
-      if (cm) { V[kind()].claims = ((V[kind()].claims || '') + (V[kind()].claims ? '\n' : '') + '청구항 ' + cm[1] + '. ' + body).trim(); hit++; return; }
+      if (cm) { out.claims = ((out.claims || '') + (out.claims ? '\n' : '') + '청구항 ' + cm[1] + '. ' + body).trim(); return; }
       for (var a = 0; a < ALIAS.length && !id; a++) if (h.indexOf(ALIAS[a][0]) >= 0 && ids[ALIAS[a][1]]) id = ALIAS[a][1];
-      if (id) { V[kind()][id] = body; hit++; }
+      if (id) out[id] = body;
     });
-    return hit;
+    return out;
+  }
+  function parse(text) {
+    var d = parseDraft(text), n = 0;
+    Object.keys(d).forEach(function (id) { V[kind()][id] = d[id]; n++; });
+    return n;
   }
 
   /* 점검: 글자만 읽는 규칙 검사(AI 아님) */
@@ -423,7 +491,7 @@ ol.tl .sb{color:var(--sub);font-size:12px}
   }); });
   /* 나비웹 화면 안(?emb=1)에서 아래로 스크롤하면 바깥 'K-Intel' 제목 줄을 걷는다 */
   var fold = false; window.addEventListener('scroll', function () { var f = (window.scrollY || document.documentElement.scrollTop) > 40; if (f !== fold) { fold = f; try { window.parent.postMessage({ type: 'kintel-fold', fold: f }, location.origin); } catch (e) { /* 바깥 화면 없음 */ } } }, { passive: true });
-  /* ---- 가상 심사 호출(K-Intel 방법론 v0.1, 워커 domain 'intel') ---- */
+  /* ---- 가상 심사 호출(K-Intel 방법론 v0.2, 워커 domain 'intel') ---- */
   var DEFAULT_URL = 'https://naviweb-klaw-court.tensor-city.workers.dev', MAXR = 4;
   var R = { rounds: [], decision: '', end: '', running: false, ctrl: [], stop: false };   // rounds: [{app, exa}]
   function loginToken() {
@@ -438,7 +506,7 @@ ol.tl .sb{color:var(--sub);font-size:12px}
     if (c === 'not_operator') return '이 계정에는 K-Intel 가상 심사를 쓸 권한이 없습니다(관리자에게 계정 등록을 요청하세요).';
     if (c === 'bad_domain') return '워커가 지식재산(intel) 영역을 아직 모릅니다. 워커를 최신 버전으로 다시 배포하세요.';
     if (c === 'key_missing') return '워커에 비밀값 ' + (j.secret || '') + ' 이(가) 등록되지 않았습니다.';
-    if (c === 'klaw_unavailable') return 'K-Intel v0.1 본문을 읽지 못했습니다. 워커 배포와 KINTEL_SP_URL 을 확인하세요.';
+    if (c === 'klaw_unavailable') return 'K-Intel v0.2 본문을 읽지 못했습니다. 워커 배포와 KINTEL_SP_URL 을 확인하세요.';
     if (c === 'refusal') return '모델이 이 출원서에 대한 응답을 거절했습니다.';
     if (c === 'origin_not_allowed') return '이 주소에서는 워커를 쓸 수 없습니다(ALLOWED_ORIGINS 확인).';
     return '오류 ' + status + (j && j.detail ? ': ' + j.detail : '');
@@ -465,7 +533,7 @@ ol.tl .sb{color:var(--sub);font-size:12px}
     var q = window.kintelSpec();
     return '[출원 종류] ' + LABEL[q.kind] + '\n\n[출원서]\n' + q.spec + '\n\n[입력자가 알려준 선행기술·유사 출원]\n' + (q.prior || '없음(입력 없음)');
   }
-  var COMMON_SYS = '이 호출은 K-Intel 가상 심사의 한 역할이다. 방법론 본문(K-Intel v0.1)을 그대로 따른다. 한국어로 쓰고, 출원서에 없는 사실과 문헌 번호를 지어내지 않는다. 마크다운 제목은 쓰지 말고 번호와 짧은 문단으로 쓴다.';
+  var COMMON_SYS = '이 호출은 K-Intel 가상 심사의 한 역할이다. 방법론 본문(K-Intel v0.2)을 그대로 따른다. 한국어로 쓰고, 출원서에 없는 사실과 문헌 번호를 지어내지 않는다. 마크다운 제목은 쓰지 말고 번호와 짧은 문단으로 쓴다.';
   var SYS = {
     app1: COMMON_SYS + '\n\n[역할] 너는 **출원인 나비**다. 제2부 2-1에 따라 1라운드를 쓴다. 심사관 나비의 글은 아직 볼 수 없다.\n① 보호받고 싶은 범위(예상 청구범위, 청구항 문구) ② 신규성·진보성(상표는 식별력, 디자인은 창작성)을 뒷받침하는 주장 — 출원서에 근거가 있는 것만 ③ 출원서만으로는 약한 부분(스스로 짚기). 900~1400자.',
     exa1: COMMON_SYS + '\n\n[역할] 너는 **심사관 나비**다. 제2부 2-1에 따라 1라운드의 **의견제출통지서**를 쓴다. 출원인 나비의 글은 볼 수 없다.\n거절이유마다 (가) 관련 청구항·지정상품 (나) 조문 (다) 근거 (라) 해소 방법. 거절이유가 없으면 "거절이유 없음"과 한 줄 이유. 흠을 억지로 만들지 않는다. 실제 선행기술 조사가 필요한 곳은 검색 키워드·분류와 함께 "실제 선행기술 조사 필요"로 표시한다. 900~1500자.',
@@ -541,9 +609,19 @@ ol.tl .sb{color:var(--sub);font-size:12px}
   $('#bStop').addEventListener('click', function () { R.stop = true; R.ctrl.forEach(function (c) { c.abort(); }); });
   $('#bClear').addEventListener('click', resetRun);
   window.kintelSpec = function () { return { kind: kind(), applicant: $('#fApplicant').value.trim(), spec: assemble(), prior: $('#fPrior').value.trim(), want: $('#fWant').value.trim() }; };
+  /* 작성 보조 패널(naviweb-kintel-assist.js)과 나비웹 도우미가 쓰는 창구 */
+  window.kintelForm = {
+    kind: kind, label: function () { return LABEL[kind()]; }, hasClaims: function () { return !!K().hasCl; },
+    steps: function () { return items().map(function (s) { return { id: s.id, n: s.n, opt: !!s.opt }; }); },
+    get: val, set: function (id, v) { if (items().some(function (s) { return s.id === id; })) { V[kind()][id] = String(v == null ? '' : v); return true; } return false; },
+    setKind: function (k) { var r = document.querySelector('input[name=kind][value=' + k + ']'); if (!r) return false; r.checked = true; openId = null; render(); return true; },
+    parseDraft: parseDraft, refresh: function () { render(); }, assemble: assemble, caseText: caseText, callAI: callAI,
+    errText: function (e) { return (e && e.message) || String(e); }, onKind: function (f) { Array.prototype.forEach.call(document.querySelectorAll('input[name=kind]'), function (r) { r.addEventListener('change', f); }); }
+  };
   render();
 })();
 </script>
+<script src="naviweb-kintel-assist.js?v=20261211a"></script>
 
 <script>window.NAVI_PANEL = { old: '', key: 'naviweb_kintel_closed_cards_v1' };</script>
 <script src="naviweb-panel.js?v=20261211a"></script>

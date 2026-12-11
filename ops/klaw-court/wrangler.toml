@@ -10,7 +10,7 @@ DEEPSEEK_MAX_TOKENS = "32000"
 KLAW_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_1.md"
 # K-Med(의료 진단 방법론) 본문과 증거 SP 의료 부록 — 요청의 domain 이 med 일 때만 쓴다
 KMED_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md"
-KINTEL_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kintel_v0_1.md"
+KINTEL_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kintel_v0_2.md"
 KMED_EVIDENCE_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md"
 # 증거 SP(PDV 증거 인출 협의) 본문 — 다른 버전을 쓰려면 바꾼다
 EVIDENCE_SP_URL = "https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md"

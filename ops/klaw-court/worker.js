@@ -26,7 +26,7 @@ const MAX_ATTACH = 5, MAX_ATTACH_B64 = 14e6, IMAGE_TYPES = new Set(['image/jpeg'
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
 const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md';
 const DEFAULT_KMED_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md';
-const DEFAULT_KINTEL_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kintel_v0_1.md';
+const DEFAULT_KINTEL_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kintel_v0_2.md';
 const DEFAULT_KMED_EVIDENCE_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md';
 const DEFAULT_ISSUE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/issue_sp_v0_1.md';
 const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_1.md';
@@ -496,7 +496,7 @@ export function klawForRole(text, slot, env) {
 async function klawText(env, domain, slot) {
   const d = domainOf(domain), c = spCache[d];
   if (c.text && Date.now() - c.at < 3600e3) return d === 'law' ? klawForRole(c.text, slot, env) : c.text;
-  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : d === 'intel' ? (env.KINTEL_SP_URL || DEFAULT_KINTEL_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : d === 'intel' ? 'K-Intel v0.1' : 'K-Law v19.1';
+  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : d === 'intel' ? (env.KINTEL_SP_URL || DEFAULT_KINTEL_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : d === 'intel' ? 'K-Intel v0.2' : 'K-Law v19.1';
   const r = await fetch(url, { cf: { cacheTtl: 3600 } });
   if (!r.ok) throw Object.assign(new Error(name + ' 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
