@@ -6,16 +6,16 @@ const require = createRequire(import.meta.url);
 let JSDOM = null;
 try { ({ JSDOM } = require('jsdom')); } catch { /* jsdom 이 없으면 화면 동작 시험은 건너뛴다 */ }
 const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const TITLE = '나만의 데이터 금고(PDV) + 나만의 AI 비서(LLM) = 나비';
+const TITLE = '나만의 AI, 나비';
 
 test('첫 화면 제목: 글자·나비 착지 대상·? 두 개가 서로 맞는다', () => {
   const h = R('desktop.html'), m = /<div class="chat-landing-title">(.*?)<\/div>/.exec(h);
   assert.ok(m);
   assert.equal(m[1].replace(/<[^>]+>/g, ''), TITLE);
   assert.ok(m[1].includes('<span class="lt-navi">나비</span>'));
-  assert.ok(m[1].includes('<b class="lt-b">나</b>만의 AI <b class="lt-b">비</b>서(LLM)'), "'나'·'비'만 굵게");
-  assert.equal((m[1].match(/<b class="lt-b">/g) || []).length, 2);
-  assert.deepEqual([...m[1].matchAll(/class="lt-q" data-panel="(\w+)"/g)].map((x) => x[1]), ['openhash', 'llm']);
+  assert.ok(m[1].includes('<b class="lt-b">나</b>만의 AI,'), "'나'만 굵게");
+  assert.equal((m[1].match(/<b class="lt-b">/g) || []).length, 1);
+  assert.equal((m[1].match(/class="lt-q"/g) || []).length, 0, '2026-12-12: ? 단추는 문구와 함께 없앴다');
   assert.ok(h.includes("default:  { title: '" + TITLE + "',"));
   assert.ok(h.includes('_landingTitleSet(t, ui.title)'));
   const b = R('butterfly-landing.js');
@@ -30,7 +30,7 @@ test('소개 패널: 오픈해시 탭이 openhash.html 을 연다', () => {
 });
 
 test('?: 열어본 것만 숨기고, 제목을 다시 그려도 유지되며, 복원 버튼으로 돌아온다', { skip: !JSDOM }, async () => {
-  const title = /<div class="chat-landing-title">.*?<\/div>/.exec(R('desktop.html'))[0];
+  const title = '<div class="chat-landing-title"><span class="lt-term">가<button type="button" class="lt-q" data-panel="openhash" data-hint="title-help-openhash"></button></span><span class="lt-term">나<button type="button" class="lt-q" data-panel="llm" data-hint="title-help-llm"></button></span><span class="lt-term">= <span class="lt-navi">나비</span></span></div>';   // 화면의 ? 단추 동작(notice.js)은 그대로 시험한다
   const dom = new JSDOM('<body>' + title + '<button data-notice-restore hidden>숨긴 안내 다시 보기</button></body>', { url: 'https://naviweb.kr/', runScripts: 'outside-only' });
   const w = dom.window, $ = (s) => w.document.querySelector(s), tick = () => new Promise((r) => setTimeout(r, 5));
   w.eval(R('notice.js')); await tick();
