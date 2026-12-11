@@ -96,11 +96,11 @@
     var span = tbl[hi].l - tbl[lo].l, k = span > 0 ? (want - tbl[lo].l) / span : 0;
     return atRaw(lerp(tbl[lo].u, tbl[hi].u, k));
   }
-  function pose(x, y, rotDeg, sc, o, sx) {
+  function pose(x, y, rotDeg, sc, o, sx, wide) {
     sx = sx == null ? 1 : sx;
-    var fo2 = clamp(o, 0, 1);
-    lf.style.transform = 'rotate(' + lerp(15, 1, fo2).toFixed(2) + 'deg)';
-    lb.style.transform = 'scaleX(' + lerp(0.62, 0.9, fo2).toFixed(3) + ')';   // 뒷날개: 돌리지 않고 폭만 접었다 편다(그림의 잘린 가장자리가 앞날개 뒤에 계속 가려지도록)
+    var fo2 = clamp(o, 0, 1), kw = 1 + (wide || 0);   // kw: 날갯짓 폭 배율. 날아오는 동안 최대 2배(2026-12-12), 앉으면 1배(원래 폭)
+    lf.style.transform = 'rotate(' + (8 + (lerp(15, 1, fo2) - 8) * kw).toFixed(2) + 'deg)';
+    lb.style.transform = 'scaleX(' + clamp(0.76 + (lerp(0.62, 0.9, fo2) - 0.76) * kw, 0.3, 1).toFixed(3) + ')';   // 뒷날개: 돌리지 않고 폭만 접었다 편다(그림의 잘린 가장자리가 앞날개 뒤에 계속 가려지도록)
     bf.style.width = bf.style.height = S + 'px';
     bf.style.transform = 'translate3d(' + (x - S / 2).toFixed(2) + 'px,' + (y - S / 2).toFixed(2) + 'px,0) rotate(' + rotDeg.toFixed(2) + 'deg) scale(' + (sc * sx).toFixed(3) + ',' + sc.toFixed(3) + ')';
   }
@@ -118,7 +118,7 @@
     px = x; py = y;
     var target = clamp(vx * 0.035, -22, 22) + clamp(vy * 0.02, -12, 12) * 0.5 + Math.sin(sec * 1.7) * 4 * fl - 4 * near;
     rot += (target - rot) * (1 - Math.exp(-dt / 140));
-    var hz = lerp(2.6, 0.495, smooth(near * 1.1)), amp = lerp(0.85, 0.5, smooth(near * 1.1)), mean = lerp(0.48, 0.62, smooth(near));
+    var hz = lerp(2.6, 0.495, smooth(near * 1.1)), amp = lerp(1, 0.5, smooth(near * 1.1)), mean = lerp(0.48, 0.62, smooth(near));
     phase += dt / 1000 * hz * Math.PI * 2;
     var o = clamp(mean + 0.5 * amp * (Math.sin(phase) - 0.12 * Math.sin(2 * phase)), 0, 1);
     fo = fo == null ? o : fo + (o - fo) * (1 - Math.exp(-dt / 45));
@@ -126,7 +126,7 @@
     var face = el / TOTAL > 0.97 ? 1 : (vx > 30 ? 1 : vx < -30 ? -1 : facing);
     facing = face; flipS += (face - flipS) * (1 - Math.exp(-dt / 130));
     var flip = flipS;
-    pose(x, y, rot, sc, fo, flip);
+    pose(x, y, rot, sc, fo, flip, fl);
     bf.style.opacity = smooth(el / 900).toFixed(2);
     raf = requestAnimationFrame(frame);
   }
