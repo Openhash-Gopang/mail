@@ -285,7 +285,7 @@
         var oi = document.getElementById('side-intro'); if (oi) oi.remove();
         var ib = document.createElement('button'); ib.type = 'button'; ib.id = 'side-intro'; ib.className = 'nav-btn nw-intro';
         ib.setAttribute('aria-haspopup', 'true'); ib.setAttribute('aria-expanded', 'false'); ib.setAttribute('aria-controls', 'tab-intro'); ib.title = '나비와 나비웹 소개'; ib.setAttribute('onclick', "_panelToggle('manual')");
-        ib.innerHTML = ic('info') + '<span class="nl">소개</span>'; list.appendChild(ib);
+        ib.innerHTML = ic('info') + '<span class="nl">상세한 소개</span>'; list.appendChild(ib);
       }
       gr.ids.forEach(function (n) { var b = byId(n); if (b) list.appendChild(b); });
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
