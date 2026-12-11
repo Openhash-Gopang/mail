@@ -26,6 +26,7 @@ const MAX_ATTACH = 5, MAX_ATTACH_B64 = 14e6, IMAGE_TYPES = new Set(['image/jpeg'
 const MAX_USER = 400000, MAX_SYSTEM = 20000, MAX_OUT = 32000;
 const DEFAULT_EVIDENCE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_evidence_sp_v0_2.md';
 const DEFAULT_KMED_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_v1_0.md';
+const DEFAULT_KINTEL_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kintel_v0_1.md';
 const DEFAULT_KMED_EVIDENCE_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/kmed_evidence_addendum_v0_1.md';
 const DEFAULT_ISSUE_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/issue_sp_v0_1.md';
 const DEFAULT_SP_URL = 'https://raw.githubusercontent.com/Openhash-Gopang/mail/main/ops/klaw-court/klaw_v19_1.md';
@@ -470,8 +471,9 @@ export async function whoIs(request, env) {
   } catch { return null; }
 }
 
-// 방법론 본문: 법(K-Law v19.1)과 의료(K-Med v1.0)를 domain 으로 가른다. 요청의 domain 이 'med' 일 때만 K-Med 를 쓴다.
-const spCache = { law: { text: '', at: 0 }, med: { text: '', at: 0 } };
+// 방법론 본문: 법(K-Law v19.1)·의료(K-Med v1.0)·지식재산(K-Intel v0.1)을 domain 으로 가른다. 요청의 domain 이 'med'·'intel' 일 때만 그 방법론을 쓴다.
+const spCache = { law: { text: '', at: 0 }, med: { text: '', at: 0 }, intel: { text: '', at: 0 } };
+export function domainOf(d) { return d === 'med' ? 'med' : d === 'intel' ? 'intel' : 'law'; }
 // 역할별 조립(v19.1): 양측 나비(원고·피고)는 재판부 전용 부분(합의 확정 절차 0-4~0-5, 불합의 처리 0-9, 조정심·판결심·불복 0-C-3·5·6,
 // 판결문 생성·검증 STEP B·C, 부록 C 감점표)을 받지 않는다. 공통 코어(서문·공리·STEP 0·A·부록 A·B)는 같아 앞부분이 일치한다.
 // env.KLAW_ROLE_SLICE = 'off' 이면 모두 전체 본문을 받는다.
@@ -492,13 +494,13 @@ export function klawForRole(text, slot, env) {
   return cutBlocks(text, PARTY_CUTS);
 }
 async function klawText(env, domain, slot) {
-  const d = domain === 'med' ? 'med' : 'law', c = spCache[d];
+  const d = domainOf(domain), c = spCache[d];
   if (c.text && Date.now() - c.at < 3600e3) return d === 'law' ? klawForRole(c.text, slot, env) : c.text;
-  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : 'K-Law v19.1';
+  const url = d === 'med' ? (env.KMED_SP_URL || DEFAULT_KMED_SP_URL) : d === 'intel' ? (env.KINTEL_SP_URL || DEFAULT_KINTEL_SP_URL) : (env.KLAW_SP_URL || DEFAULT_SP_URL), name = d === 'med' ? 'K-Med v1.0' : d === 'intel' ? 'K-Intel v0.1' : 'K-Law v19.1';
   const r = await fetch(url, { cf: { cacheTtl: 3600 } });
   if (!r.ok) throw Object.assign(new Error(name + ' 본문을 읽지 못했습니다(' + r.status + ')'), { status: 502, code: 'klaw_unavailable' });
   const text = await r.text();
-  if (text.length < (d === 'med' ? 15000 : 20000)) throw Object.assign(new Error(name + ' 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
+  if (text.length < (d === 'med' ? 15000 : d === 'intel' ? 3000 : 20000)) throw Object.assign(new Error(name + ' 본문이 비정상적으로 짧습니다'), { status: 502, code: 'klaw_unavailable' });
   spCache[d] = { text, at: Date.now() };
   return d === 'law' ? klawForRole(text, slot, env) : text;
 }
@@ -513,7 +515,7 @@ async function fetchSp(url, minLen, name) {
   return text;
 }
 async function evidenceText(env, domain) {
-  const d = domain === 'med' ? 'med' : 'law', c = evCache[d];
+  const d = domain === 'med' ? 'med' : 'law', c = evCache[d];   // 지식재산(intel)은 증거 SP 를 쓰지 않는다
   if (c.text && Date.now() - c.at < 3600e3) return c.text;
   let text = await fetchSp(env.EVIDENCE_SP_URL || DEFAULT_EVIDENCE_SP_URL, 3000, '증거 SP');
   if (d === 'med') text += '\n\n' + await fetchSp(env.KMED_EVIDENCE_URL || DEFAULT_KMED_EVIDENCE_URL, 1500, '증거 SP K-Med 부록');
@@ -623,7 +625,7 @@ export function validate(req) {
   if (!SLOTS[req.slot]) return 'bad_slot';
   if (typeof req.user !== 'string' || !req.user.trim() || req.user.length > MAX_USER) return 'bad_user';
   if (req.system != null && (typeof req.system !== 'string' || req.system.length > MAX_SYSTEM)) return 'bad_system';
-  if (req.domain != null && req.domain !== 'law' && req.domain !== 'med') return 'bad_domain';
+  if (req.domain != null && req.domain !== 'law' && req.domain !== 'med' && req.domain !== 'intel') return 'bad_domain';
   if (req.tier != null && !TIERS[req.tier]) return 'bad_tier';
   if (req.attachments != null) {
     if (!Array.isArray(req.attachments) || req.attachments.length > MAX_ATTACH) return 'bad_attachments';
@@ -867,7 +869,7 @@ export default {
       if (bad) return json({ error: bad }, 400, c.headers);
       const slot = SLOTS[req.slot], key = env[slot.secret];
       if (!key) return json({ error: 'key_missing', slot: req.slot, secret: slot.secret }, 503, c.headers);   // 어떤 비밀값이 비었는지만 알린다
-      const p = { tier: req.tier || '', system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, domain: req.domain === 'med' ? 'med' : 'law', attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
+      const p = { tier: req.tier || '', system: req.system || '', user: req.user, klaw: !!req.klaw, evidence: !!req.evidence, domain: domainOf(req.domain), attachments: Array.isArray(req.attachments) ? req.attachments : [], max_tokens: Math.max(256, Math.min(Number(req.max_tokens) || 8000, MAX_OUT)) };
       if (p.attachments.length && slot.provider !== 'claude') return json({ error: 'attachments_unsupported' }, 400, c.headers);   // 이미지·PDF 는 Claude 슬롯만
       const signal = AbortSignal.timeout(Number(env.CALL_TIMEOUT_MS || 540000));
       const out = slot.provider === 'claude' ? await callClaude(env, key, p, signal, req.slot) : await callDeepSeek(env, key, p, signal, req.slot);

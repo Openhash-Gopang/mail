@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { validate } from '../ops/klaw-court/worker.js';
+import { validate, domainOf } from '../ops/klaw-court/worker.js';
 
 const require = createRequire(import.meta.url);
 const KM = require('../manual/kmed-court-engine.js');
@@ -59,14 +59,16 @@ test('엔진: 논거 배제는 상대 승리가 아니라 판단 보류 안내�
   assert.doesNotMatch(readFileSync(new URL('../manual/kmed-court-engine.js', import.meta.url), 'utf8'), /패소/);
 });
 
-test('워커: domain 은 law|med 만 받고 med 일 때 K-Med 본문과 증거 부록을 쓴다', () => {
+test('워커: domain 은 law|med|intel 만 받고 med 일 때 K-Med 본문과 증거 부록을 쓴다', () => {
   const ok = { slot: 'plaintiff', user: '증례' };
   assert.equal(validate({ ...ok, domain: 'med' }), '');
   assert.equal(validate({ ...ok, domain: 'law' }), '');
   assert.equal(validate(ok), '');
+  assert.equal(validate({ ...ok, domain: 'intel' }), '');
   assert.equal(validate({ ...ok, domain: 'tax' }), 'bad_domain');
+  assert.equal(domainOf('intel'), 'intel'); assert.equal(domainOf('med'), 'med'); assert.equal(domainOf('x'), 'law'); assert.equal(domainOf(undefined), 'law');
   assert.match(workerSrc, /KMED_SP_URL/); assert.match(workerSrc, /KMED_EVIDENCE_URL/);
-  assert.match(workerSrc, /domain: req\.domain === 'med' \? 'med' : 'law'/);
+  assert.match(workerSrc, /domain: domainOf\(req\.domain\)/);
   assert.match(toml, /KMED_SP_URL = "https:\/\/raw\.githubusercontent\.com\/Openhash-Gopang\/mail\/main\/ops\/klaw-court\/kmed_v1_0\.md"/);
   assert.match(toml, /kmed_evidence_addendum_v0_1\.md/);
 });
@@ -111,4 +113,23 @@ test('K-Intel: 명세서는 지식재산처 서식 순서의 단계 카드로 �
   assert.match(pg, /id="wzBar"/); assert.match(pg, /완료/);
   assert.doesNotMatch(pg, /id="fSpec"/, '한 덩어리 입력칸 없음');
   assert.match(pg, /도면에\\s\*\(도시/, '청구범위 도면 인용 점검');
+});
+
+test('K-Intel 방법론 v0.1: 워커가 intel 로 읽고, 승패 표현 없이 가상 등록·거절결정만 쓴다(2026-12-11)', () => {
+  const sp = readFileSync(new URL('../ops/klaw-court/kintel_v0_1.md', import.meta.url), 'utf8');
+  assert.ok(sp.length > 4000, '본문 길이');
+  for (const w of ['가상 등록결정', '가상 거절결정', '의견제출통지서', '특허법 제29조', '특허법 제42조', '특허법 제47조', '상표법 제33조', '디자인보호법 제33조', '선행기술을 지어내지 않는다']) assert.ok(sp.includes(w), w);
+  assert.match(workerSrc, /KINTEL_SP_URL/); assert.match(toml, /kintel_v0_1\.md/);
+  assert.match(sp, /승소·패소·합격·불합격/);
+  for (const h of ['## 주문', '## 결정 요지', '## 거절이유와 해소 여부', '## 보정 제안', '## 불복 경로', '## 한계']) assert.ok(sp.includes(h), h);
+});
+
+test('K-Intel 페이지: 가상 심사는 워커 intel 영역을 부르고 바라는 결과는 결정관에게만 보낸다(2026-12-11)', () => {
+  const pg = readFileSync(new URL('../manual/naviweb-kintel.html', import.meta.url), 'utf8');
+  assert.match(pg, /domain: 'intel'/); assert.match(pg, /\/v1\/call/);
+  assert.match(pg, /callAI\('plaintiff', SYS\.app1/); assert.match(pg, /callAI\('defendant', SYS\.exa1/); assert.match(pg, /callAI\('judge_claude', SYS\.dec/);
+  const app = pg.slice(pg.indexOf('async function stage1'), pg.indexOf('async function stage3'));
+  assert.doesNotMatch(app, /want/, '출원인·심사관 호출에는 바라는 결과를 넣지 않는다');
+  assert.match(pg.slice(pg.indexOf('async function stage3')), /입력자가 바라는 결과/);
+  assert.doesNotMatch(pg, /원고 나비에게|피고 나비에게/);
 });
