@@ -214,7 +214,7 @@ button,input,select,textarea{font-size:14px}small{font-size:inherit}
 </div></div>
 
 <h2>1. 출원서 작성 <small style="font-size:14px;font-weight:400;color:var(--sub)">— 항목을 차례로 채우세요. 지식재산처 명세서 서식(특허법 시행규칙 별지 제15호서식) 순서입니다</small></h2>
-<div class="f"><label for="fApplicant">출원인 <b class="opt">(선택)</b> <small>— 심사에는 쓰이지 않습니다</small></label><input type="text" id="fApplicant" maxlength="100" placeholder="예: 에이아이시티(주) / 개인"></div>
+<div class="f" id="fApplicantRow"><label for="fApplicant">출원인 <b class="opt">(선택)</b> <small>— 심사에는 쓰이지 않습니다</small></label><input type="text" id="fApplicant" maxlength="100" placeholder="예: 에이아이시티(주) / 개인"></div>
 
 <section class="wz" id="wz" aria-label="명세서 작성 단계">
 <div class="wz-art" aria-hidden="true"><svg viewBox="0 0 140 110"><path d="M8 100 38 30h34l-8 70z" fill="#dadce0"/><path d="M44 100V56l24-14 24 14v44z" fill="#bdc1c6"/><rect x="58" y="70" width="20" height="30" rx="10" fill="#1a73e8"/><path d="M86 30h22v22z" fill="#fbbc04"/><circle cx="116" cy="66" r="6" fill="#dadce0"/><path d="M106 100c0-12 4-22 10-22s10 10 10 22z" fill="#dadce0"/></svg></div>
@@ -418,7 +418,7 @@ button,input,select,textarea{font-size:14px}small{font-size:inherit}
     });
     $('#wzL').innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll('[data-in]'), function (el) { el.value = V[kind()][el.getAttribute('data-in')] || ''; count(el.getAttribute('data-in')); });
-    progress(); assemble(); check(); if (window.tmPanel) tmPanel();
+    progress(); assemble(); check(); if (window.tmPanel) tmPanel(); $('#fApplicantRow').hidden = kind() === 'trademark';
   }
   function count(id) { var c = document.querySelector('[data-cnt="' + id + '"]'); if (c) c.textContent = (V[kind()][id] || '').length.toLocaleString('ko-KR') + '자'; }
   function progress() {
@@ -635,7 +635,7 @@ button,input,select,textarea{font-size:14px}small{font-size:inherit}
   $('#bRunAll').addEventListener('click', function () { var all = document.querySelector('input[name=runMode]:checked').value === 'all'; run(all ? [1, 2, 3] : [R.rounds.length ? (R.decision ? 1 : (R.end ? 3 : 2)) : 1]); });
   $('#bStop').addEventListener('click', function () { R.stop = true; R.ctrl.forEach(function (c) { c.abort(); }); });
   $('#bClear').addEventListener('click', resetRun);
-  window.kintelSpec = function () { return { kind: kind(), applicant: $('#fApplicant').value.trim(), spec: assemble(), prior: $('#fPrior').value.trim(), want: $('#fWant').value.trim() }; };
+  window.kintelSpec = function () { return { kind: kind(), applicant: $('#fApplicant').value.trim() || (kind() === 'trademark' ? val('applicant') : ''), spec: assemble(), prior: $('#fPrior').value.trim(), want: $('#fWant').value.trim() }; };
   /* 작성 보조 패널(naviweb-kintel-assist.js)과 나비웹 도우미가 쓰는 창구 */
   window.kintelForm = {
     kind: kind, label: function () { return LABEL[kind()]; }, hasClaims: function () { return !!K().hasCl; },

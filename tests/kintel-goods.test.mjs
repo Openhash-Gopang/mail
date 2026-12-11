@@ -138,6 +138,14 @@ test('대화창: 상표 출원서는 사용자에게 묻지 않고 AI·도우미
   const b = made.find((m) => m._f && /출원인 정보 읽기/.test(String(m.textContent))); assert.ok(b); await b._f.call(b);
   assert.equal(e.queued[0].slot, 'K-Intel 출원인 확인'); assert.match(e.queued[0].goal, /대신 입력하지 마세요/); assert.match(e.queued[0].goal, /입력·수정·제출하지 마세요/);
 });
+test('대화창: 출원 종류가 바뀌면 예시·안내와 다음 작업 제안이 그 종류로 바뀐다', async () => {
+  const e = await dialogEnv('patent'); const ex = []; e.win.InfraHost.setExamples = (l, ph) => ex.push({ l, ph }); e.win.InfraHost.examples = () => []; e.ctx.InfraHost = e.win.InfraHost;
+  const F = e.ctx.document.getElementById('kintel-frame').contentWindow.kintelForm;
+  e.D.syncKind(false); assert.match(ex.at(-1).l[3], /청구항/);
+  let k = 'trademark'; F.kind = () => k; F.label = () => '상표'; e.D.syncKind();
+  assert.match(ex.at(-1).l[0], /상표 출원서 초안/); assert.doesNotMatch(ex.at(-1).l.join(' '), /청구항/);
+  assert.ok(e.said.some((t) => /상표\*\*\(으\)로 바뀌었습니다/.test(t)), '종류 변경을 대화창에 알린다');
+});
 test('desktop: 상품 DB 모듈을 대화창보다 먼저 싣는다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(d.indexOf('kintel-goods.js') > 0 && d.indexOf('kintel-goods.js') < d.indexOf('kintel-dialog.js'));
