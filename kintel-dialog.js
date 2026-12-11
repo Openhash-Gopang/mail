@@ -43,10 +43,13 @@
       return '\n\n' + G.describe(F.get('goods'), userText) + '\n\n' + GOODS_RULE + '\n\n' + TM_RULE;
     } catch (e) { return ''; }
   }
+  function formsCtx(text) {
+    try { return root.KintelForms ? '\n\n' + root.KintelForms.describe(text) : ''; } catch (e) { return ''; }
+  }
   function wrap(text) {
     var F = form();
     if (!F) return text + '\n\n[화면 상태] K-Intel 화면이 아직 열리지 않아 읽지 못했다. 사용자에게 화면이 열린 뒤 다시 말해 달라고 하거나 일반 안내만 한다.';
-    var out; try { out = '[화면 상태 — 자동 첨부, 사용자가 쓴 말 아님]\n' + summary(F) + '\n\n' + PROTOCOL + (F.kind() === 'trademark' ? goodsCtx(F, text) : '') + '\n\n[사용자의 말]\n' + text; } catch (e) { return text; }
+    var out; try { out = '[화면 상태 — 자동 첨부, 사용자가 쓴 말 아님]\n' + summary(F) + '\n\n' + PROTOCOL + (F.kind() === 'trademark' ? goodsCtx(F, text) : '') + formsCtx(text) + '\n\n[사용자의 말]\n' + text; } catch (e) { return text; }
     return out;
   }
   /* ---- 답 처리 ---- */
@@ -213,5 +216,5 @@
   }
   function say2(t) { try { InfraHost.say(t, false); } catch (e) { /* 대화창 없음 */ } }
   function hooks() { try { if (typeof setInterval === 'function') setInterval(function () { try { syncKind(); } catch (e) { /* 화면이 아직 없음 */ } }, 1200); syncKind(false); } catch (e) { /* 폴링 없이도 동작 */ } try { if (root.KintelGoods) KintelGoods.load(); hookFile(); } catch (e) { /* DB 없이도 동작 */ } setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply, screenNote: false }; }
-  root.KintelDialog = { syncKind: syncKind, goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, TM_RULE: TM_RULE, takeApplicants: takeApplicants, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
+  root.KintelDialog = { formsCtx: formsCtx, syncKind: syncKind, goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, TM_RULE: TM_RULE, takeApplicants: takeApplicants, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
 })(typeof window !== 'undefined' ? window : globalThis);
