@@ -5,6 +5,11 @@
   function init() {
     var main = document.querySelector('main.content'); if (!main || document.getElementById('nw-pt')) return;
     var bar = document.createElement('div'); bar.id = 'nw-pt'; bar.hidden = true;
+    // 2026-12-12: 국가 인프라 항목(은행·증권 …)의 화면에서는 제목 왼쪽에 '국가 인프라로 돌아가기' 화살표를 둔다.
+    var back = document.createElement('button'); back.type = 'button'; back.className = 'nw-pt-back'; back.hidden = true; back.setAttribute('aria-label', '국가 인프라로 돌아가기'); back.title = '국가 인프라로 돌아가기';
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>';
+    back.addEventListener('click', function () { if (window._nationInfraOpen) window._nationInfraOpen(); });
+    bar.appendChild(back);
     var h = document.createElement('h1'); h.className = 'nw-pt-t'; bar.appendChild(h);
     /* 일머리 화면: 제목 오른쪽의 "예시" 단추 — 일의 예시(식당 창업, 민사 소송 등)를 고르고 계획서가 처리되는 모습을 본다(2026-12-09) */
     var ex = document.createElement('button'); ex.type = 'button'; ex.className = 'nw-pt-ex'; ex.id = 'nw-pt-ex'; ex.hidden = true; ex.textContent = '예시';
@@ -18,7 +23,7 @@
       var b = document.querySelector('.side-nav .nav-btn.active'); var id = b ? b.id.replace('tab-btn-', '') : 'home';
       var label = b ? (b.getAttribute('data-label') || '').trim() : '';
       if (NO_TITLE[id] || !label) { bar.hidden = true; return; }
-      h.textContent = label; ex.hidden = id !== 'guidenav'; bar.hidden = false; onScroll();
+      h.textContent = label; back.hidden = !(window.NW_INFRA_IDS && window.NW_INFRA_IDS[id]); ex.hidden = id !== 'guidenav'; bar.hidden = false; onScroll();
     }
     var small = false;
     function onScroll() {

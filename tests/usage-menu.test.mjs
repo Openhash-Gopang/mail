@@ -133,15 +133,20 @@ test('나비 + 전용 AI 탭에 데이터 금고와 내 전용 AI 애니메이�
   assert.match(an, /naviAnimH/); assert.match(an, /prefers-reduced-motion/); assert.match(an, /data:image\/png;base64,/);
 });
 
-test('레일: "예시" 묶음이 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다', () => {
+test('레일: 국가 인프라는 서브 메뉴 없는 단일 메뉴(개발 현황 바로 위)이고, 도움말과 소개만 묶음으로 남는다', () => {
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  assert.match(rail, /nw-grp-ex/);
-  assert.match(rail, />국가 인프라<\/span>/);
-  assert.ok(rail.indexOf('main.insertBefore(ex, main.querySelector(\'#tab-btn-devlog\')') > 0, '국가 인프라는 개발 현황(옛 통계 자리) 바로 위');
-  assert.match(rail, /GROUPS\.forEach\(function \(gr\) \{ exl\.appendChild\(mkGroup\(gr\)\); \}\)/);
+  assert.match(rail, /mk\('infranation', '국가 인프라'/);
+  assert.ok(rail.indexOf("main.insertBefore(nib, main.querySelector('#tab-btn-devlog'))") > 0, '국가 인프라는 개발 현황 바로 위');
+  assert.doesNotMatch(rail, /nw-grp-ex/);
+  assert.match(rail, /nw-infra-hold/);   // 금융·안전·공공 항목 단추는 숨긴 자리에 보관
   for (const t of ['금융과 경제', '안전과 생활', '공공과 시민', '도움말과 소개']) assert.ok(rail.includes(t), t);
+  assert.match(rail, /window\._nationInfraOpen = function/);
+  assert.match(rail, /id = 'tab-infranation'/);
   const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
   assert.match(css, /\.nw-grp\.open>\.nw-grp-list\{display:block\}/);
+  assert.match(css, /\.nw-in-b\{/);
+  const pt = readFileSync(new URL('../naviweb-pagetitle.js', import.meta.url), 'utf8');
+  assert.match(pt, /NW_INFRA_IDS/);   // 항목 화면의 제목 왼쪽 뒤로 가기 화살표
 });
 
 test("좌측 메뉴 '간단한 소개' 아이콘은 원 안의 i 아이콘(intro)이다", () => {

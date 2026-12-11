@@ -29,12 +29,44 @@
     if (P[k].charAt(0) === '<') return '<svg class="nw-i nw-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
     return '<svg class="nw-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + P[k] + '"/></svg>';
   }
-  var GROUPS = [
-    { id: 'fin', k: 'money', t: '금융과 경제', ids: ['bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'] },
-    { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'] },
-    { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'] },
+  var GROUPS = [   // 2026-12-12: 금융·안전·공공 서브 메뉴는 왼쪽 메뉴에서 없애고 '국가 인프라' 페이지로 옮겼다(숨긴 자리에 단추만 남김). 도움말과 소개는 왼쪽 메뉴에 남는다.
+    { id: 'fin', k: 'money', t: '금융과 경제', ids: ['bank', 'stock', 'insure', 'tax', 'mkt', 'jit', 'biz', 'job'], hold: true },
+    { id: 'life', k: 'heart', t: '안전과 생활', ids: ['emg', 'pol', 'med', 'trf', 'lgs', 'cty', 'mtg'], hold: true },
+    { id: 'pub', k: 'bank', t: '공공과 시민', ids: ['pub', 'dem', 'sch', 'plan', 'wch', 'learn'], hold: true },
     { id: 'help', k: 'help', t: '도움말과 소개', ids: ['guide', 'xokorea'] }
   ];
+  // 국가 인프라 페이지(2026-12-12): 분야별 파란 버튼 → 누르면 그 항목의 화면이 전면으로 열리고 제목이 항목 이름으로 바뀐다(제목은 naviweb-pagetitle.js).
+  var NATION = [["금융과 경제", ["bank", "stock", "insure", "tax", "mkt", "jit", "biz", "job"]], ["안전과 생활", ["emg", "pol", "med", "trf", "lgs", "cty", "mtg"]], ["공공과 시민", ["pub", "dem", "sch", "plan", "wch", "learn"]]];
+  var NATION_IC = {"bank": "M4 10h3v7H4zm6.5 0h3v7h-3zM2 19h20v3H2zm15-9h3v7h-3zm-5-9L2 6v2h20V6z", "stock": "M9 4H7v2H5v12h2v2h2v-2h2V6H9zm10 4h-2V4h-2v4h-2v7h2v5h2v-5h2z", "insure": "M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z", "tax": "M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14z", "mkt": "m21.9 8.89-1.05-4.37c-.22-.9-1-1.52-1.91-1.52H5.05c-.9 0-1.69.63-1.9 1.52L2.1 8.89c-.24 1.02-.02 2.06.62 2.88.08.11.19.19.28.29V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6.94c.09-.09.2-.18.28-.28.64-.82.87-1.87.62-2.89zm-2.99-3.9 1.05 4.37c.1.42.01.84-.25 1.17-.14.18-.44.47-.94.47-.61 0-1.14-.49-1.21-1.14L16.98 5l1.93-.01zM13 5h1.96l.54 4.52c.05.39-.07.78-.33 1.07-.22.26-.54.41-.95.41-.67 0-1.22-.59-1.22-1.31V5zM8.49 9.52 9.04 5H11v4.69c0 .72-.55 1.31-1.29 1.31-.34 0-.65-.15-.89-.41a1.42 1.42 0 0 1-.33-1.07zm-4.45-.16L5.05 5h1.97l-.58 4.86c-.08.65-.6 1.14-1.21 1.14-.49 0-.8-.29-.93-.47-.27-.32-.36-.75-.26-1.17zM5 19v-6.03c.08.01.15.03.23.03.87 0 1.66-.36 2.24-.95.6.6 1.4.95 2.31.95.87 0 1.65-.36 2.23-.93.59.57 1.39.93 2.29.93.84 0 1.64-.35 2.24-.95.58.59 1.37.95 2.24.95.08 0 .15-.02.23-.03V19H5z", "jit": "M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z", "biz": "M10 16v-1H3.01L3 19c0 1.11.89 2 2 2h14c1.11 0 2-.89 2-2v-4h-7v1h-4zm10-9h-4.01V5l-2-2h-4l-2 2v2H4c-1.1 0-2 .9-2 2v3c0 1.11.89 2 2 2h6v-2h4v2h6c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-6 0h-4V5h4v2z", "job": "M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z", "emg": "m20.79 9.23-2-3.46L14 8.54V3h-4v5.54L5.21 5.77l-2 3.46L8 12l-4.79 2.77 2 3.46L10 15.46V21h4v-5.54l4.79 2.77 2-3.46L16 12z", "pol": "M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm2.5 11.59.9 3.88-3.4-2.05-3.4 2.05.9-3.87-3-2.59 3.96-.34L12 6.02l1.54 3.64 3.96.34-3 2.59z", "med": "M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z", "trf": "M20 10h-3V8.86c1.72-.45 3-2 3-3.86h-3V4c0-.55-.45-1-1-1H8c-.55 0-1 .45-1 1v1H4c0 1.86 1.28 3.41 3 3.86V10H4c0 1.86 1.28 3.41 3 3.86V15H4c0 1.86 1.28 3.41 3 3.86V20c0 .55.45 1 1 1h8c.55 0 1-.45 1-1v-1.14c1.72-.45 3-2 3-3.86h-3v-1.14c1.72-.45 3-2 3-3.86zm-8 9a2 2 0 1 1-.001-3.999A2 2 0 0 1 12 19zm0-5a2 2 0 1 1-.001-3.999A2 2 0 0 1 12 14zm0-5a2 2 0 0 1-2-2c0-1.11.89-2 2-2a2 2 0 1 1 0 4z", "lgs": "M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9 1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z", "cty": "M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z", "mtg": "M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z", "pub": "M5 10h2v7H5zm6 0h2v7h-2zm11-4L12 1 2 6v2h20zM2 19v2h12.4c-.21-.64-.32-1.31-.36-2H2zm17-6.74V10h-2v3.26zM20 14l-4 2v2.55c0 2.52 1.71 4.88 4 5.45 2.29-.57 4-2.93 4-5.45V16l-4-2zm-.72 7-2.03-2.03 1.06-1.06.97.97 2.41-2.38 1.06 1.06L19.28 21z", "dem": "M18 13h-.68l-2 2h1.91L19 17H5l1.78-2h2.05l-2-2H6l-3 3v4c0 1.1.89 2 1.99 2H19a2 2 0 0 0 2-2v-4l-3-3zm-1-5.05-4.95 4.95-3.54-3.54 4.95-4.95L17 7.95zm-4.24-5.66L6.39 8.66a.996.996 0 0 0 0 1.41l4.95 4.95c.39.39 1.02.39 1.41 0l6.36-6.36a.996.996 0 0 0 0-1.41L14.16 2.3a.975.975 0 0 0-1.4-.01z", "sch": "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z", "plan": "M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z", "wch": "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z", "learn": "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z"};
+  window.NW_INFRA_IDS = {}; NATION.forEach(function (s) { s[1].forEach(function (k) { window.NW_INFRA_IDS[k] = 1; }); });
+  function nationPanel() {
+    var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
+    var pn = document.getElementById('tab-infranation');
+    if (!pn) {
+      pn = document.createElement('div'); pn.id = 'tab-infranation'; pn.className = 'tab-panel';
+      var root = document.createElement('div'); root.id = 'infranation-root';
+      NATION.forEach(function (s) {
+        var sec = document.createElement('section'); sec.className = 'nw-in-sec';
+        var h = document.createElement('h2'); h.appendChild(document.createTextNode(s[0])); var em = document.createElement('em'); em.textContent = s[1].length; h.appendChild(em); sec.appendChild(h);
+        var ul = document.createElement('div'); ul.className = 'nw-in-list';
+        s[1].forEach(function (k) {
+          var src = document.getElementById('tab-btn-' + k); var label = src ? (src.getAttribute('data-label') || '').trim() : k;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'nw-in-b'; b.setAttribute('data-k', k);
+          b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + NATION_IC[k] + '"/></svg><span></span>'; b.lastChild.textContent = label;
+          b.addEventListener('click', function (e) {   // 눌린 자리에서 퍼지는 물결(Material ripple)
+            var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, p = document.createElement('i'); p.className = 'nw-in-rip';
+            p.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.appendChild(p); setTimeout(function () { p.remove(); }, 600);
+            if (typeof _switchTab === 'function') _switchTab(k);
+          });
+          ul.appendChild(b);
+        });
+        sec.appendChild(ul); root.appendChild(sec);
+      });
+      pn.appendChild(root); host.parentNode.insertBefore(pn, host.nextSibling);
+    }
+    return pn;
+  }
+  window._nationInfraOpen = function () { nationPanel(); if (typeof _switchTab === 'function') _switchTab('infranation'); };
   // K-Law 가상 재판 화면 — 나만의 AI 화면과 같은 방식(탭 패널 + 안쪽 문서). 이 파일은 <nav> 바로 뒤에서 먼저 실행되어 탭 패널이 아직 없으므로,
   // 패널은 문서를 다 읽은 뒤(또는 메뉴를 처음 누를 때) 만들고, 안쪽 문서는 처음 누를 때 불러온다.
   function klawPanel(load) {
@@ -214,14 +246,14 @@
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); return box;
     };
-    // "국가 인프라"(옛 "예시") 묶음: 위의 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다(2026-12-09)
-    var ex = document.createElement('div'); ex.className = 'nw-grp nw-grp-ex'; ex.id = 'nw-grp-ex';
-    var exh = document.createElement('button'); exh.type = 'button'; exh.className = 'nw-grp-h'; exh.setAttribute('aria-expanded', 'false');
-    exh.innerHTML = ic('panel') + '<span class="nl nw-grp-t">국가 인프라</span><span class="nl nw-chev">' + ic('chev') + '</span>';
-    var exl = document.createElement('div'); exl.className = 'nw-grp-list';
-    GROUPS.forEach(function (gr) { exl.appendChild(mkGroup(gr)); });
-    exh.onclick = function () { var o = !ex.classList.contains('open'); ex.classList.toggle('open', o); exh.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-    ex.appendChild(exh); ex.appendChild(exl); main.insertBefore(ex, main.querySelector('#tab-btn-devlog'));   // 2026-12-12: 이름 '예시' → '국가 인프라', 위치는 옛 '통계' 자리(= '개발 현황' 바로 위, 주 메뉴 안)
+    // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
+    var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
+    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
+    nav.appendChild(hold);
+    var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.insertBefore(nib, main.querySelector('#tab-btn-devlog'));
+    // 국가 인프라 항목(은행·증권 …)의 화면이 열려 있으면 왼쪽 메뉴에서는 '국가 인프라'를 선택 표시한다(제목은 그 항목 이름 그대로).
+    var markNib = function () { var a = nav.querySelector('.nav-btn.active'); var id = a ? a.id.replace('tab-btn-', '') : ''; nib.classList.toggle('nw-on', !!window.NW_INFRA_IDS[id]); };
+    new MutationObserver(markNib).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); markNib();
     // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 홈(맨 위 로고 — 올리면 홈 아이콘), 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업), 인프라(홈 입력창 아래 메뉴)
     var hid = document.createElement('div'); hid.hidden = true; ['home', 'feedback', 'settings', 'whitepaper', 'pricing', 'infra'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
