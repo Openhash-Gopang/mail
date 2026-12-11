@@ -232,7 +232,7 @@
     subList.appendChild(mk('kintel', 'K-Intel', 'ip', '_kintelOpen()'));   // K-Law 바로 아래(2026-12-11): 출원서(명세서) → 출원인·심사관 나비 → 가상 등록결정/거절결정(manual/naviweb-kintel.html)
     subList.appendChild(mk('kmed', 'K-Med', 'med', '_kmedOpen()'));   // K-Law 바로 아래(2026-12-10): 증례 개요 → 의사 A 진단 → 의사 B 반대 의견 → 판정 의사 C 합의 진단안(manual/naviweb-kmed.html)
     subList.appendChild(mk('aigov', 'AI 정부', 'gov', '_aigovOpen()'));   // K-Law 바로 아래(2026-12-09): SP Author + 제주 기관·부서 코드
-    var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
+    var dv = byId('devlog'); setIcon(dv, 'pub');   // 2026-12-12: 개발 현황은 '도움말과 소개'의 서브 메뉴로 옮겼다(아래 help 묶음에서 담는다)
     subList.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));   // 2026-12-12: 나만의 AI 의 하위 메뉴(마지막)
     body.appendChild(main);
     var mkGroup = function (gr) {
@@ -252,9 +252,9 @@
     };
     // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
     var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
-    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
+    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
     nav.appendChild(hold);
-    var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.insertBefore(nib, main.querySelector('#tab-btn-devlog'));
+    var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.appendChild(nib);   // 주 메뉴의 맨 아래(개발 현황은 도움말과 소개로 옮김)
     // 국가 인프라 항목(은행·증권 …)의 화면이 열려 있으면 왼쪽 메뉴에서는 '국가 인프라'를 선택 표시한다(제목은 그 항목 이름 그대로).
     var markNib = function () { var a = nav.querySelector('.nav-btn.active'); var id = a ? a.id.replace('tab-btn-', '') : ''; nib.classList.toggle('nw-on', !!window.NW_INFRA_IDS[id]); };
     new MutationObserver(markNib).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); markNib();
