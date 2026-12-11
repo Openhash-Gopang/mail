@@ -77,6 +77,13 @@ function _ihRefresh() {
   (_ih.hist[c.key] || []).forEach(function (m) { _ihBubble(m.r, m.t, m.r === 'assistant' ? _orgMd(m.t) : null, true); });
   if (!(_ih.hist[c.key] || []).length) _ihBubble('assistant', c.greeting || ('안녕하세요. ' + c.label + '입니다. 무엇을 도와드릴까요?'), null, false, c.key);
 }
+/** 화면 상태에 따라 예시 단추·입력창 안내 문구만 바꾼다(대화 기록은 그대로). */
+function _ihExamples(list, ph) {
+  var c = _ih.cfg; if (!c) return; c.examples = list.slice(0, 6); if (ph) c.placeholder = ph;
+  var inp = _el('ichat-in'), ex = _el('ichat-ex'); if (!inp || !ex) return;
+  inp.placeholder = c.placeholder || '말씀해 주세요'; ex.textContent = '';
+  c.examples.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { _ihSend(t); }; ex.appendChild(b); });
+}
 function _ihToggle() {
   var p = _el('ichat-panel'); if (!p) return;
   _ih.open = !p.classList.contains('open'); p.classList.toggle('open', _ih.open);
@@ -127,5 +134,5 @@ function _ihSay(text, open) {
   _ihBubble('assistant', text, _orgMd(text)); _ihKeep('assistant', text);
   var p = _el('ichat-panel'); if (open && p && !p.classList.contains('open')) _ihToggle();
 }
-window.InfraHost = { hook: function (f) { _ih.hook = typeof f === 'function' ? f : null; }, say: _ihSay, enter: _ihEnter, leave: _ihLeave, ask: _ihAsk, cur: function () { return _ih.active && _ih.cfg ? _ih.cfg.key : ''; }, active: function () { return _ih.active; } };
+window.InfraHost = { setExamples: _ihExamples, examples: function () { return (_ih.cfg && _ih.cfg.examples) || []; }, hook: function (f) { _ih.hook = typeof f === 'function' ? f : null; }, say: _ihSay, enter: _ihEnter, leave: _ihLeave, ask: _ihAsk, cur: function () { return _ih.active && _ih.cfg ? _ih.cfg.key : ''; }, active: function () { return _ih.active; } };
 })();

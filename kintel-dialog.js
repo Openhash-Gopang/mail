@@ -182,6 +182,21 @@
     } };
   }
   /* ---- 다음 작업 제안(화면 상태만으로, AI 호출 없음) ---- */
+  /* ---- 출원 종류(특허·실용신안·상표·디자인)가 바뀌면 예시·안내·다음 작업 제안을 그 종류에 맞춘다 ---- */
+  var UI = {
+    trademark: { ph: '예: 상표 출원서 초안 만들어 주세요', ex: ['상표 출원서 초안 만들어 주세요', '출원인 정보를 도우미로 읽어 주세요', '지정상품에 38류를 넣어야 하나요?', '선행 상표를 도우미로 찾아 주세요'] },
+    design: { ph: '예: 물품 이름은 어떻게 쓰나요?', ex: ['디자인 출원서 초안 만들어 주세요', '물품 이름은 어떻게 쓰나요?', '도면은 어떻게 준비하나요?', '선행 디자인을 도우미로 찾아 주세요'] },
+    patent: { ph: '예: 청구항 1을 어떻게 써야 하나요?', ex: ['다음에 뭘 해야 하나요?', '지금 차례 항목을 써 주세요', '선행기술을 도우미로 찾아 주세요', '청구항은 어떻게 써야 하나요?'] },
+    utility: { ph: '예: 청구항 1을 어떻게 써야 하나요?', ex: ['다음에 뭘 해야 하나요?', '지금 차례 항목을 써 주세요', '선행기술을 도우미로 찾아 주세요', '청구항은 어떻게 써야 하나요?'] }
+  };
+  var uiKind = '', uiForm = null;
+  function syncKind(announce) {
+    var F = form(); if (!F || !root.InfraHost || !InfraHost.cur || String(InfraHost.cur() || '').indexOf('kintel') < 0) return;
+    var k = F.kind(), u = UI[k]; if (!u) return;
+    var changed = k !== uiKind || F !== uiForm;
+    if (InfraHost.setExamples && (changed || (InfraHost.examples && InfraHost.examples()[0] !== u.ex[0]))) InfraHost.setExamples(u.ex, u.ph);
+    if (changed) { var first = !uiKind; uiKind = k; uiForm = F; if (!first && announce !== false) { say2('출원 종류가 **' + F.label() + '**(으)로 바뀌었습니다. 아래 안내와 예시도 ' + F.label() + ' 기준으로 바꿨습니다.'); lastNudge = ''; nudgeSoon(); } }
+  }
   var nTimer = 0;
   function nudgeSoon() { clearTimeout(nTimer); nTimer = setTimeout(nudge, 600); }
   function nudge() {
@@ -197,6 +212,6 @@
     say2(msg);
   }
   function say2(t) { try { InfraHost.say(t, false); } catch (e) { /* 대화창 없음 */ } }
-  function hooks() { try { if (root.KintelGoods) KintelGoods.load(); hookFile(); } catch (e) { /* DB 없이도 동작 */ } setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply }; }
-  root.KintelDialog = { goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, TM_RULE: TM_RULE, takeApplicants: takeApplicants, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
+  function hooks() { try { if (typeof setInterval === 'function') setInterval(function () { try { syncKind(); } catch (e) { /* 화면이 아직 없음 */ } }, 1200); syncKind(false); } catch (e) { /* 폴링 없이도 동작 */ } try { if (root.KintelGoods) KintelGoods.load(); hookFile(); } catch (e) { /* DB 없이도 동작 */ } setTimeout(nudge, 1800); return { wrap: wrap, onReply: onReply }; }
+  root.KintelDialog = { syncKind: syncKind, goodsCtx: goodsCtx, GOODS_RULE: GOODS_RULE, TM_RULE: TM_RULE, takeApplicants: takeApplicants, hooks: hooks, wrap: wrap, summary: summary, takeBlocks: takeBlocks, onReply: onReply, nudge: nudge, _state: state };
 })(typeof window !== 'undefined' ? window : globalThis);
