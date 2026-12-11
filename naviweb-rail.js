@@ -231,12 +231,12 @@
     nc.innerHTML = '<span class="nw-vf" aria-hidden="true"><img src="icons/navi-logo-mark.png?v=20261209" alt="" width="20" height="24"></span><span class="nl">나비 숫자 코드</span>';
     main.appendChild(nc);   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
-    if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
+    if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/nav-ilmeori-signpost.svg?v=20261212'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 도로 표지판(이정표, 2026-12-12 변경)
     // 나만의 AI(2026-12-12): 일머리 바로 아래. 펼침 메뉴 — K-Law · K-Intel · K-Med · AI 정부 · 내 데이터 금고는 아래에서 이 묶음의 하위 메뉴로 담는다.
     var myaiBtn = mk('mypar', '나만의 AI', 'person', '');   // 2026-12-12: 하위 메뉴만 펼치고 접는 상위 메뉴. 옛 화면(SP 계층 구조)은 '도움말과 소개'의 서브 메뉴 'SP 계층 구조'(id=myai)로 옮겼다.
     var spBtn = mk('myai', 'SP 계층 구조', 'tree', "_switchTab('myai')");   // SP Author 와 기관·개인 나비의 관계 설명(manual/naviweb-myai.html)
     myaiBtn.removeAttribute('onclick');
-    (function () { var gi = myaiBtn.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-green-96.png?v=20261212'; im.alt = ''; im.width = 24; im.height = 24; myaiBtn.replaceChild(im, gi); } })();   // 2026-12-12: 일머리의 파란 나비와 같은 모양, 날개만 초록
+    (function () { var gi = myaiBtn.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/nav-myai-shield.svg?v=20261212'; im.alt = ''; im.width = 24; im.height = 24; myaiBtn.replaceChild(im, gi); } })();   // 2026-12-12: 나만의 AI 아이콘 = 방패 + 반짝임(초록)
     var sub = document.createElement('div'); sub.className = 'nw-sub'; sub.id = 'nw-sub-myai';
     var subRow = document.createElement('div'); subRow.className = 'nw-sub-row'; subRow.appendChild(myaiBtn);
     var subTg = document.createElement('button'); subTg.type = 'button'; subTg.className = 'nw-sub-tg'; subTg.setAttribute('aria-expanded', 'false'); subTg.setAttribute('aria-controls', 'nw-sub-myai-list'); subTg.setAttribute('aria-label', '나만의 AI 하위 메뉴 펼치기·접기'); subTg.title = '하위 메뉴 펼치기·접기';
