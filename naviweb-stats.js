@@ -46,11 +46,7 @@
     var base = (typeof PROXY !== 'undefined') ? PROXY : ''; if (!base) { render(); return; }
     fetch(base + '/public/stats').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (j && j.series && j.series.length) { data = j; demo = false; } render(); }).catch(function () { render(); });
   }
-  function init() {
-    var main = document.querySelector('main.content'); if (!main || document.getElementById('tab-stats')) return;
-    var p = document.createElement('div'); p.id = 'tab-stats'; p.className = 'tab-panel'; p.innerHTML = '<div id="stats-root"></div>'; main.appendChild(p);
-    var loaded = false;
-    new MutationObserver(function () { if (p.classList.contains('active') && !loaded) { loaded = true; load(); } }).observe(p, { attributes: true, attributeFilter: ['class'] });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // 2026-12-12: 통계는 '개발 현황' 페이지의 두 번째 탭이다(왼쪽 메뉴의 '통계'는 없앴다). devlog.js 가 #stats-root 를 만들고, 그 탭을 처음 열 때 show() 를 부른다.
+  var loaded = false;
+  window.NaviStats = { show: function () { if (loaded) { render(); return; } loaded = true; load(); } };
 })();

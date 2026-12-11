@@ -136,7 +136,8 @@ test('나비 + 전용 AI 탭에 데이터 금고와 내 전용 AI 애니메이�
 test('레일: "예시" 묶음이 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다', () => {
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
   assert.match(rail, /nw-grp-ex/);
-  assert.match(rail, />예시<\/span>/);
+  assert.match(rail, />국가 인프라<\/span>/);
+  assert.ok(rail.indexOf('main.insertBefore(ex, main.querySelector(\'#tab-btn-devlog\')') > 0, '국가 인프라는 개발 현황(옛 통계 자리) 바로 위');
   assert.match(rail, /GROUPS\.forEach\(function \(gr\) \{ exl\.appendChild\(mkGroup\(gr\)\); \}\)/);
   for (const t of ['금융과 경제', '안전과 생활', '공공과 시민', '도움말과 소개']) assert.ok(rail.includes(t), t);
   const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
@@ -183,8 +184,8 @@ test('프로필: 내 AI 비서 추가 지침은 항상 비공개이고 페이지
 test('좌측 메뉴: 일머리 바로 아래 나만의 AI — SP Author 와 나비의 관계 설명 화면', async () => {
   const fs = await import('node:fs');
   const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  const i = r.indexOf("setIcon(g, 'dash', '일머리')"), j = r.indexOf("mk('myai', '나만의 AI'"), k = r.indexOf("mk('stats'");
-  assert.ok(i > 0 && j > i && k > j, '일머리 → 나만의 AI → 통계 순서');
+  const i = r.indexOf("setIcon(g, 'dash', '일머리')"), j = r.indexOf("mk('myai', '나만의 AI'"), k = r.indexOf("var dv = byId('devlog')");
+  assert.ok(i > 0 && j > i && k > j, '일머리 → 나만의 AI → 개발 현황 순서');
   assert.match(r, /_switchTab\('myai'\)/);
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(h.includes('id="tab-myai"') && h.includes("name === 'myai'") && h.includes('manual/naviweb-myai.html'));
@@ -211,8 +212,8 @@ test('나만의 AI: SP 계층도(AC 위치)·제주 SP 목록·예시 SP 페이�
 test('좌측 메뉴: K-Law 바로 아래 AI 정부 — 제주도·중앙 두 탭', async () => {
   const fs = await import('node:fs');
   const rail = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  const i = rail.indexOf("mk('klawcourt'"), j = rail.indexOf("mk('aigov'"), k = rail.indexOf("mk('stats'");
-  assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → stats 순서');
+  const i = rail.indexOf("mk('klawcourt'"), j = rail.indexOf("mk('aigov'"), k = rail.indexOf("var dv = byId('devlog')");
+  assert.ok(i > 0 && j > i && k > j, 'klawcourt → aigov → 개발 현황 순서');
   assert.match(rail, /id = 'tab-aigov'/);
   assert.match(rail, /naviweb-aigov\.html\?emb=1&part=/);
   assert.ok(!rail.includes('SP란?') && rail.includes('AI 정부 - 지방') && rail.includes('AI 정부 - 중앙'));   // SP란은 나만의 AI 메뉴에 있다

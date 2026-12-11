@@ -102,9 +102,28 @@
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open) { S.open = false; render(); var b = document.getElementById('dl-dd-btn'); if (b) b.focus(); } });
   }
 
+  var statsPane = null;
+  function setTab(t) {
+    if (!root || !statsPane) return;
+    document.querySelectorAll('#dl-tabs button').forEach(function (b) { var on = b.getAttribute('data-dl-tab') === t; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    root.hidden = t !== 'dev'; statsPane.hidden = t !== 'stats';
+    if (t === 'stats' && window.NaviStats) window.NaviStats.show();
+  }
   window.DevLog = {
+    openStats: function () { this.show(); setTab('stats'); },
     show: function () {
-      if (!root) { var p = document.getElementById('tab-devlog'); if (!p) return; root = document.createElement('div'); root.className = 'dl-wrap'; p.appendChild(root); bind(); }
+      if (!root) {
+        var p = document.getElementById('tab-devlog'); if (!p) return;
+        // 2026-12-12: 맨 위 두 탭 '개발 현황' · '통계'(통계는 옛 왼쪽 메뉴 항목 — naviweb-stats.js 가 #stats-root 를 그린다)
+        var bar = document.createElement('div'); bar.id = 'dl-tabs'; bar.setAttribute('role', 'tablist');
+        [['dev', '개발 현황'], ['stats', '통계']].forEach(function (x) {
+          var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-dl-tab', x[0]); b.textContent = x[1]; b.onclick = function () { setTab(x[0]); }; bar.appendChild(b);
+        });
+        root = document.createElement('div'); root.className = 'dl-wrap';
+        statsPane = document.createElement('div'); statsPane.id = 'stats-root'; statsPane.hidden = true;
+        p.appendChild(bar); p.appendChild(root); p.appendChild(statsPane); bind();
+        setTab('dev');
+      }
       render(); load();
     }
   };
