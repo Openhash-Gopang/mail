@@ -82,12 +82,29 @@
         'body.klaw-fold main.content:has(> #tab-klawcourt.active) .user-row #nw-pt .nw-pt-t{font-size:18px!important}body.klaw-fold #tab-klawcourt iframe{height:calc(100vh - 60px)}' +
         '@media (prefers-reduced-motion:reduce){main.content:has(> #tab-klawcourt.active) .user-row #nw-pt .nw-pt-t{transition:none}}'; document.head.appendChild(st);
       window.addEventListener('message', function (e) { if (e.origin !== location.origin) return; var d = e.data; if (d && d.type === 'klaw-fold') document.body.classList.toggle('klaw-fold', !!d.fold); });
+      // 법원 업무 AI(2026-12-12): K-Law 화면의 '법원 업무 AI' 탭에서 입력하면 우하단 대화창을 열어 법원 SP(manual/sp/SP-COURT_v0.1.md)를 부르고, 입력한 말을 첫 질문으로 보낸다.
+      var courtSpText = null;
+      function courtSp() {
+        if (courtSpText) return Promise.resolve(courtSpText);
+        return fetch('manual/sp/SP-COURT_v0.1.md?v=20261212b', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('sp'); return r.text(); })
+          .then(function (x) { courtSpText = x.replace(/^---[\s\S]*?---\s*/, '').replace(/<!--\/?NOTICE-->/g, '').trim(); return courtSpText; });
+      }
+      window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin) return;
+        var d = e.data; if (!d || d.type !== 'klaw-court-ops-ask') return;
+        var fr0 = document.getElementById('klawcourt-frame'); if (!fr0 || e.source !== fr0.contentWindow) return;
+        var text = String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, 2000); if (!text || !window.HondiChat) return;
+        courtSp().then(function (sp) {
+          HondiChat.setSp({ type: 'hondi-embed-sp', sp: 'inline:court:v0.1', spText: sp, label: '법원 업무 AI', greeting: '법원 업무 AI입니다. 어떤 업무를 보시겠습니까?', autoAsk: text, role: '', context: '' });
+          HondiChat.open();
+        }).catch(function () { try { HondiChat.say('법원 SP를 불러오지 못했습니다. 잠시 뒤 다시 입력해 주세요.'); HondiChat.open(); } catch (x) { /* 대화창이 없음 */ } });
+      });
       pn = document.createElement('div'); pn.id = 'tab-klawcourt'; pn.className = 'tab-panel';
       var fr = document.createElement('iframe'); fr.id = 'klawcourt-frame'; fr.title = 'K-Law 가상 재판'; fr.setAttribute('allow', 'clipboard-write; microphone; camera'); pn.appendChild(fr);
       host.parentNode.insertBefore(pn, host.nextSibling);
     }
     var f = document.getElementById('klawcourt-frame');
-    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261212b');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-klaw.html?emb=1&v=20261212c');
     return pn;
   }
   // K-Law 제목 오른쪽 단추 셋(2026-12-10): 'K-Law v○.○'(항상 최신 방법론), 합의·판결 설계 근거, 필드 테스트. K-Law 화면이 열려 있을 때만 보인다.
