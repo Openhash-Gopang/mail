@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════
-   butterfly-landing.js — 첫 화면 제목("나만의 데이터 금고(PDV) + 나만의 AI 비서(LLM) = 나비")의 '나비' 글자 위에 나비가 날아와 앉는 애니메이션 (2026-11-11 신설)
+   butterfly-landing.js — 첫 화면 제목("나만의 AI, 나비")의 '나비' 글자 위에 나비가 날아와 앉는 애니메이션 (2026-11-11 신설)
    · 나비 로고(icons/nb-*.png: 앞 날개·뒤 날개·몸통)를 조각으로 나눠, 두 날개가 몸통 쪽 한 점을 축으로 팔랑입니다.
    · 상단의 임의 지점에서 작고 흐릿하게 나타나 → 다가오며 앉은 크기로 커지고 → '나비' 글자 위에 걸터앉습니다('나비' 표시가 없는 화면은 문구 위 임의 자리).
    · 페이지를 연 뒤 이 화면이 처음 보일 때 한 번 날아오고, 이후 화면을 오가면 이미 앉은 모습으로 보입니다.
@@ -8,7 +8,7 @@
    ═════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var TITLE_TEXTS = ['나만의 데이터 금고(PDV) + 나만의 AI 비서(LLM) = 나비', '무엇을 도와드릴까요?'];   // 기본 화면 · 기관 선택 화면
+  var TITLE_TEXTS = ['나만의 AI, 나비', '무엇을 도와드릴까요?'];   // 기본 화면 · 기관 선택 화면
   var TOTAL = 6200, S0 = 100, raf = 0, bf = null, lb = null, lf = null, started = false, running = false;
   var landT = Math.random(), startR = { x: Math.random(), y: Math.random() };
   var fromRight = false, phase = 0, rot = 0, el = 0, last = 0, px = null, py = null, fo = null, pts = null, S = 70;
