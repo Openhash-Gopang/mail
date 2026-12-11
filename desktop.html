@@ -151,6 +151,7 @@ window.addEventListener('load', () => {
 <script src="feedback-kit.js?v=202612091"></script>
 <script src="agent-bridge.js?v=20261127e"></script>
 <script src="call-phone.js?v=20261211a"></script>
+<script src="call-suggest.js?v=20261211a"></script>
 <script src="doc-history.js?v=20261126"></script>
 <script src="task-flow.js?v=20261127b"></script>
 <script src="doc-helper.js?v=20261107"></script>
@@ -11013,6 +11014,24 @@ function _navCallSaveMemo(task, user) {
   if (typeof _aiSpLoad === 'function') { try { _aiSpLoad(); } catch (e) {} }
   return true;
 }
+// 막힌 순간의 제안(2026-12-11): 나비의 답이 "확인이 필요합니다·기관마다 다릅니다"로 끝나면 전화로 확인해 드릴지 한 번 묻는다. 거절하면 이 탭에서는 다시 묻지 않는다.
+let _navCallSuggestTurn;
+function _navCallSuggest(reply) {
+  try {
+    const turn = _navRoute.msgs.length;
+    if (!(window.CallSuggest && CallSuggest.shouldSuggest(reply, { callable: true, off: CallSuggest.isOff(), turn, lastTurn: _navCallSuggestTurn }))) return;
+    const thread = document.getElementById('cmp-thread'); if (!thread) return;
+    _navCallSuggestTurn = turn;
+    const box = document.createElement('div'); box.className = 'nav-ask nav-call-suggest';
+    const q = document.createElement('div'); q.textContent = '이 내용은 기관에 직접 확인하는 것이 정확합니다. 제가 해당 기관에 전화해서 확인해 드릴까요?';
+    const opts = document.createElement('div'); opts.className = 'nav-ask-opts';
+    const yes = document.createElement('button'); yes.type = 'button'; yes.textContent = '전화로 확인해 줘';
+    yes.onclick = () => { box.remove(); _navAssistTurn('방금 내용을 해당 기관에 전화해서 확인해 줘'); };
+    const no = document.createElement('button'); no.type = 'button'; no.textContent = '괜찮아요';
+    no.onclick = () => { CallSuggest.setOff(); box.remove(); };
+    opts.append(yes, no); box.append(q, opts); thread.appendChild(box); _cmpScrollToBottom();
+  } catch (e) { /* 제안은 덤이다 — 실패해도 답은 이미 나갔다 */ }
+}
 function _navCallCard(route) {
   const thread = document.getElementById('cmp-thread'); if (!thread) return;
   const task = { agency: route.agency, dept: route.dept || '', purpose: route.purpose || '', ask: route.ask || [] };
@@ -11159,6 +11178,7 @@ async function _navAssistTurn(text, opt) {
       if (route.service) reply += (reply ? '\n\n' : '') + '(안내: 이 화면에서는 아직 해당 서비스를 직접 열지 못합니다. 위 답변만 드렸고 실행한 작업은 없습니다.)';   // 2026-11-26: 실행 없는 "연결하겠습니다"를 그대로 두지 않는다
       _navRoute.msgs.push({ role: 'assistant', content: reply });
       _cmpAppendBubble('assistant', { md: reply, badge: null });
+      if (!route.asking && !route.service) _navCallSuggest(reply);
     }
   } catch (e) {
     if (!again) _navRoute.msgs.pop();
