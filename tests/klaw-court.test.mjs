@@ -19,8 +19,8 @@ const clean = ['ck', 'p0', 'd0', 'pv1', 'dv1', 'px', 'dx'];
 const cleanT = { pv1: V0, dv1: V0 };
 
 test('레일: "나만의 AI" 바로 아래에 K-Law 메뉴', () => {
-  const i = rail.indexOf("mk('myai'"), j = rail.indexOf("mk('klawcourt'"), k = rail.indexOf("mk('stats'");
-  assert.ok(i > 0 && j > i && k > j, 'myai → klawcourt → stats 순서');
+  const i = rail.indexOf("mk('myai'"), j = rail.indexOf("mk('klawcourt'"), k = rail.indexOf("var dv = byId('devlog')");
+  assert.ok(i > 0 && j > i && k > j, 'myai → klawcourt → 개발 현황 순서');
   assert.match(rail, /id = 'tab-klawcourt'/);
   assert.match(rail, /manual\/naviweb-klaw\.html/);
 });

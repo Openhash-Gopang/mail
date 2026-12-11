@@ -181,14 +181,23 @@
     main.appendChild(nc);   // 일머리 바로 위: 간단한 소개(나비웹 사용법 문서, 2026-12-05)
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
-    main.appendChild(mk('myai', '나만의 AI', 'person', "_switchTab('myai')"));   // 일머리 바로 아래(2026-12-09): SP Author 와 기관·개인 나비의 관계 설명
-    main.appendChild(mk('klawcourt', 'K-Law', 'gavel', '_klawCourtOpen()'));   // 나만의 AI 바로 아래(2026-12-09): 사건 개요 → 원고·피고 법리 공방 → 판사 AI 판결(manual/naviweb-klaw.html)
-    main.appendChild(mk('kintel', 'K-Intel', 'ip', '_kintelOpen()'));   // K-Law 바로 아래(2026-12-11): 출원서(명세서) → 출원인·심사관 나비 → 가상 등록결정/거절결정(manual/naviweb-kintel.html)
-    main.appendChild(mk('kmed', 'K-Med', 'med', '_kmedOpen()'));   // K-Law 바로 아래(2026-12-10): 증례 개요 → 의사 A 진단 → 의사 B 반대 의견 → 판정 의사 C 합의 진단안(manual/naviweb-kmed.html)
-    main.appendChild(mk('aigov', 'AI 정부', 'gov', '_aigovOpen()'));   // K-Law 바로 아래(2026-12-09): SP Author + 제주 기관·부서 코드
-    main.appendChild(mk('stats', '통계', 'bars', "_switchTab('stats')"));
+    // 나만의 AI(2026-12-12): 일머리 바로 아래. 펼침 메뉴 — K-Law · K-Intel · K-Med · AI 정부 · 내 데이터 금고는 아래에서 이 묶음의 하위 메뉴로 담는다.
+    var myaiBtn = mk('myai', '나만의 AI', 'person', "_switchTab('myai')");   // SP Author 와 기관·개인 나비의 관계 설명
+    var sub = document.createElement('div'); sub.className = 'nw-sub'; sub.id = 'nw-sub-myai';
+    var subRow = document.createElement('div'); subRow.className = 'nw-sub-row'; subRow.appendChild(myaiBtn);
+    var subTg = document.createElement('button'); subTg.type = 'button'; subTg.className = 'nw-sub-tg'; subTg.setAttribute('aria-expanded', 'false'); subTg.setAttribute('aria-controls', 'nw-sub-myai-list'); subTg.setAttribute('aria-label', '나만의 AI 하위 메뉴 펼치기·접기'); subTg.title = '하위 메뉴 펼치기·접기';
+    subTg.innerHTML = '<span class="nw-chev">' + ic('chev') + '</span>'; subRow.appendChild(subTg);
+    var subList = document.createElement('div'); subList.className = 'nw-sub-list'; subList.id = 'nw-sub-myai-list';
+    var setSub = function (o) { sub.classList.toggle('open', o); subTg.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+    subTg.onclick = function (ev) { ev.stopPropagation(); setSub(!sub.classList.contains('open')); };
+    myaiBtn.addEventListener('click', function () { setSub(true); });   // 나만의 AI 를 누르면 화면이 바뀌고 하위 메뉴도 펼쳐진다
+    sub.appendChild(subRow); sub.appendChild(subList); main.appendChild(sub);
+    subList.appendChild(mk('klawcourt', 'K-Law', 'gavel', '_klawCourtOpen()'));   // 나만의 AI 바로 아래(2026-12-09): 사건 개요 → 원고·피고 법리 공방 → 판사 AI 판결(manual/naviweb-klaw.html)
+    subList.appendChild(mk('kintel', 'K-Intel', 'ip', '_kintelOpen()'));   // K-Law 바로 아래(2026-12-11): 출원서(명세서) → 출원인·심사관 나비 → 가상 등록결정/거절결정(manual/naviweb-kintel.html)
+    subList.appendChild(mk('kmed', 'K-Med', 'med', '_kmedOpen()'));   // K-Law 바로 아래(2026-12-10): 증례 개요 → 의사 A 진단 → 의사 B 반대 의견 → 판정 의사 C 합의 진단안(manual/naviweb-kmed.html)
+    subList.appendChild(mk('aigov', 'AI 정부', 'gov', '_aigovOpen()'));   // K-Law 바로 아래(2026-12-09): SP Author + 제주 기관·부서 코드
     var dv = byId('devlog'); setIcon(dv, 'pub'); if (dv) main.appendChild(dv);
-    main.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));
+    subList.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));   // 2026-12-12: 나만의 AI 의 하위 메뉴(마지막)
     body.appendChild(main);
     var mkGroup = function (gr) {
       var box = document.createElement('div'); box.className = 'nw-grp'; box.id = 'nw-grp-' + gr.id;
@@ -205,14 +214,14 @@
       h.onclick = function () { var o = !box.classList.contains('open'); box.classList.toggle('open', o); h.setAttribute('aria-expanded', o ? 'true' : 'false'); };
       box.appendChild(h); box.appendChild(list); return box;
     };
-    // 맨 아래 "예시" 묶음: 위의 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다(2026-12-09)
+    // "국가 인프라"(옛 "예시") 묶음: 위의 네 묶음(금융과 경제·안전과 생활·공공과 시민·도움말과 소개)을 하위 메뉴로 담는다(2026-12-09)
     var ex = document.createElement('div'); ex.className = 'nw-grp nw-grp-ex'; ex.id = 'nw-grp-ex';
     var exh = document.createElement('button'); exh.type = 'button'; exh.className = 'nw-grp-h'; exh.setAttribute('aria-expanded', 'false');
-    exh.innerHTML = ic('panel') + '<span class="nl nw-grp-t">예시</span><span class="nl nw-chev">' + ic('chev') + '</span>';
+    exh.innerHTML = ic('panel') + '<span class="nl nw-grp-t">국가 인프라</span><span class="nl nw-chev">' + ic('chev') + '</span>';
     var exl = document.createElement('div'); exl.className = 'nw-grp-list';
     GROUPS.forEach(function (gr) { exl.appendChild(mkGroup(gr)); });
     exh.onclick = function () { var o = !ex.classList.contains('open'); ex.classList.toggle('open', o); exh.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-    ex.appendChild(exh); ex.appendChild(exl); body.appendChild(ex);
+    ex.appendChild(exh); ex.appendChild(exl); main.insertBefore(ex, main.querySelector('#tab-btn-devlog'));   // 2026-12-12: 이름 '예시' → '국가 인프라', 위치는 옛 '통계' 자리(= '개발 현황' 바로 위, 주 메뉴 안)
     // 화면 전환 코드가 id 로 찾는 단추는 숨긴 자리에 남긴다: 홈(맨 위 로고 — 올리면 홈 아이콘), 기능 개선 제안(위쪽 줄 단추), 계정·설정(사용자 팝업), Whitepaper(소개 패널의 탭), 플랜 업그레이드(사용자 팝업), 인프라(홈 입력창 아래 메뉴)
     var hid = document.createElement('div'); hid.hidden = true; ['home', 'feedback', 'settings', 'whitepaper', 'pricing', 'infra'].forEach(function (n) { var hb = byId(n); if (hb) hid.appendChild(hb); }); nav.appendChild(hid);
     // 옛 묶음은 비워졌으므로 지우고, 새 몸통을 소개 줄 바로 아래에 둔다
@@ -228,7 +237,7 @@
     // 기본은 아이콘만 보이는 레일(마우스를 올리면 펼침). 먼저 "항상 펼침"으로 저장되었던 값은 한 번만 되돌린다.
     try { if (!localStorage.getItem('nw_rail_v2')) { localStorage.setItem('nw_rail_v2', '1'); var sk = JSON.parse(localStorage.getItem('naviweb_skin') || '{}') || {}; if (sk.menu === 'open') { _skinSet('menu', 'rail'); } } } catch (e) {}
     // 선택된 화면의 묶음은 펼친다
-    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; for (var gb = a.closest('.nw-grp'); gb; gb = gb.parentElement ? gb.parentElement.closest('.nw-grp') : null) { if (!gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } } };
+    var sync = function () { var a = nav.querySelector('.nav-btn.active'); if (!a) return; var sb = a.closest('.nw-sub'); if (sb && !sb.classList.contains('open')) { sb.classList.add('open'); var tg = sb.querySelector('.nw-sub-tg'); if (tg) tg.setAttribute('aria-expanded', 'true'); } for (var gb = a.closest('.nw-grp'); gb; gb = gb.parentElement ? gb.parentElement.closest('.nw-grp') : null) { if (!gb.classList.contains('open')) { gb.classList.add('open'); gb.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); } } };
     new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
   }
   /* 왼쪽 레일은 <nav> 바로 뒤에서 동기로 불러 곧바로 만든다(이전: defer → 문서 전체가 파싱된 뒤 3~4초 늦게 만들어져 처음에 옛 단추 줄이 보였다). */

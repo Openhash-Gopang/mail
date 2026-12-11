@@ -60,13 +60,13 @@ body .app-body>.content{background:var(--nw-surface);border-radius:var(--nw-card
 .user-row #nw-pt .nw-pt-ex{margin:0 0 0 16px!important}
 
 /* ── 탭 줄: Material 버튼(처음엔 제목 아래, 스크롤하면 제목 오른쪽으로) ── */
-#aigov-tabs,#tab-whitepaper .wp-tabs,#tab-xokorea .wp-tabs,#tab-expert100k .wp-tabs,#tab-intro .intro-tabs,#tab-settings .set-tabs,.nw-tabs-docked{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:8px 4px 12px;margin:0;border:0;background:none;position:static}
-#aigov-tabs::-webkit-scrollbar,.nw-tabs-docked::-webkit-scrollbar{display:none}
-#aigov-tabs button,.wp-tabs .wp-tab,.set-tabs button{flex:none;height:40px;padding:0 20px;margin:0;border:1px solid #747775;border-radius:20px;background:transparent;color:#444746;font:500 14px/1 Pretendard,system-ui,sans-serif;letter-spacing:.1px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,height .28s cubic-bezier(.2,0,0,1),padding .28s}
-#aigov-tabs button:hover,.wp-tabs .wp-tab:hover,.set-tabs button:hover{background:rgba(11,87,208,.08);color:#1f1f1f}
-#aigov-tabs button:focus-visible,.wp-tabs .wp-tab:focus-visible,.set-tabs button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
-#aigov-tabs button.active,.wp-tabs .wp-tab.active,.set-tabs button.active{background:#d3e3fd;border-color:#d3e3fd;color:#041e49;font-weight:700;box-shadow:0 1px 2px rgba(60,64,67,.25)}
-#aigov-tabs button.active::before,.wp-tabs .wp-tab.active::before,.set-tabs button.active::before{content:"\2713";margin-right:6px;font-weight:700}
+#aigov-tabs,#dl-tabs,#tab-whitepaper .wp-tabs,#tab-xokorea .wp-tabs,#tab-expert100k .wp-tabs,#tab-intro .intro-tabs,#tab-settings .set-tabs,.nw-tabs-docked{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:8px 4px 12px;margin:0;border:0;background:none;position:static}
+#aigov-tabs::-webkit-scrollbar,#dl-tabs::-webkit-scrollbar,.nw-tabs-docked::-webkit-scrollbar{display:none}
+#aigov-tabs button,#dl-tabs button,.wp-tabs .wp-tab,.set-tabs button{flex:none;height:40px;padding:0 20px;margin:0;border:1px solid #747775;border-radius:20px;background:transparent;color:#444746;font:500 14px/1 Pretendard,system-ui,sans-serif;letter-spacing:.1px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,height .28s cubic-bezier(.2,0,0,1),padding .28s}
+#aigov-tabs button,#dl-tabs button:hover,.wp-tabs .wp-tab:hover,.set-tabs button:hover{background:rgba(11,87,208,.08);color:#1f1f1f}
+#aigov-tabs button,#dl-tabs button:focus-visible,.wp-tabs .wp-tab:focus-visible,.set-tabs button:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
+#aigov-tabs button,#dl-tabs button.active,.wp-tabs .wp-tab.active,.set-tabs button.active{background:#d3e3fd;border-color:#d3e3fd;color:#041e49;font-weight:700;box-shadow:0 1px 2px rgba(60,64,67,.25)}
+#aigov-tabs button,#dl-tabs button.active::before,.wp-tabs .wp-tab.active::before,.set-tabs button.active::before{content:"\2713";margin-right:6px;font-weight:700}
 .wp-tabs .wp-site{flex:none;margin-left:auto;font-size:14px;white-space:nowrap}
 .nw-tabs-ph{flex:none}
 /* 위 줄로 올라간 상태: 글자 단추(윤곽 없음)로 작게, 활성 탭만 채운다 */
@@ -77,7 +77,7 @@ body.nw-pinned .user-row #nw-pt{display:none!important}
 .nw-tabs-docked button{height:34px!important;padding:0 16px!important;border-color:transparent!important}
 .nw-tabs-docked button.active{border-color:#d3e3fd!important}
 .nw-tabs-docked .wp-site{display:none}
-@media (prefers-reduced-motion:reduce){#aigov-tabs button,.wp-tabs .wp-tab,.set-tabs button{transition:none}}
+@media (prefers-reduced-motion:reduce){#aigov-tabs button,#dl-tabs button,.wp-tabs .wp-tab,.set-tabs button{transition:none}}
 @media (prefers-reduced-motion:reduce){#nw-pt,#nw-pt .nw-pt-t{transition:none}}
 
 /* ── 알림 버튼 (Play Console의 "Unread notifications" 알약 + 목록) ── */
@@ -215,3 +215,24 @@ body .side-nav .side-logo.nw-home-on{background:var(--nw-select)}
 body #nw-rail-body .nav-btn .nw-vf{width:26px;height:26px}
 /* 선으로 그린 아이콘(간단한 소개)은 채우지 않고 선으로 그린다 */
 body #nw-rail-body .nav-btn .nw-i.nw-s,.nw-i.nw-s{fill:none;stroke:currentColor}
+
+/* 나만의 AI 하위 메뉴(2026-12-12): K-Law · K-Intel · K-Med · AI 정부 · 내 데이터 금고 */
+.nw-sub-row{position:relative;display:flex;align-items:center}
+.nw-sub-row>.nav-btn{flex:1;min-width:0}
+.nw-sub-tg{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--nw-text);display:grid;place-items:center;cursor:pointer;padding:0}
+.nw-sub-tg:hover{background:var(--nw-hover)}.nw-sub-tg:focus-visible{outline:2px solid var(--nw-primary,#0b57d0);outline-offset:1px}
+.nw-sub-tg .nw-chev{line-height:0}.nw-sub-tg .nw-i{width:20px;height:20px;fill:currentColor;transition:transform .2s}
+.nw-sub.open>.nw-sub-row .nw-sub-tg .nw-i{transform:rotate(180deg)}
+.nw-sub-list{display:none;flex-direction:column;gap:2px;margin:2px 0 4px}
+.nw-sub.open>.nw-sub-list{display:flex}
+body #nw-rail-body .nw-sub-list .nav-btn{min-height:40px;padding-left:40px;border-radius:20px;font-weight:400}
+body #nw-rail-body .nw-sub-list .nav-btn.active{font-weight:700}
+body #nw-rail-body .nw-sub-row>.nav-btn{padding-right:48px}
+@media (min-width:961px){
+  .side-nav:not(.sn-open) .nw-sub-list,.side-nav:not(.sn-open) .nw-sub-tg{display:none}
+  html[data-menu=open] .side-nav .nw-sub.open>.nw-sub-list{display:flex}
+  html[data-menu=open] .side-nav .nw-sub-tg{display:grid}
+  html[data-menu=open] .nw-sub-list .nav-btn{padding-left:40px!important}
+  html:not([data-menu=open]) body #nw-rail-body .nw-sub-list .nav-btn{padding-left:32px!important}
+}
+#stats-root[hidden],.dl-wrap[hidden]{display:none!important}
