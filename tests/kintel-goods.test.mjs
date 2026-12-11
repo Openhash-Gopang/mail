@@ -155,3 +155,22 @@ test('desktop: 상품 DB 모듈을 대화창보다 먼저 싣는다', () => {
   const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
   assert.ok(d.indexOf('kintel-goods.js') > 0 && d.indexOf('kintel-goods.js') < d.indexOf('kintel-dialog.js'));
 });
+test('K-Intel 서식 지식: 목록·의도 판단·상세·미수집 서식 고지', () => {
+  const win = {}; vm.runInNewContext(readFileSync(new URL('../kintel-forms.js', import.meta.url), 'utf8'), { window: win, String, Array, Object, RegExp });
+  const K = win.KintelForms;
+  assert.ok(K.FORMS.length >= 10);
+  assert.ok(K.FORMS.every((f) => f.name && f.no && f.when && Array.isArray(f.fields) && f.fields.length));
+  assert.equal(K.match('거절이유통지를 받았어요 의견서 어떻게 써요')[0].id, 'opinion');
+  assert.ok(K.match('명세서 보정서 쓰고 싶어요').some((f) => f.id === 'amend'));
+  const it = K.intent('거절이유를 받았습니다');
+  assert.ok(it.some((x) => /의견/.test(x)) && it.some((x) => /보정서/.test(x)));
+  assert.ok(K.intent('출원인을 양도받았어요').some((x) => /권리관계 변경신고서/.test(x)));
+  const d = K.describe('특허 출원하고 싶어요');
+  assert.match(d, /특허출원서/); assert.match(d, /아직 읽지 못한 서식/); assert.match(d, /지어내지 않는다/);
+  assert.match(K.describe('권리관계 양도'), /양도증서/);
+});
+test('K-Intel 서식 지식: 대화창 wrap 이 싣고, desktop 이 대화창보다 먼저 읽는다', () => {
+  assert.match(readFileSync(new URL('../kintel-dialog.js', import.meta.url), 'utf8'), /formsCtx\(text\)/);
+  const d = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
+  assert.ok(d.indexOf('kintel-forms.js') > 0 && d.indexOf('kintel-forms.js') < d.indexOf('kintel-dialog.js'));
+});
