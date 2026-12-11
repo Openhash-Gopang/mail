@@ -150,6 +150,7 @@ window.addEventListener('load', () => {
 <script src="attach-catalog.js?v=20261109"></script>
 <script src="feedback-kit.js?v=202612091"></script>
 <script src="agent-bridge.js?v=20261127e"></script>
+<script src="call-phone.js?v=20261211a"></script>
 <script src="doc-history.js?v=20261126"></script>
 <script src="task-flow.js?v=20261127b"></script>
 <script src="doc-helper.js?v=20261107"></script>
@@ -11023,7 +11024,7 @@ function _navCallCard(route) {
   const ul = mk('ul', null, 'margin:4px 0 8px 18px;padding:0;font-size:13px;color:#111827');
   task.ask.forEach((a) => ul.appendChild(mk('li', a)));
   box.appendChild(mk('div', '물어볼 것', 'font-size:12px;color:#6b7280')); box.appendChild(ul);
-  box.appendChild(mk('div', '이 폰의 전화 앱으로 직접 거는 방식입니다. 통화가 시작되면 먼저 "AI 비서를 통해 문의드립니다. 이 통화는 기록됩니다"라고 알려 주세요. 전화번호는 이 기기 밖으로 보내지 않습니다.', 'font-size:12px;color:#6b7280;margin-bottom:8px'));
+  box.appendChild(mk('div', '이 폰의 전화 앱으로 직접 거는 방식입니다. 통화가 시작되면 먼저 "AI 비서를 통해 문의드립니다. 이 통화는 기록됩니다"라고 알려 주세요. 전화번호는 나비웹이 기관 목록·웹에서 찾아 채웁니다. 웹에서 찾은 번호로 통화가 연결되면 그 번호를 기관 번호 기록에 남깁니다.', 'font-size:12px;color:#6b7280;margin-bottom:8px'));
   // 1) 전화 걸기
   const row = mk('div', null, 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px');
   const num = mk('input', null, 'flex:1;min-width:150px;padding:8px 12px;border:1px solid #d1d5db;border-radius:999px;font-size:14px');
@@ -11032,6 +11033,39 @@ function _navCallCard(route) {
   dial.type = 'button';
   dial.onclick = () => { const n = (num.value || '').replace(/[^\d+*#]/g, ''); if (n.length < 5) { num.focus(); return; } window.location.href = 'tel:' + n; };
   row.appendChild(num); row.appendChild(dial); box.appendChild(row);
+  // 전화번호는 나비웹이 채운다(2026-12-11) — 기관 목록에서 기관·부서 이름으로 찾아 입력칸에 넣고, 목록의 번호는 참고이므로 확인을 안내한다
+  const hint = mk('div', '기관 목록에서 전화번호를 찾는 중입니다…', 'font-size:12px;color:#6b7280;margin:-4px 0 10px'); box.appendChild(hint);
+  // 번호의 출처: 'db' = 나비웹 기관 목록, 'web' = 서버가 웹 검색·통화 확인 기록에서 찾음, 'user' = 직접 입력. 'web' 번호로 통화가 연결되면 서버가 기록한다.
+  let phoneSrc = 'user', phoneMeta = null, phonePicked = '';
+  const pick = (h, src, why) => { num.value = h.phone; phoneSrc = src; phoneMeta = h; phonePicked = h.phone; hint.textContent = why; };
+  num.addEventListener('input', () => { if (num.value !== phonePicked) { phoneSrc = 'user'; phoneMeta = null; } });
+  const choose = (hits, src, head, whyOf) => {
+    hint.textContent = head;
+    hits.forEach((h) => { const b = mk('button', h.name + ' ' + h.phone, 'display:block;margin:4px 0;padding:6px 12px;border:1px solid #d1d5db;border-radius:999px;background:#fff;font-size:13px;cursor:pointer'); b.type = 'button'; b.onclick = () => pick(h, src, whyOf(h)); hint.appendChild(b); });
+  };
+  (async () => {
+    try {
+      if (!window._callPhoneIdx) window._callPhoneIdx = await (await fetch('/assets/agency-codes.json', { signal: AbortSignal.timeout(15000) })).json();
+      const hits = window.CallPhone ? CallPhone.findPhones(window._callPhoneIdx, task.agency, task.dept) : [];
+      if (hits.length) {
+        const why = (h) => '나비웹 기관 목록의 번호입니다(' + h.name + '). 걸기 전에 맞는지 확인이 필요합니다.';
+        if (hits[0].exact && (hits.length === 1 || !hits[1].exact)) { pick(hits[0], 'db', why(hits[0])); return; }
+        choose(hits, 'db', '비슷한 곳이 여럿입니다. 맞는 곳을 고르세요(번호 확인 필요).', why); return;
+      }
+    } catch (e) { /* 기관 목록을 못 읽으면 서버 검색으로 넘어간다 */ }
+    // 기관 목록에 없으면 서버가 통화 확인 기록 → 웹 검색 순으로 찾는다
+    hint.textContent = '기관 목록에 없어 웹에서 전화번호를 찾는 중입니다…';
+    try {
+      const res = await KAuth.fetchWithAuth(PROXY + '/call/find-phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agency: task.agency, dept: task.dept }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.message || ('HTTP ' + res.status));
+      const cs = (data.candidates || []).map((c) => ({ name: c.title || task.agency, phone: c.phone, link: c.link || '', title: c.title || '', official: !!c.official, verified: !!c.verified, n: c.n || 0 }));
+      if (!cs.length) { hint.textContent = '웹에서도 번호를 찾지 못했습니다. 번호를 직접 입력해 주세요.'; return; }
+      const why = (h) => h.verified ? '이전 통화로 확인된 번호입니다(' + h.n + '회). 그래도 걸기 전에 맞는지 확인이 필요합니다.' : '웹 검색 결과의 번호입니다' + (h.official ? '(공식 사이트)' : '(공식 사이트가 아닐 수 있음)') + '. 걸기 전에 맞는지 확인이 필요합니다.';
+      if (cs[0].verified || cs[0].official || cs.length === 1) { pick(cs[0], 'web', why(cs[0])); return; }
+      choose(cs, 'web', '웹에서 찾은 번호 후보입니다. 맞는 것을 고르세요(번호 확인 필요).', why);
+    } catch (e) { hint.textContent = '웹에서 번호를 찾지 못했습니다(' + ((e && e.message) || e) + '). 번호를 직접 입력해 주세요.'; }
+  })();
   // 2) 녹음 올리기
   box.appendChild(mk('div', '통화가 끝나면 녹음을 올려 주세요(전화 앱 통화 녹음, 또는 스피커폰으로 한 녹음기 파일).', 'font-size:12px;color:#6b7280;margin-bottom:6px'));
   const file = mk('input'); file.type = 'file'; file.accept = 'audio/*,.m4a,.mp3,.wav,.aac,.amr,.3gp,.ogg,.opus'; file.style.display = 'none';
@@ -11045,10 +11079,11 @@ function _navCallCard(route) {
     up.disabled = true; status.textContent = '문자로 바꾸는 중입니다… (1~2분 걸릴 수 있습니다)'; out.textContent = '';
     try {
       const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onerror = () => no(new Error('파일을 읽지 못했습니다')); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, '')); r.readAsDataURL(f); });
-      const res = await KAuth.fetchWithAuth(PROXY + '/call/recording-upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: b64, task }) });
+      const res = await KAuth.fetchWithAuth(PROXY + '/call/recording-upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ audio: b64, task }, phoneSrc === 'web' && phoneMeta && num.value === phonePicked ? { phone: phonePicked, phoneSource: 'web', phoneTitle: phoneMeta.title || '', phoneLink: phoneMeta.link || '' } : {})) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.ok === false) throw new Error(data.message || data.error || ('HTTP ' + res.status));
       status.textContent = data.notice || '문자로 바꿨습니다. 화자 구분이 틀릴 수 있으니 확인한 뒤 저장해 주세요.';
+      if (data.phoneRecorded) status.textContent += ' 통화가 확인되어 이 번호를 나비웹 기관 번호 기록에 남겼습니다.';
       const det = mk('details', null, 'margin-top:8px;font-size:13px'); det.appendChild(mk('summary', '전사 보기 (' + (data.transcript || []).length + '줄)', 'cursor:pointer'));
       (data.transcript || []).forEach((t) => det.appendChild(mk('div', (t.who === 'navi' ? '나비: ' : t.who === 'staff' ? '직원: ' : '? ') + t.text, 'margin:3px 0')));
       out.appendChild(det);
