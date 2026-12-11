@@ -1609,7 +1609,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .settings-head:has(> .simbtn){display:flex;align-items:center;justify-content:space-between;gap:12px}
 /* 홈 화면의 시뮬레이션 버튼은 상단 줄의 지구본(언어·국가 선택) 왼쪽에 두고, 홈 화면에서만 보인다 */
 body:not(:has(#tab-compose.active)) #home-sim{display:none}</style>
-<link rel="stylesheet" href="naviweb-theme.css?v=20261212e">
+<link rel="stylesheet" href="naviweb-theme.css?v=20261212f">
 </head>
 <body>
 <button type="button" id="hd-pull" aria-label="상단 메뉴 막대 보이기 — 아래로 끌어 내리세요" title="아래로 끌어 내리면 상단 막대가 보입니다"></button>
@@ -1679,6 +1679,7 @@ header.topbar .suggest-btn,header.topbar a{border-radius:4px}
 .home-xo a{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;color:var(--sub);font-size:14px;font-weight:500;text-decoration:none;cursor:pointer}
 .home-xo a:hover{background:var(--pri-bg);color:var(--pri)}
 .home-xo svg{width:18px;height:18px}
+.home-xo{gap:28px}.home-xo .home-hondi svg{width:15px;height:15px}   /* 혼디넷: XO Korea 오른쪽, 간격을 두고 */
 #tab-compose.active[data-mode="default"] .home-xo{display:flex}
 #tab-compose:has(#cmp-thread > *) .home-xo{display:none!important}
 @media (max-width:960px){.home-xo{left:0;position:static;margin-top:28px}}   /* 홈 버튼은 없앴다 — 나비 로고가 그 역할. 화면 전환 코드가 쓰는 자리만 남겨 둔다 */
@@ -1932,9 +1933,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <button type="button" class="side-logo" id="side-logo-home" aria-label="홈" title="홈" onclick="_switchTab('home')"><span class="nw-logo-home"><svg class="nw-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span></button>
       <button type="button" class="side-intro" id="side-intro" aria-haspopup="true" aria-expanded="false" aria-controls="tab-intro" title="나비와 나비웹 소개" onclick="_panelToggle('manual')"><span>소개</span><svg class="tp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button>
     </div>
-    <div id="side-hondi-hold" hidden>
-      <a class="side-hondi" id="side-hondi" href="https://hondi.net" target="_blank" rel="noopener noreferrer" title="혼디넷 열기(새 탭)"><span>혼디넷</span><svg class="sh-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
-    </div>
+    
     <div class="side-group">
       <button id="tab-btn-home" class="nav-btn active" data-label="홈" onclick="_switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
         홈</button>
@@ -1959,7 +1958,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     </div>
   </nav>
 <script src="klaw-latest.js?v=20261210a"></script>
-<script src="naviweb-rail.js?v=20261212i"></script>
+<script src="naviweb-rail.js?v=20261212j"></script>
 <script>setTimeout(function(){var n=document.querySelector('.side-nav');if(n)n.classList.add('nw-rail-on');},6000)</script><!-- 레일 스크립트가 실패해도 옛 메뉴가 영영 가려지지 않게 -->
 
 <main class="content">
@@ -1987,7 +1986,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
       <div class="chat-landing-sub" data-notice="mail-chat-sub">누구에게 무엇을 보낼지 말씀해 주세요. 발송 전에 반드시 확인받습니다.</div>
     </div>
 
-    <div class="home-xo"><a role="button" tabindex="0" onclick="_switchTab('xokorea')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();_switchTab('xokorea')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.7 4 5.9 4 9.5s-1.4 6.8-4 9.5c-2.6-2.7-4-5.9-4-9.5s1.4-6.8 4-9.5z"/></svg>XO Korea</a></div>
+    <div class="home-xo"><a role="button" tabindex="0" onclick="_switchTab('xokorea')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();_switchTab('xokorea')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.7 4 5.9 4 9.5s-1.4 6.8-4 9.5c-2.6-2.7-4-5.9-4-9.5s1.4-6.8 4-9.5z"/></svg>XO Korea</a><a class="home-hondi" id="side-hondi" href="https://hondi.net" target="_blank" rel="noopener noreferrer" title="혼디넷 열기(새 탭)"><span>혼디넷</span><svg class="sh-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a></div>
 
     <div class="chat-thread-header" id="cmp-thread-header" style="display:none">
       <button type="button" onclick="_cmpNewConversation()">+ 새 대화</button>
