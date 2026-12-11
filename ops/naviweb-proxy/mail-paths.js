@@ -82,6 +82,7 @@ export const MAIL_FILES = new Set([
  "job-app.js",
  "job.css",
  "kintel-dialog.js",
+ "kintel-goods.js",
  "klaw-latest.js",
  "kseries.js",
  "learn-app.js",
