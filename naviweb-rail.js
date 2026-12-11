@@ -21,6 +21,7 @@
     panel: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm6 0v14H5V5h4zm10 14h-8V5h8v14z',
     gavel: 'M1 21h12v2H1zM5.245 8.07l2.83-2.827 14.14 14.142-2.828 2.828zM12.317 1l5.657 5.656-2.83 2.83-5.654-5.66zM3.825 9.485l5.657 5.657-2.828 2.828-5.657-5.657z',
     ip: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+    tree: 'M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z',
     med: 'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z'
   };
   // 선으로 그린 아이콘(원 안의 i — 간단한 소개). 값이 '<' 로 시작하면 그 마크업을 그대로 쓴다.
@@ -214,7 +215,9 @@
     var g = byId('guidenav'); setIcon(g, 'dash', '일머리');
     if (g) { var gi = g.querySelector('svg'); if (gi) { var im = document.createElement('img'); im.className = 'nw-navi'; im.src = 'icons/navi-icon-blue-96.png'; im.alt = ''; im.width = 24; im.height = 24; g.replaceChild(im, gi); } main.appendChild(g); }   // 일머리 아이콘 = 나비(날개 노랑 → Console 파랑)
     // 나만의 AI(2026-12-12): 일머리 바로 아래. 펼침 메뉴 — K-Law · K-Intel · K-Med · AI 정부 · 내 데이터 금고는 아래에서 이 묶음의 하위 메뉴로 담는다.
-    var myaiBtn = mk('myai', '나만의 AI', 'person', "_switchTab('myai')");   // SP Author 와 기관·개인 나비의 관계 설명
+    var myaiBtn = mk('mypar', '나만의 AI', 'person', '');   // 2026-12-12: 하위 메뉴만 펼치고 접는 상위 메뉴. 옛 화면(SP 계층 구조)은 '도움말과 소개'의 서브 메뉴 'SP 계층 구조'(id=myai)로 옮겼다.
+    var spBtn = mk('myai', 'SP 계층 구조', 'tree', "_switchTab('myai')");   // SP Author 와 기관·개인 나비의 관계 설명(manual/naviweb-myai.html)
+    myaiBtn.removeAttribute('onclick');
     var sub = document.createElement('div'); sub.className = 'nw-sub'; sub.id = 'nw-sub-myai';
     var subRow = document.createElement('div'); subRow.className = 'nw-sub-row'; subRow.appendChild(myaiBtn);
     var subTg = document.createElement('button'); subTg.type = 'button'; subTg.className = 'nw-sub-tg'; subTg.setAttribute('aria-expanded', 'false'); subTg.setAttribute('aria-controls', 'nw-sub-myai-list'); subTg.setAttribute('aria-label', '나만의 AI 하위 메뉴 펼치기·접기'); subTg.title = '하위 메뉴 펼치기·접기';
@@ -222,7 +225,7 @@
     var subList = document.createElement('div'); subList.className = 'nw-sub-list'; subList.id = 'nw-sub-myai-list';
     var setSub = function (o) { sub.classList.toggle('open', o); subTg.setAttribute('aria-expanded', o ? 'true' : 'false'); };
     subTg.onclick = function (ev) { ev.stopPropagation(); setSub(!sub.classList.contains('open')); };
-    myaiBtn.addEventListener('click', function () { setSub(true); });   // 나만의 AI 를 누르면 화면이 바뀌고 하위 메뉴도 펼쳐진다
+    myaiBtn.addEventListener('click', function () { setSub(!sub.classList.contains('open')); });   // 나만의 AI 를 누르면 하위 메뉴를 펼치고 접는다(화면은 바뀌지 않는다)
     sub.appendChild(subRow); sub.appendChild(subList); main.appendChild(sub);
     subList.appendChild(mk('klawcourt', 'K-Law', 'gavel', '_klawCourtOpen()'));   // 나만의 AI 바로 아래(2026-12-09): 사건 개요 → 원고·피고 법리 공방 → 판사 AI 판결(manual/naviweb-klaw.html)
     subList.appendChild(mk('kintel', 'K-Intel', 'ip', '_kintelOpen()'));   // K-Law 바로 아래(2026-12-11): 출원서(명세서) → 출원인·심사관 나비 → 가상 등록결정/거절결정(manual/naviweb-kintel.html)
@@ -248,7 +251,7 @@
     };
     // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
     var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
-    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
+    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
     nav.appendChild(hold);
     var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.insertBefore(nib, main.querySelector('#tab-btn-devlog'));
     // 국가 인프라 항목(은행·증권 …)의 화면이 열려 있으면 왼쪽 메뉴에서는 '국가 인프라'를 선택 표시한다(제목은 그 항목 이름 그대로).

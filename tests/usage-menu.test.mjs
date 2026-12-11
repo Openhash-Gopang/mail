@@ -189,7 +189,7 @@ test('프로필: 내 AI 비서 추가 지침은 항상 비공개이고 페이지
 test('좌측 메뉴: 일머리 바로 아래 나만의 AI — SP Author 와 나비의 관계 설명 화면', async () => {
   const fs = await import('node:fs');
   const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
-  const i = r.indexOf("setIcon(g, 'dash', '일머리')"), j = r.indexOf("mk('myai', '나만의 AI'"), k = r.indexOf("var dv = byId('devlog')");
+  const i = r.indexOf("setIcon(g, 'dash', '일머리')"), j = r.indexOf("mk('mypar', '나만의 AI'"), k = r.indexOf("var dv = byId('devlog')");
   assert.ok(i > 0 && j > i && k > j, '일머리 → 나만의 AI → 개발 현황 순서');
   assert.match(r, /_switchTab\('myai'\)/);
   const h = readFileSync(new URL('../desktop.html', import.meta.url), 'utf8');
