@@ -59,5 +59,5 @@ test('나비는 아무 곳에나 앉고(글자 위·입력 필드 윗선), 앉�
   const b = R('butterfly-landing.js');
   assert.ok(b.includes("KINDS = ['navi', 'first', 'input']") && b.includes('Math.random() * KINDS.length'));
   assert.ok(b.includes("getElementById('cmp-input')"));
-  assert.ok(b.includes('lerp(2.6, 0.55,') && b.includes('lerp(0.85, 0.5,'));
+  assert.ok(b.includes('lerp(2.6, 0.495,') && b.includes('lerp(0.85, 0.5,'));
 });
