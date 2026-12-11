@@ -350,3 +350,10 @@ test('도움말과 소개의 서브 메뉴는 선택돼도 파란 배경이 없�
   const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
   assert.match(css, /\.nw-grp-list \.nav-btn\.active\{background:transparent\}/);
 });
+
+test('홈 단추는 메뉴의 첫 항목으로 합쳐지고 맨 위 빈 줄은 없다', () => {
+  const r = readFileSync(new URL('../naviweb-rail.js', import.meta.url), 'utf8');
+  assert.match(r, /main\.insertBefore\(lg, main\.firstChild\)/);
+  const css = readFileSync(new URL('../naviweb-theme.css', import.meta.url), 'utf8');
+  assert.match(css, /body \.side-nav \.side-brand\{display:none\}/);
+});

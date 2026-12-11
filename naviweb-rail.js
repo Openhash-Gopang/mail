@@ -235,6 +235,8 @@
     subList.appendChild(mk('aigov', 'AI 정부', 'gov', '_aigovOpen()'));   // K-Law 바로 아래(2026-12-09): SP Author + 제주 기관·부서 코드
     var dv = byId('devlog'); setIcon(dv, 'pub');   // 2026-12-12: 개발 현황은 '도움말과 소개'의 서브 메뉴로 옮겼다(아래 help 묶음에서 담는다)
     subList.appendChild(mk('vault', '내 데이터 금고', 'shield', "_switchTab('vault')"));   // 2026-12-12: 나만의 AI 의 하위 메뉴(마지막)
+    // 2026-12-12: 맨 위 홈 아이콘 줄을 없애고, 홈 단추를 메뉴의 첫 항목(아이콘 + '홈')으로 합친다.
+    (function () { var lg = document.getElementById('side-logo-home'); if (!lg) return; lg.classList.add('nw-home-item'); if (!lg.querySelector('.nl')) { var t = document.createElement('span'); t.className = 'nl'; t.textContent = '홈'; lg.appendChild(t); } main.insertBefore(lg, main.firstChild); })();
     body.appendChild(main);
     var mkGroup = function (gr) {
       var box = document.createElement('div'); box.className = 'nw-grp'; box.id = 'nw-grp-' + gr.id;

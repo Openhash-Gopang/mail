@@ -270,3 +270,17 @@ body .side-nav .side-logo.nw-home-on .nw-logo-home{color:var(--nw-on-select)}
 /* 2026-12-12: '도움말과 소개' 의 서브 메뉴는 선택돼도 파란 알약 배경 없이 모두 같은 배경(굵은 글씨로만 표시) */
 body .side-nav .nw-grp-list .nav-btn.active{background:transparent}
 body .side-nav .nw-grp-list .nav-btn.active:hover{background:var(--nw-hover)}
+
+/* 2026-12-12: 홈 단추는 메뉴의 첫 항목(다른 항목과 같은 모양). 맨 위 빈 줄은 없앤다 */
+body .side-nav .side-brand{display:none}
+body .side-nav .side-logo.nw-home-item{display:flex;align-items:center;gap:16px;width:100%;height:auto;min-height:var(--nw-pill-h);margin:0 0 4px;padding:0 16px;border-radius:var(--nw-radius);color:var(--nw-text);font:500 14px/1 Pretendard,system-ui,sans-serif;text-align:left;line-height:1}
+body .side-nav .side-logo.nw-home-item .nw-logo-home{display:grid;place-items:center;opacity:1;color:var(--nw-text);line-height:0}
+body .side-nav .side-logo.nw-home-item .nw-logo-home .nw-i{width:24px;height:24px}
+body .side-nav .side-logo.nw-home-item:hover{background:var(--nw-hover)}
+body .side-nav .side-logo.nw-home-item:hover .nw-logo-home,body .side-nav .side-logo.nw-home-item:focus-visible .nw-logo-home{color:var(--nw-text);opacity:1}
+body .side-nav .side-logo.nw-home-item.nw-home-on{background:var(--nw-select);color:var(--nw-on-select);font-weight:700}
+body .side-nav .side-logo.nw-home-item.nw-home-on .nw-logo-home{color:var(--nw-on-select)}
+@media (min-width:961px){
+  body .side-nav .side-logo.nw-home-item{padding-left:8px;padding-right:8px;width:100%;height:auto}
+  html:not([data-menu=open]) body .side-nav .side-logo.nw-home-item{width:100%;height:auto}
+}
