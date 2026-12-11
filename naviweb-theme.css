@@ -257,3 +257,11 @@ body #nw-rail-body .nw-sub-row>.nav-btn{padding-right:48px}
 #nw-pt .nw-pt-back[hidden]{display:none}
 body .side-nav .nav-btn.nw-on{background:var(--nw-select);color:var(--nw-on-select);font-weight:700}
 body .side-nav .nav-btn.nw-on svg{color:var(--nw-on-select)}
+
+/* 2026-12-12: 맨 위 로고는 홈 아이콘(나비 그림 삭제). 혼디넷 링크는 XO Korea 와 한 줄(오른쪽) */
+body .side-nav .side-logo .nw-logo-home{opacity:1;color:var(--nw-title,#1f1f1f)}
+body .side-nav .side-logo:hover .nw-logo-home{color:var(--nw-on-select)}
+body .side-nav .side-logo.nw-home-on .nw-logo-home{color:var(--nw-on-select)}
+.nw-pair{display:flex;align-items:center;gap:4px}
+.nw-pair>.nav-btn{flex:1;min-width:0}
+.nw-pair>.side-hondi{flex:none;margin:0 8px 0 0;padding:6px 8px;font-size:13px}
