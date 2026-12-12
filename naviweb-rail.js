@@ -26,6 +26,7 @@
     med: 'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z'
   };
   // 선으로 그린 아이콘(원 안의 i — 간단한 소개). 값이 '<' 로 시작하면 그 마크업을 그대로 쓴다.
+  P.cmd = '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/>';   // 나비에게 지시하세요(말풍선 + 두 줄, 2026-12-12)
   P.intro = '<circle cx="12" cy="12" r="9.4"/><path d="M11 10.9l2.1-.4-1.5 5.9c-.1.5.2.7.7.5l.8-.3"/><circle cx="13.3" cy="7.6" r=".7" fill="currentColor" stroke="none"/>';
   function ic(k) {
     if (P[k].charAt(0) === '<') return '<svg class="nw-i nw-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
@@ -224,10 +225,26 @@
       var pn = aigovPanel(true); if (p && pn) aigovShow(p); if (typeof _switchTab === 'function') _switchTab('aigov');
     })();
   };
+  // 나비에게 지시하세요(2026-12-12, 주피터 지시): 여섯 섹션 안내 문서(manual/naviweb-guide.html)를 K-Law 와 같은 방식(탭 패널 + 안쪽 문서)으로 연다.
+  // 첫 방문 팝업·입력창 아래 칩·왼쪽 메뉴('도움말과 소개' 맨 위)가 모두 window._naviGuideOpen() 을 부른다.
+  function guidePanel(load) {
+    var host = document.getElementById('tab-myai'); if (!host || !host.parentNode) return null;
+    var pn = document.getElementById('tab-naviguide');
+    if (!pn) {
+      var st = document.createElement('style'); st.textContent = '#tab-naviguide iframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:0;background:#fff}'; document.head.appendChild(st);
+      pn = document.createElement('div'); pn.id = 'tab-naviguide'; pn.className = 'tab-panel';
+      var fr = document.createElement('iframe'); fr.id = 'naviguide-frame'; fr.title = '나비에게 지시하세요'; pn.appendChild(fr);
+      host.parentNode.insertBefore(pn, host.nextSibling);
+    }
+    var f = document.getElementById('naviguide-frame');
+    if (load && f && !f.getAttribute('src')) f.setAttribute('src', 'manual/naviweb-guide.html?emb=1&v=20261212a');
+    return pn;
+  }
+  window._naviGuideOpen = function () { guidePanel(true); if (typeof _switchTab === 'function') _switchTab('naviguide'); };
   window._klawCourtOpen = function () { klawPanel(true); if (typeof _switchTab === 'function') _switchTab('klawcourt'); };
   window._kintelOpen = function () { kintelPanel(true); if (typeof _switchTab === 'function') _switchTab('kintel'); };
   window._kmedOpen = function () { kmedPanel(true); if (typeof _switchTab === 'function') _switchTab('kmed'); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); kintelPanel(false); kmedPanel(false); }); else { klawPanel(false); kintelPanel(false); kmedPanel(false); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { klawPanel(false); kintelPanel(false); kmedPanel(false); guidePanel(false); }); else { klawPanel(false); kintelPanel(false); kmedPanel(false); guidePanel(false); }
   function build() {
     var nav = document.querySelector('.side-nav'); if (!nav || document.getElementById('nw-rail-body')) return;
     var byId = function (n) { return document.getElementById('tab-btn-' + n); };
@@ -294,7 +311,7 @@
     // "국가 인프라"(옛 "예시", 2026-12-12): 서브 메뉴 없는 단일 메뉴. 금융·안전·공공 항목 단추는 화면 전환·강조 코드가 id 로 찾으므로 숨긴 자리(nw-infra-hold)에 두고, 도움말과 소개만 왼쪽 메뉴 맨 아래 묶음으로 남긴다.
     var hold = document.createElement('div'); hold.id = 'nw-infra-hold'; hold.hidden = true;
     setIcon(byId('guide'), 'school');   // 사용법: 학사모 아이콘(2026-12-12)
-    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (us) hl.insertBefore(us, hl.firstChild); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
+    GROUPS.forEach(function (gr) { var bx = mkGroup(gr); if (gr.hold) hold.appendChild(bx); else { var hl = bx.querySelector('.nw-grp-list'), gd = hl.querySelector('#tab-btn-guide'); hl.insertBefore(spBtn, gd ? gd.nextSibling : null); if (us) hl.insertBefore(us, hl.firstChild); hl.insertBefore(mk('naviguide', '나비에게 지시하세요', 'cmd', '_naviGuideOpen()'), hl.firstChild); if (dv) hl.insertBefore(dv, spBtn.nextSibling); bx.classList.add('open'); bx.querySelector('.nw-grp-h').setAttribute('aria-expanded', 'true'); body.appendChild(bx); } });
     nav.appendChild(hold);
     var nib = mk('infranation', '국가 인프라', 'bank', '_nationInfraOpen()'); main.appendChild(nib);   // 주 메뉴의 맨 아래(개발 현황은 도움말과 소개로 옮김)
     // 국가 인프라 항목(은행·증권 …)의 화면이 열려 있으면 왼쪽 메뉴에서는 '국가 인프라'를 선택 표시한다(제목은 그 항목 이름 그대로).

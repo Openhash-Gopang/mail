@@ -435,6 +435,10 @@ main.content:has(> #tab-usage.active) #nw-pt .nw-pt-t{padding-bottom:10px;font-s
 .cmp-ex-line .cmp-ex-btn:hover{filter:none;border-color:var(--pri)}
 .cmp-ex-line .cmp-ex-btn[aria-expanded=true]{box-shadow:0 0 0 3px var(--pri-bg);border-color:var(--pri)}
 .cmp-ex-line.no-tr,.cmp-ex-line.no-tr *{transition:none!important}
+.cmp-navi-guide{display:inline-flex;flex-shrink:0;align-items:center;height:38px;margin:0;padding:0 15px;border:1px solid var(--bdr);border-radius:999px;background:#fff;color:var(--pri);font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--sh);transition:box-shadow .15s,border-color .15s,transform .08s}   /* 2026-12-12: 나비에게 지시하세요 — 입력창 아래 칩 줄의 오른쪽 끝 */
+.cmp-navi-guide:hover{border-color:var(--pri);transform:scale(1.03)}.cmp-navi-guide:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#tab-compose.infra-on .cmp-navi-guide{display:none!important}
+@media (min-width:721px){.cmp-ex-line .cmp-navi-guide{position:absolute;top:4px;right:0;z-index:0}}
 @media (min-width:721px){
   .cmp-ex-line{position:relative;display:block;height:46px}
   .cmp-ex-line.ex-none{height:0}
@@ -1958,8 +1962,8 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
     </div>
   </nav>
 <script src="klaw-latest.js?v=20261210a"></script>
-<script src="naviweb-rail.js?v=20261212o"></script>
-<script src="welcome-popup.js?v=20261212a"></script>
+<script src="naviweb-rail.js?v=20261212p"></script>
+<script src="welcome-popup.js?v=20261212b"></script>
 <script>setTimeout(function(){var n=document.querySelector('.side-nav');if(n)n.classList.add('nw-rail-on');},6000)</script><!-- 레일 스크립트가 실패해도 옛 메뉴가 영영 가려지지 않게 -->
 
 <main class="content">
@@ -2023,6 +2027,7 @@ html[data-card=lift] .card{border-radius:10px;box-shadow:0 2px 6px rgba(33,37,41
         <div class="cmp-ex-line" id="cmp-ex-line">
       <button type="button" class="cmp-addr-btn" id="cmp-addr-btn" aria-pressed="false" title="주소 — 나비웹 프로필(기관·사업장·사람)을 이름으로 찾습니다" onclick="_addrToggle(event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>주소</span></button>
       <button type="button" class="cmp-ex-btn" id="cmp-ex-btn" aria-expanded="false" aria-controls="cmp-ex-panel" title="예시 — 누르면 입력창 아래에 예시 항목이 펼쳐집니다" onclick="_cmpExToggle(event)"><span>예시</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="cmp-navi-guide" id="cmp-navi-guide-btn" title="나비에게 지시하세요 — 나비를 쓰는 방법을 여섯 장면으로 보여 줍니다" onclick="_naviGuideOpen()"><span>나비에게 지시하세요</span></button>
         <div class="ex-panel" id="cmp-ex-panel" role="group" aria-label="예시" aria-hidden="true">
         <select id="cmp-doc-site" aria-label="서류 종류" onchange="_cmpDocSelChange(this)" hidden style="display:none"></select>
         <table class="ex-table"><caption class="sr-only">예시</caption><tbody><tr>

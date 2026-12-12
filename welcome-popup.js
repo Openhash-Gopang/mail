@@ -1,7 +1,7 @@
-/* welcome-popup.js — 첫 방문 안내 팝업 "처음 오셨나요? '나비 안내'를 읽어보세요." (2026-12-12, 주피터 지시)
+/* welcome-popup.js — 첫 방문 안내 팝업 "처음 오셨나요? '나비에게 지시하세요'를 읽어보세요." (2026-12-12, 주피터 지시)
    · 나비웹 첫 화면(대화 입력 화면)이 보일 때 아래쪽 가운데에 Material 스낵바 카드로 뜬다.
    · [닫기] 이번 방문 동안만 닫는다(탭을 닫았다 다시 열면 다시 뜬다). [다시 보지 않기] 이 브라우저에서 다시 띄우지 않는다.
-   · 굵은 '나비 안내'를 누르면 안내 페이지로 간다. 안내 페이지가 생기면 window._naviGuideOpen 을 정의하면 된다(정의돼 있지 않으면 임시로 '간단한 소개'를 연다).
+   · 굵은 '나비에게 지시하세요'를 누르면 안내 페이지(manual/naviweb-guide.html)로 간다 — naviweb-rail.js 의 window._naviGuideOpen. 정의돼 있지 않으면 '간단한 소개'를 연다.
    · 저장소(localStorage·sessionStorage)를 못 쓰는 환경에서는 저장 없이 이번 화면에서만 동작한다. */
 (function () {
   'use strict';
@@ -28,7 +28,7 @@
   function build() {
     if (box) return box; css();
     box = document.createElement('div'); box.id = 'nwp'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', '처음 방문 안내'); box.hidden = true;
-    box.innerHTML = '<span class="nwp-t">처음 오셨나요? <button type="button" id="nwp-go">나비 안내</button>를 읽어보세요.</span>' +
+    box.innerHTML = '<span class="nwp-t">처음 오셨나요? <button type="button" id="nwp-go">나비에게 지시하세요</button>를 읽어보세요.</span>' +
       '<span class="nwp-a"><button type="button" class="nwp-b" id="nwp-close">' + X + '닫기</button><button type="button" class="nwp-b" id="nwp-never">' + X + '다시 보지 않기</button></span>';
     document.body.appendChild(box);
     box.querySelector('#nwp-go').onclick = function () { openGuide(); };
