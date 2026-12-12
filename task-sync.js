@@ -222,7 +222,19 @@
   // ── 화면 ─────────────────────────────────────
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hm(ms) { var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
-  function btn(act, label, primary) { return '<button type="button" class="' + (primary ? 'btn btn-sm btn-primary' : 'tk-link') + '" data-sync="' + act + '">' + label + '</button>'; }
+  /** Material 스타일 단추. 눌리면 잔물결이 번지고, '지금 맞추기'는 맞추는 동안 '맞추는 중…'으로 바뀌어 잠긴다. */
+  function btn(act, label, primary) {
+    var busy = act === 'now' && st.busy;
+    return '<button type="button" class="tk-mbtn' + (primary ? ' tk-mbtn-fill' : '') + (busy ? ' is-busy' : '') + '" data-sync="' + act + '"' + (busy ? ' disabled aria-busy="true"' : '') + '>' + (busy ? '맞추는 중…' : label) + '</button>';
+  }
+  /** 누른 자리에서 잔물결을 띄운다(클릭이 먹었는지 눈으로 보이게). */
+  function ripple(ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('.tk-mbtn'); if (!b || b.disabled) return;
+    var d = root.document, r = b.getBoundingClientRect(), s = d.createElement('span'), size = Math.max(r.width, r.height) * 2;
+    s.className = 'tk-ripple'; s.style.width = s.style.height = size + 'px';
+    s.style.left = (ev.clientX - r.left - size / 2) + 'px'; s.style.top = (ev.clientY - r.top - size / 2) + 'px';
+    b.appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 600);
+  }
   function innerHtml() {
     if (!enabled()) {
       return '<span class="tk-sub">' + (st.msg ? esc(st.msg) + ' ' : '') + '과제 동기화 꺼짐 — 이 브라우저의 과제는 다른 창·기기에 보이지 않습니다. 켜면 과제 계획서·Event·소속 기록과 작성 중인 서류·편지(첨부 파일 포함)를 나비웹 서버에 암호화해 보관하고 같은 계정끼리 맞춥니다. 입력할 것은 없습니다. 종단간 암호화는 아니어서 서버 운영 쪽은 내용을 볼 수 있습니다.</span>' + btn('on', '동기화 켜기', true) + (readStr(OKEY) ? btn('erase', '서버 사본 삭제') : '');
@@ -236,7 +248,7 @@
   function barHtml() { return '<div class="tk-sync" id="tk-sync" role="status">' + innerHtml() + '</div>'; }
   function paintBar() { var el = root.document && root.document.getElementById('tk-sync'); if (el) el.innerHTML = innerHtml(); }
   function onClick(ev) {
-    var b = ev.target && ev.target.closest && ev.target.closest('[data-sync]'); if (!b) return;
+    var b = ev.target && ev.target.closest && ev.target.closest('[data-sync]'); if (!b || b.disabled) return;
     var a = b.getAttribute('data-sync');
     if (a === 'on') turnOn(); else if (a === 'off') turnOff(); else if (a === 'erase') erase(); else if (a === 'now') { seen = {}; run(); }
   }
@@ -248,6 +260,7 @@
   }
   function start() {
     var d = root.document; if (!d || !d.addEventListener) return;
+    d.addEventListener('pointerdown', ripple);
     d.addEventListener('click', onClick);
     d.addEventListener('visibilitychange', function () { if (!d.hidden) run(); });
     root.addEventListener && root.addEventListener('hondi-auth-change', function () { soon(); });

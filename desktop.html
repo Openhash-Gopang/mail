@@ -132,7 +132,7 @@ window.addEventListener('load', () => {
 <script src="task-account.js?v=20261130a"></script>
 <script src="task-links.js?v=20261130a"></script>
 <script src="task-events.js?v=20261204a"></script>
-<script src="task-sync.js?v=20261130a"></script>
+<script src="task-sync.js?v=20261212b"></script>
 <script src="draft-sync.js?v=20261130a"></script>
 <script src="task-replies.js?v=20261130a"></script>
 <script src="task-mailroute.js?v=20261202b"></script>
@@ -1297,7 +1297,7 @@ main.content{flex:1;min-width:0;max-width:none;margin:0;padding:26px 36px 56px}
 .tk-report{border-left-color:var(--pri)}.tk-rpbox{border-top:1px solid var(--bdr);padding-top:8px;margin:8px 0}.tk-rpask{margin:8px 0 0}
 .tk-reply dl.tk-rp,.tk-needs dl.tk-rp,.tk-ev dl.tk-rp{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 8px;margin:6px 0;font-size:13.5px}.tk-rp dt{color:var(--hint)}.tk-rp dd{margin:0;overflow-wrap:anywhere}.tk-rp dd small{display:block;font-size:12px;color:var(--hint)}
 .tk-due.late,.tk-due.late small{color:var(--red);font-weight:800}.tk-due.soon,.tk-due.soon small{color:var(--org);font-weight:800}
-.tk-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 16px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--sur)}.tk-sync .tk-sub{flex:1 1 260px;margin:0}.tk-sync .tk-sub.bad{color:#d93025}
+.tk-mbtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 16px;border:1px solid var(--pri);border-radius:999px;background:var(--sur);color:var(--pri);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;user-select:none;transition:background-color .15s,box-shadow .15s,transform .08s}.tk-mbtn:hover{background:rgba(0,0,0,.04);box-shadow:0 1px 3px rgba(0,0,0,.12)}.tk-mbtn:active{transform:scale(.97)}.tk-mbtn-fill{background:var(--pri);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}.tk-mbtn-fill:hover{background:var(--pri);filter:brightness(1.08);box-shadow:0 2px 6px rgba(0,0,0,.25)}.tk-mbtn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}.tk-mbtn[disabled]{opacity:.6;cursor:progress;transform:none}.tk-mbtn.is-busy::after{content:'';width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tk-spin .7s linear infinite}.tk-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);pointer-events:none;animation:tk-ripple .55s ease-out forwards}@keyframes tk-ripple{to{transform:scale(1);opacity:0}}@keyframes tk-spin{to{transform:rotate(360deg)}}.tk-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 16px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--sur)}.tk-sync .tk-sub{flex:1 1 260px;margin:0}.tk-sync .tk-sub.bad{color:#d93025}
 .tk-foot{margin-top:12px}
 .tk-none{font-size:14px;color:var(--hint);text-align:center;padding:48px 16px}
 .camp-tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:11px 14px;font:inherit;font-size:14px;color:var(--txt);cursor:pointer}
