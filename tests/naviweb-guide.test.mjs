@@ -15,6 +15,7 @@ test('안내 페이지: 여섯 섹션, Pretendard, 단색(색 지정 없음), �
   const cols = h.replace(/data:image\/png;base64,[A-Za-z0-9+/=]+/g, '').match(/#[0-9a-f]{6}\b/gi) || [];
   assert.ok(cols.every((c) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)), '색은 회색조(검정·흰색·회색)만 쓴다: ' + cols.filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7))).join(','));
   assert.match(h, /AI 비서입니다\./);
+  assert.match(h, /이 사건을 소송한다면, 수년 뒤의 대법원 판결문을 예상 정확도 98%로 작성해 줘\. 특히, 예상 판결문에 인용된 법률과 법리\(法理\)를 쉽게 설명해 줘\./);
   assert.match(h, /섹션 7[^]*?나비와 함께하는 의사는 환자의 출생부터 현재까지 복용한 모든 약물, 모든 검사 결과, 모든 신체 증상, 모든 가족력을 종합적으로 분석하고 판단합니다/);
 });
 
