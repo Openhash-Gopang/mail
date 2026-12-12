@@ -15,6 +15,7 @@ test('안내 페이지: 여섯 섹션, Pretendard, 단색(색 지정 없음), �
   const cols = h.replace(/data:image\/png;base64,[A-Za-z0-9+/=]+/g, '').match(/#[0-9a-f]{6}\b/gi) || [];
   assert.ok(cols.every((c) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)), '색은 회색조(검정·흰색·회색)만 쓴다: ' + cols.filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7))).join(','));
   assert.match(h, /AI 비서입니다\./);
+  assert.match(h, /섹션 7[^]*?나비와 함께하는 의사는 환자의 출생부터 현재까지 복용한 모든 약물, 모든 검사 결과, 모든 신체 증상, 모든 가족력을 종합적으로 분석하고 판단합니다/);
 });
 
 test('연결: 메뉴·칩·팝업이 모두 _naviGuideOpen 을 부른다', () => {
