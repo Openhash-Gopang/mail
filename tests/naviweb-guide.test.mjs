@@ -35,6 +35,7 @@ test("'나비란?' 버튼: 나비 착지 스크립트에서 만들고, 앉으면
   assert.match(js, /el \/ TOTAL >= 0\.985\) land\(\)/);
   assert.match(js, /function sparkle\(\)/);
   assert.match(js, /점점 커진다/);
+  assert.match(js, /inset 0 -3px 4px -1px rgba\(66,133,244/, '음영으로 약간의 입체감');
   assert.match(js, /M9 5v2h6\.59L4 18\.59/, '우측 상단 배지는 45도 화살표');
   assert.match(js, /window\._naviGuideOpen\(\)/);
   assert.match(js, /prefers-reduced-motion:reduce\)\{#nb-what/);
