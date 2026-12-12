@@ -33,7 +33,8 @@ test("'나비란?' 버튼: 나비 착지 스크립트에서 만들고, 앉으면
   assert.match(js, /id = 'nb-what'/);
   assert.match(js, />?나비란\?/);
   assert.match(js, /el \/ TOTAL >= 0\.985\) land\(\)/);
-  assert.match(js, /function sparkle\(\)/);
+  assert.ok(!/sparkle|nb-sp/.test(js), '별(반짝임) 효과는 제거(2026-12-12)');
+  assert.match(js, /width:84px;height:34px/);
   assert.match(js, /점점 커진다/);
   assert.match(js, /font-size:14px;font-weight:700;line-height:1;/, '글자 크기는 왼쪽 메뉴와 같은 14px');
   assert.match(js, /inset 0 -3px 4px -1px rgba\(66,133,244/, '음영으로 약간의 입체감');
