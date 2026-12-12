@@ -51,14 +51,12 @@
     st.textContent =
       '#nb-what{position:fixed;left:0;top:0;z-index:31;pointer-events:none;visibility:hidden;will-change:transform}' +
       '#nb-what.vis{visibility:visible}#nb-what.on{pointer-events:auto}' +
-      '#nb-what button{--sx:.08;--sy:.24;position:relative;top:0;display:flex;align-items:center;gap:1px;margin:0;padding:6px 7px 5px 13px;border:1px solid #9db8f2;border-bottom:3px solid #5f86dc;border-radius:9px;' +
-        'background:linear-gradient(180deg,#fff 0%,#eaf1ff 100%);color:#0b57d0;font:inherit;font-size:15px;font-weight:700;line-height:20px;white-space:nowrap;cursor:pointer;' +
-        'box-shadow:0 9px 14px -5px rgba(11,87,208,.38),inset 0 1px 0 #fff;transform-origin:50% 100%;transform:scale(var(--sx),var(--sy));transition:top .12s,box-shadow .12s,border-bottom-width .12s}' +
+      '#nb-what button{--sx:.1;--sy:.2;position:relative;display:flex;align-items:center;justify-content:center;width:84px;height:42px;margin:0;padding:0;border:2px solid #4285f4;border-radius:12px;' +
+        'background:#fff;color:#1f1f1f;font:inherit;font-size:15px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transform-origin:50% 100%;transform:scale(var(--sx),var(--sy));transition:box-shadow .15s}' +
       '#nb-what.on button{animation:nbPop .64s cubic-bezier(.2,1.3,.4,1) both}' +
-      '#nb-what.on button:hover{top:-2px;box-shadow:0 13px 18px -6px rgba(11,87,208,.45),inset 0 1px 0 #fff}' +
-      '#nb-what.on button:active{top:1px;border-bottom-width:2px;box-shadow:0 4px 8px -3px rgba(11,87,208,.35),inset 0 1px 0 #fff}' +
+      '#nb-what.on button:hover{box-shadow:0 0 0 4px rgba(66,133,244,.22)}' +
       '#nb-what button:focus-visible{outline:2px solid #0b57d0;outline-offset:3px}' +
-      '#nb-what svg{width:18px;height:18px;flex:none;fill:currentColor}' +
+      '#nb-what .bd{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#1a73e8;display:flex;align-items:center;justify-content:center}#nb-what .bd svg{width:14px;height:14px;fill:#fff}' +
       '#nb-what .nb-sp{position:absolute;width:var(--z);height:var(--z);margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);pointer-events:none;opacity:0;' +
         'background:linear-gradient(135deg,#fffbe0,#fbbc04);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:nbSp .85s ease-out var(--d) both}' +
       '@keyframes nbPop{0%{transform:scale(var(--sx),var(--sy))}55%{transform:scale(1.1,1.1)}100%{transform:scale(1,1)}}' +
@@ -66,7 +64,7 @@
       '@media (prefers-reduced-motion:reduce){#nb-what.on button{animation:none;transform:none}#nb-what .nb-sp{display:none}}';
     document.head.appendChild(st);
     wb = document.createElement('div'); wb.id = 'nb-what';
-    wb.innerHTML = '<button type="button" title="나비란? — 나비에게 지시하세요 안내 보기" aria-label="나비란? 나비에게 지시하세요 안내 열기">나비란?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button>';
+    wb.innerHTML = '<button type="button" title="나비란? — 나비에게 지시하세요 안내 보기" aria-label="나비란? 나비에게 지시하세요 안내 열기">나비란?<span class="bd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/></svg></span></button>';
     document.body.appendChild(wb);
     var b = wb.firstChild, bw = b.offsetWidth || 100, bh = b.offsetHeight || 34;
     b.style.setProperty('--sx', (8 / bw).toFixed(3)); b.style.setProperty('--sy', (8 / bh).toFixed(3));   // 비행 중에는 8×8 사각형
@@ -182,6 +180,10 @@
     var flip = flipS;
     pose(x, y, rot, sc, fo, flip, fl);
     bf.style.opacity = smooth(el / 900).toFixed(2);
+    if (!wbOn) {   // 날아오는 동안 사각형이 점점 커진다(8px → 버튼의 70%), 앉으면 land() 의 팝(살짝 커졌다 제 크기로)
+      var gp = Math.pow(clamp(el / TOTAL / 0.985, 0, 1), 1.3), wbtn = wb.firstChild;
+      wbtn.style.setProperty('--sx', lerp(8 / wb.offsetWidth, 0.7, gp).toFixed(3)); wbtn.style.setProperty('--sy', lerp(8 / wb.offsetHeight, 0.7, gp).toFixed(3));
+    }
     if (!wbOn && el / TOTAL >= 0.985) land();
     placeWhat(x, y, sc); wb.style.opacity = bf.style.opacity; wb.classList.add('vis');
     raf = requestAnimationFrame(frame);

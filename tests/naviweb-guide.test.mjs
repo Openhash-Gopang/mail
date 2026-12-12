@@ -23,10 +23,9 @@ test('연결: 메뉴·칩·팝업이 모두 _naviGuideOpen 을 부른다', () =>
   assert.match(rail, /window\._naviGuideOpen = function/);
   assert.match(rail, /mk\('naviguide', '나비에게 지시하세요', 'cmd', '_naviGuideOpen\(\)'\)/);
   assert.match(rail, /manual\/naviweb-guide\.html\?emb=1/);
-  assert.match(desk, /id="cmp-navi-guide-btn"[^>]*onclick="_naviGuideOpen\(\)"/);
+  assert.ok(!/cmp-navi-guide/.test(desk), '입력창 아래 칩은 삭제(2026-12-12): 나비 위 "나비란?" 버튼이 대신한다');
   assert.match(pop, />나비에게 지시하세요<\/button>를 읽어보세요/);
   assert.match(pop, /_naviGuideOpen/);
-  assert.equal((desk.match(/id="cmp-navi-guide-btn"/g) || []).length, 1);
 });
 
 test("'나비란?' 버튼: 나비 착지 스크립트에서 만들고, 앉으면 반짝이며 나타나 안내 페이지를 연다", () => {
@@ -35,6 +34,8 @@ test("'나비란?' 버튼: 나비 착지 스크립트에서 만들고, 앉으면
   assert.match(js, />?나비란\?/);
   assert.match(js, /el \/ TOTAL >= 0\.985\) land\(\)/);
   assert.match(js, /function sparkle\(\)/);
+  assert.match(js, /점점 커진다/);
+  assert.match(js, /M9 5v2h6\.59L4 18\.59/, '우측 상단 배지는 45도 화살표');
   assert.match(js, /window\._naviGuideOpen\(\)/);
   assert.match(js, /prefers-reduced-motion:reduce\)\{#nb-what/);
   assert.match(desk, /butterfly-landing\.js\?v=\d+/);
