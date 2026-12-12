@@ -5951,6 +5951,8 @@ window.HubHost = {
   // 계획서 DB(승인된 공용 계획서) 검색과, 고른 계획서로 새 과제 만들기(2026-12-05)
   searchPlans: async (q) => { const r = await fetch(PROXY + '/procedures/search?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(8000) }); const j = await r.json(); if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j; },
   startFromPlan: (p) => { const key = _navPlanTaskFromProcedure(p); _guideOpen(key.slice(6)); },
+  // 「바로 만들기」의 자체 진행은 업무가 아니라 계획 항목(과제)으로 만든다(2026-12-12). 계획서 본문은 일머리 SP가 채운다.
+  createPlanTask: (title) => { _guideLoad(); const t = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (!t) return { ok: false, error: '목표를 입력하세요.' }; const id = 'g' + Date.now(); _guide.plans[id] = { id, title: t, text: '# 과제: ' + t + '\n목적: ' + t + '\n상태: 준비\n\n## 할 일\n', updated: Date.now() }; _guideStore(); _guideOpen(id); return { ok: true, id }; },
   startGuide: (goal) => { _guideOpen(null); _hubPrefill(goal); _guideKSeries(goal); },   // 새 과제 "일머리 SP와 상의해 만들기" — K-Intent 부터(바로 만들기는 거치지 않는다, 2026-12-04)
   startCampaign: (goal) => { _switchTab('compose'); _hubPrefill(goal); },
   act: (act) => {

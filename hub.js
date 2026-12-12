@@ -136,7 +136,12 @@
       H.startGuide(goal);
     });
     $('nt-direct').addEventListener('click', function () {
-      var btn = this, role = val('nt-role'), name = role === 'provider' ? 'caseprov' : role === 'consumer' ? 'casecons' : 'casesolo'; btn.disabled = true;
+      var btn = this, role = val('nt-role'), name = role === 'provider' ? 'caseprov' : role === 'consumer' ? 'casecons' : 'casesolo';
+      if (role === 'solo' && H.createPlanTask) {   // 자체 진행 = 계획 항목(과제). 업무로 만들지 않는다(2026-12-12)
+        var pr = H.createPlanTask($('nt-goal').value); if (pr && pr.ok) { closeModal(); return; }
+        if ($('nt-msg')) $('nt-msg').textContent = (pr && pr.error) || '만들지 못했습니다.'; return;
+      }
+      btn.disabled = true;
       Promise.resolve(H.createCase(name, { title: $('nt-goal').value, email: $('nt-email').value, sendMail: $('nt-send').checked })).then(function (r) {
         if (r && r.ok) { closeModal(); H.openCase(name, r.id); return; }
         btn.disabled = false; if ($('nt-msg')) $('nt-msg').textContent = (r && r.error) || '만들지 못했습니다.';
