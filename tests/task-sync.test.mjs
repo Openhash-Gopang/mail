@@ -154,3 +154,12 @@ test('desktop.html 연결 — 지우는 두 곳과 PDV 의 지운 기록, 되살
   assert.ok(paths.includes('"task-sync.js"'));
   assert.ok(rd('task-home.js').includes('TaskSync.barHtml()'));
 });
+
+test('계획서 없이 이름만 있는 새 과제도 올린다(빈 본문)', () => {
+  const T = browser(fakeServer()).ctx.TaskSync;
+  const local = { v: 1, plans: { g9: { id: 'g9', title: '서버 저장 테스트', updated: 5 } } };
+  const m = T.merge(local, []);
+  assert.deepEqual(Object.keys(m.state.plans), ['g9']);
+  assert.equal(m.state.plans.g9.text, '');
+  assert.equal(m.state.plans.g9.title, '서버 저장 테스트');
+});
