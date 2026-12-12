@@ -36,7 +36,8 @@
     var P = obj(s.plans), T = obj(s.tombs), L = obj(s.links);
     Object.keys(P).forEach(function (id) {
       var p = P[id];
-      if (okId(id) && p && typeof p.text === 'string' && p.text) out.plans[id] = Object.assign({}, p, { id: id, updated: num(p.updated) });
+      // 본문(text)이 아직 없는 새 과제도 이름(title)이 있으면 올린다 — 계획서 없이 만든 과제가 서버에 빠지지 않게
+      if (okId(id) && p && (typeof p.text === 'string' || typeof p.title === 'string')) out.plans[id] = Object.assign({}, p, { id: id, text: typeof p.text === 'string' ? p.text : '', updated: num(p.updated) });
     });
     Object.keys(T).forEach(function (id) { if (okId(id) && num(T[id])) out.tombs[id] = num(T[id]); });
     (Array.isArray(s.events) ? s.events : []).forEach(function (e) { if (e && typeof e === 'object' && typeof e.type === 'string' && typeof e.task === 'string' && num(e.at)) out.events.push(e); });
