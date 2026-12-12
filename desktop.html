@@ -5868,6 +5868,7 @@ window.TaskHomeHost = {
   save: (id, text) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return; p.text = text; p.title = _guideTitleOf(text); p.updated = Date.now(); _guideStore(); _guideNotifyCheck(); },
   remove: (id) => { _guideLoad(); delete _guide.plans[id]; if (_guide.cur === id) _guide.cur = null; _guideStore(); if (window.TaskSync) TaskSync.noteDeleted(id); _guideNotifyCheck(); },
   openGuide: (id) => _guideOpen(id),
+  guideSend: (id, text) => _guideSendFromTask(id, text),
   saveCard: (id, card) => { _guideLoad(); const p = _guide.plans[id]; if (!p) return false; p.card = card; p.updated = Date.now(); _guideStore(); try { return !!(JSON.parse(_tls().getItem(_GUIDE_KEY)).plans[id] || {}).card; } catch (e) { return false; } },
   confirm: (msg) => (window.mpConfirm || confirm)(msg),
   notify: (msg) => _drToast(msg),
@@ -6107,6 +6108,18 @@ async function _guideKSeries(goal) {
   } catch (e) { /* 정리 실패 — 목표만 입력창에 남는다 */ }
 }
 function _guideOpen(id) { _guideLoad(); _guide.cur = id && _guide.plans[id] ? id : null; _guideStore(); _switchTab('home'); _cmpGuidePick(); }
+/** 과제 탭 입력창에서 보낸 말을 일머리 SP 대화로 보낸다. 답의 ~~~plan 블록은 _orgSend 의 답변 처리(_guideFromReply)로 계획서에 쓰인다. */
+function _guideSendFromTask(id, text) {
+  text = String(text || '').trim(); if (!text) return;
+  _guideOpen(id);
+  let tries = 0;
+  const go = () => {
+    const input = document.getElementById('cmp-input');
+    if (!_org || !_org.guide || !_org.sp || !input) { if (++tries < 50) setTimeout(go, 100); return; }
+    input.value = text; _cmpChatUpdateSendState(); _orgSend();
+  };
+  setTimeout(go, 0);
+}
 /** 종료한 과제인가: 판정이 있거나 상태가 종료. */
 function _guideIsDone(p) { return !!_guideField(p.text, '판정') || _guideField(p.text, '상태') === '종료'; }
 // 계획서 DB 검색(새 과제의 첫 말에 쓴다)
