@@ -457,6 +457,7 @@ return '<button type="button" class="tk-link" data-act="back">← 과제 목록<
     return '<div class="pd"><h3 class="pd-title">계획서</h3><p class="pd-lead">' + esc(purpose || p.title || '') + ' <details class="pd-more"><summary>자세히 보기</summary><dl>' + meta.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></details></p><hr class="pd-hr">' +
       '<section class="pd-sec"><h3 class="pd-h">' + (over ? '결과' : '진행 상황') + '</h3>' + s1 + '</section><hr class="pd-hr"><section class="pd-sec"><h3 class="pd-h">계획 세우기</h3>' + s2 + s3 + '</section>' + (lg ? '<hr class="pd-hr">' + lg : '') + '</div>';
   }
+  function guideComposer() { return '<div class="tk-add tk-guideadd"><input id="tk-guide" maxlength="500" aria-label="일머리 SP에게 할 말" placeholder="예: 기한 확인 항목을 할 일에 추가해 주세요"><button type="button" class="btn btn-sm btn-primary" data-act="guide-send">일머리 SP에 보내기</button></div>'; }
   function detailHtml(p) {
     var r = rowsNow().filter(function (x) { return x.key === 'guide:' + p.id; })[0] || guideRow(p), today = host().today(), body = '', kd = kindOf('guide:' + p.id);
     if (view.tab === 'log') {
@@ -469,6 +470,7 @@ return '<button type="button" class="tk-link" data-act="back">← 과제 목록<
       var td = todosOf(p.text);
       body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. 아래에서 추가하거나 “일머리 SP와 이어 하기”에서 정할 수 있습니다.</div>') + (isOver(r) ? '' : todoForm(kd));
     }
+    if (view.tab === 'todo' && !isOver(r)) body += guideComposer();   // 일머리 SP 에게 할 말을 과제 탭에서 바로 보낸다
     var hold = r.stage === '보류' ? '<button type="button" class="btn btn-sm btn-outline" data-act="resume">다시 진행</button>' : isOver(r) ? '' : '<button type="button" class="btn btn-sm btn-outline" data-act="hold">보류</button>';
     var kind = field(p.text, '종류');   // 종류는 일머리 SP 가 계획서에 적는다(사용자가 고르지 않는다)
     return frame(r, kd.label !== '일반' ? '<span class="tk-tag off">' + esc(kd.label) + '</span>' : kind ? '<span class="tk-tag off">' + esc(kind) + '</span>' : '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
@@ -567,6 +569,7 @@ dueOpen = false;
     }
     else if (act === 'back') { view.open = null; paint(); if (hist()) hist().push('tasks', ''); }
     else if (act === 'tab') { view.tab = v; paint(); }
+    else if (act === 'guide-send' && p) { var gi = root.document.getElementById('tk-guide'), gt = (gi.value || '').trim(); if (gt) { gi.value = ''; H.guideSend(p.id, gt); } else gi.focus(); }
     else if (act === 'talk' && p) H.openGuide(p.id);
     else if (act === 'hold' && p) save(p, setStatus(p.text, '보류'));
     else if (act === 'resume' && p) save(p, setStatus(p.text, '진행'));
