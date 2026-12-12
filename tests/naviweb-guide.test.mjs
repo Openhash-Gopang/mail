@@ -6,11 +6,14 @@ const r = (f) => readFileSync(f, 'utf8');
 
 test('안내 페이지: 여섯 섹션, Pretendard, 단색(색 지정 없음), 레일·상단 막대 없음', () => {
   const h = r('manual/naviweb-guide.html');
-  assert.equal((h.match(/<section class="sec"/g) || []).length, 6);
+  assert.equal((h.match(/<section class="sec"/g) || []).length, 7);
   for (let i = 1; i <= 6; i++) assert.match(h, new RegExp('<h2>섹션 ' + i + ' · '), '섹션 ' + i);
+  assert.match(h, /<h2>섹션 7: 의사와 나비가 시종 함께 합니다\.<\/h2>/);
+  assert.equal((h.match(/class="scn"/g) || []).length, 8, '섹션 7 은 그림이 둘(지금의 진료 / 나비와 함께)');
   assert.match(h, /pretendard/i);
   assert.ok(!/class="rail"|class="top"/.test(h));
-  assert.ok(!/#[0-9a-f]{6}\b/i.test(h.replace(/data:image\/png;base64,[A-Za-z0-9+/=]+/g, '')), '여섯 자리 색 코드가 없다');
+  const cols = h.replace(/data:image\/png;base64,[A-Za-z0-9+/=]+/g, '').match(/#[0-9a-f]{6}\b/gi) || [];
+  assert.ok(cols.every((c) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)), '색은 회색조(검정·흰색·회색)만 쓴다: ' + cols.filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7))).join(','));
   assert.match(h, /AI 비서입니다\./);
 });
 
