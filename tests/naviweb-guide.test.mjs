@@ -28,3 +28,14 @@ test('연결: 메뉴·칩·팝업이 모두 _naviGuideOpen 을 부른다', () =>
   assert.match(pop, /_naviGuideOpen/);
   assert.equal((desk.match(/id="cmp-navi-guide-btn"/g) || []).length, 1);
 });
+
+test("'나비란?' 버튼: 나비 착지 스크립트에서 만들고, 앉으면 반짝이며 나타나 안내 페이지를 연다", () => {
+  const js = r('butterfly-landing.js'), desk = r('desktop.html');
+  assert.match(js, /id = 'nb-what'/);
+  assert.match(js, />?나비란\?/);
+  assert.match(js, /el \/ TOTAL >= 0\.985\) land\(\)/);
+  assert.match(js, /function sparkle\(\)/);
+  assert.match(js, /window\._naviGuideOpen\(\)/);
+  assert.match(js, /prefers-reduced-motion:reduce\)\{#nb-what/);
+  assert.match(desk, /butterfly-landing\.js\?v=\d+/);
+});
