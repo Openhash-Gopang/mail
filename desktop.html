@@ -6111,7 +6111,7 @@ function _guideOpen(id) { _guideLoad(); _guide.cur = id && _guide.plans[id] ? id
 /** 과제 탭 입력창에서 보낸 말을 일머리 SP 대화로 보낸다. 답의 ~~~plan 블록은 _orgSend 의 답변 처리(_guideFromReply)로 계획서에 쓰인다. */
 function _guideSendFromTask(id, text) {
   text = String(text || '').trim(); if (!text) return;
-  _guideOpen(id);
+  _guideLoad(); _guide.cur = id && _guide.plans[id] ? id : null; _guideStore(); _cmpGuidePick();   // 과제 탭에 머문다(화면을 옮기지 않는다)
   let tries = 0;
   const go = () => {
     const input = document.getElementById('cmp-input');

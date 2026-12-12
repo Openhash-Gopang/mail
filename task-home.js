@@ -306,7 +306,7 @@ function guideRow(p) {
   function tabsHtml(list) {
     return '<div class="cs-modes tk-dtabs" role="tablist">' + list.map(function (x) { return '<button type="button" role="tab" class="cs-mode' + (x[0] === view.tab ? ' on' : '') + '" aria-selected="' + (x[0] === view.tab) + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
-  var DTABS = [['todo', '할 일'], ['log', 'Event'], ['mail', '메일'], ['docs', '서류'], ['card', '식별 카드'], ['plan', '계획·결과']];
+  var DTABS = [['todo', '할 일·계획'], ['log', 'Event'], ['mail', '메일'], ['docs', '서류'], ['card', '식별 카드']];
   function eventsHtml(key, written) {
     var ask = (root.TaskReplies ? root.TaskReplies.candidates(key) : []).map(function (c) { return '<div class="tk-reply"><span class="tk-tag hold">답장 확인</span><p>' + esc(replyText(c)) + '</p>' + replyButtons(c) + '</div>'; }).join('');
     // 진행 중(과 상태를 모르는) 작성은 위에, 완료한 서류·보낸 메일은 날짜순 목록에 넣는다.
@@ -457,20 +457,19 @@ return '<button type="button" class="tk-link" data-act="back">← 과제 목록<
     return '<div class="pd"><h3 class="pd-title">계획서</h3><p class="pd-lead">' + esc(purpose || p.title || '') + ' <details class="pd-more"><summary>자세히 보기</summary><dl>' + meta.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></details></p><hr class="pd-hr">' +
       '<section class="pd-sec"><h3 class="pd-h">' + (over ? '결과' : '진행 상황') + '</h3>' + s1 + '</section><hr class="pd-hr"><section class="pd-sec"><h3 class="pd-h">계획 세우기</h3>' + s2 + s3 + '</section>' + (lg ? '<hr class="pd-hr">' + lg : '') + '</div>';
   }
-  function guideComposer() { return '<div class="tk-add tk-guideadd"><input id="tk-guide" maxlength="500" aria-label="일머리 SP에게 할 말" placeholder="예: 기한 확인 항목을 할 일에 추가해 주세요"><button type="button" class="btn btn-sm btn-primary" data-act="guide-send">일머리 SP에 보내기</button></div>'; }
+  function guideComposer() { return '<div class="tk-add tk-guideadd"><input id="tk-guide" maxlength="500" aria-label="할 일 입력" placeholder="할 일을 적으면 일머리 SP가 계획서로 정리합니다 (예: 기한 확인 항목 추가)"><button type="button" class="btn btn-sm btn-primary" data-act="guide-send">일머리 SP에 보내기</button></div>'; }
   function detailHtml(p) {
     var r = rowsNow().filter(function (x) { return x.key === 'guide:' + p.id; })[0] || guideRow(p), today = host().today(), body = '', kd = kindOf('guide:' + p.id);
+    if (view.tab === 'plan') view.tab = 'todo';   // 계획·결과 탭은 할 일 탭에 합쳐졌다
     if (view.tab === 'log') {
       body = eventsHtml(r.key, logsOf(p.text)) +
         '<h4>직접 한 일 적기</h4>' +'<div class="tk-add"><input id="tk-log" maxlength="300" aria-label="기록 내용" placeholder="예: ' + esc(kd.profile.events[0] || '보정서 초안을 작성함') + '"><button type="button" class="btn btn-sm btn-primary" data-act="add-log">＋ 오늘 날짜로 기록</button></div>';
     } else if (view.tab === 'mail' || view.tab === 'docs') body = filesHtml(r.key, view.tab);
     else if (view.tab === 'card') body = cardHtml(r.key);
-    else if (view.tab === 'plan') body = kindInfoHtml(r.key) + (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + planDashHtml(p, today, isOver(r)) + '<details class="pd-raw"><summary>계획서 원문</summary><pre class="tk-plan">' + esc(p.text) + '</pre></details>';
     else {
-      var td = todosOf(p.text);
-      body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. 아래에서 추가하거나 “일머리 SP와 이어 하기”에서 정할 수 있습니다.</div>') + (isOver(r) ? '' : todoForm(kd));
+      var td = todosOf(p.text), hasPlan = !!String(p.text || '').trim();
+      body = (r.need ? '<div class="tk-source bad">' + esc(r.need) + '</div>' : '') + (isOver(r) ? '' : guideComposer()) + (hasPlan ? kindInfoHtml(r.key) + (field(p.text, '판정') ? '<div class="tk-result"><b>결과: ' + esc(field(p.text, '판정')) + '</b></div>' : '') + planDashHtml(p, today, isOver(r)) + '<details class="pd-raw"><summary>계획서 원문</summary><pre class="tk-plan">' + esc(p.text) + '</pre></details>' : '') + (hasPlan ? '' : (td.length ? '<ul class="tk-todos">' + td.map(function (t) { var x = dday(t.due, today); return '<li><label><input type="checkbox" data-act="todo" data-line="' + t.line + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'did' : '') + '">' + esc(t.name) + '</span></label>' + (t.due ? '<small class="tk-due ' + (t.done ? '' : x.cls) + '">' + esc(t.due) + (t.done ? '' : ' · ' + esc(x.text)) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '<div class="tk-empty">할 일이 아직 없습니다. 위 입력창에 적거나 “일머리 SP와 이어 하기”에서 정할 수 있습니다.</div>') + (isOver(r) ? '' : todoForm(kd)));
     }
-    if (view.tab === 'todo' && !isOver(r)) body += guideComposer();   // 일머리 SP 에게 할 말을 과제 탭에서 바로 보낸다
     var hold = r.stage === '보류' ? '<button type="button" class="btn btn-sm btn-outline" data-act="resume">다시 진행</button>' : isOver(r) ? '' : '<button type="button" class="btn btn-sm btn-outline" data-act="hold">보류</button>';
     var kind = field(p.text, '종류');   // 종류는 일머리 SP 가 계획서에 적는다(사용자가 고르지 않는다)
     return frame(r, kd.label !== '일반' ? '<span class="tk-tag off">' + esc(kd.label) + '</span>' : kind ? '<span class="tk-tag off">' + esc(kind) + '</span>' : '', '식별 코드 ' + r.no + (field(p.text, '목적') ? ' · 목적: ' + field(p.text, '목적') : ''),
