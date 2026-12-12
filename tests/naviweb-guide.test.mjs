@@ -36,7 +36,7 @@ test("'나비란?' 버튼: 나비 착지 스크립트에서 만들고, 앉으면
   assert.ok(!/sparkle|nb-sp/.test(js), '별(반짝임) 효과는 제거(2026-12-12)');
   assert.match(js, /width:84px;height:34px/);
   assert.match(js, /점점 커진다/);
-  assert.match(js, /font-size:14px;font-weight:700;line-height:1;/, '글자 크기는 왼쪽 메뉴와 같은 14px');
+  assert.match(js, /font-family:Pretendard,[^;]*;font-size:14px;font-weight:400;line-height:1;/, '글자: Pretendard, 왼쪽 메뉴와 같은 14px, 보통 굵기');
   assert.match(js, /inset 0 -3px 4px -1px rgba\(66,133,244/, '음영으로 약간의 입체감');
   assert.match(js, /M9 5v2h6\.59L4 18\.59/, '우측 상단 배지는 45도 화살표');
   assert.match(js, /window\._naviGuideOpen\(\)/);
