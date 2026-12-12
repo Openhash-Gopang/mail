@@ -12,6 +12,7 @@
   var TOTAL = 6200, S0 = 100, raf = 0, bf = null, lb = null, lf = null, started = false, running = false;
   var landT = Math.random(), startR = { x: Math.random(), y: Math.random() };
   var facing = 1, flipS = 1, fromRight = false, phase = 0, rot = 0, el = 0, last = 0, px = null, py = null, fo = null, pts = null, S = 70;
+  var wb = null, wbOn = false;   // '나비란?' 버튼(2026-12-12)
   var mq = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -39,7 +40,60 @@
     bf.innerHTML = '<img id="nb-lb" alt="" src="icons/nb-wing-back.png"><img id="nb-lf" alt="" src="icons/nb-wing-front.png"><img alt="" src="icons/nb-body.png">';
     document.body.appendChild(bf);
     lb = document.getElementById('nb-lb'); lf = document.getElementById('nb-lf');
+    buildWhat();
   }
+
+  // ── '나비란?' 버튼(2026-12-12, 주피터 지시) ──
+  // 날아오는 동안은 나비 바로 위를 따라오는 아주 작은 사각형, 나비가 자리에 앉으면 반짝이는 효과와 함께 버튼으로 커진다. 누르면 '나비에게 지시하세요' 안내 페이지.
+  function buildWhat() {
+    if (wb) return;
+    var st = document.createElement('style');
+    st.textContent =
+      '#nb-what{position:fixed;left:0;top:0;z-index:31;pointer-events:none;visibility:hidden;will-change:transform}' +
+      '#nb-what.vis{visibility:visible}#nb-what.on{pointer-events:auto}' +
+      '#nb-what button{--sx:.08;--sy:.24;position:relative;top:0;display:flex;align-items:center;gap:1px;margin:0;padding:6px 7px 5px 13px;border:1px solid #9db8f2;border-bottom:3px solid #5f86dc;border-radius:9px;' +
+        'background:linear-gradient(180deg,#fff 0%,#eaf1ff 100%);color:#0b57d0;font:inherit;font-size:15px;font-weight:700;line-height:20px;white-space:nowrap;cursor:pointer;' +
+        'box-shadow:0 9px 14px -5px rgba(11,87,208,.38),inset 0 1px 0 #fff;transform-origin:50% 100%;transform:scale(var(--sx),var(--sy));transition:top .12s,box-shadow .12s,border-bottom-width .12s}' +
+      '#nb-what.on button{animation:nbPop .64s cubic-bezier(.2,1.3,.4,1) both}' +
+      '#nb-what.on button:hover{top:-2px;box-shadow:0 13px 18px -6px rgba(11,87,208,.45),inset 0 1px 0 #fff}' +
+      '#nb-what.on button:active{top:1px;border-bottom-width:2px;box-shadow:0 4px 8px -3px rgba(11,87,208,.35),inset 0 1px 0 #fff}' +
+      '#nb-what button:focus-visible{outline:2px solid #0b57d0;outline-offset:3px}' +
+      '#nb-what svg{width:18px;height:18px;flex:none;fill:currentColor}' +
+      '#nb-what .nb-sp{position:absolute;width:var(--z);height:var(--z);margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);pointer-events:none;opacity:0;' +
+        'background:linear-gradient(135deg,#fffbe0,#fbbc04);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:nbSp .85s ease-out var(--d) both}' +
+      '@keyframes nbPop{0%{transform:scale(var(--sx),var(--sy))}55%{transform:scale(1.1,1.1)}100%{transform:scale(1,1)}}' +
+      '@keyframes nbSp{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.15) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(120deg) translate(var(--tx),var(--ty))}}' +
+      '@media (prefers-reduced-motion:reduce){#nb-what.on button{animation:none;transform:none}#nb-what .nb-sp{display:none}}';
+    document.head.appendChild(st);
+    wb = document.createElement('div'); wb.id = 'nb-what';
+    wb.innerHTML = '<button type="button" title="나비란? — 나비에게 지시하세요 안내 보기" aria-label="나비란? 나비에게 지시하세요 안내 열기">나비란?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button>';
+    document.body.appendChild(wb);
+    var b = wb.firstChild, bw = b.offsetWidth || 100, bh = b.offsetHeight || 34;
+    b.style.setProperty('--sx', (8 / bw).toFixed(3)); b.style.setProperty('--sy', (8 / bh).toFixed(3));   // 비행 중에는 8×8 사각형
+    b.addEventListener('click', function () {
+      if (typeof window._naviGuideOpen === 'function') window._naviGuideOpen();
+      else if (typeof window._switchTab === 'function') window._switchTab('naviguide');
+    });
+  }
+  function placeWhat(x, y, sc) {
+    if (!wb) return;
+    var bw = wb.offsetWidth, bh = wb.offsetHeight, W = window.innerWidth;
+    var lx = clamp(x - bw / 2, 6, W - bw - 6), ty = y - S * sc * 0.52 - bh - (wbOn ? 4 : 2);
+    wb.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
+  }
+  function sparkle() {
+    var bw = wb.offsetWidth, bh = wb.offsetHeight, made = [];
+    for (var i = 0; i < 9; i++) {
+      var sp = document.createElement('i'); sp.className = 'nb-sp';
+      sp.style.left = (Math.random() * (bw + 24) - 12).toFixed(0) + 'px'; sp.style.top = (Math.random() * (bh + 16) - 10).toFixed(0) + 'px';
+      sp.style.setProperty('--z', (8 + Math.random() * 8).toFixed(0) + 'px'); sp.style.setProperty('--d', (0.18 + Math.random() * 0.4).toFixed(2) + 's');
+      sp.style.setProperty('--tx', ((Math.random() - 0.5) * 16).toFixed(0) + 'px'); sp.style.setProperty('--ty', (-4 - Math.random() * 12).toFixed(0) + 'px');
+      wb.appendChild(sp); made.push(sp);
+    }
+    setTimeout(function () { made.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); }, 1700);
+  }
+  function land() { wbOn = true; wb.classList.add('on'); if (!(mq && mq.matches)) sparkle(); }
+
   // 앉을 곳: 페이지를 열 때마다 아무 곳이나 — '나'만의 AI 글자 · 'AI,' 글자 · '나비' 글자 · 입력 필드 윗선 (기본 화면이 아닐 때는 문구 위 임의 자리)
   var KINDS = ['navi', 'first', 'input'], kind = KINDS[Math.floor(Math.random() * KINDS.length)];
   function inputBox() {
@@ -106,7 +160,7 @@
   }
 
   function frame(now) {
-    if (!active()) { running = false; if (bf) bf.style.opacity = 0; return; }       // 안 보이면 멈춤(다시 보이면 이어서)
+    if (!active()) { running = false; if (bf) bf.style.opacity = 0; if (wb) wb.classList.remove('vis'); return; }       // 안 보이면 멈춤(다시 보이면 이어서)
     var dt = Math.min(now - last, 40); last = now; el += dt;
     var g = geom(); if (!pts) buildPath(g); else { var le = pts[pts.length - 1]; if (Math.abs(le.x - g.x) > 2 || Math.abs(le.y - g.y) > 2) tbl = null; pts[pts.length - 1] = { x: g.x, y: g.y }; }
     var u = easeIO(el / TOTAL), p = at(u);
@@ -128,13 +182,15 @@
     var flip = flipS;
     pose(x, y, rot, sc, fo, flip, fl);
     bf.style.opacity = smooth(el / 900).toFixed(2);
+    if (!wbOn && el / TOTAL >= 0.985) land();
+    placeWhat(x, y, sc); wb.style.opacity = bf.style.opacity; wb.classList.add('vis');
     raf = requestAnimationFrame(frame);
   }
   function resume() {
     if (running || !active()) return;
     build();
     if (mq && mq.matches) {                                  // 움직임 줄이기: 앉은 모습만
-      var g = geom(); pose(g.x, g.y, -4, 0.72, 0.6); bf.style.opacity = 1; return;
+      var g = geom(); pose(g.x, g.y, -4, 0.72, 0.6); bf.style.opacity = 1; wbOn = true; wb.classList.add('on', 'vis'); wb.style.opacity = 1; placeWhat(g.x, g.y, 0.72); return;
     }
     running = true; last = performance.now();
     if (!started) { started = true; el = 0; phase = 0; rot = 0; px = py = null; fo = null; pts = null; bf.style.opacity = 0; }
